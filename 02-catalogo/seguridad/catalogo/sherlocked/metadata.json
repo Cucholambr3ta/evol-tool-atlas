@@ -10,17 +10,110 @@
   "categoria_atlas": "packer",
   "detalle_verificacion": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
   "estado": "FUENTE_PRIMARIA_VERIFICADA_HEREDADA",
-  "estado_mantenimiento": "No se ha verificado mantenimiento activo ni compatibilidad actual",
+  "estado_mantenimiento": "INACTIVO · un único commit f190c2bd062d (2014-10-30); sin releases ni etiquetas; repositorio no archivado.",
   "fuente_distribucion_comprobada": "https://github.com/elfmaster/sherlocked",
   "fuente_proyecto": "https://github.com/elfmaster/sherlocked",
   "fuentes_consultadas": [
-    "https://github.com/elfmaster/sherlocked"
+    "https://github.com/elfmaster/sherlocked",
+    "https://github.com/elfmaster/sherlocked/blob/master/README",
+    "https://github.com/elfmaster/sherlocked/blob/master/sherlocked.c",
+    "https://github.com/elfmaster/sherlocked/blob/master/stub.c",
+    "https://github.com/elfmaster/sherlocked/blob/master/Makefile"
   ],
   "id": "sherlocked",
   "instalado_en_host": null,
   "nombre": "Sherlocked",
   "probado_en_cachyos": false,
   "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "sin_instrucciones_de_instalacion": false,
+  "verificacion_fecha": "2026-11-22",
+  "categoria": "Packer",
+  "tipo": "Utilidad de línea de comandos (CLI) escrita en C",
+  "descripcion": "Empaquetador que toma un script de cualquier intérprete y produce un ejecutable ELF x86-64 que guarda el script cifrado con XOR; en tiempo de ejecución lo descifra en un archivo temporal de /tmp, lo entrega al intérprete indicado y luego lo borra. El stub incorpora una comprobación de antidepuración mediante ptrace.",
+  "problema_que_resuelve": "Convierte un script de texto en un único binario autocontenido que oculta el código fuente a una inspección casual y dificulta el análisis dinámico, para estudiar técnicas de empaquetado y ofuscación de scripts.",
+  "funciones_principales": "Cifrado XOR del script con una clave dada; almacenamiento de la clave cifrada dentro del binario (modo por defecto) o solicitud de la clave al usuario en tiempo de ejecución (opción -r); construcción de un ELF x86-64 a partir de un stub estático; descifrado del script a un archivo temporal, ejecución con el intérprete indicado y borrado posterior; autoprotección del stub con ptrace frente a depuradores.",
+  "sistema_operativo": "Sin lista oficial de plataformas. El código manipula estructuras ELF de 64 bits (Elf64_*) y usa ptrace, por lo que se infiere Linux de 64 bits (x86-64). No se declara soporte para Windows, macOS ni BSD.",
+  "licencia": "No declarada: el repositorio no incluye archivo de licencia (la API de GitHub devuelve licencia nula). El encabezado del README indica autoría de ElfMaster (2014); el reuso queda jurídicamente indeterminado.",
+  "dependencias": "Compilador GCC, make y la biblioteca C del sistema (el stub se compila de forma estática con -static).",
+  "requisitos": "Un entorno Linux x86-64 con herramientas de compilación C; un intérprete de destino disponible en el sistema donde se ejecute el binario (por ejemplo /bin/bash o /usr/bin/python3).",
+  "estado_fuente": "FUENTE_PRIMARIA_VERIFICADA_HEREDADA",
+  "version_declarada": "v3 (cadena del encabezado del README; el repositorio no publica número de versión en código ni releases).",
+  "version_declarada_fuente": "README (encabezado 'Sherlocked v3. by elfmaster ... 2014').",
+  "nota_version_historica": "El valor histórico 1.f190c2b corresponde a 1 commit con cabeza f190c2b (git describe), coherente con el único commit del repositorio (2014-10-30).",
+  "fecha_verificacion": "2026-11-26",
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/elfmaster/sherlocked",
+    "readme": "https://github.com/elfmaster/sherlocked/blob/master/README",
+    "codigo_sherlocked": "https://github.com/elfmaster/sherlocked/blob/master/sherlocked.c",
+    "codigo_stub": "https://github.com/elfmaster/sherlocked/blob/master/stub.c"
+  },
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/sherlocked/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/sherlocked/casos-uso.json"
+  },
+  "limites": [
+    "Proyecto de 2014 con un único commit, sin releases, sin archivo de licencia y sin documentación más allá del README.",
+    "El cifrado es un XOR con clave repetida y la protección por ptrace es una técnica antidepuración elemental; no constituyen una medida de seguridad real.",
+    "El stub escribe el script descifrado en texto claro en un archivo temporal de /tmp antes de ejecutarlo, ventana en la que el contenido es legible.",
+    "La compatibilidad se infiere del código (ELF de 64 bits); no se compiló ni ejecutó la herramienta en el Atlas."
+  ],
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio vigente elfmaster/sherlocked; creado 2014-10-30; un único commit f190c2bd062d (2014-10-30); sin releases ni etiquetas; no archivado; sin archivo de licencia",
+      "fuente": "API de GitHub (repositorio y commits)",
+      "url": "https://github.com/elfmaster/sherlocked",
+      "tipo": "oficial_repositorio",
+      "version": "f190c2bd062d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": "El README se titula 'v3' pero el repositorio no publica número de versión ni releases; el inventario previo registró 1.f190c2b (un commit)."
+    },
+    {
+      "dato": "Descripción funcional: empaqueta cualquier script en un ELF x86-64 cifrado con XOR y antidepuración; modo -r pide la clave al ejecutar; uso './sherlocked <infile> <outfile> <key> <interpreter> [-r]'",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/elfmaster/sherlocked/blob/master/README",
+      "tipo": "oficial_documentacion",
+      "version": "f190c2bd062d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Cifrado XOR con clave repetida (encode_payload_data), manejo de estructuras Elf64_Ehdr/Shdr/Phdr, escritura del script descifrado en /tmp y llamada al intérprete; la clave se almacena cifrada salvo con -r",
+      "fuente": "sherlocked.c y stub.c",
+      "url": "https://github.com/elfmaster/sherlocked/blob/master/sherlocked.c",
+      "tipo": "oficial_codigo",
+      "version": "f190c2bd062d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "El stub usa ptrace como autoprotección frente a depuradores; es una técnica elemental, no una garantía."
+    },
+    {
+      "dato": "Compilación con make (objetivos stub, davinci→sherlocked, stripx, gen_shellcode) usando gcc; el stub se compila con -static",
+      "fuente": "Makefile",
+      "url": "https://github.com/elfmaster/sherlocked/blob/master/Makefile",
+      "tipo": "oficial_codigo",
+      "version": "f190c2bd062d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "La API de GitHub devuelve licencia nula para el repositorio (no hay archivo LICENSE); un único commit, sin releases ni etiquetas",
+      "fuente": "API de GitHub (metadatos del repositorio)",
+      "url": "https://github.com/elfmaster/sherlocked",
+      "tipo": "oficial_repositorio",
+      "version": "f190c2bd062d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_02": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se compiló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_02": "Desde E3-02 la ficha incluye GUIA.md con compilación y uso documentados o propuestos (no ejecutados en el Atlas)."
 }

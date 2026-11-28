@@ -1,5 +1,5 @@
 {
-  "advertencia": "Minificar no equivale a validar la seguridad del código ni su procedencia. La existencia del proyecto no acredita que sea adecuado para un pipeline EVOL.",
+  "advertencia": "Minificar no equivale a validar la seguridad ni la procedencia del código. Un VBScript minificado es menos legible, lo que puede dificultar su auditoría.",
   "registro_origen": {
     "categoria": "grupo-packer",
     "fuente_historica": "https://noraj.github.io/vbsmin/",
@@ -10,18 +10,122 @@
   "categoria_atlas": "packer",
   "detalle_verificacion": "REPOSITORIO_Y_DOCUMENTACION_OFICIAL",
   "estado": "FUENTE_PRIMARIA_VERIFICADA",
-  "estado_mantenimiento": "Versión reciente no comprobada",
+  "estado_mantenimiento": "ACTIVO · última release v1.2.0 (2026-01-02); último commit en master b7ed65a4cb8b (2026-11-22).",
   "fuente_distribucion_comprobada": "https://github.com/noraj/vbsmin",
   "fuente_proyecto": "https://github.com/noraj/vbsmin",
   "fuentes_consultadas": [
     "https://github.com/noraj/vbsmin",
-    "https://noraj.github.io/vbsmin/"
+    "https://noraj.github.io/vbsmin/",
+    "https://github.com/noraj/vbsmin/blob/master/vbsmin.gemspec",
+    "https://github.com/noraj/vbsmin/blob/master/lib/vbsmin.rb",
+    "https://github.com/noraj/vbsmin/blob/master/docs/CHANGELOG.md",
+    "https://rubygems.org/gems/vbsmin"
   ],
   "id": "vbsmin",
   "instalado_en_host": null,
   "nombre": "vbsmin",
   "probado_en_cachyos": false,
   "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "sin_instrucciones_de_instalacion": false,
+  "verificacion_fecha": "2026-11-22",
+  "categoria": "Packer",
+  "tipo": "Herramienta de línea de comandos (CLI) escrita en Ruby, distribuida también como gema reutilizable",
+  "descripcion": "Minificador de VBScript: reduce el tamaño de un archivo .vbs eliminando espacios en blanco superfluos, líneas en blanco y comentarios (comilla simple al inicio o en línea, y REM), y uniendo el código en una sola línea mediante la resolución de la continuación con guion bajo y el separador de dos puntos. Se usa como CLI o como biblioteca Ruby.",
+  "problema_que_resuelve": "Produce una versión compacta y en una sola línea de un VBScript, útil para comparar la transformación sintáctica de un script, para reducir su tamaño o para obtener una carga en una sola línea cuando el contexto no admite saltos de línea.",
+  "funciones_principales": "Eliminación de espacios en blanco iniciales, finales e internos y de líneas en blanco; eliminación de comentarios de comilla simple (al inicio y en línea) y REM; unión en una sola línea resolviendo la continuación con guion bajo y usando dos puntos como separador; informe de los tamaños original y minificado y del ahorro; uso como CLI (crea archivo.min.vbs) o como objeto de biblioteca VBSMin.",
+  "sistema_operativo": "No se declara una lista de sistemas operativos. Es un paquete Ruby: la gemspec exige Ruby >= 3.3 en master (la release 1.2.0 publicada en RubyGems declara Ruby >= 3.2, < 5.0). Funciona allí donde esté disponible la versión de Ruby requerida; Repology registra su empaquetado en repositorios de software.",
+  "licencia": "MIT (archivo LICENSE y gemspec; Copyright 2020 Alexandre ZANNI).",
+  "dependencias": "Ruby (>= 3.3 en master; >= 3.2, < 5.0 en la gem 1.2.0) y las gemas docopt (~> 0.6) para el análisis de argumentos y paint (~> 2.2) para el color en la salida.",
+  "requisitos": "Un intérprete de Ruby compatible y gestor de paquetes gem; para instalar desde git, además bundler y git.",
+  "estado_fuente": "FUENTE_PRIMARIA_VERIFICADA",
+  "version_release_verificada": "1.2.0",
+  "version_release_publicada": "2026-01-02",
+  "version_distribucion": "RubyGems publica la gema vbsmin 1.2.0 (Ruby >= 3.2, < 5.0).",
+  "nota_version_historica": "El valor histórico v1.2.0.r34.gf907829 es una cadena git describe: etiqueta v1.2.0, 34 commits por encima y cabeza f907829 (commit 2026-10-26), coherente con el repositorio.",
+  "fecha_verificacion": "2026-11-26",
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/noraj/vbsmin",
+    "documentacion": "https://noraj.github.io/vbsmin/",
+    "gema": "https://rubygems.org/gems/vbsmin",
+    "changelog": "https://github.com/noraj/vbsmin/blob/master/docs/CHANGELOG.md"
+  },
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/vbsmin/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/vbsmin/casos-uso.json"
+  },
+  "limites": [
+    "Minifica VBScript; no interpreta, ejecuta ni valida la seguridad del código.",
+    "La versión de Ruby requerida cambia entre la gem publicada (>= 3.2) y master (>= 3.3); confirmar la versión instalada.",
+    "La minificación agresiva de comentarios tuvo en el pasado un fallo (corregido en 1.0.1) que eliminaba sentencias que no eran comentarios; revisar la salida.",
+    "No se instaló ni ejecutó la herramienta en el Atlas; los ejemplos proceden de la documentación y del código."
+  ],
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio vigente noraj/vbsmin; licencia MIT; último commit master b7ed65a4cb8b (2026-11-22); no archivado; homepage noraj.github.io/vbsmin",
+      "fuente": "API de GitHub (repositorio y commits)",
+      "url": "https://github.com/noraj/vbsmin",
+      "tipo": "oficial_repositorio",
+      "version": "b7ed65a4cb8b",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Última release v1.2.0 publicada 2026-01-02; etiquetas v1.2.0, v1.1.0, v1.0.1, v1.0.0; la versión histórica v1.2.0.r34.gf907829 corresponde al commit f907829 (2026-10-26)",
+      "fuente": "API de releases y etiquetas de GitHub",
+      "url": "https://github.com/noraj/vbsmin/releases",
+      "tipo": "oficial_release",
+      "version": "v1.2.0",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Minificación: elimina espacios y líneas en blanco, comentarios (comilla simple y REM) y une líneas con dos puntos resolviendo la continuación con guion bajo; crea archivo.min.vbs; API VBSMin#minify con input_size/output_size/diff_size",
+      "fuente": "lib/vbsmin.rb y docs",
+      "url": "https://github.com/noraj/vbsmin/blob/master/lib/vbsmin.rb",
+      "tipo": "oficial_codigo",
+      "version": "b7ed65a4cb8b",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Licencia MIT; gemspec requiere Ruby >= 3.3 (< 5.0) en master, dependencias docopt ~> 0.6 y paint ~> 2.2; CLI 'vbsmin [options] <filepath>' con --no-color, --debug, --version",
+      "fuente": "vbsmin.gemspec, bin/vbsmin y docs/pages/usage.md",
+      "url": "https://github.com/noraj/vbsmin/blob/master/vbsmin.gemspec",
+      "tipo": "oficial_codigo",
+      "version": "b7ed65a4cb8b",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "La gem 1.2.0 publicada en RubyGems declara required_ruby_version >= 3.2.0, mientras que master ya exige >= 3.3.0."
+    },
+    {
+      "dato": "Gem vbsmin: versiones 1.2.0 (2026-01-02, Ruby >= 3.2, < 5.0), 1.1.0, 1.0.1, 1.0.0; licencia MIT",
+      "fuente": "RubyGems",
+      "url": "https://rubygems.org/gems/vbsmin",
+      "tipo": "distribucion",
+      "version": "1.2.0",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Repology registra el proyecto vbsmin empaquetado en RubyGems y en un repositorio de software de seguridad; versión 1.2.0",
+      "fuente": "Repology",
+      "url": "https://repology.org/project/vbsmin/versions",
+      "tipo": "secundaria",
+      "version": "1.2.0",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_02": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_02": "Desde E3-02 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas)."
 }
