@@ -1,6 +1,6 @@
-# EVOL Tool Atlas — Contratos HTML Canónicos (v2.2)
+# EVOL Tool Atlas — Contratos HTML Canónicos (v2.3)
 
-**PR:** #5 — validador estructural + auditoría DOM + contratos propuestos · **PR #6** — piloto de 11 páginas
+**PR:** #5 (fusionado en `main` `65a945b1`) — validador estructural + auditoría DOM + contratos · **PR #6** (abierto) — piloto de 11 páginas
 **Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4) para PR #5; `65a945b19cf2b944da8aee165a1ec5e598cd7ddc` (PR #5) para PR #6
 **Estado:** contratos publicables y certificables; PR #6 migra **solo** las 11 páginas del §8 (pendiente de aprobación visual humana)
 **Migrador del piloto:** `scripts/migrate-html-pilot.mjs` (comprobación por defecto, `--write` para escribir) con el contenido de `scripts/html-pilot/content.mjs`
@@ -262,8 +262,7 @@ masiva y además `frame-ancestors` se ignora en `<meta>`.
   herramienta y el raíz, y volver a ejecutar `generate:data` para que la revisión del
   manifiesto cambie. `verify:release` compara el manifiesto de `dist/` con el generado y
   verifica cada hash (`verifyManifestAgainstDist`).
-- **PR #5 no modifica HTML**, por lo que los hashes y el manifiesto actuales siguen
-  siendo válidos; se comprueba en la evidencia.
+- PR #5 (ya fusionado) no modificó HTML.
 - **PR #6** cambia 11 `index.html`: actualiza los 10 manifiestos de ficha (el índice Scanner no
   tiene manifiesto propio) y regenera `public/data/` con `npm run generate:data`.
 
@@ -435,16 +434,21 @@ es humana y **no** la declara el agente.
 | VIS-FIX-03 | Breadcrumb como `<ol>`; separadores por CSS unidos a su elemento | plantillas |
 | VIS-FIX-04 | Índice «En esta ficha», filas de datos más compactas con separador, ancho de lectura limitado | plantillas, `fichaContractVars()` |
 | VIS-FIX-05 | Índice Scanner: lead breve, cifras de la categoría, panel «Cómo leer este índice» con leyenda; 228 tarjetas, sin buscador ni filtros | plantilla de índice, `categoryContractVars()` |
-| VIS-FIX-06 | `0trace` conserva su forma canónica: el identificador de la cabecera ya no se pasa a mayúsculas y el código usa cero diferenciado | plantillas |
+| VIS-FIX-06 | `0trace` conserva su forma canónica: no aparece en el antetítulo en mayúsculas (VIS-CLOSE-03) y el código usa cero diferenciado | plantillas |
+| VIS-CLOSE-01 | Cifras de la categoría (310 / 228 / 82) en un único resumen compacto: cada número junto a su etiqueta, en una franja que se ajusta al ancho | plantilla de índice |
+| VIS-CLOSE-02 | La advertencia de falta de certificación sigue visible; la explicación secundaria y la leyenda pasan a un `<details>` nativo («Qué indica cada tarjeta»), sin script y sin eliminar texto | plantilla de índice, `introDetailsHtml` |
+| VIS-CLOSE-03 | Antetítulos con nombres de presentación: «Categoría 47» y «{Categoría} · Ficha de herramienta», sin slugs. El identificador se sigue mostrando como dato («Identificador»); URLs y atributos ATDS no cambian | plantillas |
 
-## 9. Fuera de alcance de PR #5 (y de PR #6, salvo las 11 páginas del §8)
+## 9. Fuera de alcance de PR #6
 
-- No se migra ninguna ficha ni índice.
-- No se modifica `catalogo.json`, `02-catalogo/`, `docs/diseno/` ni las políticas ATDS.
+- PR #5 (validador, auditoría y contratos) está fusionado en `main` (`65a945b1`); no migró ninguna página.
+- PR #6 migra solo las 11 páginas del §8; ninguna otra ficha ni índice.
+- No se modifica `catalogo.json`, `docs/diseno/` ni las políticas ATDS; en `02-catalogo/` solo cambian
+  las 11 páginas del piloto y los `SHA256SUMS.txt` de sus 10 fichas.
 - No se toca `scripts/verify-atlas.mjs` ni `scripts/lib/html-scan.mjs`.
 - `scripts/copy-static-catalog.mjs` solo cambia para importar su lista de `scripts/lib/static-publish.mjs`; copia exactamente los mismos elementos.
 - No se modifica la CSP (`scripts/lib/security-headers.mjs`).
-- No se abre PR #6 ni se inicia E3-02.
+- No se inicia E3-02 ni se migran páginas adicionales.
 
 ---
 

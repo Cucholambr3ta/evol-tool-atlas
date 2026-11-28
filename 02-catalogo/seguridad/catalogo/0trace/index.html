@@ -51,7 +51,6 @@
     .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     .muted, .eyebrow, .note { color: var(--muted); }
     .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
-    .eyebrow code { text-transform: none; letter-spacing: .02em; font-size: .95em; }
     .lead { font-size: 1.1rem; }
     .note { font-size: .9rem; }
     .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
@@ -82,16 +81,21 @@
     .provenance-note { font-size: .9rem; color: var(--muted); }
     .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
     .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
-    .index-stats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .5rem; }
-    .index-stats div { display: flex; flex-direction: column-reverse; min-width: 9rem; padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-    .index-stats dt { font-size: .85rem; color: var(--muted); }
-    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    /* VIS-CLOSE-01: one compact summary strip; each figure stays next to its label. */
+    .index-stats { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; width: fit-content; max-width: 100%; margin: 0 0 .25rem; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .index-stats div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .35rem; }
+    .index-stats dt { font-size: .9rem; color: var(--muted); }
+    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    /* VIS-CLOSE-02: secondary explanation in a native disclosure (no script; keyboard and screen-reader accessible). */
+    .more { margin: .5rem 0 0; }
+    .more summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+    .more summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .more[open] summary { margin-bottom: .5rem; }
     .legend { margin: .5rem 0 0; }
     .legend div { padding: .3rem 0; }
     .legend dt { display: inline; font-weight: 700; }
     .legend dt::after { content: " — "; content: " — " / ""; font-weight: 400; }
     .legend dd { display: inline; margin: 0; }
-    .tools-summary { margin: -.25rem 0 1rem; }
     .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
     .tool-grid > li { display: flex; min-width: 0; }
     .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
@@ -124,7 +128,7 @@
   <main id="main-content">
     <article class="tool-ficha">
       <div class="ficha-header">
-        <p class="eyebrow">Scanner · Ficha <code>0trace</code></p>
+        <p class="eyebrow">Scanner · Ficha de herramienta</p>
         <h1>0trace</h1>
         <p class="lead">A hop enumeration tool.</p>
 

@@ -82,6 +82,7 @@ export function renderPilot(rootDir = REPO) {
       const vars = categoryContractVars(target.file, base, lookup, {
         date: PILOT_DATE,
         introHtml: SCANNER_INDEX.introHtml,
+        introDetailsHtml: SCANNER_INDEX.introDetailsHtml,
         footerNote: SCANNER_INDEX.footerNote,
         provenance,
       });

@@ -7,6 +7,7 @@ export declare const FICHAS: Readonly<Record<string, PilotFicha>>;
 export declare const SCANNER_INDEX: {
   file: string;
   introHtml: string;
+  introDetailsHtml: string;
   footerNote: string;
   provenanceFile: string;
 };

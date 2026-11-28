@@ -591,10 +591,12 @@ export const FICHAS = {
 
 export const SCANNER_INDEX = {
   file: '02-catalogo/seguridad/catalogo/scanner/index.html',
-  introHtml: [
+  /** Always visible: the absence of functional certification (VIS-CLOSE-02). */
+  introHtml:
     '      <p class="notice">La inclusión de una ficha no acredita instalación, funcionamiento ni seguridad del programa en ningún sistema operativo. Las entradas no verificadas o históricas se excluyeron del índice operativo.</p>',
-    '      <p>Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato y la procedencia histórica de la entrada:</p>',
-  ].join('\n'),
+  /** Secondary explanation, inside the disclosure before the legend. */
+  introDetailsHtml:
+    '        <p>Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato y la procedencia histórica de la entrada:</p>',
   footerNote: 'Fuente documental v2.3.2 · Documentación offline',
   /** Historical provenance labels of the legacy cards (scripts/html-pilot/scanner-provenance.json). */
   provenanceFile: 'scripts/html-pilot/scanner-provenance.json',

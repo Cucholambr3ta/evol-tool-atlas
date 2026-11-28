@@ -774,12 +774,52 @@ describe('VIS-FIX-01..06: visual corrections of the pilot', () => {
     expect(read(SCANNER_INDEX)).not.toMatch(/<input|<select|role="search"/);
   });
 
+  it('VIS-CLOSE-01: the category figures are one compact summary with all three values and their labels', () => {
+    const html = read(SCANNER_INDEX);
+    const stats = parse(html).querySelectorAll('dl.index-stats');
+    expect(stats).toHaveLength(1);
+    expect(stats[0]!.querySelectorAll('dt').map((d) => d.textContent)).toEqual(['Entradas en la guía documental', 'Fichas en este índice', 'Entradas fuera del índice']);
+    expect(html).toMatch(/\.index-stats div \{ display: flex; flex-direction: row-reverse;/);
+  });
+
+  it('VIS-CLOSE-02: the no-certification notice stays visible; the secondary explanation is in a native disclosure, not removed', () => {
+    const root = parse(read(SCANNER_INDEX));
+    const guide = root.querySelector('#guide-h')!.parentNode!;
+    const notice = guide.querySelector('p.notice')!;
+    expect(notice.textContent).toContain('no acredita instalación, funcionamiento ni seguridad');
+    expect(notice.closest('details')).toBeNull();
+    const details = guide.querySelectorAll('details.more');
+    expect(details).toHaveLength(1);
+    const disclosure = details[0]!;
+    expect(disclosure.querySelector('summary')!.textContent.trim()).toBe('Qué indica cada tarjeta');
+    expect(disclosure.querySelectorAll('dl.legend > div')).toHaveLength(3);
+    expect(disclosure.textContent).toContain('Cada tarjeta muestra por separado');
+    expect(disclosure.textContent).toContain('Ningún nivel certifica instalación ni funcionamiento en un sistema concreto.');
+    expect(read(SCANNER_INDEX)).toContain('.more summary:focus-visible');
+  });
+
+  it('VIS-CLOSE-03: headings and subtitles show presentation names, not slugs; identifiers and URLs are unchanged', () => {
+    const index = parse(read(SCANNER_INDEX));
+    expect(index.querySelector('.eyebrow')!.textContent).toBe('Categoría 47');
+    expect(index.querySelector('h1')!.textContent).toBe('Scanner');
+    for (const t of sel.targets.filter((x) => x.contract === 'ficha')) {
+      const tool = CATALOGO.herramientas.find((x: ToolRecord) => x.href === t.file);
+      const root = parse(read(t.file));
+      const eyebrow = root.querySelector('.eyebrow')!.textContent;
+      expect(eyebrow, t.file).toMatch(/ · Ficha de herramienta$/);
+      if (tool.name !== tool.id) expect(eyebrow, t.file).not.toContain(tool.id);
+      expect(root.querySelector('h1')!.textContent, t.file).toBe(tool.name);
+      // The identifier is still shown as data, and the ATDS attributes are untouched.
+      expect(root.querySelector('.ficha-meta dd code')!.textContent, t.file).toBe(tool.id);
+    }
+  });
+
   it('VIS-FIX-06: the canonical identifier 0trace is kept, with its case and a distinguishable zero', () => {
     const html = read('02-catalogo/seguridad/catalogo/0trace/index.html');
     expect(html).toContain('<h1>0trace</h1>');
-    expect(html).toContain('Ficha <code>0trace</code></p>');
     expect(html).toContain('<dd><code>0trace</code></dd>');
-    expect(html).toMatch(/\.eyebrow code \{ text-transform: none;/);
+    // The uppercase eyebrow no longer carries the identifier (VIS-CLOSE-03), so it is never shown as "0TRACE".
+    expect(parse(html).querySelector('.eyebrow')!.textContent).not.toMatch(/0trace/i);
     expect(html).toMatch(/code, \.mono \{[^}]*font-variant-numeric: slashed-zero;/);
   });
 });

@@ -79,7 +79,7 @@ export declare function categoryContractVars(
   rel: string,
   base: BaseContext,
   atdsLookup: AtdsLookup,
-  options: { date: string; introHtml?: string; footerNote?: string; provenance?: Record<string, string> },
+  options: { date: string; introHtml?: string; introDetailsHtml?: string; footerNote?: string; provenance?: Record<string, string> },
 ): Record<string, string | number>;
 
 export type CompatibilityKey = 'official' | 'mentioned' | 'inferred' | 'requirements' | 'install' | 'run';

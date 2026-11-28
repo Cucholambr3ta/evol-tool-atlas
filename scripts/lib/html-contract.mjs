@@ -912,9 +912,9 @@ export function fichaContractVars(rel, base, atdsLookup, { date, contentSections
  * @param {string} rel
  * @param {object} base createContext() result
  * @param {(tool: any) => { level: string, candidateLevel: string }} atdsLookup
- * @param {{ date: string, introHtml?: string, footerNote?: string, provenance?: Record<string, string> }} options
+ * @param {{ date: string, introHtml?: string, introDetailsHtml?: string, footerNote?: string, provenance?: Record<string, string> }} options
  */
-export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = '', footerNote = '', provenance = {} }) {
+export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = '', introDetailsHtml = '', footerNote = '', provenance = {} }) {
   const category = base.categoriesByHref.get(rel);
   if (!category) throw new HtmlOperationalError(`Not a catalogued category index: ${rel}`);
   const tools = base.catalogo.herramientas.filter((t) => Number(t.cat) === Number(category.numero));
@@ -957,12 +957,12 @@ export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = 
     TOOL_COUNT: tools.length,
     CATEGORY_NAME: category.nombre,
     CATEGORY_NUMBER: category.numero,
-    CATEGORY_SLUG: category.slug,
     LEAD: lead,
     STATS_HTML: statsHtml,
     ROOT: rootPrefix(rel),
     DATE: date,
     INTRO_HTML: introHtml,
+    INTRO_DETAILS_HTML: introDetailsHtml,
     CATEGORY_README_LINK_HTML: readme,
     TOOL_CARDS_HTML: cards.join('\n'),
     FOOTER_NOTE_HTML: footerNoteHtml(footerNote),
