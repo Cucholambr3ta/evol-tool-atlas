@@ -359,9 +359,11 @@ describe('allowlist', () => {
   const allowlistPath = path.join(ROOT, 'scripts', 'html-validation-allowlist.json');
   const now = new Date('2026-11-27T00:00:00Z');
 
-  it('has 9 entries, all P2 focus-visible, with a future expiry', () => {
+  // PR #6 (PILOT-03): the entries of the two migrated pilot pages (cargo-fuzz,
+  // mcp-inspector) were removed; the 7 pages that are not migrated keep theirs.
+  it('has 7 entries, all P2 focus-visible, with a future expiry', () => {
     const allowlist = loadAllowlist(allowlistPath, { rootDir: ROOT, now });
-    expect(allowlist.entries).toHaveLength(9);
+    expect(allowlist.entries).toHaveLength(7);
     expect(allowlist.warnings).toEqual([]);
     for (const entry of allowlist.entries) {
       expect(entry.rule).toBe('focus-visible');
@@ -382,21 +384,37 @@ describe('allowlist', () => {
     }
   });
 
-  it('advisory reports all 228 focus-visible findings; strict suppresses exactly the 9 allowed ones', () => {
+  it('no allowlist entry names a migrated pilot page, and every non-migrated legacy entry is kept', () => {
+    const allowlist = loadAllowlist(allowlistPath, { rootDir: ROOT, now });
+    const pilot = new Set(
+      (JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'html-pilot-targets.json'), 'utf8')).targets as Array<{ file: string }>).map((t) => t.file),
+    );
+    const files = allowlist.entries.map((e: { file: string }) => e.file);
+    for (const f of files) expect(pilot.has(f), f).toBe(false);
+    expect(files.sort()).toEqual(
+      ['cargo-audit', 'cargo-mutants', 'dm-flakey', 'dm-log-writes', 'gitleaks', 'loom']
+        .map((id) => `02-catalogo/pruebas-tecnicas/${id}/index.html`)
+        .concat('02-catalogo/pruebas-tecnicas/index.html')
+        .sort(),
+    );
+  });
+
+  // 228 before PR #6; the 8 migrated fichas that lacked :focus-visible now define it.
+  it('advisory reports all 220 focus-visible findings; strict suppresses exactly the 7 allowed ones', () => {
     const files = walkHtmlFiles(path.join(ROOT, '02-catalogo'));
     const all: Finding[] = [];
     for (const file of files) all.push(...validateFile(file, BASE));
     const focus = all.filter((f) => f.rule === 'focus-visible');
-    expect(focus).toHaveLength(228);
+    expect(focus).toHaveLength(220);
 
     const allowlist = loadAllowlist(allowlistPath, { rootDir: ROOT, now });
     const advisory = applyAllowlist(all, allowlist, 'advisory');
     expect(advisory.suppressed).toBe(0);
-    expect(advisory.findings.filter((f) => f.rule === 'focus-visible' && f.allowed)).toHaveLength(9);
+    expect(advisory.findings.filter((f) => f.rule === 'focus-visible' && f.allowed)).toHaveLength(7);
 
     const strict = applyAllowlist(all, allowlist, 'strict');
-    expect(strict.suppressed).toBe(9);
-    expect(strict.findings.filter((f) => f.rule === 'focus-visible')).toHaveLength(219);
+    expect(strict.suppressed).toBe(7);
+    expect(strict.findings.filter((f) => f.rule === 'focus-visible')).toHaveLength(213);
   });
 
   it('never suppresses a non-allowlisted finding in strict mode', () => {
@@ -488,7 +506,7 @@ describe('security scanner remains active', () => {
 });
 
 // ============================================================
-// Full corpus regression (frozen by PR #5)
+// Full corpus regression (frozen by PR #5, updated by the PR #6 pilot)
 // ============================================================
 
 describe('full corpus (2,186 pages)', () => {
@@ -499,29 +517,44 @@ describe('full corpus (2,186 pages)', () => {
 
   it('covers 2,186 pages and classifies P1 only as normative HTML', () => {
     expect(files).toHaveLength(2186);
-    expect(summary.byPriority.P1).toBe(6156);
+    // PR #5: 6,156. PR #6 removed the 8 loose dt/dd of the migrated 0trace ficha.
+    expect(summary.byPriority.P1).toBe(6148);
     const p1Rules = [...new Set(all.filter((f) => f.priority === 'P1').map((f) => f.rule))].sort();
     expect(p1Rules).toEqual(['dl-valid']);
   });
 
   it('keeps the three navigation questions separate', () => {
-    expect(summary.byRule['category-link']).toBe(604);
-    expect(summary.byRule['nav-present']).toBe(918);
-    expect(summary.byRule['nav-named']).toBe(1268);
+    // PR #5: 604 / 918 / 1,268. Only the 11 pilot pages changed in PR #6.
+    expect(summary.byRule['category-link']).toBe(596);
+    expect(summary.byRule['nav-present']).toBe(909);
+    expect(summary.byRule['nav-named']).toBe(1266);
   });
 
-  it('threat-dragon has a category link, no <nav>, and therefore no nav-named finding', () => {
-    const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.id === 'threat-dragon') as ToolRecord;
+  // Control cases of the three navigation questions. threat-dragon and 0trace played this
+  // role in PR #5; both are migrated in PR #6, so two legacy pages of the same families do.
+  it('a legacy ficha with a category link and no <nav> has no nav-named finding (firmware-mod-kit)', () => {
+    const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.id === 'firmware-mod-kit') as ToolRecord;
     const list = validateFile(path.join(ROOT, tool.href), BASE);
     expect(list.some((f) => f.rule === 'category-link')).toBe(false);
     expect(list.some((f) => f.rule === 'nav-present')).toBe(true);
     expect(list.some((f) => f.rule === 'nav-named')).toBe(false);
   });
 
-  it('0trace has a category link, a nav, and an unnamed nav', () => {
-    const list = validateFile(path.join(ROOT, TOOL_0TRACE.href), BASE);
+  it('a legacy ficha with a category link and an unnamed <nav> (adassault)', () => {
+    const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.id === 'adassault') as ToolRecord;
+    const list = validateFile(path.join(ROOT, tool.href), BASE);
     expect(list.some((f) => f.rule === 'category-link')).toBe(false);
     expect(list.some((f) => f.rule === 'nav-present')).toBe(false);
     expect(list.some((f) => f.rule === 'nav-named')).toBe(true);
+  });
+
+  it('the migrated threat-dragon and 0trace pages answer all three questions positively', () => {
+    for (const id of ['threat-dragon', '0trace']) {
+      const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.id === id) as ToolRecord;
+      const rules = validateFile(path.join(ROOT, tool.href), BASE).map((f) => f.rule);
+      expect(rules, id).not.toContain('category-link');
+      expect(rules, id).not.toContain('nav-present');
+      expect(rules, id).not.toContain('nav-named');
+    }
   });
 });

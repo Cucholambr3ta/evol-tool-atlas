@@ -38,6 +38,7 @@ export declare const CONTRACT_BASE_PATHS: readonly string[];
 export declare const TARGETS_SCHEMA: string;
 export declare const CONTRACTS: Readonly<Record<ContractId, Contract>>;
 export declare const CONTRACT_CHECK_IDS: readonly string[];
+export declare const ATDS_LEVEL_LABELS: Readonly<Record<string, string>>;
 
 export declare class HtmlOperationalError extends Error {
   exitCode: 2;
@@ -72,11 +73,33 @@ export declare function fichaContractVars(
   rel: string,
   base: BaseContext,
   atdsLookup: AtdsLookup,
-  options: { date: string; contentSectionsHtml?: string; description?: string },
+  options: { date: string; contentSectionsHtml?: string; description?: string; footerNote?: string },
 ): Record<string, string>;
 export declare function categoryContractVars(
   rel: string,
   base: BaseContext,
   atdsLookup: AtdsLookup,
-  options: { date: string },
+  options: { date: string; introHtml?: string; introDetailsHtml?: string; footerNote?: string; provenance?: Record<string, string> },
 ): Record<string, string | number>;
+
+export type CompatibilityKey = 'official' | 'mentioned' | 'inferred' | 'requirements' | 'install' | 'run';
+export type CompatibilityState = 'declared' | 'inferred' | 'unavailable' | 'not-verified';
+export declare const EDITORIAL_CONTEXTS: Readonly<Record<'historical' | 'integration-example', string>>;
+export declare const PLATFORM_SCOPED_TERMS: ReadonlyArray<readonly [string, RegExp]>;
+export declare const COMPATIBILITY_ROWS: ReadonlyArray<{
+  readonly key: CompatibilityKey;
+  readonly label: string;
+  readonly states: readonly CompatibilityState[];
+  readonly optional?: boolean;
+}>;
+export declare const COMPATIBILITY_STATE_LABELS: Readonly<Record<CompatibilityState, string>>;
+export declare const COMPATIBILITY_NOTE: string;
+export declare const ATDS_SHORT_LABELS: Readonly<Record<string, string>>;
+export declare function compatibilitySectionHtml(spec: {
+  official?: string;
+  mentioned?: string;
+  inferred?: string;
+  requirements?: string | string[];
+  install: string;
+  run: string;
+}): string;

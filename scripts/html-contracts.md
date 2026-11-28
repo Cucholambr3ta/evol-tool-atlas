@@ -1,11 +1,13 @@
-# EVOL Tool Atlas — Contratos HTML Canónicos (v2.0)
+# EVOL Tool Atlas — Contratos HTML Canónicos (v2.3)
 
-**PR:** #5 — validador estructural + auditoría DOM + contratos propuestos
-**Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4, estabilización post-E3-01)
-**Estado:** contratos publicables y certificables; **no se migra ninguna página en este PR**
+**PR:** #5 (fusionado en `main` `65a945b1`) — validador estructural + auditoría DOM + contratos · **PR #6** (abierto) — piloto de 11 páginas
+**Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4) para PR #5; `65a945b19cf2b944da8aee165a1ec5e598cd7ddc` (PR #5) para PR #6
+**Estado:** contratos publicables y certificables; PR #6 migra **solo** las 11 páginas del §8 (pendiente de aprobación visual humana)
+**Migrador del piloto:** `scripts/migrate-html-pilot.mjs` (comprobación por defecto, `--write` para escribir) con el contenido de `scripts/html-pilot/content.mjs`
 **Plantillas canónicas:** `scripts/contracts/ficha.template.html` y `scripts/contracts/category-index.template.html`
 **Fuente de verdad ATDS:** el resultado oficial de `evaluateToolSafe()` (`scripts/lib/atds/evaluate.mjs`), el mismo que usa `scripts/build-catalog-index.mjs` para `tool.atds`. Se calcula en proceso y **no depende** de artefactos gitignored. `reports/atds-validation.json` es opcional (`--atds-source=report`).
 **Validador:** `scripts/validate-html-structure.mjs` (advisory por defecto; certificación por `--targets-file`)
+**Requisito editorial general:** neutralidad de plataforma y compatibilidad documental (§10, PLAT-01..04), obligatorio para toda migración futura
 **Escáner de seguridad:** `scripts/lib/html-scan.mjs` (bloqueante, invocado por `scripts/verify-atlas.mjs`; este PR no lo modifica)
 
 ---
@@ -123,9 +125,12 @@ Cualquier placeholder sin valor, o valor sin placeholder, es un error.
 | `{{CATEGORY_NAME}}`, `{{CATEGORY_HREF}}` | `catalogo.json.categorias[tool.cat]` (ruta relativa calculada) |
 | `{{ROOT}}` | Profundidad de la página (§3) |
 | `{{ATDS_VALIDATED}}`, `{{ATDS_CANDIDATE}}` | Resultado ATDS oficial (`level`, `candidateLevel`), **nunca** `catalogo.json.evidence` |
+| `{{ATDS_VALIDATED_LABEL}}`, `{{ATDS_CANDIDATE_LABEL}}` | Etiquetas de nivel idénticas a las de la PWA (`ATDS_LEVEL_LABELS`, `src/lib/labels.ts`) |
+| `{{FOOTER_NOTE_HTML}}` | Nota editorial del pie (opcional, texto escapado) |
 | `{{RESOURCE_LINKS_HTML}}` | Solo los recursos que existen en disco: `README.md`, `metadata.json`, `SHA256SUMS.txt`, `GUIA.md`, `casos-uso.json`, `SKILL.md`, `evidencias.json` |
-| `{{CONTENT_SECTIONS_HTML}}` | Secciones de contenido ATDS L1 (`<section aria-labelledby>` + `<h2>`) |
-| `{{DATE}}` | Fecha de verificación |
+| `{{CONTENT_SECTIONS_HTML}}` | Secciones de contenido ATDS L1 (`<section aria-labelledby>` + `<h2>`), incluida la sección de compatibilidad (§10.2) |
+| `{{TOC_HTML}}` | Índice «En esta ficha»: un enlace por cada `<h2 id>` de las secciones y el de recursos (VIS-FIX-04); se genera de las secciones, nunca a mano |
+| `{{DATE}}` | Fecha de normalización HTML (la fecha de verificación documental de fuentes va en el contenido) |
 
 Estructura (extracto de la plantilla):
 
@@ -134,16 +139,20 @@ Estructura (extracto de la plantilla):
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
   <header class="site-header" role="banner">
     <nav aria-label="Ruta de navegación">
-      <a href="{{ROOT}}index.html">Inicio</a> › <a href="{{CATEGORY_HREF}}">{{CATEGORY_NAME}}</a> ›
-      <span aria-current="page">{{TOOL_NAME}}</span>
+      <ol class="breadcrumb">            <!-- separadores solo por CSS (VIS-FIX-03) -->
+        <li><a href="{{ROOT}}index.html">Inicio</a></li> <li><a href="{{CATEGORY_HREF}}">{{CATEGORY_NAME}}</a></li>
+        <li><span aria-current="page">{{TOOL_NAME}}</span></li>
+      </ol>
     </nav>
   </header>
   <main id="main-content">
     <article class="tool-ficha">
       <div class="ficha-header">            <!-- no <header> dentro de <main> -->
         <h1>{{TOOL_NAME}}</h1>
-        <dl class="ficha-meta"> … <span class="atds-badge" data-atds-validated="{{ATDS_VALIDATED}}"
-            data-atds-candidate="{{ATDS_CANDIDATE}}">…</span> … </dl>
+        <dl class="ficha-meta">
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge" data-atds-validated="{{ATDS_VALIDATED}}">…</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge" data-atds-candidate="{{ATDS_CANDIDATE}}">…</span></dd></div>
+        … </dl>
       </div>
       {{CONTENT_SECTIONS_HTML}}
       <section aria-labelledby="recursos-h"> <h2 id="recursos-h">…</h2>
@@ -163,7 +172,11 @@ En certificación **bloquean todas**, no solo P1. Proceden de `CONTRACTS.ficha` 
 |---|---|
 | Normativa HTML (P1) | `dl-valid` |
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style`, `internal-link`, `category-link`, `resource-links`, `atds-badge` |
-| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `atds-badge-required`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve` |
+| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `atds-badge-required`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `fragment-links-resolve`, `platform-neutral` (§10.1), `compatibility-section` (§10.2) |
+
+`atds-badge-required` (PR #6): el nivel validado y el candidato se muestran **por separado**. La
+ficha debe declarar exactamente un `data-atds-validated` y exactamente un `data-atds-candidate`
+(en el mismo elemento o en dos); faltar uno o repetirlo bloquea.
 
 `skip-link` bloquea aquí como **obligación de la plantilla**, y el mensaje lo dice
 explícitamente. No es un veredicto automático de WCAG 2.4.1; en el corpus advisory sigue
@@ -174,17 +187,32 @@ siendo P2 `wcag-candidate`.
 ## 5. Contrato B — Índice de categoría
 
 Plantilla canónica: `scripts/contracts/category-index.template.html`, renderizada con
-`categoryContractVars(rel, base, atdsLookup, { date })`. Las tarjetas se generan para
-**todas** las herramientas de la categoría en `catalogo.json`, con un badge por tarjeta tomado del
-resultado ATDS oficial. El enlace `README.md` ("Criterios de la categoría") solo aparece si
-el archivo existe en el directorio del índice.
+`categoryContractVars(rel, base, atdsLookup, { date, introHtml, footerNote, provenance })`. Las
+tarjetas se generan para **todas** las herramientas de la categoría en `catalogo.json`, en su orden.
+Cada tarjeta (`<li><article class="tool-card" data-tool-id="…">`) lleva un único enlace a la ficha
+cuyo nombre accesible es el `name` del catálogo, el nivel validado y el candidato en dos badges
+separados tomados del resultado ATDS oficial y, si se aporta, la **procedencia histórica** de la
+entrada (`provenance`, p. ej. «Expediente anterior»), que nunca se confunde con un nivel ATDS. El
+enlace `README.md` ("Criterios de la categoría") solo aparece si el archivo existe.
+
+### 5.1 Cobertura exacta de tarjetas (PILOT-01, PR #6)
+
+Solo cuentan las tarjetas que son hijas directas de un `<li>` de la única `ul.tool-grid[role=list]`.
+Una lista de enlaces fuera de la cuadrícula, o una tarjeta fuera de ella, no satisface la cobertura.
+
+| Comprobación | Dirección | Bloquea si |
+|---|---|---|
+| `tool-grid-list` | — | no hay exactamente una `ul.tool-grid` con `role="list"` |
+| `tool-cards-valid` | tarjetas → catálogo | una tarjeta está fuera de la cuadrícula; un `<li>` no tiene exactamente una tarjeta; la tarjeta no enlaza exactamente una ficha catalogada; el enlace no tiene nombre accesible o no coincide con `name`; `data-tool-id` no identifica la herramienta enlazada; la herramienta es de otra categoría; hay dos tarjetas de la misma herramienta |
+| `links-every-tool` | catálogo → tarjetas | una herramienta admitida no tiene tarjeta o tiene más de una; `admitidas` no coincide con las herramientas listadas; el número de tarjetas no coincide con el de herramientas admitidas |
+| `card-badges-match-atds` | — | una tarjeta no declara exactamente un nivel validado y uno candidato, o no coinciden con el resultado ATDS oficial |
 
 | Tipo | Reglas / comprobaciones |
 |---|---|
 | Normativa HTML (P1) | `dl-valid` |
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style` |
 | No aplican (solo fichas) | `internal-link`, `category-link`, `resource-links`, `atds-badge` |
-| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `tool-grid-list` (`ul.tool-grid[role=list]`), `links-every-tool`, `card-badges-match-atds` |
+| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `fragment-links-resolve`, `platform-neutral` (§10.1), `tool-grid-list` (`ul.tool-grid[role=list]`), `tool-cards-valid`, `links-every-tool`, `card-badges-match-atds` |
 
 ---
 
@@ -201,7 +229,7 @@ el archivo existe en el directorio del índice.
 | `scripts/build-catalog-index.mjs` | Publica `tool.atds.validatedLevel`/`candidateLevel` con `evaluateToolSafe()` | Misma función que la certificación | Sin lógica ATDS duplicada; funciona en un build limpio |
 | CSP SPA | Cabecera + meta: `script-src 'self'; style-src 'self'; ...` | Mantener | No se toca |
 | CSP documentos | Cabecera `default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; ...` | Mantener | No se inyecta meta CSP en estáticas |
-| `SHA256SUMS.txt` | Raíz + por herramienta; copiado a `dist/` | Regenerar si cambia HTML | PR #5 no cambia HTML; PR #6 debe regenerar y verificar `sha256sum -c` |
+| `SHA256SUMS.txt` | Raíz + por herramienta; copiado a `dist/` | Regenerar si cambia HTML | PR #5 no cambia HTML; PR #6 sustituye solo la línea `index.html` del manifiesto de cada ficha migrada y verifica el manifiesto completo (`sha256sum -c`). El raíz no lista páginas HTML y no cambia |
 | `public/data/offline-manifest.json` | **6.672** entradas, revisión determinista por SHA-256 | Incluir cada HTML nuevo | `build-catalog-index.mjs` ya recorre las 2.186 páginas |
 | Base path | `/evol-tool-atlas/` (`scripts/lib/base-path.mjs`) | Rutas relativas calculadas por profundidad (§3) | Nunca rutas absolutas `/…`; se comprueba bajo `/` y `/evol-tool-atlas/` |
 | Identidad | Fine Line Premium, Manrope + Atkinson Hyperlegible, paleta oficial | Mantener | Un test exige que el `<style>` de las plantillas use solo la paleta oficial de `scripts/verify-atlas.mjs`; las fuentes se declaran por nombre, con *fallback* (§2) |
@@ -234,8 +262,9 @@ masiva y además `frame-ancestors` se ignora en `<meta>`.
   herramienta y el raíz, y volver a ejecutar `generate:data` para que la revisión del
   manifiesto cambie. `verify:release` compara el manifiesto de `dist/` con el generado y
   verifica cada hash (`verifyManifestAgainstDist`).
-- **PR #5 no modifica HTML**, por lo que los hashes y el manifiesto actuales siguen
-  siendo válidos; se comprueba en la evidencia.
+- PR #5 (ya fusionado) no modificó HTML.
+- **PR #6** cambia 11 `index.html`: actualiza los 10 manifiestos de ficha (el índice Scanner no
+  tiene manifiesto propio) y regenera `public/data/` con `npm run generate:data`.
 
 ---
 
@@ -261,6 +290,20 @@ Opciones: `--root=<dir>` (raíz documental alternativa, para tests),
 `--atds-source=evaluate|report`, `--atds-report=<file>`, `--output=<file>` (JSON completo),
 `--summary-md=<file>` (resumen Markdown), `--compact` (artefacto agregado versionado:
 `scripts/html-validation-results.json`), `--no-security`, `--no-allowlist`.
+
+**Seguridad obligatoria en certificación (PILOT-02, PR #6).** Con `--targets-file`, el escáner
+`scripts/lib/html-scan.mjs` se ejecuta siempre sobre todo el corpus:
+
+| Situación | Exit |
+|---|---|
+| `--no-security`, `--no-allowlist` o `--allowlist=` junto a `--targets-file` | 2 (invocación inválida) |
+| El escáner lanza un error, no devuelve resultado o analiza menos páginas que el corpus | 2 |
+| Una página no se puede leer | 2 |
+| El escáner encuentra un hallazgo bloqueante (en cualquier página) | 1 |
+| Un target incumple su contrato | 1 |
+| Todos los targets cumplen y el escáner no bloquea | 0 |
+
+En advisory, `--no-security` sigue disponible porque ese modo nunca bloquea.
 
 ### 7.2 Selección de targets (`--targets-file`)
 
@@ -294,16 +337,18 @@ La certificación **no aplica la allowlist**: una página migrada cumple el cont
 - Si una ficha no tiene resultado oficial, o su evaluación se interrumpe, es exit 2. Si el badge
   no coincide con `level`/`candidateLevel`, es FAIL (exit 1).
 
-### 7.4 Allowlist (9 entradas, P2/P3 solamente)
+### 7.4 Allowlist (7 entradas, P2/P3 solamente)
 
-`scripts/html-validation-allowlist.json` contiene 9 pares `file:focus-visible` del
-template legacy `pruebas-tecnicas/`. Cada entrada declara `reason`, `ticket` y
-`expiresAt: 2027-03-31`.
+`scripts/html-validation-allowlist.json` contenía en PR #5 9 pares `file:focus-visible` del
+template legacy `pruebas-tecnicas/`. **PR #6 (PILOT-03)** retira solo las 2 entradas de las
+páginas migradas (`cargo-fuzz`, `mcp-inspector`) y conserva las 7 de las páginas no migradas
+(`cargo-audit`, `cargo-mutants`, `dm-flakey`, `dm-log-writes`, `gitleaks`, `loom` y el índice
+`pruebas-tecnicas/index.html`). Cada entrada declara `reason`, `ticket` y `expiresAt: 2027-03-31`.
 
 1. **P1 nunca se permite.** `loadAllowlist()` lanza un error si una entrada referencia una
    regla P1.
-2. **Solo suprime en strict global.** En advisory se reportan las 228 fichas sin
-   `:focus-visible`; en strict se suprimen 9. En certificación no se aplica.
+2. **Solo suprime en strict global.** En advisory se reportan las 220 páginas sin
+   `:focus-visible` (228 antes del piloto); en strict se suprimen 7. En certificación no se aplica.
 3. **Una entrada caducada no suprime nada.**
 4. **Una entrada obsoleta rompe el test.** Si se arregla el archivo, hay que borrar la entrada.
 5. **El archivo y la regla deben existir.**
@@ -328,7 +373,7 @@ resumen del corpus y exige que coincida con el artefacto.
 
 ---
 
-## 8. Piloto PR #6 (10 fichas + 1 índice)
+## 8. Piloto PR #6 (10 fichas + 1 índice) — migrado, pendiente de aprobación visual
 
 | # | Herramienta | Ruta | Familia | Por qué |
 |---|---|---|---|---|
@@ -346,26 +391,117 @@ resumen del corpus y exige que coincida con el artefacto.
 
 ### Criterios de aceptación del piloto
 
-- [ ] `npm run validate:html -- --targets-file=scripts/html-pilot-targets.json` termina con
-      exit 0 (11/11 PASS). Hoy termina con exit 1, porque ninguna página está migrada; el resto
-      del corpus sigue en advisory.
-- [ ] `npm run check:release` pasa completo (check + verify:release + E2E).
-- [ ] `scripts/verify-atlas.mjs` pasa sin cambios y `html-scan.mjs` sigue bloqueando.
-- [ ] `SHA256SUMS.txt` regenerado y `sha256sum -c` OK para los 11 archivos.
-- [ ] Manifiesto offline regenerado, con revisión nueva y cobertura de los 11 HTML.
-- [ ] Políticas ATDS sin cambios; badge = `level`/`candidateLevel` oficiales (certificación).
-- [ ] Base path probado en `/` y `/evol-tool-atlas/`.
-- [ ] Sin scripts, sin recursos remotos, sin formularios, sin `<base>`.
-- [ ] Identidad Fine Line Premium y contraste WCAG AA verificados.
-- [ ] Las 9 entradas de allowlist se eliminan al migrar el template.
+Las casillas marcadas se verifican con comandos en la evidencia del PR #6; la aprobación visual
+es humana y **no** la declara el agente.
 
----
+- [x] `npm run validate:html -- --targets-file=scripts/html-pilot-targets.json` termina con
+      exit 0 (11/11 PASS); el resto del corpus sigue en advisory.
+- [x] `npm run check:release` pasa completo (check + verify:release + E2E).
+- [x] `scripts/verify-atlas.mjs` pasa sin cambios y `html-scan.mjs` sigue bloqueando.
+- [x] `SHA256SUMS.txt` de las 10 fichas actualizado y verificado (el índice no tiene manifiesto).
+- [x] Manifiesto offline regenerado, con revisión nueva y cobertura de los 11 HTML.
+- [x] Políticas ATDS sin cambios; badge = `level`/`candidateLevel` oficiales (certificación).
+- [x] Base path probado en `/` y `/evol-tool-atlas/`.
+- [x] Sin scripts, sin recursos remotos, sin formularios, sin `<base>`.
+- [ ] Identidad Fine Line Premium y contraste WCAG AA: contraste calculado en la evidencia; la
+      **aprobación visual** es humana y está pendiente.
+- [x] Allowlist: se eliminan solo las 2 entradas de páginas migradas (PILOT-03); las 7 de páginas
+      no migradas se conservan hasta su migración.
 
-## 9. Fuera de alcance de PR #5
+### Decisiones de contenido del piloto
 
-- No se migra ninguna ficha ni índice.
-- No se modifica `catalogo.json`, `02-catalogo/`, `docs/diseno/` ni las políticas ATDS.
+- Se conserva cada afirmación técnica de la página legacy (misma redacción; cambia el marcado).
+- Fichas E3-01 (`threat-dragon`, `sagan`, `nfcutils`, `secure-delete`): los datos verificados en
+  E3-01 se leen del `metadata.json` de la propia ficha; el texto legacy del 2026-11-22 queda en
+  «Procedencia histórica», porque E3-01 actualizó parte de él.
+- `sagan`, `nfcutils` y `secure-delete` no tienen `description` en `catalogo.json`: el migrador pasa
+  explícitamente `metadata.json → descripcion` (verificada en E3-01) y `catalogo.json` no cambia.
+- Los estados de expediente (inventario antiguo, estado editorial, «Expediente anterior») se
+  muestran aparte y rotulados como procedencia histórica, nunca como nivel ATDS.
+- Enlaces externos con nombre descriptivo y dirección visible (`link-text`); `target="_blank"` con
+  `rel="noopener noreferrer"`.
+
+### Delta correctivo del piloto (neutralidad y correcciones visuales)
+
+| Id | Corrección | Dónde |
+|---|---|---|
+| PLAT-01 | Títulos y frases que presentaban EVOL o CachyOS como plataforma de uso, reescritos («Posibles aplicaciones», «Aplicaciones y escenarios de uso», «Estado de verificación», «Verificaciones pendientes») | `scripts/html-pilot/content.mjs` |
+| PLAT-02 | Sección «Compatibilidad y plataformas» con filas y estados fijos (§10.2) | `compatibilitySectionHtml()` en `scripts/lib/html-contract.mjs` |
+| PLAT-03 | Casos de uso redactados para cualquier usuario; el ejemplo EVOL original se conserva como ejemplo | `scripts/html-pilot/content.mjs` |
+| PLAT-04 | Registros con CachyOS/EVOL conservados literalmente en bloques `data-editorial-context` rotulados | `scripts/html-pilot/content.mjs` |
+| VIS-FIX-01 | El skip link enfocado ocupa su propia fila sobre la cabecera (`position: static`), sin taparla | plantillas |
+| VIS-FIX-02 | Códigos internos con etiqueta legible y valor original visible; badges de tarjeta «Sin nivel» en vez de `NONE` (el atributo conserva el valor) | `content.mjs`, `categoryContractVars()` |
+| VIS-FIX-03 | Breadcrumb como `<ol>`; separadores por CSS unidos a su elemento | plantillas |
+| VIS-FIX-04 | Índice «En esta ficha», filas de datos más compactas con separador, ancho de lectura limitado | plantillas, `fichaContractVars()` |
+| VIS-FIX-05 | Índice Scanner: lead breve, cifras de la categoría, panel «Cómo leer este índice» con leyenda; 228 tarjetas, sin buscador ni filtros | plantilla de índice, `categoryContractVars()` |
+| VIS-FIX-06 | `0trace` conserva su forma canónica: no aparece en el antetítulo en mayúsculas (VIS-CLOSE-03) y el código usa cero diferenciado | plantillas |
+| VIS-CLOSE-01 | Cifras de la categoría (310 / 228 / 82) en un único resumen compacto: cada número junto a su etiqueta, en una franja que se ajusta al ancho | plantilla de índice |
+| VIS-CLOSE-02 | La advertencia de falta de certificación sigue visible; la explicación secundaria y la leyenda pasan a un `<details>` nativo («Qué indica cada tarjeta»), sin script y sin eliminar texto | plantilla de índice, `introDetailsHtml` |
+| VIS-CLOSE-03 | Antetítulos con nombres de presentación: «Categoría 47» y «{Categoría} · Ficha de herramienta», sin slugs. El identificador se sigue mostrando como dato («Identificador»); URLs y atributos ATDS no cambian | plantillas |
+
+## 9. Fuera de alcance de PR #6
+
+- PR #5 (validador, auditoría y contratos) está fusionado en `main` (`65a945b1`); no migró ninguna página.
+- PR #6 migra solo las 11 páginas del §8; ninguna otra ficha ni índice.
+- No se modifica `catalogo.json`, `docs/diseno/` ni las políticas ATDS; en `02-catalogo/` solo cambian
+  las 11 páginas del piloto y los `SHA256SUMS.txt` de sus 10 fichas.
 - No se toca `scripts/verify-atlas.mjs` ni `scripts/lib/html-scan.mjs`.
 - `scripts/copy-static-catalog.mjs` solo cambia para importar su lista de `scripts/lib/static-publish.mjs`; copia exactamente los mismos elementos.
 - No se modifica la CSP (`scripts/lib/security-headers.mjs`).
-- No se abre PR #6 ni se inicia E3-02.
+- No se inicia E3-02 ni se migran páginas adicionales.
+
+---
+
+## 10. Requisito editorial general: neutralidad de plataforma (PLAT-01..04)
+
+EVOL Tool Atlas es un catálogo documental para usuarios de **cualquier** sistema operativo (Linux,
+Windows, macOS, BSD y otros). No está limitado a Evol OS, CachyOS, Arch Linux ni a una
+distribución. La marca «EVOL Tool Atlas» es la identidad del producto y no condiciona la
+descripción técnica ni los casos de uso. **Que el catálogo sirva a distintos entornos no implica
+que cada herramienta sea multiplataforma.** Este requisito se aplica a toda página que se migre a
+los contratos, no solo al piloto.
+
+### 10.1 Redacción (`platform-neutral`, bloqueante en certificación)
+
+- Los casos de uso se redactan para cualquier usuario («Permite analizar repositorios de software
+  mediante reglas de análisis estático»), sin convertir información técnica en frases genéricas.
+- Fuera de un contexto declarado, no aparecen `CachyOS`, `Evol OS`, `EVOL` (salvo la marca) ni
+  `Memory Engine`, en el texto ni en atributos de rotulación (`content`, `aria-label`, `title`, `alt`).
+- Ningún título, `dt`, `th` o `nav` limita el contenido a un sistema («Instalación en CachyOS»,
+  «Uso en EVOL», «Ejecución en Windows»). Los **datos** de una herramienta pueden nombrar sistemas
+  («la fuente menciona Linux y macOS»).
+- Las menciones legítimas (procedencia histórica, evidencia original, ejemplos concretos de
+  integración) se conservan **literalmente** dentro de un elemento con
+  `data-editorial-context="historical"` o `"integration-example"` y un rótulo visible (`h2`, `h3`
+  o `.context-label`). Un bloque sin rótulo o de tipo desconocido bloquea: no sirve para silenciar
+  la comprobación. Nunca se reescribe una evidencia ni se presenta una prueba hecha en un entorno
+  como hecha en varios.
+
+### 10.2 Compatibilidad documental (`compatibility-section`, ficha)
+
+Una única sección `[data-contract="compatibility"]` con estas filas, en este orden:
+
+| Fila (`data-compat`) | Rótulo | Estados permitidos |
+|---|---|---|
+| `official` | Plataformas oficialmente soportadas | `declared`, `unavailable` |
+| `mentioned` | Sistemas o arquitecturas mencionados en las fuentes | `declared`, `unavailable` |
+| `inferred` (opcional) | Inferencia documental (no declarada por el proyecto) | `inferred` |
+| `requirements` | Requisitos y dependencias conocidos | `declared`, `unavailable` |
+| `install` | Instalación comprobada | `not-verified` |
+| `run` | Ejecución comprobada | `not-verified` |
+
+- Los valores reproducen registros verificados del repositorio (`metadata.json`, expediente); un
+  valor ausente se muestra como «No disponible o no verificado», nunca se completa.
+- No se infiere soporte para Linux, Windows, macOS o BSD, ni se asume que una herramienta
+  compatible con Linux funciona en todas sus distribuciones.
+- `install`/`run` solo admiten `not-verified` hasta que exista un contrato de evidencia de
+  ejecución; el Atlas no tiene hoy ninguna instalación ni ejecución verificada.
+- La sección declara que la compatibilidad **no es una certificación ATDS** y no lleva atributos
+  `data-atds-*`.
+- `catalogo.json` no tiene campo de compatibilidad y no se amplía su esquema sin autorización.
+
+### 10.3 Separación de conceptos (PLAT-04)
+
+Cada ficha distingue: información de la herramienta · compatibilidad declarada · verificación
+documental · evidencia de instalación o ejecución · procedencia histórica · nivel ATDS validado ·
+nivel ATDS candidato.

@@ -88,6 +88,16 @@ function parseArgs(argv) {
   if (opts.mode === 'certification' && (has('--strict') || has('--fail-on-error') || opts.compact)) {
     throw new HtmlOperationalError('--targets-file is its own blocking mode; do not combine it with --strict, --fail-on-error or --compact');
   }
+  // PILOT-02: certification always runs the security scanner. Disabling it is not a
+  // degraded certification, it is an invalid invocation (exit 2, never exit 0).
+  if (opts.mode === 'certification' && has('--no-security')) {
+    throw new HtmlOperationalError('--no-security is not allowed with --targets-file: certification always runs scripts/lib/html-scan.mjs');
+  }
+  // The allowlist is never applied in certification; accepting allowlist flags there would
+  // suggest otherwise, so they are rejected too.
+  if (opts.mode === 'certification' && (has('--no-allowlist') || value('--allowlist='))) {
+    throw new HtmlOperationalError('--allowlist/--no-allowlist do not apply to --targets-file: certification never uses the allowlist');
+  }
   if (opts.atdsReport && opts.atdsSource !== 'report') {
     throw new HtmlOperationalError('--atds-report requires --atds-source=report');
   }
@@ -266,8 +276,24 @@ function run() {
   const corpus = { files: htmlFiles.length, fichas, indices: htmlFiles.length - fichas };
 
   let security = null;
+  if (args.mode === 'certification' && !args.runSecurity) {
+    // Defensive: parseArgs already rejects this; no code path may certify without the scan.
+    throw new HtmlOperationalError('Certification requires the security scanner');
+  }
   if (args.runSecurity) {
-    const r = scanStaticTree(catalogDir, root);
+    let r;
+    try {
+      r = scanStaticTree(catalogDir, root);
+    } catch (e) {
+      throw new HtmlOperationalError(`Security scan failed: ${e?.message ?? e}`);
+    }
+    if (!r || !Number.isInteger(r.files) || !Array.isArray(r.blocking)) {
+      throw new HtmlOperationalError('Security scan returned no usable result');
+    }
+    if (args.mode === 'certification' && r.files < htmlFiles.length) {
+      // A scan that silently covered fewer pages than the corpus is equivalent to disabling it.
+      throw new HtmlOperationalError(`Security scan covered ${r.files} of ${htmlFiles.length} pages; certification needs the whole corpus`);
+    }
     security = {
       files: r.files,
       blocking: r.blocking.length,
@@ -322,8 +348,9 @@ function run() {
       if (r.blocking.length > 12) console.log(`      ... ${r.blocking.length - 12} more`);
     }
     console.log(`  Rest of corpus: ${certification.rest.files} pages stay advisory (${certification.rest.findings} findings, never block)`);
-    const ok = certification.failed === 0 && (security?.blocking ?? 0) === 0;
-    console.log(`\n[VALIDATE] certification: ${certification.passed}/${certification.certified} PASS, security blocking=${security?.blocking ?? 0} — ${ok ? 'PASS' : 'FAIL'}`);
+    if (!security) throw new HtmlOperationalError('Certification finished without a security scan result');
+    const ok = certification.failed === 0 && security.blocking === 0;
+    console.log(`\n[VALIDATE] certification: ${certification.passed}/${certification.certified} PASS, security blocking=${security.blocking} — ${ok ? 'PASS' : 'FAIL'}`);
     return ok ? 0 : 1;
   }
 

@@ -1,3 +1,261 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Sagan · Evol Tool Atlas</title><style>
-:root{color-scheme:light;--bg:#F6F3ED;--fg:#30383C;--accent:#365568;--line:#BEC5C6;--muted:#657078;--card:#FFFFFFAF}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}main{max-width:950px;margin:auto;padding:52px 26px 90px}.eyebrow{font-size:.72rem;letter-spacing:.23em;text-transform:uppercase;font-weight:700;color:var(--accent)}h1{font-size:clamp(2.2rem,6vw,4.4rem);font-weight:470;letter-spacing:-.06em;line-height:1.1;margin:18px 0 14px}h2{font-size:1.2rem;font-weight:560;margin:34px 0 8px;letter-spacing:-.03em}p{max-width:70ch}header{border-bottom:1px solid var(--line);padding-bottom:25px}.lead{font-size:1.12rem;color:#506068}.rule{height:1px;background:var(--line);margin:24px 0}.number{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:100px;font-size:.76rem;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.tile{background:var(--card);border:1px solid #C7CCCA;border-radius:12px;padding:21px}.tile h2{margin:0}.tile p{margin:.45rem 0}.tile a{text-decoration:none;color:var(--accent);font-weight:650}.muted{color:var(--muted);font-size:.9rem}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin:22px 0}.meta div{border-top:1px solid var(--line);padding-top:10px}.meta dt{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;color:var(--muted)}.meta dd{margin:6px 0 0;word-break:break-word}.status{font-size:.78rem;border:1px solid var(--line);display:inline-block;border-radius:6px;padding:3px 9px;overflow-wrap:anywhere}.warning{border-left:2px solid #A66C4B;padding:8px 16px;background:rgba(166,108,75,.07)}.foot{font-size:.78rem;color:var(--muted);margin-top:48px;border-top:1px solid var(--line);padding-top:12px}a{color:var(--accent);overflow-wrap:anywhere}a:hover{text-decoration:underline}@media(prefers-color-scheme:dark){:root{--bg:#20282B;--fg:#F0EEE8;--accent:#93B5C8;--line:#4A575A;--muted:#BCC4C5;--card:#2B363BAF}.lead{color:#C1CFD3}.warning{background:rgba(202,156,119,.1)}}
-</style></head><body><main><div class="eyebrow">EVOL / TOOL ATLAS · FINE LINE PREMIUM</div><header><h1>Sagan</h1><div class="lead">Detección de intrusiones · ficha comprobada</div></header><section><dl class="meta"><div><dt>Estado editorial</dt><dd><span class="status">FUENTE_PRIMARIA_VERIFICADA</span></dd></div><div><dt>Versión del inventario antiguo</dt><dd>2.0.2 · no actual confirmada</dd></div><div><dt>Prueba local</dt><dd>No realizada</dd></div><div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div></dl></section><section><h2>Qué es</h2><p>Motor de análisis de eventos de seguridad basado en registros. Evalúa patrones sobre logs y puede complementar la observabilidad de un laboratorio Linux.</p><h2>Uso propuesto en el laboratorio EVOL</h2><p>Estudiar correlación y clasificación de eventos sintéticos de servicios locales, sin capturar información privada ni activar supervisión persistente.</p><h2>Riesgos, límites y compatibilidad</h2><p class="warning">El dominio original en la guía cambió de destino. La identidad actual se contrastó con el repositorio quadrantsec/sagan y la indicación de traslado del proyecto anterior. No consta prueba de instalación en CachyOS.</p><h2>Fuentes consultadas</h2><ul><li><a href="https://github.com/quadrantsec/sagan" rel="noopener noreferrer" target="_blank">https://github.com/quadrantsec/sagan</a></li><li><a href="https://github.com/beave/sagan" rel="noopener noreferrer" target="_blank">https://github.com/beave/sagan</a></li></ul><p class="muted">Versión actual y mantenimiento no comprobados. Esta ficha documenta el proyecto, pero no valida instalaciones, binarios descargados ni seguridad del software.</p></section><footer class="foot">EVOL TOOL ATLAS · 22 NOV 2026 · Catálogo editorial basado en fuentes verificadas. Una referencia no es una instalación ni una prueba funcional.</footer></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Motor multihilo en C que analiza eventos de registro (syslog o JSON) recibidos por una tubería con nombre y aplica reglas de sintaxis similar a Snort/Suricata para generar alertas.">
+  <title>Sagan · Evol Tool Atlas</title>
+  <!--
+    CSS strategy: Option A (embedded). The DOCUMENT CSP is
+    "default-src 'none'; style-src 'unsafe-inline'; ...": it allows <style> blocks and
+    blocks any external stylesheet (no 'self') and any web font (no font-src).
+    Official Fine Line Premium palette; fonts fall back to locally installed faces.
+  -->
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #f6f3ed; --surface: #fffdf7; --text: #30383c; --muted: #4d4b48;
+      --accent: #365568; --on-accent: #ffffff; --border: #9b8793;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #191b1e; --surface: #27292d; --text: #faf8f0; --muted: #ccc9c1;
+        --accent: #f6f3ed; --on-accent: #30383c; --border: #a98a9f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.6 var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 500; letter-spacing: -.03em; margin: .25rem 0 .75rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.2rem; font-weight: 650; margin: 0 0 .75rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+    p { margin: 0 0 .85rem; max-width: 72ch; }
+    a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; font-variant-numeric: slashed-zero; font-feature-settings: "zero" 1; }
+    .skip-link { position: absolute; left: 1rem; top: -10rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); }
+    /* VIS-FIX-01: when focused, the skip link takes its own row above the header (static, in flow) instead of covering it. */
+    .skip-link:focus, .skip-link:focus-visible { position: static; display: block; width: max-content; max-width: calc(100% - 2rem); margin: .5rem auto 0; outline-color: var(--text); }
+    .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
+    .site-header { border-bottom: 1px solid var(--border); }
+    /* VIS-FIX-03: each separator is attached to the item it introduces, so a wrap never leaves it orphaned. */
+    .breadcrumb { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 0; align-items: baseline; }
+    .breadcrumb li { display: inline-flex; align-items: baseline; min-width: 0; }
+    .breadcrumb li + li::before { content: "›"; content: "›" / ""; margin: 0 .5rem; color: var(--muted); }
+    .breadcrumb [aria-current="page"] { overflow-wrap: anywhere; }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
+    .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .muted, .eyebrow, .note { color: var(--muted); }
+    .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .lead { font-size: 1.1rem; }
+    .note { font-size: .9rem; }
+    .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
+    .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+    .ficha-meta { margin: 0 0 .75rem; }
+    .ficha-meta div, .facts div { display: flex; gap: .15rem 1rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta div + div, .facts div + div { border-top: 1px dotted var(--border); }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 13rem; max-width: 100%; font-size: .95rem; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; max-width: 72ch; }
+    .facts { margin: 0; }
+    main section { margin: 1.25rem 0; }
+    .panel > :last-child { margin-bottom: 0; }
+    .toc { margin: 1rem 0 0; padding: .75rem 1.25rem; border: 1px solid var(--border); border-radius: 14px; }
+    .toc-title { margin: 0 0 .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .toc ol { margin: 0; padding-left: 1.25rem; columns: 2 15rem; column-gap: 2rem; }
+    .toc li { break-inside: avoid; padding: .1rem 0; }
+    .raw-code { color: var(--muted); font-size: .85em; }
+    .context-block { margin: .75rem 0 0; padding: .6rem 1rem; border-left: 3px dashed var(--border); }
+    .context-block > :last-child { margin-bottom: 0; }
+    .context-label { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+    .compat-state { display: inline-block; margin-right: .35rem; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .8rem; }
+    .compat-state--declared { border-color: var(--accent); }
+    .compat-state--unavailable, .compat-state--not-verified, .compat-state--inferred { border-style: dashed; }
+    .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+    .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
+    .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
+    .notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--surface); border-radius: 0 10px 10px 0; }
+    .provenance-note { font-size: .9rem; color: var(--muted); }
+    .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    /* VIS-CLOSE-01: one compact summary strip; each figure stays next to its label. */
+    .index-stats { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; width: fit-content; max-width: 100%; margin: 0 0 .25rem; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .index-stats div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .35rem; }
+    .index-stats dt { font-size: .9rem; color: var(--muted); }
+    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    /* VIS-CLOSE-02: secondary explanation in a native disclosure (no script; keyboard and screen-reader accessible). */
+    .more { margin: .5rem 0 0; }
+    .more summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+    .more summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .more[open] summary { margin-bottom: .5rem; }
+    .legend { margin: .5rem 0 0; }
+    .legend div { padding: .3rem 0; }
+    .legend dt { display: inline; font-weight: 700; }
+    .legend dt::after { content: " — "; content: " — " / ""; font-weight: 400; }
+    .legend dd { display: inline; margin: 0; }
+    .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .tool-grid > li { display: flex; min-width: 0; }
+    .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
+    .tool-card p { margin: 0; font-size: .9rem; }
+    .card-atds { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .35rem; }
+    .provenance { color: var(--muted); }
+    .atds-badge { display: inline-block; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .875rem; }
+    .atds-badge--validated { border-color: var(--accent); font-weight: 700; }
+    .atds-badge--candidate { border-style: dashed; }
+    @media (max-width: 40rem) {
+      .site-header, .site-footer, main { padding: .75rem 1rem; }
+      .ficha-meta dt, .facts dt { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner">
+    <p class="brand">Evol Tool Atlas</p>
+    <nav aria-label="Ruta de navegación">
+      <ol class="breadcrumb">
+        <li><a href="../../../../index.html">Inicio</a></li>
+        <li><a href="../ids/index.html">Detección de intrusiones</a></li>
+        <li><span aria-current="page">Sagan</span></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <article class="tool-ficha">
+      <div class="ficha-header">
+        <p class="eyebrow">Detección de intrusiones · Ficha de herramienta</p>
+        <h1>Sagan</h1>
+        <p class="lead">Motor multihilo en C que analiza eventos de registro (syslog o JSON) recibidos por una tubería con nombre y aplica reglas de sintaxis similar a Snort/Suricata para generar alertas.</p>
+
+        <svg class="fine-line" viewBox="0 0 780 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 28 C120 28 130 6 250 6 S410 36 540 22 690 5 780 12" stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>
+
+        <dl class="ficha-meta" aria-label="Metadatos de la herramienta">
+          <div><dt>Identificador</dt><dd><code>sagan</code></dd></div>
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge atds-badge--validated" data-atds-validated="L3">L3 · Conocimiento aplicado</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge atds-badge--candidate" data-atds-candidate="L3">L3 · Conocimiento aplicado</span></dd></div>
+          <div><dt>Normalización HTML</dt><dd>2026-11-28</dd></div>
+        </dl>
+        <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
+        <nav class="toc" aria-label="Contenido de la ficha">
+          <p class="toc-title">En esta ficha</p>
+          <ol>
+            <li><a href="#estado-h">Estado de la información</a></li>
+            <li><a href="#identificacion-h">Identificación técnica</a></li>
+            <li><a href="#compatibilidad-h">Compatibilidad y plataformas</a></li>
+            <li><a href="#aplicaciones-h">Posibles aplicaciones</a></li>
+            <li><a href="#limitaciones-h">Limitaciones y advertencias</a></li>
+            <li><a href="#fuentes-h">Fuentes oficiales verificadas</a></li>
+            <li><a href="#procedencia-h">Procedencia histórica</a></li>
+            <li><a href="#recursos-h">Recursos técnicos disponibles</a></li>
+          </ol>
+        </nav>
+      </div>
+
+      <section aria-labelledby="estado-h" class="panel">
+        <h2 id="estado-h">Estado de la información</h2>
+        <dl class="facts" aria-label="Estado de la información verificada">
+          <div><dt>Estado de la fuente</dt><dd>Fuente primaria verificada <span class="raw-code">(valor original: <code>FUENTE_PRIMARIA_VERIFICADA</code>)</span></dd></div>
+          <div><dt>Verificación documental (lote E3-01)</dt><dd>2026-11-26</dd></div>
+          <div><dt>Mantenimiento</dt><dd>MANTENIMIENTO_BAJO · última release 2.0.2 (2021-12-29); último commit en main 2025-10-06 (3b9b0fa3ad4d); sagan-rules actualizado 2026-11-25.</dd></div>
+          <div><dt>Release verificada</dt><dd>2.0.2 (publicada 2021-12-29)</dd></div>
+          <div><dt>Versión del inventario antiguo</dt><dd><code>2.0.2</code> · coincide con la release verificada</dd></div>
+          <div><dt>Licencia</dt><dd>GPL-2.0</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="identificacion-h" class="panel">
+        <h2 id="identificacion-h">Identificación técnica</h2>
+        <dl class="facts" aria-label="Identificación técnica">
+          <div><dt>Tipo</dt><dd>Motor de análisis de registros (daemon de línea de comandos)</dd></div>
+          <div><dt>Problema que resuelve</dt><dd>Detecta en tiempo real patrones de eventos sospechosos o de fallo en los registros de sistemas y dispositivos, que de otro modo solo se revisarían a posteriori.</dd></div>
+          <div><dt>Funciones principales</dt><dd>Ingesta por FIFO desde rsyslog o syslog-ng (modo pipe o JSON); reglas con pcre, umbrales y clasificación; normalización con liblognorm; GeoIP opcional; flexbits/xbits en mmap o Redis; salidas alert.log, fast.log, eve.json (JSON), SMTP y syslog.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="compatibilidad-h" class="panel" data-contract="compatibility">
+        <h2 id="compatibilidad-h">Compatibilidad y plataformas</h2>
+        <dl class="facts" data-compat-list aria-label="Compatibilidad por plataforma">
+          <div data-compat="official" data-compat-state="unavailable"><dt>Plataformas oficialmente soportadas</dt><dd><span class="compat-state compat-state--unavailable">No disponible o no verificado</span> Sin información verificada en las fuentes registradas por el Atlas.</dd></div>
+          <div data-compat="mentioned" data-compat-state="declared"><dt>Sistemas o arquitecturas mencionados en las fuentes</dt><dd><span class="compat-state compat-state--declared">Según fuente</span> Sistemas tipo Unix; la documentación incluye dependencias para Debian/Ubuntu, Red Hat/CentOS, FreeBSD/OpenBSD y Gentoo, sin lista formal de plataformas soportadas.</dd></div>
+          <div data-compat="requirements" data-compat-state="declared"><dt>Requisitos y dependencias conocidos</dt><dd><span class="compat-state compat-state--declared">Según fuente</span> Dependencias: Obligatorias: libpcre y libyaml. Recomendada: liblognorm (con libfastjson). Opcionales: libesmtp, libmaxminddb, hiredis, libpcap.<br>Requisitos: Compilador C y autotools; rsyslog o syslog-ng configurado para escribir en el FIFO; usuario de sistema sagan y directorios /var/sagan/fifo, /var/log/sagan y /var/run/sagan.</dd></div>
+          <div data-compat="install" data-compat-state="not-verified"><dt>Instalación comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+          <div data-compat="run" data-compat-state="not-verified"><dt>Ejecución comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+        </dl>
+        <p class="note compat-note">Compatibilidad documental: reproduce lo que declaran las fuentes registradas, sin ampliarlo. Una plataforma mencionada no implica soporte en todas sus distribuciones, versiones o arquitecturas. No es una certificación ATDS.</p>
+      </section>
+
+      <section aria-labelledby="aplicaciones-h" class="panel">
+        <h2 id="aplicaciones-h">Posibles aplicaciones</h2>
+        <p>Estudiar correlación y clasificación de eventos sintéticos de servicios locales, sin capturar información privada ni activar supervisión persistente.</p>
+      </section>
+
+      <section aria-labelledby="limitaciones-h" class="panel">
+        <h2 id="limitaciones-h">Limitaciones y advertencias</h2>
+        <ul>
+          <li>No se compiló ni ejecutó Sagan para esta ficha.</li>
+          <li>Última release de 2021; los cambios posteriores en main no están publicados como release.</li>
+          <li>La documentación oficial contiene secciones incompletas y referencias desactualizadas (beave/sagan-rules, versiones 1.2.1 y 2.0.1, Snortsam/Unified2 retirados en 2.0.0).</li>
+          <li>Las reglas de terceros requieren revisión para evitar falsos positivos.</li>
+        </ul>
+        <div class="context-block" data-editorial-context="historical">
+          <p class="context-label">Advertencia del registro documental (redacción original)</p>
+          <p class="warning">El dominio original en la guía cambió de destino. La identidad actual se contrastó con el repositorio quadrantsec/sagan y la indicación de traslado del proyecto anterior. No consta prueba de instalación en CachyOS.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="fuentes-h" class="panel">
+        <h2 id="fuentes-h">Fuentes oficiales verificadas</h2>
+        <ul>
+          <li><a href="https://github.com/quadrantsec/sagan" target="_blank" rel="noopener noreferrer">Repositorio oficial</a> <span class="mono muted">github.com/quadrantsec/sagan</span></li>
+          <li><a href="https://github.com/quadrantsec/sagan/releases" target="_blank" rel="noopener noreferrer">Releases oficiales</a> <span class="mono muted">github.com/quadrantsec/sagan/releases</span></li>
+          <li><a href="https://github.com/quadrantsec/sagan-rules" target="_blank" rel="noopener noreferrer">Reglas oficiales (sagan-rules)</a> <span class="mono muted">github.com/quadrantsec/sagan-rules</span></li>
+          <li><a href="https://sagan.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">Documentación oficial</a> <span class="mono muted">sagan.readthedocs.io/en/latest</span></li>
+        </ul>
+        <p class="note">Fuentes registradas en metadata.json (registro_fuentes) y consultadas externamente; no se descargó ni instaló software.</p>
+      </section>
+
+      <section aria-labelledby="procedencia-h" class="panel" data-editorial-context="historical">
+        <h2 id="procedencia-h">Procedencia histórica</h2>
+        <p class="provenance-note">Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.</p>
+        <p class="note">Registro del expediente del 2026-11-22, con su redacción original. Los datos verificados de E3-01 (arriba) lo actualizan cuando difieren.</p>
+        <dl class="facts" aria-label="Estados del expediente anterior">
+          <div><dt>Estado editorial</dt><dd>Fuente primaria verificada <span class="raw-code">(valor original: <code>FUENTE_PRIMARIA_VERIFICADA</code>)</span></dd></div>
+          <div><dt>Versión del inventario antiguo</dt><dd>2.0.2 · no actual confirmada</dd></div>
+          <div><dt>Prueba local</dt><dd>No realizada</dd></div>
+          <div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div>
+        </dl>
+        <h3>Descripción del expediente</h3>
+        <p>Motor de análisis de eventos de seguridad basado en registros. Evalúa patrones sobre logs y puede complementar la observabilidad de un laboratorio Linux.</p>
+        <p class="note">La advertencia del expediente sigue vigente sin cambios y se muestra en «Limitaciones y advertencias».</p>
+        <h3>Fuentes consultadas en el expediente</h3>
+        <ul>
+          <li><a href="https://github.com/quadrantsec/sagan" target="_blank" rel="noopener noreferrer">Repositorio quadrantsec/sagan</a> <span class="mono muted">github.com/quadrantsec/sagan</span></li>
+          <li><a href="https://github.com/beave/sagan" target="_blank" rel="noopener noreferrer">Repositorio anterior beave/sagan</a> <span class="mono muted">github.com/beave/sagan</span> — según registro_fuentes, solo contiene aviso de traslado</li>
+        </ul>
+        <p class="muted">Versión actual y mantenimiento no comprobados. Esta ficha documenta el proyecto, pero no valida instalaciones, binarios descargados ni seguridad del software.</p>
+      </section>
+
+      <section aria-labelledby="recursos-h">
+        <h2 id="recursos-h">Recursos técnicos disponibles</h2>
+        <nav class="resource-links" aria-label="Recursos técnicos">
+          <a href="README.md">README</a>
+          <a href="metadata.json">Metadatos JSON</a>
+          <a href="SHA256SUMS.txt">SHA-256</a>
+          <a href="GUIA.md">Guía técnica</a>
+          <a href="casos-uso.json">Casos de uso</a>
+        </nav>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p class="muted"><small>Catálogo editorial basado en fuentes verificadas. Una referencia no es una instalación ni una prueba funcional.</small></p>
+    <p><small>Fine Line Premium · Evol Tool Atlas · 2026-11-28 · <a href="../../../../docs/atds/ATDS-v1.md">ATDS v1</a></small></p>
+  </footer>
+</body>
+</html>
