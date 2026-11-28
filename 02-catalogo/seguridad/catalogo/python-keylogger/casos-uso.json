@@ -1,0 +1,80 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "Python Keylogger (GiacomoLaw)",
+  "id_herramienta": "python-keylogger",
+  "fecha_actualizacion": "2026-11-26",
+  "nota": "Casos propuestos con fines defensivos a partir del README y del código de la variante Linux. Ninguno se ejecutó en el Atlas; requieren una máquina virtual de laboratorio desechable con X11, equipo propio y no introducir credenciales reales.",
+  "casos": [
+    {
+      "id": "CU-PYKEYLOG-01",
+      "titulo": "Ejecución defensiva del registrador en una sesión X11 de laboratorio",
+      "escenario": "Un analista quiere observar cómo un keylogger en Python basado en pyxhook captura la entrada de teclado en una sesión X11 y dónde deja el registro, para valorar el riesgo y los indicadores de detección.",
+      "objetivo": "Comprobar la instalación de la dependencia pyxhook, ejecutar el registrador sobre texto sintético propio y localizar el archivo de registro con marca de tiempo que genera.",
+      "prerequisitos": [
+        "Máquina virtual de laboratorio Linux desechable con sesión gráfica X11",
+        "Python 3 instalado",
+        "Permiso para instalar pyxhook en la VM",
+        "Acuerdo de no teclear datos reales durante la prueba"
+      ],
+      "pasos": [
+        "Verificar la dependencia con python3 -c \"import pyxhook\" tras pip3 install -r requirements.txt.",
+        "Crear y entrar en un directorio de trabajo con mkdir -p ~/laboratorio-keylog y cd ~/laboratorio-keylog.",
+        "Iniciar el registrador con nohup python3 /ruta/Keylogger/linux/keylogger.py & y anotar el PID.",
+        "Teclear una frase sintética de prueba en la sesión gráfica.",
+        "Detener el proceso con kill <PID> y abrir el archivo .log generado con fecha y hora."
+      ],
+      "resultado_esperado": "Se crea un archivo con nombre de fecha y hora en el directorio de trabajo que contiene la frase sintética tecleada, con un salto de línea donde se pulsó Intro.",
+      "interpretacion": "Confirma que un keylogger mínimo en espacio de usuario sobre X11 captura toda la entrada sin privilegios especiales, lo que orienta controles como el aislamiento de sesiones y la vigilancia de procesos que enganchan el teclado.",
+      "limites_y_advertencias": [
+        "Solo en VM propia y aislada; nunca sobre terceros.",
+        "No teclear credenciales reales; borrar el registro al terminar."
+      ],
+      "referencias": [
+        "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/README.md",
+        "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/keylogger.py"
+      ],
+      "evidencia_requerida": [
+        "Salida de python3 -c \"import pyxhook\"",
+        "Archivo .log con la frase sintética",
+        "SHA-256 del archivo de registro"
+      ],
+      "riesgo": "MEDIO · Captura de teclado en VM propia; mitigado por aislamiento y texto sintético.",
+      "estado": "propuesto_no_ejecutado"
+    },
+    {
+      "id": "CU-PYKEYLOG-02",
+      "titulo": "Comprobación de la dependencia de X11 frente a Wayland",
+      "escenario": "Un equipo defensivo quiere confirmar que esta variante depende de X11 (pyxhook) y no captura en una sesión Wayland, para orientar la mitigación por tipo de servidor gráfico.",
+      "objetivo": "Determinar si el registrador funciona bajo X11 y falla o no captura bajo Wayland, comparando el comportamiento en ambos tipos de sesión de laboratorio.",
+      "prerequisitos": [
+        "Dos sesiones de laboratorio en la VM: una X11 y una Wayland",
+        "Python 3 y pyxhook instalados",
+        "Equipo propio y texto sintético"
+      ],
+      "pasos": [
+        "En la sesión X11, ejecutar el registrador y teclear una frase de prueba, comprobando que queda registrada.",
+        "Cerrar el proceso con kill <PID> y revisar el archivo de registro de la sesión X11.",
+        "Iniciar sesión en el entorno Wayland y ejecutar el mismo script.",
+        "Teclear una frase de prueba equivalente en la sesión Wayland.",
+        "Comparar los registros: comprobar si en Wayland el enganche falla o no captura."
+      ],
+      "resultado_esperado": "El registrador captura la frase en la sesión X11 y, en la sesión Wayland, falla el enganche de pyxhook o no registra pulsaciones.",
+      "interpretacion": "Verifica que la amenaza de esta variante está acotada a X11; sirve para priorizar Wayland como mitigación y para no asumir compatibilidad que las fuentes no declaran.",
+      "limites_y_advertencias": [
+        "El resultado depende de la configuración concreta de la VM; documentar versiones.",
+        "Uso solo en laboratorio propio; no extrapolar a sistemas de terceros."
+      ],
+      "referencias": [
+        "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/README.md",
+        "https://pypi.org/project/pyxhook/"
+      ],
+      "evidencia_requerida": [
+        "Registros de ambas sesiones (X11 y Wayland)",
+        "Mensajes de error del intento en Wayland, si los hay",
+        "Versiones de la sesión gráfica y de pyxhook"
+      ],
+      "riesgo": "MEDIO · Captura de teclado en VM propia; mitigado por aislamiento y texto sintético.",
+      "estado": "propuesto_no_ejecutado"
+    }
+  ]
+}

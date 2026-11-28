@@ -1,5 +1,5 @@
 {
-  "advertencia": "No usar para recopilar datos personales. No se validó funcionamiento en CachyOS, Plasma ni Wayland. El nombre del expediente documental no implica compatibilidad actual.",
+  "advertencia": "Un registrador de pulsaciones captura credenciales e información privada. Esta ficha documenta la herramienta con fines defensivos y de investigación; su uso solo es legítimo sobre equipos propios o con autorización expresa y en un entorno aislado. La variante Linux depende de X11 (pyxhook); no se validó en Wayland.",
   "registro_origen": {
     "categoria": "grupo-keylogger",
     "fuente_historica": "https://github.com/GiacomoLaw/Keylogger",
@@ -9,18 +9,104 @@
   },
   "categoria_atlas": "keylogger",
   "detalle_verificacion": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
-  "estado": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
-  "estado_mantenimiento": "Estado de mantenimiento y compatibilidad sin verificar",
+  "estado": "FUENTE_PRIMARIA_VERIFICADA",
+  "estado_mantenimiento": "MANTENIMIENTO_BAJO · última release 3.0.0 (2021-03-18); último commit en master b04a1255419d (2025-08-05); repositorio no archivado.",
   "fuente_distribucion_comprobada": "https://github.com/GiacomoLaw/Keylogger",
   "fuente_proyecto": "https://github.com/GiacomoLaw/Keylogger",
   "fuentes_consultadas": [
-    "https://github.com/GiacomoLaw/Keylogger"
+    "https://github.com/GiacomoLaw/Keylogger",
+    "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/README.md",
+    "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/keylogger.py",
+    "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/requirements.txt",
+    "https://github.com/GiacomoLaw/Keylogger/blob/master/LICENSE.txt",
+    "https://pypi.org/project/keylogger/",
+    "https://pypi.org/project/pyxhook/"
   ],
   "id": "python-keylogger",
   "instalado_en_host": null,
   "nombre": "Python Keylogger (GiacomoLaw)",
   "probado_en_cachyos": false,
   "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "sin_instrucciones_de_instalacion": false,
+  "verificacion_fecha": "2026-11-22",
+  "categoria": "Keylogger",
+  "tipo": "Script de línea de comandos (CLI) en Python, con variantes para Windows, Linux y macOS",
+  "descripcion": "Proyecto educativo que ofrece registradores de pulsaciones simples para Windows (C++), macOS (C) y Linux (Python). La variante Linux es un script de Python que engancha el teclado mediante pyxhook (X11) y escribe las pulsaciones en un archivo de registro con marca de tiempo en el directorio de trabajo.",
+  "problema_que_resuelve": "Sirve como ejemplo didáctico y defensivo para entender cómo un registrador de pulsaciones mínimo captura la entrada de teclado en cada sistema operativo y qué dependencias necesita, con el fin de diseñar aislamiento, mínimos privilegios y detección.",
+  "funciones_principales": "Variante Linux: enganche del teclado con pyxhook (basado en python-xlib), registro de cada tecla en un archivo cuyo nombre lleva la fecha y la hora, y escritura de un salto de línea al pulsar Intro; ejecución en segundo plano con nohup y parada con fg o kill. El repositorio incluye además variantes para Windows (ejecutable, visible u oculto) y macOS.",
+  "sistema_operativo": "El README declara Windows, Linux y macOS mediante variantes independientes. La variante Linux documentada aquí requiere un entorno gráfico X11 (pyxhook usa python-xlib); no se declara soporte de Wayland. En PyPI se publica como el paquete keylogger.",
+  "licencia": "MIT (archivo LICENSE.txt; Copyright 2017 Giacomo Lawrance).",
+  "dependencias": "Variante Linux: Python 3 y la biblioteca pyxhook (que a su vez usa python-xlib), según requirements.txt y el paquete PyPI.",
+  "requisitos": "Para la variante Linux: un sistema con Python 3 y servidor gráfico X11; permisos para capturar eventos de X. Las variantes de Windows y macOS requieren sus propios compiladores y permisos.",
+  "estado_fuente": "FUENTE_PRIMARIA_VERIFICADA",
+  "version_release_verificada": "3.0.0",
+  "version_release_publicada": "2021-03-18",
+  "version_distribucion": "PyPI publica el paquete keylogger 2.7.3 (2018-12-20), que coincide con la versión del expediente.",
+  "nota_version_historica": "El valor histórico 2.7.3 coincide con la etiqueta 2.7.3 (2018-12-20) y con el paquete PyPI keylogger 2.7.3; el repositorio tiene además una release posterior 3.0.0 (2021-03-18) no publicada en PyPI.",
+  "fecha_verificacion": "2026-11-26",
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/GiacomoLaw/Keylogger",
+    "guia_linux": "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/README.md",
+    "sitio": "https://simple-keylogger.github.io/",
+    "paquete_pypi": "https://pypi.org/project/keylogger/"
+  },
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/python-keylogger/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/python-keylogger/casos-uso.json"
+  },
+  "limites": [
+    "La variante Linux depende de X11 (pyxhook/python-xlib); no se declara ni verifica soporte de Wayland.",
+    "Proyecto educativo y mínimo: no gestiona mapas de teclado completos ni modificadores como una herramienta especializada.",
+    "La release del repositorio (3.0.0) es más reciente que la publicada en PyPI (2.7.3), que coincide con el expediente histórico.",
+    "No se instaló ni ejecutó la herramienta en el Atlas; los procedimientos proceden del README y del código."
+  ],
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio vigente GiacomoLaw/Keylogger; licencia MIT (LICENSE.txt, Copyright 2017 Giacomo Lawrance); último commit master b04a1255419d (2025-08-05); variantes windows/linux/mac; descripción 'A simple keylogger for Windows, Linux and Mac'",
+      "fuente": "API de GitHub (repositorio y commits) y LICENSE.txt",
+      "url": "https://github.com/GiacomoLaw/Keylogger",
+      "tipo": "oficial_repositorio",
+      "version": "b04a1255419d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Releases: 3.0.0 (2021-03-18) la más reciente; 2.7.3 (2018-12-20) coincide con la versión histórica del inventario",
+      "fuente": "API de releases de GitHub",
+      "url": "https://github.com/GiacomoLaw/Keylogger/releases",
+      "tipo": "oficial_release",
+      "version": "3.0.0",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": "El repositorio tiene release 3.0.0, pero PyPI publica 2.7.3, que es la versión del expediente."
+    },
+    {
+      "dato": "Variante Linux: script keylogger.py que usa pyxhook, registra en un archivo con fecha/hora en el directorio actual y escribe salto de línea en Intro; se ejecuta con nohup python3 keylogger.py & y se detiene con fg+Ctrl+C o kill PID; requirements.txt fija pyxhook==1.0.0",
+      "fuente": "linux/keylogger.py, linux/README.md y linux/requirements.txt",
+      "url": "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/keylogger.py",
+      "tipo": "oficial_codigo",
+      "version": "b04a1255419d",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Paquete PyPI keylogger 2.7.3 (2018-12-20), licencia MIT, depende de xlib; pyxhook 1.0.0 (2017-08-30) basado en python-xlib",
+      "fuente": "PyPI (keylogger y pyxhook)",
+      "url": "https://pypi.org/project/keylogger/",
+      "tipo": "distribucion",
+      "version": "2.7.3",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_02": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_02": "Desde E3-02 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas)."
 }
