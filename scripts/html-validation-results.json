@@ -169,15 +169,15 @@
     "warnings": []
   },
   "summary": {
-    "total": 28135,
+    "total": 28143,
     "byPriority": {
       "P1": 6148,
-      "P2": 19359,
+      "P2": 19367,
       "P3": 2628
     },
     "byCategory": {
       "wcag-candidate": 2175,
-      "recommendation": 17184,
+      "recommendation": 17192,
       "visual-contract": 2628,
       "normative-html": 6148
     },
@@ -187,7 +187,7 @@
       "main-id": 2175,
       "header-footer-landmarks": 3583,
       "category-link": 596,
-      "resource-links": 6375,
+      "resource-links": 6383,
       "section-heading": 753,
       "focus-visible": 220,
       "internal-link": 588,
@@ -1248,7 +1248,7 @@
       "02-catalogo/seguridad/catalogo/log-file-parser/index.html": 11,
       "02-catalogo/seguridad/catalogo/log4j-bypass/index.html": 18,
       "02-catalogo/seguridad/catalogo/log4j-scan/index.html": 18,
-      "02-catalogo/seguridad/catalogo/logkeys/index.html": 14,
+      "02-catalogo/seguridad/catalogo/logkeys/index.html": 16,
       "02-catalogo/seguridad/catalogo/logmepwn/index.html": 18,
       "02-catalogo/seguridad/catalogo/loic/index.html": 9,
       "02-catalogo/seguridad/catalogo/loki-scanner/index.html": 11,
@@ -1675,7 +1675,7 @@
       "02-catalogo/seguridad/catalogo/python-frida-tools/index.html": 11,
       "02-catalogo/seguridad/catalogo/python-google-streetview/index.html": 9,
       "02-catalogo/seguridad/catalogo/python-ivre/index.html": 18,
-      "02-catalogo/seguridad/catalogo/python-keylogger/index.html": 14,
+      "02-catalogo/seguridad/catalogo/python-keylogger/index.html": 16,
       "02-catalogo/seguridad/catalogo/python-mmbot/index.html": 9,
       "02-catalogo/seguridad/catalogo/python-oletools/index.html": 11,
       "02-catalogo/seguridad/catalogo/python-pcodedmp/index.html": 18,
@@ -1884,7 +1884,7 @@
       "02-catalogo/seguridad/catalogo/shellsploit-framework/index.html": 9,
       "02-catalogo/seguridad/catalogo/shellz/index.html": 11,
       "02-catalogo/seguridad/catalogo/sherlock/index.html": 11,
-      "02-catalogo/seguridad/catalogo/sherlocked/index.html": 14,
+      "02-catalogo/seguridad/catalogo/sherlocked/index.html": 16,
       "02-catalogo/seguridad/catalogo/shhgit/index.html": 18,
       "02-catalogo/seguridad/catalogo/shocker/index.html": 9,
       "02-catalogo/seguridad/catalogo/shodanhat/index.html": 18,
@@ -2176,7 +2176,7 @@
       "02-catalogo/seguridad/catalogo/vba2graph/index.html": 9,
       "02-catalogo/seguridad/catalogo/vbrute/index.html": 18,
       "02-catalogo/seguridad/catalogo/vbscan/index.html": 18,
-      "02-catalogo/seguridad/catalogo/vbsmin/index.html": 15,
+      "02-catalogo/seguridad/catalogo/vbsmin/index.html": 17,
       "02-catalogo/seguridad/catalogo/vcsmap/index.html": 18,
       "02-catalogo/seguridad/catalogo/veil/index.html": 11,
       "02-catalogo/seguridad/catalogo/veles/index.html": 11,
