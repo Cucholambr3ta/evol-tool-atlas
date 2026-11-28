@@ -30,12 +30,12 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "8c90e54e5121cbefd7a1e652afde7a2a789c75cf7cb5a8c1cc399cb77e0bec76"
+          "sha256": "e1b611a45fe3ebe16066b95d77991652784502d92600825cf30ea53c6cea3bc4"
         },
         {
           "archivo": "GUIA.md",
           "estado": "creado",
-          "sha256": "b8552be26df6924d75fd4a438642b47c16f2b34e164b5c5f9e3634a6d3aeb0d4"
+          "sha256": "90daa9dae2bc5d8b21032db02987ae0b23de40332a1a491e2102bc338d4d7e98"
         },
         {
           "archivo": "casos-uso.json",
@@ -99,12 +99,12 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "478962e6e0740eba453c63b217dc66e425d95e62b16d057a99af6229c72911ef"
+          "sha256": "b4e59f4d503fb6a88bd3fcad25be14e5be1d1f0deeac89c9d8706e54838c86e9"
         },
         {
           "archivo": "GUIA.md",
           "estado": "creado",
-          "sha256": "164e11c4caa44a0e9fe8c1f869d839e01c6ac2611b447eadec95ff8ac9e55682"
+          "sha256": "600cb9ad301c27725327103e7f29b866e3735a0149d7f13d69a047f5d3c3e1ea"
         },
         {
           "archivo": "casos-uso.json",
@@ -171,12 +171,12 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "a96a716f979ced6092d3f3c9cddddccbdd620372412c3bf2fa89296b7ad6d09f"
+          "sha256": "974146913abcd8267eaeda95144250898269456bce7bbeeeb401ae0b2a98f44a"
         },
         {
           "archivo": "GUIA.md",
           "estado": "creado",
-          "sha256": "ec0f0441ff5de2de8d36d62a1c9f5a610eedc077d46ec73446afcf6c3677a4fe"
+          "sha256": "eb659dadf7fdecef8558c8a0be62d424061a84cafec8aa2481812b5ab80a2550"
         },
         {
           "archivo": "casos-uso.json",
@@ -244,12 +244,12 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "042e29411e797dc692d43c3209b1aaa373ad39e5aeaa940163705a7c0414269b"
+          "sha256": "688ea8ebb76fea1220a3551fe251d083c9f76c7d9be31c9e42d0b19b22a62cbc"
         },
         {
           "archivo": "GUIA.md",
           "estado": "creado",
-          "sha256": "26764811dee366df92ac80af6cb76369c24cb2c4b955131d537c60a4ee64b0de"
+          "sha256": "8374cbf6505f85c507589d2510d00ddf4b4bd2702b5543aff9c872957f9cb04d"
         },
         {
           "archivo": "casos-uso.json",
@@ -333,7 +333,7 @@
     {
       "comando": "node scripts/atds-gate.mjs",
       "exit": 0,
-      "resultado": "30/30 controles con el código de salida esperado (incluye los dos nuevos de E3-02)."
+      "resultado": "30/30 controles con el código de salida esperado (incluye los tres nuevos de E3-02: política del lote, copia intacta y copia degradada; el gate pasa de 27 a 30)."
     },
     {
       "comando": "npm run test:unit",
@@ -380,14 +380,14 @@
     "cambios": "Solo las cuatro fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": 0,
-    "url": "En la descripción del PR",
-    "head_sha": "En la descripción del PR",
-    "conclusion": "pendiente de publicación"
+    "run_id": null,
+    "url": "En la descripción del PR #7 (el run de CI corresponde al SHA final de cada publicación)",
+    "head_sha": null,
+    "conclusion": "En la descripción del PR #7"
   },
   "pull_request": {
-    "numero": 0,
-    "url": "En la descripción del PR",
+    "numero": 7,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/pull/7",
     "estado": "OPEN"
   },
   "limitaciones": [

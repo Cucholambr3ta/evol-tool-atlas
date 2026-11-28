@@ -68,7 +68,7 @@ Los niveles los asigna el validador ATDS v1 sin cambios. Ninguna ficha alcanza L
 
 ## 4. Controles y validaciones (comando · exit · resultado)
 
-Control focalizado del lote: política `scripts/atds-lote-e3-02-policy.json` (las cuatro a L3); en `scripts/atds-gate.mjs`, control positivo con la política del lote (exit 0), copia intacta de `logkeys` a L3 (exit 0) y copia de `logkeys` sin `GUIA.md` a L3 (exit 1). `tests/unit/etapa-03-lote-02.test.ts` con 51 pruebas (alcance y categorías, catálogo intacto, nivel ≥ política, identidad sin IDs inventados, valores L1/L2 verificados, sin URLs ficticias, fuentes ↔ referencias, sin evidencias fabricadas, neutralidad editorial PLAT-01/03, compatibilidad no inventada, SHA256SUMS completo). La política de las 12 prioritarias de la etapa 2 y la de E3-01 no cambian. El validador no se modificó.
+Control focalizado del lote: política `scripts/atds-lote-e3-02-policy.json` (las cuatro a L3); en `scripts/atds-gate.mjs`, tres controles específicos nuevos de E3-02 (el gate pasa de 27 a 30): control positivo con la política del lote (exit 0), copia intacta de `logkeys` a L3 (exit 0) y copia de `logkeys` sin `GUIA.md` a L3 (exit 1). `tests/unit/etapa-03-lote-02.test.ts` con 51 pruebas (alcance y categorías, catálogo intacto, nivel ≥ política, identidad sin IDs inventados, valores L1/L2 verificados, sin URLs ficticias, fuentes ↔ referencias, sin evidencias fabricadas, neutralidad editorial PLAT-01/03, compatibilidad no inventada, SHA256SUMS completo). Los controles de neutralidad y compatibilidad verifican propiedades estructurales y textuales de los datos del lote (ausencia de los términos CachyOS/Evol OS/EVOL fuera de la marca, estados de compatibilidad presentes); no sustituyen la verificación humana del contenido de las fuentes upstream, que sigue siendo necesaria. La política de las 12 prioritarias de la etapa 2 y la de E3-01 no cambian. El validador no se modificó.
 
 Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `check`, `verify:catalog`, `check:release`, `certify:html:pilot` y `validate:html` se registran en el manifiesto del lote (`ETAPA-03-LOTE-02-MANIFIESTO.json`, campo `validaciones`) y en la evidencia del PR. Todos PASS en checkout limpio del SHA final; ninguno NO VERIFICADO.
 
@@ -80,10 +80,10 @@ Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`
 
 | Ficha | GUIA.md | casos-uso.json | metadata.json |
 |---|---|---|---|
-| sherlocked | `b8552be2…` | `a4afc452…` | `8c90e54e…` |
-| vbsmin | `164e11c4…` | `39876409…` | `478962e6…` |
-| logkeys | `ec0f0441…` | `042940ce…` | `a96a716f…` |
-| python-keylogger | `26764811…` | `e2452b78…` | `042e2941…` |
+| sherlocked | `90daa9da…` | `a4afc452…` | `e1b611a4…` |
+| vbsmin | `600cb9ad…` | `39876409…` | `b4e59f4d…` |
+| logkeys | `eb659dad…` | `042940ce…` | `97414691…` |
+| python-keylogger | `8374cbf6…` | `e2452b78…` | `688ea8eb…` |
 
 Los hashes completos de todos los archivos están en `ETAPA-03-LOTE-02-MANIFIESTO.json` y en el `SHA256SUMS.txt` de cada ficha (verificados con `sha256sum -c`).
 

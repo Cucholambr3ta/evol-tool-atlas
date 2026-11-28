@@ -84,6 +84,91 @@ describe('E3-02 — alcance y orden del lote', () => {
   });
 });
 
+// ============================================================
+// CORR-01 — Integridad del manifiesto consolidado del lote
+// ============================================================
+
+interface ManifestFile { archivo: string; estado: string; sha256: string | null }
+interface Manifest {
+  herramientas: Array<{ id: string; ruta: string; archivos: ManifestFile[] }>;
+  [k: string]: unknown;
+}
+const MANIFEST_REL = 'reports/etapas/ETAPA-03-LOTE-02-MANIFIESTO.json';
+
+/** Hashes declared in a ficha's own SHA256SUMS.txt, as { file: sha256 }. */
+const sumsOf = (dir: string): Record<string, string> =>
+  Object.fromEntries(
+    read(`${dir}/SHA256SUMS.txt`)
+      .trim()
+      .split('\n')
+      .map((l) => {
+        const [h, f] = l.split(/\s+/);
+        return [f, h] as const;
+      }),
+  );
+
+describe('E3-02 — CORR-01: integridad del manifiesto consolidado', () => {
+  const manifest = json<Manifest>(MANIFEST_REL);
+
+  it('cubre exactamente las cuatro herramientas del lote', () => {
+    expect(manifest.herramientas.map((h) => h.id).sort()).toEqual([...LOT].sort());
+  });
+
+  it('cada sha256 del manifiesto coincide con los bytes reales y con el SHA256SUMS.txt de la ficha', () => {
+    for (const h of manifest.herramientas) {
+      const sums = sumsOf(h.ruta);
+      for (const a of h.archivos) {
+        if (a.sha256 === null) {
+          // Solo SHA256SUMS.txt se declara sin hash (no se firma a sí mismo).
+          expect(a.archivo, `${h.ruta}: solo SHA256SUMS.txt puede tener sha256 null`).toBe('SHA256SUMS.txt');
+          continue;
+        }
+        const real = sha(fs.readFileSync(path.join(ROOT, h.ruta, a.archivo)));
+        expect(a.sha256, `manifiesto vs bytes reales: ${h.ruta}/${a.archivo}`).toBe(real);
+        expect(a.sha256, `manifiesto vs SHA256SUMS.txt: ${h.ruta}/${a.archivo}`).toBe(sums[a.archivo]);
+      }
+    }
+  });
+
+  it('no incluye un hash autorreferencial de sí mismo', () => {
+    const raw = read(MANIFEST_REL);
+    expect(raw).not.toContain('ETAPA-03-LOTE-02-MANIFIESTO');
+    const selfHash = sha(fs.readFileSync(path.join(ROOT, MANIFEST_REL)));
+    expect(raw).not.toContain(selfHash);
+  });
+
+  it('prueba negativa: un hash consolidado corrompido hace fallar la conciliación', () => {
+    // Fixture en memoria: se corrompe un sha256 del manifiesto y se comprueba que
+    // la conciliación contra los bytes reales lo detecta.
+    const corrupt = JSON.parse(read(MANIFEST_REL)) as Manifest;
+    const first = corrupt.herramientas[0]!;
+    const target = first.archivos.find((a) => a.sha256 !== null)!;
+    target.sha256 = '0'.repeat(64);
+    const reconcile = (m: Manifest): string[] => {
+      const errors: string[] = [];
+      for (const h of m.herramientas) {
+        for (const a of h.archivos) {
+          if (a.sha256 === null) continue;
+          const real = sha(fs.readFileSync(path.join(ROOT, h.ruta, a.archivo)));
+          if (a.sha256 !== real) errors.push(`${h.ruta}/${a.archivo}`);
+        }
+      }
+      return errors;
+    };
+    expect(reconcile(corrupt)).toContain(`${first.ruta}/${target.archivo}`);
+    // El manifiesto real no tiene discrepancias.
+    expect(reconcile(json<Manifest>(MANIFEST_REL))).toEqual([]);
+  });
+
+  it('CORR-02: no quedan identificadores numéricos en cero (ci.run_id, pull_request.numero)', () => {
+    const m = json<{ ci: { run_id: number | null }; pull_request: { numero: number; url: string; estado: string } }>(MANIFEST_REL);
+    expect(m.pull_request.numero).toBe(7);
+    expect(m.pull_request.url).toContain('/pull/7');
+    expect(m.pull_request.estado).toBe('OPEN');
+    expect(m.ci.run_id).toBeNull();
+  });
+});
+
 describe.each(LOT)('E3-02 — %s', (id) => {
   const dir = dirOf(id);
   const meta = json<Meta>(`${dir}/metadata.json`);
@@ -155,6 +240,9 @@ describe.each(LOT)('E3-02 — %s', (id) => {
   });
 
   it('compatibilidad no inventada: el sistema operativo declarado se apoya en una fuente del registro', () => {
+    // Nota (CORR-03): esta y las comprobaciones de neutralidad verifican propiedades
+    // estructurales y textuales de los datos del lote; no sustituyen la verificación
+    // humana del contenido de las fuentes upstream, que sigue siendo necesaria.
     const so = String(meta.sistema_operativo);
     expect(so.length).toBeGreaterThan(10);
     // No se afirma soporte universal ni multiplataforma sin matices.
