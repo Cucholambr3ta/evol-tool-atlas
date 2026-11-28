@@ -81,3 +81,25 @@ export declare function categoryContractVars(
   atdsLookup: AtdsLookup,
   options: { date: string; introHtml?: string; footerNote?: string; provenance?: Record<string, string> },
 ): Record<string, string | number>;
+
+export type CompatibilityKey = 'official' | 'mentioned' | 'inferred' | 'requirements' | 'install' | 'run';
+export type CompatibilityState = 'declared' | 'inferred' | 'unavailable' | 'not-verified';
+export declare const EDITORIAL_CONTEXTS: Readonly<Record<'historical' | 'integration-example', string>>;
+export declare const PLATFORM_SCOPED_TERMS: ReadonlyArray<readonly [string, RegExp]>;
+export declare const COMPATIBILITY_ROWS: ReadonlyArray<{
+  readonly key: CompatibilityKey;
+  readonly label: string;
+  readonly states: readonly CompatibilityState[];
+  readonly optional?: boolean;
+}>;
+export declare const COMPATIBILITY_STATE_LABELS: Readonly<Record<CompatibilityState, string>>;
+export declare const COMPATIBILITY_NOTE: string;
+export declare const ATDS_SHORT_LABELS: Readonly<Record<string, string>>;
+export declare function compatibilitySectionHtml(spec: {
+  official?: string;
+  mentioned?: string;
+  inferred?: string;
+  requirements?: string | string[];
+  install: string;
+  run: string;
+}): string;

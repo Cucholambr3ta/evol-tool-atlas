@@ -1,4 +1,4 @@
-# EVOL Tool Atlas — Contratos HTML Canónicos (v2.1)
+# EVOL Tool Atlas — Contratos HTML Canónicos (v2.2)
 
 **PR:** #5 — validador estructural + auditoría DOM + contratos propuestos · **PR #6** — piloto de 11 páginas
 **Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4) para PR #5; `65a945b19cf2b944da8aee165a1ec5e598cd7ddc` (PR #5) para PR #6
@@ -7,6 +7,7 @@
 **Plantillas canónicas:** `scripts/contracts/ficha.template.html` y `scripts/contracts/category-index.template.html`
 **Fuente de verdad ATDS:** el resultado oficial de `evaluateToolSafe()` (`scripts/lib/atds/evaluate.mjs`), el mismo que usa `scripts/build-catalog-index.mjs` para `tool.atds`. Se calcula en proceso y **no depende** de artefactos gitignored. `reports/atds-validation.json` es opcional (`--atds-source=report`).
 **Validador:** `scripts/validate-html-structure.mjs` (advisory por defecto; certificación por `--targets-file`)
+**Requisito editorial general:** neutralidad de plataforma y compatibilidad documental (§10, PLAT-01..04), obligatorio para toda migración futura
 **Escáner de seguridad:** `scripts/lib/html-scan.mjs` (bloqueante, invocado por `scripts/verify-atlas.mjs`; este PR no lo modifica)
 
 ---
@@ -127,7 +128,8 @@ Cualquier placeholder sin valor, o valor sin placeholder, es un error.
 | `{{ATDS_VALIDATED_LABEL}}`, `{{ATDS_CANDIDATE_LABEL}}` | Etiquetas de nivel idénticas a las de la PWA (`ATDS_LEVEL_LABELS`, `src/lib/labels.ts`) |
 | `{{FOOTER_NOTE_HTML}}` | Nota editorial del pie (opcional, texto escapado) |
 | `{{RESOURCE_LINKS_HTML}}` | Solo los recursos que existen en disco: `README.md`, `metadata.json`, `SHA256SUMS.txt`, `GUIA.md`, `casos-uso.json`, `SKILL.md`, `evidencias.json` |
-| `{{CONTENT_SECTIONS_HTML}}` | Secciones de contenido ATDS L1 (`<section aria-labelledby>` + `<h2>`) |
+| `{{CONTENT_SECTIONS_HTML}}` | Secciones de contenido ATDS L1 (`<section aria-labelledby>` + `<h2>`), incluida la sección de compatibilidad (§10.2) |
+| `{{TOC_HTML}}` | Índice «En esta ficha»: un enlace por cada `<h2 id>` de las secciones y el de recursos (VIS-FIX-04); se genera de las secciones, nunca a mano |
 | `{{DATE}}` | Fecha de normalización HTML (la fecha de verificación documental de fuentes va en el contenido) |
 
 Estructura (extracto de la plantilla):
@@ -137,8 +139,10 @@ Estructura (extracto de la plantilla):
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
   <header class="site-header" role="banner">
     <nav aria-label="Ruta de navegación">
-      <a href="{{ROOT}}index.html">Inicio</a> › <a href="{{CATEGORY_HREF}}">{{CATEGORY_NAME}}</a> ›
-      <span aria-current="page">{{TOOL_NAME}}</span>
+      <ol class="breadcrumb">            <!-- separadores solo por CSS (VIS-FIX-03) -->
+        <li><a href="{{ROOT}}index.html">Inicio</a></li> <li><a href="{{CATEGORY_HREF}}">{{CATEGORY_NAME}}</a></li>
+        <li><span aria-current="page">{{TOOL_NAME}}</span></li>
+      </ol>
     </nav>
   </header>
   <main id="main-content">
@@ -168,7 +172,7 @@ En certificación **bloquean todas**, no solo P1. Proceden de `CONTRACTS.ficha` 
 |---|---|
 | Normativa HTML (P1) | `dl-valid` |
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style`, `internal-link`, `category-link`, `resource-links`, `atds-badge` |
-| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `atds-badge-required`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve` |
+| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `atds-badge-required`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `fragment-links-resolve`, `platform-neutral` (§10.1), `compatibility-section` (§10.2) |
 
 `atds-badge-required` (PR #6): el nivel validado y el candidato se muestran **por separado**. La
 ficha debe declarar exactamente un `data-atds-validated` y exactamente un `data-atds-candidate`
@@ -208,7 +212,7 @@ Una lista de enlaces fuera de la cuadrícula, o una tarjeta fuera de ella, no sa
 | Normativa HTML (P1) | `dl-valid` |
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style` |
 | No aplican (solo fichas) | `internal-link`, `category-link`, `resource-links`, `atds-badge` |
-| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `tool-grid-list` (`ul.tool-grid[role=list]`), `tool-cards-valid`, `links-every-tool`, `card-badges-match-atds` |
+| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `fragment-links-resolve`, `platform-neutral` (§10.1), `tool-grid-list` (`ul.tool-grid[role=list]`), `tool-cards-valid`, `links-every-tool`, `card-badges-match-atds` |
 
 ---
 
@@ -418,6 +422,21 @@ es humana y **no** la declara el agente.
 - Enlaces externos con nombre descriptivo y dirección visible (`link-text`); `target="_blank"` con
   `rel="noopener noreferrer"`.
 
+### Delta correctivo del piloto (neutralidad y correcciones visuales)
+
+| Id | Corrección | Dónde |
+|---|---|---|
+| PLAT-01 | Títulos y frases que presentaban EVOL o CachyOS como plataforma de uso, reescritos («Posibles aplicaciones», «Aplicaciones y escenarios de uso», «Estado de verificación», «Verificaciones pendientes») | `scripts/html-pilot/content.mjs` |
+| PLAT-02 | Sección «Compatibilidad y plataformas» con filas y estados fijos (§10.2) | `compatibilitySectionHtml()` en `scripts/lib/html-contract.mjs` |
+| PLAT-03 | Casos de uso redactados para cualquier usuario; el ejemplo EVOL original se conserva como ejemplo | `scripts/html-pilot/content.mjs` |
+| PLAT-04 | Registros con CachyOS/EVOL conservados literalmente en bloques `data-editorial-context` rotulados | `scripts/html-pilot/content.mjs` |
+| VIS-FIX-01 | El skip link enfocado ocupa su propia fila sobre la cabecera (`position: static`), sin taparla | plantillas |
+| VIS-FIX-02 | Códigos internos con etiqueta legible y valor original visible; badges de tarjeta «Sin nivel» en vez de `NONE` (el atributo conserva el valor) | `content.mjs`, `categoryContractVars()` |
+| VIS-FIX-03 | Breadcrumb como `<ol>`; separadores por CSS unidos a su elemento | plantillas |
+| VIS-FIX-04 | Índice «En esta ficha», filas de datos más compactas con separador, ancho de lectura limitado | plantillas, `fichaContractVars()` |
+| VIS-FIX-05 | Índice Scanner: lead breve, cifras de la categoría, panel «Cómo leer este índice» con leyenda; 228 tarjetas, sin buscador ni filtros | plantilla de índice, `categoryContractVars()` |
+| VIS-FIX-06 | `0trace` conserva su forma canónica: el identificador de la cabecera ya no se pasa a mayúsculas y el código usa cero diferenciado | plantillas |
+
 ## 9. Fuera de alcance de PR #5 (y de PR #6, salvo las 11 páginas del §8)
 
 - No se migra ninguna ficha ni índice.
@@ -426,3 +445,59 @@ es humana y **no** la declara el agente.
 - `scripts/copy-static-catalog.mjs` solo cambia para importar su lista de `scripts/lib/static-publish.mjs`; copia exactamente los mismos elementos.
 - No se modifica la CSP (`scripts/lib/security-headers.mjs`).
 - No se abre PR #6 ni se inicia E3-02.
+
+---
+
+## 10. Requisito editorial general: neutralidad de plataforma (PLAT-01..04)
+
+EVOL Tool Atlas es un catálogo documental para usuarios de **cualquier** sistema operativo (Linux,
+Windows, macOS, BSD y otros). No está limitado a Evol OS, CachyOS, Arch Linux ni a una
+distribución. La marca «EVOL Tool Atlas» es la identidad del producto y no condiciona la
+descripción técnica ni los casos de uso. **Que el catálogo sirva a distintos entornos no implica
+que cada herramienta sea multiplataforma.** Este requisito se aplica a toda página que se migre a
+los contratos, no solo al piloto.
+
+### 10.1 Redacción (`platform-neutral`, bloqueante en certificación)
+
+- Los casos de uso se redactan para cualquier usuario («Permite analizar repositorios de software
+  mediante reglas de análisis estático»), sin convertir información técnica en frases genéricas.
+- Fuera de un contexto declarado, no aparecen `CachyOS`, `Evol OS`, `EVOL` (salvo la marca) ni
+  `Memory Engine`, en el texto ni en atributos de rotulación (`content`, `aria-label`, `title`, `alt`).
+- Ningún título, `dt`, `th` o `nav` limita el contenido a un sistema («Instalación en CachyOS»,
+  «Uso en EVOL», «Ejecución en Windows»). Los **datos** de una herramienta pueden nombrar sistemas
+  («la fuente menciona Linux y macOS»).
+- Las menciones legítimas (procedencia histórica, evidencia original, ejemplos concretos de
+  integración) se conservan **literalmente** dentro de un elemento con
+  `data-editorial-context="historical"` o `"integration-example"` y un rótulo visible (`h2`, `h3`
+  o `.context-label`). Un bloque sin rótulo o de tipo desconocido bloquea: no sirve para silenciar
+  la comprobación. Nunca se reescribe una evidencia ni se presenta una prueba hecha en un entorno
+  como hecha en varios.
+
+### 10.2 Compatibilidad documental (`compatibility-section`, ficha)
+
+Una única sección `[data-contract="compatibility"]` con estas filas, en este orden:
+
+| Fila (`data-compat`) | Rótulo | Estados permitidos |
+|---|---|---|
+| `official` | Plataformas oficialmente soportadas | `declared`, `unavailable` |
+| `mentioned` | Sistemas o arquitecturas mencionados en las fuentes | `declared`, `unavailable` |
+| `inferred` (opcional) | Inferencia documental (no declarada por el proyecto) | `inferred` |
+| `requirements` | Requisitos y dependencias conocidos | `declared`, `unavailable` |
+| `install` | Instalación comprobada | `not-verified` |
+| `run` | Ejecución comprobada | `not-verified` |
+
+- Los valores reproducen registros verificados del repositorio (`metadata.json`, expediente); un
+  valor ausente se muestra como «No disponible o no verificado», nunca se completa.
+- No se infiere soporte para Linux, Windows, macOS o BSD, ni se asume que una herramienta
+  compatible con Linux funciona en todas sus distribuciones.
+- `install`/`run` solo admiten `not-verified` hasta que exista un contrato de evidencia de
+  ejecución; el Atlas no tiene hoy ninguna instalación ni ejecución verificada.
+- La sección declara que la compatibilidad **no es una certificación ATDS** y no lleva atributos
+  `data-atds-*`.
+- `catalogo.json` no tiene campo de compatibilidad y no se amplía su esquema sin autorización.
+
+### 10.3 Separación de conceptos (PLAT-04)
+
+Cada ficha distingue: información de la herramienta · compatibilidad declarada · verificación
+documental · evidencia de instalación o ejecución · procedencia histórica · nivel ATDS validado ·
+nivel ATDS candidato.

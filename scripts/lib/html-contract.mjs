@@ -147,6 +147,9 @@ export const CONTRACTS = Object.freeze({
       'no-web-fonts',
       'external-link-rel',
       'local-links-resolve',
+      'fragment-links-resolve',
+      'platform-neutral',
+      'compatibility-section',
     ]),
   }),
   'category-index': Object.freeze({
@@ -167,6 +170,8 @@ export const CONTRACTS = Object.freeze({
       'no-web-fonts',
       'external-link-rel',
       'local-links-resolve',
+      'fragment-links-resolve',
+      'platform-neutral',
       'tool-grid-list',
       'tool-cards-valid',
       'links-every-tool',
@@ -222,6 +227,127 @@ export function resolveBrowserHref(rel, href, basePath) {
   let target = decodeURIComponent(url.pathname.slice(basePath.length));
   if (target === '' || target.endsWith('/')) target += 'index.html';
   return { target };
+}
+
+// ============================================================
+// Editorial requirements (PLAT-01..04, PR #6)
+// ============================================================
+
+/**
+ * Platform neutrality (PLAT-01/03). The Atlas is a documentary catalogue for users of any
+ * operating system: no page may present EVOL, Evol OS, CachyOS or another single
+ * environment as the platform the catalogue is for. The brand "EVOL Tool Atlas" is the
+ * product identity and is allowed.
+ *
+ * Legitimate mentions (historical provenance, original evidence, concrete integration
+ * examples, PLAT-04) are kept verbatim inside an element that declares its context with
+ * `data-editorial-context` and carries a visible label (a heading or `.context-label`).
+ * Text inside those elements is not checked.
+ */
+export const EDITORIAL_CONTEXTS = Object.freeze({
+  historical: 'Procedencia histórica o registro original',
+  'integration-example': 'Ejemplo específico de integración',
+});
+
+const BRAND_RE = /\bEVOL Tool Atlas\b/gi;
+
+/** Terms that, outside a declared context, present one environment as the catalogue's platform. */
+export const PLATFORM_SCOPED_TERMS = Object.freeze([
+  ['CachyOS', /\bCachyOS\b/i],
+  ['Evol OS', /\bEvol\s*OS\b/i],
+  ['EVOL', /\bEVOL\b/i],
+  ['Memory Engine', /\bMemory Engine\b/i],
+]);
+
+/** Headings and labels must not scope the content to one operating system ("Instalación en CachyOS"). */
+const OS_NAMES = 'CachyOS|Arch(?:\\s+Linux)?|Evol\\s*OS|EVOL|Linux|GNU/Linux|Windows|macOS|BSD|FreeBSD|OpenBSD|Debian|Ubuntu|Fedora';
+const SCOPED_HEADING_RE = new RegExp(`\\b(?:en|para|sobre|bajo|in|on|for)\\s+(?:el\\s+)?(?:entorno\\s+|laboratorio\\s+|sistema\\s+)?(?:${OS_NAMES})\\b`, 'i');
+
+/**
+ * Platform compatibility (PLAT-02). Fixed rows, in this order; `inferred` is optional.
+ * Each row declares one state. Install and run can only be "not-verified" until an
+ * evidence contract exists: the Atlas has no verified installation or execution record.
+ * Compatibility is documentary: it is not an ATDS level.
+ */
+export const COMPATIBILITY_ROWS = Object.freeze([
+  Object.freeze({ key: 'official', label: 'Plataformas oficialmente soportadas', states: ['declared', 'unavailable'] }),
+  Object.freeze({ key: 'mentioned', label: 'Sistemas o arquitecturas mencionados en las fuentes', states: ['declared', 'unavailable'] }),
+  Object.freeze({ key: 'inferred', label: 'Inferencia documental (no declarada por el proyecto)', states: ['inferred'], optional: true }),
+  Object.freeze({ key: 'requirements', label: 'Requisitos y dependencias conocidos', states: ['declared', 'unavailable'] }),
+  Object.freeze({ key: 'install', label: 'Instalación comprobada', states: ['not-verified'] }),
+  Object.freeze({ key: 'run', label: 'Ejecución comprobada', states: ['not-verified'] }),
+]);
+
+export const COMPATIBILITY_STATE_LABELS = Object.freeze({
+  declared: 'Según fuente',
+  inferred: 'Inferido, no declarado',
+  unavailable: 'No disponible o no verificado',
+  'not-verified': 'No comprobada',
+});
+
+const COMPATIBILITY_UNAVAILABLE_TEXT = 'Sin información verificada en las fuentes registradas por el Atlas.';
+
+export const COMPATIBILITY_NOTE =
+  'Compatibilidad documental: reproduce lo que declaran las fuentes registradas, sin ampliarlo. Una plataforma mencionada no implica soporte en todas sus distribuciones, versiones o arquitecturas. No es una certificación ATDS.';
+
+/**
+ * Render the compatibility section (Contract A, PLAT-02). Every value is plain text from a
+ * verified record of the repository; a missing value renders the neutral "unavailable" state.
+ *
+ * @param {{ official?: string, mentioned?: string, inferred?: string, requirements?: string | string[], install: string, run: string }} spec
+ */
+export function compatibilitySectionHtml(spec) {
+  const I = '      ';
+  const rows = [];
+  for (const row of COMPATIBILITY_ROWS) {
+    let value = spec[row.key];
+    if (Array.isArray(value)) value = value.filter(Boolean);
+    const has = Array.isArray(value) ? value.length > 0 : Boolean(String(value ?? '').trim());
+    if (row.optional && !has) continue;
+    let state;
+    if (row.key === 'install' || row.key === 'run') {
+      if (!has) throw new HtmlOperationalError(`Compatibility row ${row.key} needs a text`);
+      state = 'not-verified';
+    } else if (row.key === 'inferred') state = 'inferred';
+    else state = has ? 'declared' : 'unavailable';
+    const text = has
+      ? Array.isArray(value)
+        ? value.map((v) => escapeHtml(v)).join('<br>')
+        : escapeHtml(value)
+      : escapeHtml(COMPATIBILITY_UNAVAILABLE_TEXT);
+    rows.push(
+      `${I}    <div data-compat="${row.key}" data-compat-state="${state}"><dt>${escapeHtml(row.label)}</dt><dd><span class="compat-state compat-state--${state}">${escapeHtml(COMPATIBILITY_STATE_LABELS[state])}</span> ${text}</dd></div>`,
+    );
+  }
+  return [
+    `${I}<section aria-labelledby="compatibilidad-h" class="panel" data-contract="compatibility">`,
+    `${I}  <h2 id="compatibilidad-h">Compatibilidad y plataformas</h2>`,
+    `${I}  <dl class="facts" data-compat-list aria-label="Compatibilidad por plataforma">`,
+    ...rows,
+    `${I}  </dl>`,
+    `${I}  <p class="note compat-note">${escapeHtml(COMPATIBILITY_NOTE)}</p>`,
+    `${I}</section>`,
+  ].join('\n');
+}
+
+/** Visible text and labelling attributes of a document, minus declared editorial contexts. */
+function neutralityScope(root) {
+  const copy = parse(root.toString(), { lowerCaseTagName: true, comment: false });
+  for (const el of copy.querySelectorAll('[data-editorial-context], style, script')) el.remove();
+  const attrs = copy
+    .querySelectorAll('[content], [aria-label], [title], [alt]')
+    .flatMap((el) => ['content', 'aria-label', 'title', 'alt'].map((a) => el.getAttribute(a)).filter(Boolean));
+  // Text nodes are joined with a space: textContent would glue "<dt>…CachyOS</dt><dd>Sin…" into one word.
+  const texts = [];
+  const walk = (node) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) texts.push(child.text);
+      else walk(child);
+    }
+  };
+  walk(copy);
+  const text = [...texts, ...attrs].join(' \n ').replace(BRAND_RE, ' ');
+  return { copy, text };
 }
 
 const CONTRACT_CHECKS = {
@@ -295,6 +421,79 @@ const CONTRACT_CHECKS = {
           out.push(check('local-links-resolve', `[base ${base}] ${href} -> ${r.target} is not copied to dist/`, href));
         }
       }
+    }
+    return out;
+  },
+  'fragment-links-resolve'({ root }) {
+    const ids = new Set(root.querySelectorAll('[id]').map((el) => el.getAttribute('id')));
+    const out = [];
+    for (const a of root.querySelectorAll('a[href^="#"]')) {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      if (!id || !ids.has(id)) out.push(check('fragment-links-resolve', `In-page link ${a.getAttribute('href')} has no target id`, a.toString()));
+    }
+    return out;
+  },
+  'platform-neutral'({ root }) {
+    const out = [];
+    for (const el of root.querySelectorAll('[data-editorial-context]')) {
+      const kind = el.getAttribute('data-editorial-context');
+      if (!Object.hasOwn(EDITORIAL_CONTEXTS, kind)) {
+        out.push(check('platform-neutral', `Unknown data-editorial-context "${kind}" (use ${Object.keys(EDITORIAL_CONTEXTS).join(' or ')})`, el.toString()));
+        continue;
+      }
+      const label = el.querySelector('h2, h3, .context-label');
+      if (!textOf(label)) {
+        out.push(check('platform-neutral', `Editorial context "${kind}" needs a visible label (h2, h3 or .context-label)`, el.toString()));
+      }
+    }
+    const { copy, text } = neutralityScope(root);
+    for (const [term, re] of PLATFORM_SCOPED_TERMS) {
+      const m = re.exec(text);
+      if (m) {
+        const at = text.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ').trim();
+        out.push(check('platform-neutral', `"${term}" outside a declared editorial context presents one environment as the catalogue's platform`, at));
+      }
+    }
+    for (const el of copy.querySelectorAll('h1, h2, h3, h4, dt, th, caption, legend, nav')) {
+      const label = el.tagName === 'NAV' ? el.getAttribute('aria-label') : textOf(el);
+      if (label && SCOPED_HEADING_RE.test(label)) {
+        out.push(check('platform-neutral', `Heading or label scopes the content to one operating system: "${label}"`, el.toString()));
+      }
+    }
+    return out;
+  },
+  'compatibility-section'({ root }) {
+    const sections = root.querySelectorAll('[data-contract="compatibility"]');
+    if (sections.length !== 1) {
+      return [check('compatibility-section', `Ficha needs exactly one compatibility section [data-contract="compatibility"] (found ${sections.length})`)];
+    }
+    const out = [];
+    const lists = sections[0].querySelectorAll('dl[data-compat-list]');
+    if (lists.length !== 1) return [check('compatibility-section', `Compatibility section needs exactly one dl[data-compat-list] (found ${lists.length})`)];
+    const rows = lists[0].querySelectorAll('[data-compat]');
+    const expected = COMPATIBILITY_ROWS.filter((r) => !r.optional || rows.some((x) => x.getAttribute('data-compat') === r.key)).map((r) => r.key);
+    const actual = rows.map((r) => r.getAttribute('data-compat'));
+    if (actual.join(',') !== expected.join(',')) {
+      out.push(check('compatibility-section', `Compatibility rows must be ${expected.join(', ')} in this order (found ${actual.join(', ')})`));
+    }
+    for (const r of rows) {
+      const key = r.getAttribute('data-compat');
+      const state = r.getAttribute('data-compat-state');
+      const spec = COMPATIBILITY_ROWS.find((x) => x.key === key);
+      if (!spec) continue;
+      if (!spec.states.includes(state)) {
+        out.push(check('compatibility-section', `Compatibility row ${key} has state "${state}"; allowed: ${spec.states.join(', ')}`, r.toString()));
+      }
+      const badge = textOf(r.querySelector('.compat-state'));
+      if (badge !== COMPATIBILITY_STATE_LABELS[state]) {
+        out.push(check('compatibility-section', `Compatibility row ${key} must show its state as "${COMPATIBILITY_STATE_LABELS[state] ?? '?'}"`, r.toString()));
+      }
+      if (textOf(r.querySelector('dt')) !== spec.label) {
+        out.push(check('compatibility-section', `Compatibility row ${key} must be labelled "${spec.label}"`, r.toString()));
+      }
+    }
+    if (!textOf(sections[0].querySelector('.compat-note'))) {
+      out.push(check('compatibility-section', 'Compatibility section must state that compatibility is documentary and not an ATDS level (.compat-note)'));
     }
     return out;
   },
@@ -623,6 +822,33 @@ function footerNoteHtml(note) {
   return text ? `    <p class="muted"><small>${escapeHtml(text)}</small></p>` : '';
 }
 
+/**
+ * In-page index of a ficha (VIS-FIX-04): one link per content section `<h2 id>`, plus the
+ * technical resources section of the template. Built from the rendered sections, so it can
+ * never point to a section that does not exist (`fragment-links-resolve` checks it too).
+ */
+function tableOfContentsHtml(contentSectionsHtml) {
+  const entries = [...String(contentSectionsHtml).matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]);
+  entries.push(['recursos-h', 'Recursos técnicos disponibles']);
+  return [
+    '        <nav class="toc" aria-label="Contenido de la ficha">',
+    '          <p class="toc-title">En esta ficha</p>',
+    '          <ol>',
+    ...entries.map(([id, title]) => `            <li><a href="#${id}">${title}</a></li>`),
+    '          </ol>',
+    '        </nav>',
+  ].join('\n');
+}
+
+/** Short level shown on index cards; the raw level stays in the data attribute (VIS-FIX-02). */
+export const ATDS_SHORT_LABELS = Object.freeze({ NONE: 'Sin nivel', L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' });
+
+function shortLevel(level) {
+  const label = ATDS_SHORT_LABELS[level];
+  if (!label) throw new HtmlOperationalError(`Unknown ATDS level: ${String(level)}`);
+  return label;
+}
+
 const RESOURCE_LINKS = Object.freeze([
   ['README.md', 'README'],
   ['metadata.json', 'Metadatos JSON'],
@@ -659,6 +885,7 @@ export function fichaContractVars(rel, base, atdsLookup, { date, contentSections
   );
   return {
     DESCRIPTION: text,
+    TOC_HTML: tableOfContentsHtml(contentSectionsHtml),
     TOOL_NAME: tool.name,
     TOOL_ID: tool.id,
     ROOT: rootPrefix(rel),
@@ -705,8 +932,8 @@ export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = 
       ...(desc ? [`            <p class="muted">${escapeHtml(desc)}</p>`] : []),
       ...(origin ? [`            <p class="provenance">Procedencia histórica: ${escapeHtml(origin)}</p>`] : []),
       '            <p class="card-atds">',
-      `              <span class="atds-badge atds-badge--validated" data-atds-validated="${escapeHtml(o.level)}">Validado: ${escapeHtml(o.level)}</span>`,
-      `              <span class="atds-badge atds-badge--candidate" data-atds-candidate="${escapeHtml(o.candidateLevel)}">Candidato: ${escapeHtml(o.candidateLevel)}</span>`,
+      `              <span class="atds-badge atds-badge--validated" data-atds-validated="${escapeHtml(o.level)}" title="${escapeHtml(levelLabel(o.level))}">Validado: ${escapeHtml(shortLevel(o.level))}</span>`,
+      `              <span class="atds-badge atds-badge--candidate" data-atds-candidate="${escapeHtml(o.candidateLevel)}" title="${escapeHtml(levelLabel(o.candidateLevel))}">Candidato: ${escapeHtml(shortLevel(o.candidateLevel))}</span>`,
       '            </p>',
       '          </article>',
       '        </li>',
@@ -715,16 +942,24 @@ export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = 
   const readme = fs.existsSync(path.join(base.rootDir, path.posix.dirname(rel), 'README.md'))
     ? '      <a href="README.md">Criterios de la categoría</a>'
     : '';
-  const lead =
-    Number.isInteger(category.entradas) && Number.isInteger(category.excluidas)
-      ? `${category.entradas} entradas en la guía documental · ${tools.length} fichas documentales con procedencia · ${category.excluidas} entradas fuera de este índice.`
-      : `${tools.length} herramientas documentadas`;
+  const lead = `Índice de las ${tools.length} fichas documentales de la categoría, en el orden del catálogo.`;
+  const stats = [
+    Number.isInteger(category.entradas) ? ['Entradas en la guía documental', category.entradas] : null,
+    ['Fichas en este índice', tools.length],
+    Number.isInteger(category.excluidas) ? ['Entradas fuera del índice', category.excluidas] : null,
+  ].filter(Boolean);
+  const statsHtml = [
+    '      <dl class="index-stats" aria-label="Cifras de la categoría">',
+    ...stats.map(([k, v]) => `        <div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`),
+    '      </dl>',
+  ].join('\n');
   return {
     TOOL_COUNT: tools.length,
     CATEGORY_NAME: category.nombre,
     CATEGORY_NUMBER: category.numero,
     CATEGORY_SLUG: category.slug,
     LEAD: lead,
+    STATS_HTML: statsHtml,
     ROOT: rootPrefix(rel),
     DATE: date,
     INTRO_HTML: introHtml,

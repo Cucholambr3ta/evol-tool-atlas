@@ -36,26 +36,45 @@
     p { margin: 0 0 .85rem; max-width: 72ch; }
     a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
     a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
-    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
-    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; font-variant-numeric: slashed-zero; font-feature-settings: "zero" 1; }
+    .skip-link { position: absolute; left: 1rem; top: -10rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); }
+    /* VIS-FIX-01: when focused, the skip link takes its own row above the header (static, in flow) instead of covering it. */
+    .skip-link:focus, .skip-link:focus-visible { position: static; display: block; width: max-content; max-width: calc(100% - 2rem); margin: .5rem auto 0; outline-color: var(--text); }
     .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
     .site-header { border-bottom: 1px solid var(--border); }
-    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    /* VIS-FIX-03: each separator is attached to the item it introduces, so a wrap never leaves it orphaned. */
+    .breadcrumb { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 0; align-items: baseline; }
+    .breadcrumb li { display: inline-flex; align-items: baseline; min-width: 0; }
+    .breadcrumb li + li::before { content: "›"; content: "›" / ""; margin: 0 .5rem; color: var(--muted); }
+    .breadcrumb [aria-current="page"] { overflow-wrap: anywhere; }
     .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
     .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     .muted, .eyebrow, .note { color: var(--muted); }
     .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow code { text-transform: none; letter-spacing: .02em; font-size: .95em; }
     .lead { font-size: 1.1rem; }
     .note { font-size: .9rem; }
     .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
     .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
     .ficha-meta { margin: 0 0 .75rem; }
-    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
-    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
-    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .ficha-meta div, .facts div { display: flex; gap: .15rem 1rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta div + div, .facts div + div { border-top: 1px dotted var(--border); }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 13rem; max-width: 100%; font-size: .95rem; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; max-width: 72ch; }
     .facts { margin: 0; }
-    main section { margin: 1.5rem 0; }
+    main section { margin: 1.25rem 0; }
+    .panel > :last-child { margin-bottom: 0; }
+    .toc { margin: 1rem 0 0; padding: .75rem 1.25rem; border: 1px solid var(--border); border-radius: 14px; }
+    .toc-title { margin: 0 0 .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .toc ol { margin: 0; padding-left: 1.25rem; columns: 2 15rem; column-gap: 2rem; }
+    .toc li { break-inside: avoid; padding: .1rem 0; }
+    .raw-code { color: var(--muted); font-size: .85em; }
+    .context-block { margin: .75rem 0 0; padding: .6rem 1rem; border-left: 3px dashed var(--border); }
+    .context-block > :last-child { margin-bottom: 0; }
+    .context-label { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+    .compat-state { display: inline-block; margin-right: .35rem; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .8rem; }
+    .compat-state--declared { border-color: var(--accent); }
+    .compat-state--unavailable, .compat-state--not-verified, .compat-state--inferred { border-style: dashed; }
     .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
     .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
     .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
@@ -63,6 +82,16 @@
     .provenance-note { font-size: .9rem; color: var(--muted); }
     .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
     .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .index-stats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .5rem; }
+    .index-stats div { display: flex; flex-direction: column-reverse; min-width: 9rem; padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .index-stats dt { font-size: .85rem; color: var(--muted); }
+    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    .legend { margin: .5rem 0 0; }
+    .legend div { padding: .3rem 0; }
+    .legend dt { display: inline; font-weight: 700; }
+    .legend dt::after { content: " — "; content: " — " / ""; font-weight: 400; }
+    .legend dd { display: inline; margin: 0; }
+    .tools-summary { margin: -.25rem 0 1rem; }
     .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
     .tool-grid > li { display: flex; min-width: 0; }
     .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
@@ -84,21 +113,36 @@
   <header class="site-header" role="banner">
     <p class="brand">Evol Tool Atlas</p>
     <nav aria-label="Ruta de navegación">
-      <a href="../../../../index.html">Inicio</a> ›
-      <span aria-current="page">Scanner</span>
+      <ol class="breadcrumb">
+        <li><a href="../../../../index.html">Inicio</a></li>
+        <li><span aria-current="page">Scanner</span></li>
+      </ol>
     </nav>
   </header>
 
   <main id="main-content">
     <div class="index-header">
-      <p class="eyebrow">Categoría 47 · scanner</p>
+      <p class="eyebrow">Categoría 47 · <code>scanner</code></p>
       <h1>Scanner</h1>
-      <p class="lead">310 entradas en la guía documental · 228 fichas documentales con procedencia · 82 entradas fuera de este índice.</p>
+      <p class="lead">Índice de las 228 fichas documentales de la categoría, en el orden del catálogo.</p>
+      <dl class="index-stats" aria-label="Cifras de la categoría">
+        <div><dt>Entradas en la guía documental</dt><dd>310</dd></div>
+        <div><dt>Fichas en este índice</dt><dd>228</dd></div>
+        <div><dt>Entradas fuera del índice</dt><dd>82</dd></div>
+      </dl>
       <svg class="fine-line" viewBox="0 0 780 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 28 C120 28 130 6 250 6 S410 36 540 22 690 5 780 12" stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>
     </div>
 
-    <p class="notice">La inclusión de una ficha no acredita instalación, funcionamiento ni seguridad del programa en CachyOS. Las entradas no verificadas o históricas se excluyeron del índice operativo.</p>
-    <p class="note">Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato (recursos presentes) y la procedencia histórica de la entrada. La procedencia procede del expediente documental y no es una acreditación ATDS.</p>
+    <section aria-labelledby="guide-h" class="panel">
+      <h2 id="guide-h">Cómo leer este índice</h2>
+      <p class="notice">La inclusión de una ficha no acredita instalación, funcionamiento ni seguridad del programa en ningún sistema operativo. Las entradas no verificadas o históricas se excluyeron del índice operativo.</p>
+      <p>Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato y la procedencia histórica de la entrada:</p>
+      <dl class="legend" aria-label="Leyenda de las tarjetas">
+        <div><dt>Validado</dt><dd>nivel ATDS v1 cuyos controles se cumplen.</dd></div>
+        <div><dt>Candidato</dt><dd>nivel que corresponde a los recursos presentes; no implica que estén validados.</dd></div>
+        <div><dt>Procedencia histórica</dt><dd>etiqueta del expediente documental anterior; no es una acreditación ATDS.</dd></div>
+      </dl>
+    </section>
 
     <nav class="index-actions" aria-label="Acciones del índice">
       <a href="../../../../index.html">Volver al navegador principal</a>
@@ -107,6 +151,7 @@
 
     <section aria-labelledby="tools-h">
       <h2 id="tools-h">Herramientas documentadas</h2>
+      <p class="muted tools-summary">228 tarjetas. Ningún nivel certifica instalación ni funcionamiento en un sistema concreto.</p>
       <ul class="tool-grid" role="list">
         <li>
           <article class="tool-card" data-tool-id="0trace">
@@ -114,8 +159,8 @@
             <p class="muted">A hop enumeration tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -125,8 +170,8 @@
             <p class="muted">Auto Scanning to SSL Vulnerability.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -136,8 +181,8 @@
             <p class="muted">A vhost discovery tool that scrapes various web applications.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -147,8 +192,8 @@
             <p class="muted">In-depth subdomain enumeration written in Go.</p>
             <p class="provenance">Procedencia histórica: Revisada web</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -158,8 +203,8 @@
             <p class="muted">Subdomain enumeration and information gathering tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -169,8 +214,8 @@
             <p class="muted">This perl script will enumerate the usernames on a unix system that use the apache module UserDir.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -180,8 +225,8 @@
             <p class="muted">Apache Tomcat vulnerability scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -191,8 +236,8 @@
             <p class="muted">HTTP parameter discovery suite.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -202,8 +247,8 @@
             <p class="muted">Web pentest framework for information gathering and vulnerability scanning.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -213,8 +258,8 @@
             <p class="muted">Find domains and subdomains potentially related to a given domain.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -224,8 +269,8 @@
             <p class="muted">Server, Site and Dork Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -235,8 +280,8 @@
             <p class="muted">Trend Micro Anti-Threat Toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -246,8 +291,8 @@
             <p class="muted">Script to test S3 buckets as well as Google Storage buckets and Azure Storage containers for common misconfiguration issues.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -257,8 +302,8 @@
             <p class="muted">AWS IAM policy scanner that helps determine where privilege escalation can be achieved.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -268,8 +313,8 @@
             <p class="muted">Java RMI enumeration and attack tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -279,8 +324,8 @@
             <p class="muted">The Traditional Swiss Army Knife for OSINT.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -290,8 +335,8 @@
             <p class="muted">A Linux bash based Bing and Google Dorking Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -301,8 +346,8 @@
             <p class="muted">A tool that will assist in the security assessment of mainframe applications served over TN3270.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -312,8 +357,8 @@
             <p class="muted">Dork scanner &amp; bruteforcing &amp; hash cracker with blackbox framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -323,8 +368,8 @@
             <p class="muted">A BLE scanner for &quot;smart&quot; devices hacking.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -334,8 +379,8 @@
             <p class="muted">Simple script to automate brutforcing blind sql injection vulnerabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -345,8 +390,8 @@
             <p class="muted">Recon, Subdomain Bruting, Zone Transfers.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -356,8 +401,8 @@
             <p class="muted">Hacks its way into RTSP videosurveillance cameras.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -367,8 +412,8 @@
             <p class="muted">A tool which will analyze the CAM table of Cisco switches to look for anamolies.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -378,8 +423,8 @@
             <p class="muted">Dashboard Finder.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -389,8 +434,8 @@
             <p class="muted">A tool to perform security testing against the HDMI CEC (Consumer Electronics Control) and HEC (HDMI Ethernet Channel) protocols.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -400,8 +445,8 @@
             <p class="muted">Scrape domain names from SSL certificates of arbitrary hosts.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -411,8 +456,8 @@
             <p class="muted">A default credential scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -422,8 +467,8 @@
             <p class="muted">A very simple way to find out which SSL ciphersuites are supported by a target.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -433,8 +478,8 @@
             <p class="muted">Vulnerability Static Analysis for Containers.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -444,8 +489,8 @@
             <p class="muted">Check UNIX/Linux systems for privilege escalation.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -455,8 +500,8 @@
             <p class="muted">Open-source, read-only AWS security scanner. 110 checks across 25 services, Terraform remediation on every finding.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -466,8 +511,8 @@
             <p class="muted">Cloudflare DNS Enumeration Tool for Pentesters.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -477,8 +522,8 @@
             <p class="muted">AWS security scanning checks.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -488,8 +533,8 @@
             <p class="muted">A python open source Content Management System scanner that automates the process of detecting security flaws of the most popular CMSs.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -499,8 +544,8 @@
             <p class="muted">A simple CORS misconfigurations checker.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -510,8 +555,8 @@
             <p class="muted">A swiss army knife for pentesting Windows/Active Directory environments.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -521,8 +566,8 @@
             <p class="muted">An OSINT tool that discovers sub-domains by searching Certificate Transparency logs.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -532,8 +577,8 @@
             <p class="muted">The goal of cvechecker is to report about possible vulnerabilities on your system, by scanning the installed software and matching the results with the CVE database.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -543,8 +588,8 @@
             <p class="muted">Simple utility for enumerating D-Bus endpoints, an nmap for D-Bus.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -554,8 +599,8 @@
             <p class="muted">Simple, but smart, multi-threaded web crawler for randomly gathering huge lists of unique domain names.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -565,8 +610,8 @@
             <p class="muted">Performs method enumeration and interrogation against flash remoting end points.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -576,8 +621,8 @@
             <p class="muted">Enhanced DHCPv4 and DHCPv6 exhaustion and fuzzing script written in python using scapy network library.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -587,8 +632,8 @@
             <p class="muted">A web content scanner, brute forceing for hidden files.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -598,8 +643,8 @@
             <p class="muted">An application designed to brute force directories and files names on web/application servers</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -609,8 +654,8 @@
             <p class="muted">Modern alternative to dirbuster/dirb.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -620,8 +665,8 @@
             <p class="muted">Deepmagic Information Gathering Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -631,8 +676,8 @@
             <p class="muted">The distributed nmap framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -642,8 +687,8 @@
             <p class="muted">A python wordlist-based DNS subdomain scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -653,8 +698,8 @@
             <p class="muted">Nasty creature constantly searching for DNS servers. It uses standard dns querys and waits for the replies.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -664,8 +709,8 @@
             <p class="muted">Domain name permutation engine for detecting typo squatting, phishing and corporate espionage.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -675,8 +720,8 @@
             <p class="muted">Docker security analysis &amp; hacking tools.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -686,8 +731,8 @@
             <p class="muted">Command-line tool to scan Google search results for vulnerabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -697,8 +742,8 @@
             <p class="muted">Drupal Vulnerability Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -708,8 +753,8 @@
             <p class="muted">Rip web accessible (distributed) version control systems: SVN/GIT/BZR/CVS/HG.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -719,8 +764,8 @@
             <p class="muted">Tool that enumerates shared folders across the network and under a custom user account.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -730,8 +775,8 @@
             <p class="muted">An IAX enumerator.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -741,8 +786,8 @@
             <p class="muted">An internet scanner for exploit CVE-0144 (Eternal Blue).</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -752,8 +797,8 @@
             <p class="muted">Collaborative Penetration Test and Vulnerability Management Platform.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -763,8 +808,8 @@
             <p class="muted">Asynchronous mass DNS scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -774,8 +819,8 @@
             <p class="muted">IPv6 network scanner designed to be fast.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -785,8 +830,8 @@
             <p class="muted">Flash XSS Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -796,8 +841,8 @@
             <p class="muted">A high performance FortiGate SSL-VPN vulnerability scanning and exploitation tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -807,8 +852,8 @@
             <p class="muted">A Security Auditing Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -818,8 +863,8 @@
             <p class="muted">Scans ftps for anonymous access.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -829,8 +874,8 @@
             <p class="muted">A script to enumerate Google Storage buckets, determine what access you have to them, and determine if they can be privilege escalated.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -840,8 +885,8 @@
             <p class="muted">Finding Ethereum nodes which are vulnerable to RPC-attacks.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -851,8 +896,8 @@
             <p class="muted">A Google scraper which performs automated searches and returns results of search queries in the form of URLs or hostnames.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -862,8 +907,8 @@
             <p class="muted">GUI suite for phishing and penetration attacks.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -873,8 +918,8 @@
             <p class="muted">Dump the contents of a remote git repository without directory listing enabled.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -884,8 +929,8 @@
             <p class="muted">A tool to dump a git repository from a website.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -895,8 +940,8 @@
             <p class="muted">Linux Penetration Testing Framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -906,8 +951,8 @@
             <p class="muted">GLPI vulnerabilities checking tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -917,8 +962,8 @@
             <p class="muted">GraphQL vulnerability scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -928,8 +973,8 @@
             <p class="muted">Simple script for parsing web logs for RFIs and Webshells v1.2</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -939,8 +984,8 @@
             <p class="muted">A vulnerability scanner for container images and filesystems.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -950,8 +995,8 @@
             <p class="muted">A threaded, recursive, web directory brute-force scanner over HTTP/2.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -961,8 +1006,8 @@
             <p class="muted">Python Network Hacking Toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -972,8 +1017,8 @@
             <p class="muted">Simple framework that has been made for penetration testing tools.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -983,8 +1028,8 @@
             <p class="muted">Vulnerability Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -994,8 +1039,8 @@
             <p class="muted">Perform tests on HTTP headers and analyze the results to identify vulnerabilities and interesting behaviors.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1005,8 +1050,8 @@
             <p class="muted">A simple scanner for Hikvision devices with basic vulnerability scanning capabilities written in Python 3.8.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1016,8 +1061,8 @@
             <p class="muted">Swiss Army Knife for Pentesting of IoT Devices.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1027,8 +1072,8 @@
             <p class="muted">A python script which tests http methods for configuration issues leaking information or just to see if they are enabled.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1038,8 +1083,8 @@
             <p class="muted">A security scanner for HTTP response headers.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1049,8 +1094,8 @@
             <p class="muted">A tool to enumerate the enabled HTTP methods supported on a webserver.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1060,8 +1105,8 @@
             <p class="muted">Take a list of domains and probe for working HTTP and HTTPS servers</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1071,8 +1116,8 @@
             <p class="muted">Send and receive ICMP queries for address mask and current time.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1082,8 +1127,8 @@
             <p class="muted">An IIS shortname Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1093,8 +1138,8 @@
             <p class="muted">Toolbox for HPE iLO4 analysis.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1104,8 +1149,8 @@
             <p class="muted">A very fast IP address and port scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1115,8 +1160,8 @@
             <p class="muted">Search and brute force illegal iptv server.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1126,8 +1171,8 @@
             <p class="muted">SI6 Networks' IPv6 Toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1137,8 +1182,8 @@
             <p class="muted">Joint Advanced Defect assEsment for android applications.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1148,8 +1193,8 @@
             <p class="muted">Subdomain scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1159,8 +1204,8 @@
             <p class="muted">KNXnet/IP scanning and auditing tool for KNX home automation installations.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1170,8 +1215,8 @@
             <p class="muted">Kerberos relaying and unconstrained delegation abuse toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1181,8 +1226,8 @@
             <p class="muted">Asset mapping tool that can perform port scanning, TCP fingerprinting and banner capture for specified assets.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1192,8 +1237,8 @@
             <p class="muted">Hunt for security weaknesses in Kubernetes clusters.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1203,8 +1248,8 @@
             <p class="muted">Cross-platform post-exploitation HTTP/2 Command &amp; Control server.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1214,8 +1259,8 @@
             <p class="muted">A Blazing fast Security Auditing tool for Kubernetes.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1225,8 +1270,8 @@
             <p class="muted">Login Area Finder: scans host/s for login panels.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1236,8 +1281,8 @@
             <p class="muted">Find open databases with Shodan.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1247,8 +1292,8 @@
             <p class="muted">Scanner and Exploit Magento.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1258,8 +1303,8 @@
             <p class="muted">A mass audit toolkit which has wide range service discovery, brute force, SQL injection detection and running custom exploit capabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1269,8 +1314,8 @@
             <p class="muted">Totally Automatic LFI Exploiter (+ Reverse Shell) and Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1280,8 +1325,8 @@
             <p class="muted">Scripted Local Linux Enumeration &amp; Privilege Escalation Checks</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1291,8 +1336,8 @@
             <p class="muted">Linux enumeration tool for pentesting and CTFs with verbosity levels.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1302,8 +1347,8 @@
             <p class="muted">Local enumeration and exploitation framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1313,8 +1358,8 @@
             <p class="muted">A fully automated, reliable, super-fast, mass scanning and validation toolkit for the Log4J RCE CVE-44228 vulnerability.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1324,8 +1369,8 @@
             <p class="muted">A UNIX security auditing tool based on several security frameworks.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1335,8 +1380,8 @@
             <p class="muted">An open source penetration testing tool written in python, that serves Metasploit payloads. It generates shellcode with msfvenom and transmits it over HTTP or HTTPS.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1346,8 +1391,8 @@
             <p class="muted">Spider entire networks for juicy files sitting on SMB shares. Search filenames or file content - regex supported!</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1357,8 +1402,8 @@
             <p class="muted">Hunt down API key leaks in JS files and pages.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1368,8 +1413,8 @@
             <p class="muted">Pwning IPv4 via IPv6.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1379,8 +1424,8 @@
             <p class="muted">A powerful MongoDB auditing and pentesting tool .</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1390,8 +1435,8 @@
             <p class="muted">A one-stop-shop for IoT Broker penetration-testing and security assessment operations.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1401,8 +1446,8 @@
             <p class="muted">Office 365 and Exchange Enumeration tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1412,8 +1457,8 @@
             <p class="muted">Modular file scanning/analysis framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1423,8 +1468,8 @@
             <p class="muted">A fast port scanner written in go with focus on reliability and simplicity.</p>
             <p class="provenance">Procedencia histórica: Revisada web</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1434,8 +1479,8 @@
             <p class="muted">Multi-threaded golang tool that will check for nginx alias traversal vulnerabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1445,8 +1490,8 @@
             <p class="muted">This tool could be used to check windows workstations and servers if they have accessible shared resources.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1456,8 +1501,8 @@
             <p class="muted">A Windows / Active Directory environments pentest tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1467,8 +1512,8 @@
             <p class="muted">Active / passive network scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1478,8 +1523,8 @@
             <p class="muted">Discover internet-wide misconfigurations while drinking coffee.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1489,8 +1534,8 @@
             <p class="muted">Tool for Network Scan, Man in the Middle, Protocol Reverse Engineering and Fuzzing.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1500,8 +1545,8 @@
             <p class="muted">Pure-Nim network enumeration and remote execution toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1511,8 +1556,8 @@
             <p class="muted">OSINT &amp; CTI Framework with 120+ sources, async performance, identity pivoting, and automated risk analysis.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1522,8 +1567,8 @@
             <p class="muted">Distributed port scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1533,8 +1578,8 @@
             <p class="muted">Parse NTLM over HTTP challenge messages.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1544,8 +1589,8 @@
             <p class="muted">A simple python tool based on Impacket that tests servers for various known NTLM vulnerabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1555,8 +1600,8 @@
             <p class="muted">A tool to enumerate information from NTLM authentication enabled web endpoints.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1566,8 +1611,8 @@
             <p class="muted">A fast tool for configurable targeted scanning based on templates offering massive extensibility and ease of use.</p>
             <p class="provenance">Procedencia histórica: Revisada web</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1577,8 +1622,8 @@
             <p class="muted">Community curated list of template files for the nuclei engine.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1588,8 +1633,8 @@
             <p class="muted">A tool to show informations about SSL certificate and tests the SSL connection according given list of ciphers and various SSL configurations.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1599,8 +1644,8 @@
             <p class="muted">Use unicornscan to quickly scan all open ports, and then pass the open ports to nmap for detailed scans.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1610,8 +1655,8 @@
             <p class="muted">Scan Onion Services for Security Issues.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1621,8 +1666,8 @@
             <p class="muted">Google dork script to collect potentially vulnerable web pages and applications on the Internet.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1632,8 +1677,8 @@
             <p class="muted">Searches for credit card numbers (PANs) in directories.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1643,8 +1688,8 @@
             <p class="muted">Search drives for documents containing passwords.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1654,8 +1699,8 @@
             <p class="muted">Faster and more efficient stateless SYN scanner and banner grabber due to userland TCP/IP stack usage.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1665,8 +1710,8 @@
             <p class="muted">A tool that extracts credit card numbers and more from a pcap file or from a live interface.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1676,8 +1721,8 @@
             <p class="muted">Privilege Escalation Awesome Scripts SUITE (with colors).</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1687,8 +1732,8 @@
             <p class="muted">Python and Powershell internal penetration testing framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1698,8 +1743,8 @@
             <p class="muted">An automated data/information harvesting tool designed to gather critical information from various embedded devices.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1709,8 +1754,8 @@
             <p class="muted">Massive IPv4 scanner, find and analyze internet-connected devices in minutes, create your own IoT search engine at home.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1720,8 +1765,8 @@
             <p class="muted">A python multithreaded script to make use of Qualys ssllabs api to test SSL flaws.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1731,8 +1776,8 @@
             <p class="muted">Next generation of pytbull, IDS/IPS testing framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1742,8 +1787,8 @@
             <p class="muted">Python2 penetration testing framework.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1753,8 +1798,8 @@
             <p class="muted">Active Directory information dumper via LDAP.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1764,8 +1809,8 @@
             <p class="muted">A tool to support security professionals to access and interact with remote Microsoft Windows based systems.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1775,8 +1820,8 @@
             <p class="muted">Rapid Assessment of Web Resources. A web enumerator.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1786,8 +1831,8 @@
             <p class="muted">A CLI that allows you to easily find Kubernetes roles and cluster roles bound to any user.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1797,8 +1842,8 @@
             <p class="muted">Script to enumerate security settings of an RDP Service.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1808,8 +1853,8 @@
             <p class="muted">Java RMI vulnerability scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1819,8 +1864,8 @@
             <p class="muted">A LLMNR and NBT-NS poisoner, with built-in HTTP/SMB/MSSQL/FTP/LDAP rogue authentication server supporting NTLMv1/NTLMv2/LMv2 (multirelay version).</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1830,8 +1875,8 @@
             <p class="muted">Scanner detecting the use of JavaScript libraries with known vulnerabilities.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1841,8 +1886,8 @@
             <p class="muted">Simple spectrum analyzer.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1852,8 +1897,8 @@
             <p class="muted">A cross platform Python frequency scanning GUI for the OsmoSDR rtl-sdr library.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1863,8 +1908,8 @@
             <p class="muted">A tool to find open S3 buckets in AWS or other cloud providers.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1874,8 +1919,8 @@
             <p class="muted">Allows you to search an entire network or a number of hosts for SMB shares. It will also list the contents of all public shares that it finds.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1885,8 +1930,8 @@
             <p class="muted">A Python script for AWS S3 bucket enumeration.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1896,8 +1941,8 @@
             <p class="muted">Simple CLI with the ability to run pure Nmap engine, 31 modules with 459 scan profiles.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1907,8 +1952,8 @@
             <p class="muted">An open-source Samsung phone encryption assessment framework</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1918,8 +1963,8 @@
             <p class="muted">A simple and Lightweight framework for Penetration testing.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1929,8 +1974,8 @@
             <p class="muted">A tool that actively probes the Internet in order to analyze topology and performance.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1940,8 +1985,8 @@
             <p class="muted">Utility for using websites that can perform port scans on your behalf.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1951,8 +1996,8 @@
             <p class="muted">Fast SSH server and open proxy scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1962,8 +2007,8 @@
             <p class="muted">Multi-Cloud Security Auditing Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1973,8 +2018,8 @@
             <p class="muted">Searches for interesting cached DNS entries.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1984,8 +2029,8 @@
             <p class="muted">An SDN penetration testing toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -1995,8 +2040,8 @@
             <p class="muted">Tool to enumerate shares from Windows hosts.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2006,8 +2051,8 @@
             <p class="muted">Network share sniffer and auto-mounter for crawling remote file systems.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2017,8 +2062,8 @@
             <p class="muted">An IIS short filename enumeration tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2028,8 +2073,8 @@
             <p class="muted">A simple python3 script that leverages scapy for discovering live hosts on a network.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2039,8 +2084,8 @@
             <p class="muted">A scanner for SIP proxies vulnerable to Shellshock.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2050,8 +2095,8 @@
             <p class="muted">Passive port scanner built with shodan free API.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2061,8 +2106,8 @@
             <p class="muted">A handy SMB enumeration tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2072,8 +2117,8 @@
             <p class="muted">Lookup for interesting stuff in SMB shares.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2083,8 +2128,8 @@
             <p class="muted">Automated testing of SMTP servers for penetration testing.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2094,8 +2139,8 @@
             <p class="muted">Multithreaded DNS recursive host brute-force tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2105,8 +2150,8 @@
             <p class="muted">This will give you the SQLi Vulnerable Website Just by Adding the Dork.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2116,8 +2161,8 @@
             <p class="muted">SSH User Enumeration Script in Python Using The Timing Attack.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2127,8 +2172,8 @@
             <p class="muted">Utility to perform security audits of SSL/TLS clients.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2138,8 +2183,8 @@
             <p class="muted">Command-line client for the SSL Labs APIs</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2149,8 +2194,8 @@
             <p class="muted">Tests SSL/TLS enabled services to discover supported cipher suites.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2160,8 +2205,8 @@
             <p class="muted">Static Token And Credential Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2171,8 +2216,8 @@
             <p class="muted">Script to test an RDP host for sticky keys and utilman backdoor.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2182,8 +2227,8 @@
             <p class="muted">Apache Struts2 vulnerability scanner written in Perl.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2193,8 +2238,8 @@
             <p class="muted">A DNS meta-query spider that enumerates DNS records, and subdomains.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2204,8 +2249,8 @@
             <p class="muted">Subdomain Takeover tool written in Go.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2215,8 +2260,8 @@
             <p class="muted">A Powerful Subdomain Takeover Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2226,8 +2271,8 @@
             <p class="muted">Subdomain takeover vulnerability checker.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2237,8 +2282,8 @@
             <p class="muted">A distributed penetration testing tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2248,8 +2293,8 @@
             <p class="muted">Fast asynchronous half-open TCP portscanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2259,8 +2304,8 @@
             <p class="muted">Fast Multi-Threaded Web Discovery Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2270,8 +2315,8 @@
             <p class="muted">Modern tactical exploitation toolkit.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2281,8 +2326,8 @@
             <p class="muted">Web application security scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2292,8 +2337,8 @@
             <p class="muted">High-performance network reconnaissance and vulnerability intelligence scanner with an eBPF/AF_XDP engine.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2303,8 +2348,8 @@
             <p class="muted">High-performance secrets scanner based on NoseyParker.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2314,8 +2359,8 @@
             <p class="muted">TLS grabber focused on TLS based data collection.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2325,8 +2370,8 @@
             <p class="muted">An IPv6 security analysis toolkit, with the particularity that their attacks can't be detected by Snort.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2336,8 +2381,8 @@
             <p class="muted">Automated XSS Vulnerability Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2347,8 +2392,8 @@
             <p class="muted">Network assessment tool for various UDP Services covering both IPv4 and IPv6 protocols.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2358,8 +2403,8 @@
             <p class="muted">A graphical simulator that can emulate different modules in a vehicle and respond to UDS request.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2369,8 +2414,8 @@
             <p class="muted">The USB host security assessment tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2380,8 +2425,8 @@
             <p class="muted">Asynchronous, stateless TCP/UDP scanner for scalable, high-speed network reconnaissance. Includes Alicorn web UI for result visualization.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2391,8 +2436,8 @@
             <p class="muted">Linux privilege escalation checks (systemd, dbus, socket fun, etc).</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2402,8 +2447,8 @@
             <p class="muted">Offensive Security Tool for Vulnerability Scanning &amp; Pentesting</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2413,8 +2458,8 @@
             <p class="muted">Swiss army knife for hackers.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2424,8 +2469,8 @@
             <p class="muted">A plugin-based tool to scan public version control systems for sensitive information.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2435,8 +2480,8 @@
             <p class="muted">A virtual host scanner that can be used with pivot tools, detect catch-all scenarios, aliases and dynamic default pages.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2446,8 +2491,8 @@
             <p class="muted">A new security assessment tool for pcap analysis.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2457,8 +2502,8 @@
             <p class="muted">HTTPS / Vulnerability scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2468,8 +2513,8 @@
             <p class="muted">Vulmap Online Local Vulnerability Scanners Project</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2479,8 +2524,8 @@
             <p class="muted">Vulnerability scanner for Linux/FreeBSD, agentless, written in Go.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2490,8 +2535,8 @@
             <p class="muted">Identify and fingerprint Web Application Firewall (WAF) products protecting a website.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2501,8 +2546,8 @@
             <p class="muted">Tool to enumerate http responses using dynamically generated queries and more.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2512,8 +2557,8 @@
             <p class="muted">Tool for scanning web applications and networks and easily completing the process of collecting knowledge.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2523,8 +2568,8 @@
             <p class="muted">A python based Web Applications Security Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2534,8 +2579,8 @@
             <p class="muted">Web server directory brute forcer.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2545,8 +2590,8 @@
             <p class="muted">SQL Vulnerability Scanner.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2556,8 +2601,8 @@
             <p class="muted">WPScan rewritten in Python + some WPSeku ideas.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2567,8 +2612,8 @@
             <p class="muted">A tool for enumerating expired domains in CNAME records.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2578,8 +2623,8 @@
             <p class="muted">Scans crossdomain.xml policies for expired domain names.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2589,8 +2634,8 @@
             <p class="muted">Python script that checks remote web servers for Clickjacking, Cross-Frame Scripting, Cross-Site Tracing and Host Header Injection.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2600,8 +2645,8 @@
             <p class="muted">Yet Another Stupid Audit Tool.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>
@@ -2611,8 +2656,8 @@
             <p class="muted">Network scanner that finds hosts, ports and services and matches them against distribution security data.</p>
             <p class="provenance">Procedencia histórica: Expediente anterior</p>
             <p class="card-atds">
-              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Validado: NONE</span>
-              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1">Candidato: L1</span>
+              <span class="atds-badge atds-badge--validated" data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</span>
+              <span class="atds-badge atds-badge--candidate" data-atds-candidate="L1" title="L1 · Identificación verificable">Candidato: L1</span>
             </p>
           </article>
         </li>

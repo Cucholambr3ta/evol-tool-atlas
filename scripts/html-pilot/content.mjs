@@ -3,7 +3,9 @@
  *
  * Rules applied to every ficha:
  *  - Every technical statement of the legacy page is kept (wording unchanged, only the
- *    markup changes). Nothing here comes from outside the repository.
+ *    markup changes). Where PLAT-03 rewrites a use case for any user, the original wording
+ *    is kept verbatim in a labelled example block. Nothing here comes from outside the
+ *    repository.
  *  - For the E3-01 fichas, the data verified in that lot is read from the ficha's own
  *    `metadata.json` (the source of truth the ATDS validator evaluates). The legacy text
  *    of 2026-11-22 is kept in a separate "Procedencia histórica" section, because parts of
@@ -12,10 +14,19 @@
  *    apart from the official ATDS levels, which the template renders from the validator.
  *  - No execution, test, version, licence or evidence is added.
  *
+ *  - Platform neutrality (PLAT-01..04, scripts/html-contracts.md §10): the Atlas serves users of
+ *    any operating system. Use cases are written for any user; EVOL-specific examples and
+ *    CachyOS records are kept verbatim inside a labelled `data-editorial-context` block
+ *    (historical record or integration example), never as the catalogue's platform.
+ *  - Compatibility (PLAT-02) only reproduces verified records of the repository; a missing
+ *    value is shown as "not available or not verified", never filled in.
+ *
  * Exports one entry per pilot ficha: `{ description?, footerNote, sections(meta) }`, and the
  * category index options. `description` is only set when catalogo.json has none; it is the
  * verified `metadata.json → descripcion` (docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md §10).
  */
+
+import { compatibilitySectionHtml } from '../lib/html-contract.mjs';
 
 const e = (value) =>
   String(value)
@@ -27,9 +38,12 @@ const e = (value) =>
 const I = '      ';
 
 /** `<section>` with a labelled `<h2>`. `body` is already-escaped HTML lines. */
-function section(id, title, body, { panel = true } = {}) {
+/** Sections that hold historical records are always a declared editorial context (PLAT-04). */
+const HISTORICAL_SECTIONS = new Set(['procedencia', 'evidencia']);
+
+function section(id, title, body, { panel = true, context = HISTORICAL_SECTIONS.has(id) ? 'historical' : undefined } = {}) {
   return [
-    `${I}<section aria-labelledby="${id}-h"${panel ? ' class="panel"' : ''}>`,
+    `${I}<section aria-labelledby="${id}-h"${panel ? ' class="panel"' : ''}${context ? ` data-editorial-context="${context}"` : ''}>`,
     `${I}  <h2 id="${id}-h">${e(title)}</h2>`,
     ...body.map((line) => `${I}  ${line}`),
     `${I}</section>`,
@@ -61,6 +75,41 @@ function source(href, label, note) {
   const shown = href.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return `<a href="${e(href)}" target="_blank" rel="noopener noreferrer">${e(label)}</a> <span class="mono muted">${e(shown)}</span>${note ? ` — ${e(note)}` : ''}`;
 }
+
+/**
+ * Readable label for an internal status code of the records (VIS-FIX-02). The original value
+ * stays visible next to it. Unknown codes are an error: labels are never guessed.
+ */
+const CODE_LABELS = {
+  FUENTE_Y_RELEASE_OFICIALES_VERIFICADOS: 'Fuente y release oficiales verificadas',
+  FUENTE_PRIMARIA_VERIFICADA: 'Fuente primaria verificada',
+  FUENTE_PRIMARIA_VERIFICADA_HEREDADA: 'Fuente primaria verificada (heredada)',
+  DISTRIBUCION_VERIFICADA_HEREDADA: 'Distribución verificada (heredada)',
+  OFICIAL_VERIFICADO: 'Fuente oficial verificada',
+  'FUENTE EXTERNA COMPROBADA': 'Fuente externa comprobada',
+  EVALUACION: 'En evaluación',
+  'NO APROBADA / SIN PRUEBA LOCAL': 'No aprobada · sin prueba local',
+};
+
+function coded(raw) {
+  const label = CODE_LABELS[raw];
+  if (!label) throw new Error(`No readable label for code ${raw}`);
+  return `${e(label)} <span class="raw-code">(valor original: <code>${e(raw)}</code>)</span>`;
+}
+
+/** Labelled block for a legitimate EVOL/CachyOS mention (PLAT-04): kept verbatim, in context. */
+function contextBlock(kind, label, lines) {
+  return [
+    `<div class="context-block" data-editorial-context="${kind}">`,
+    `  <p class="context-label">${e(label)}</p>`,
+    ...lines.map((l) => `  ${l}`),
+    '</div>',
+  ];
+}
+
+/** Original EVOL-specific use case of the record, shown as an example and not as the only use. */
+const evolExample = (paragraphs) =>
+  contextBlock('integration-example', 'Ejemplo específico del expediente original (proyectos EVOL)', paragraphs.map((x) => p(t(x))));
 
 const HISTORY_NOTE = p(
   t('Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.'),
@@ -104,12 +153,11 @@ function e301Sections(meta, spec) {
   return [
     section('estado', 'Estado de la información', [
       ...facts('Estado de la información verificada', [
-        ['Estado de la fuente', code(meta.estado_fuente)],
+        ['Estado de la fuente', coded(meta.estado_fuente)],
         ['Verificación documental (lote E3-01)', t(meta.fecha_verificacion)],
         ['Mantenimiento', t(meta.estado_mantenimiento)],
         ...spec.versionRows,
         ['Licencia', t(meta.licencia)],
-        ['Instalación o prueba local', t(notRun)],
       ]),
     ]),
     section('identificacion', 'Identificación técnica', [
@@ -117,15 +165,21 @@ function e301Sections(meta, spec) {
         ['Tipo', t(meta.tipo)],
         ['Problema que resuelve', t(meta.problema_que_resuelve)],
         ['Funciones principales', t(meta.funciones_principales)],
-        ['Plataformas (según fuente)', t(meta.sistema_operativo)],
-        ['Dependencias', t(meta.dependencias)],
-        ['Requisitos', t(meta.requisitos)],
       ]),
     ]),
-    section('uso-evol', 'Uso propuesto en el laboratorio EVOL', spec.application.map((x) => p(t(x)))),
+    compatibilitySectionHtml({
+      ...spec.platforms,
+      requirements: [`Dependencias: ${meta.dependencias}`, `Requisitos: ${meta.requisitos}`],
+      install: notRun,
+      run: notRun,
+    }),
+    section('aplicaciones', 'Posibles aplicaciones', [
+      ...spec.application.map((x) => p(t(x))),
+      ...(spec.example ? evolExample(spec.example) : []),
+    ]),
     section('limitaciones', 'Limitaciones y advertencias', [
       ...ul(meta.limites.map((x) => t(x))),
-      ...spec.restrictions.map((x) => p(t(x), 'warning')),
+      ...spec.restrictions.flatMap((x) => contextBlock('historical', 'Advertencia del registro documental (redacción original)', [p(t(x), 'warning')])),
     ]),
     section('fuentes', 'Fuentes oficiales verificadas', [
       ...ul(officialSources(meta)),
@@ -145,6 +199,9 @@ function e301Sections(meta, spec) {
   ];
 }
 
+/** Wording of the records of promptfoo and ART ("NO APROBADA / SIN PRUEBA LOCAL"). */
+const NO_LOCAL_TEST = 'Sin prueba local registrada.';
+
 const E301_FOOTER = 'Catálogo editorial basado en fuentes verificadas. Una referencia no es una instalación ni una prueba funcional.';
 
 // ============================================================
@@ -153,7 +210,13 @@ const E301_FOOTER = 'Catálogo editorial basado en fuentes verificadas. Una refe
 
 const PRIORITY_FOOTER = 'Esta ficha documenta disponibilidad de fuente; no certifica la herramienta ni su presencia en el host.';
 
-function prioritySections({ classification, catalogId, checked, version, hostNote, application, technical, sources, sourcesNote, security }) {
+/**
+ * @param {{ classification: string, catalogId?: string, checked: string, version: string, hostNote: string,
+ *   platforms?: { mentioned?: string, requirements?: string }, application: string[], example?: string[],
+ *   technical?: Array<[string, string]>, sources: Array<[string, string]>, sourcesNote: string, security: string[],
+ *   history?: Array<[string, string]> }} spec
+ */
+function prioritySections({ classification, catalogId, checked, version, hostNote, platforms = {}, application, example, technical, sources, sourcesNote, security, history }) {
   return [
     section('estado', 'Estado de la información', [
       ...facts('Estado de la información', [
@@ -162,13 +225,25 @@ function prioritySections({ classification, catalogId, checked, version, hostNot
         ['Estado del proyecto', t('Fuente y publicación oficial verificadas')],
         ['Comprobación documental', t(checked)],
         ['Versión de publicación consultada', t(version)],
-        ['Instalación y funcionamiento', t(hostNote)],
       ]),
     ]),
-    section('uso-evol', 'Aplicación al entorno EVOL', application.map((x) => p(t(x)))),
+    compatibilitySectionHtml({ ...platforms, install: hostNote, run: hostNote }),
+    section('aplicaciones', 'Aplicaciones y escenarios de uso', [
+      ...application.map((x) => p(t(x))),
+      ...(example ? evolExample(example) : []),
+    ]),
     ...(technical ? [section('datos', 'Datos técnicos', facts('Datos técnicos', technical.map(([k, v]) => [k, t(v)])))] : []),
     section('fuentes', 'Fuentes primarias', [...ul(sources.map(([href, label]) => source(href, label))), p(t(sourcesNote), 'note')]),
     section('limitaciones', 'Seguridad y limitaciones', security.map((x) => p(inline(x)))),
+    ...(history
+      ? [
+          section('procedencia', 'Procedencia histórica', [
+            HISTORY_NOTE,
+            p(t('Redacción original del expediente documental, conservada como trazabilidad. No amplía ni reduce lo comprobado.'), 'note'),
+            ...facts('Registro del expediente anterior', history.map(([k, v]) => [k, t(v)])),
+          ]),
+        ]
+      : []),
   ];
 }
 
@@ -185,7 +260,12 @@ export const FICHAS = {
           ['Release verificada', t(`${meta.version_release_verificada} (publicada ${meta.version_release_publicada})`)],
           ['Versión histórica (expediente v2.3.2)', `${code(meta.version_historica)} ${t('· histórica, no actual')}`],
         ],
+        platforms: { mentioned: meta.sistema_operativo },
         application: [
+          'Modelar las amenazas de una aplicación o sistema antes de implementar cambios sensibles, con diagramas, límites de confianza, flujos de datos y mitigaciones. Puede apoyar sesiones de revisión de arquitectura; no sustituye pruebas de seguridad.',
+          'Permite documentar las amenazas con marcos como STRIDE y LINDDUN.',
+        ],
+        example: [
           'Modelar amenazas de Evol Guard, Evol Core y Memory Engine antes de implementar cambios sensibles. Puede apoyar sesiones de revisión de arquitectura; no sustituye pruebas de seguridad.',
           'Permite documentar las amenazas con marcos como STRIDE y LINDDUN, pero no implica que exista integración automática con Evol Guard.',
         ],
@@ -222,6 +302,7 @@ export const FICHAS = {
           ['Release verificada', t(`${meta.version_release_verificada} (publicada ${meta.version_release_publicada})`)],
           ['Versión del inventario antiguo', `${code('2.0.2')} ${t('· coincide con la release verificada')}`],
         ],
+        platforms: { mentioned: meta.sistema_operativo },
         application: [
           'Estudiar correlación y clasificación de eventos sintéticos de servicios locales, sin capturar información privada ni activar supervisión persistente.',
         ],
@@ -229,7 +310,7 @@ export const FICHAS = {
         legacy: {
           date: '2026-11-22',
           rows: [
-            ['Estado editorial', code('FUENTE_PRIMARIA_VERIFICADA')],
+            ['Estado editorial', coded('FUENTE_PRIMARIA_VERIFICADA')],
             ['Versión del inventario antiguo', t('2.0.2 · no actual confirmada')],
             ['Prueba local', t('No realizada')],
             ['Fecha fuentes', t('2026-11-22')],
@@ -257,6 +338,7 @@ export const FICHAS = {
           ['Versión declarada', `${code(meta.version_declarada)} ${t(`· ${meta.version_declarada_fuente}`)}`],
           ['Versión del inventario antiguo', `${code('61.49aa178')} ${t(`· ${meta.nota_version_historica}`)}`],
         ],
+        platforms: { inferred: meta.sistema_operativo },
         application: [
           'Documentar pruebas de interoperabilidad en dispositivos NFC propios, con hardware autorizado y datos de prueba.',
         ],
@@ -264,7 +346,7 @@ export const FICHAS = {
         legacy: {
           date: '2026-11-22',
           rows: [
-            ['Estado editorial', code('FUENTE_PRIMARIA_VERIFICADA_HEREDADA')],
+            ['Estado editorial', coded('FUENTE_PRIMARIA_VERIFICADA_HEREDADA')],
             ['Versión del inventario antiguo', t('61.49aa178 · no actual confirmada')],
             ['Prueba local', t('No realizada')],
             ['Fecha fuentes', t('2026-11-22')],
@@ -296,6 +378,7 @@ export const FICHAS = {
           ],
           ['Versión del inventario antiguo', `${code('1.b63d814')} ${t(`· ${meta.nota_version_historica}`)}`],
         ],
+        platforms: { mentioned: meta.sistema_operativo },
         application: [
           'Comparar mecanismos de eliminación de datos y documentar limitaciones frente a cifrado por volumen, borrado criptográfico y retención de snapshots.',
         ],
@@ -303,7 +386,7 @@ export const FICHAS = {
         legacy: {
           date: '2026-11-22',
           rows: [
-            ['Estado editorial', code('DISTRIBUCION_VERIFICADA_HEREDADA')],
+            ['Estado editorial', coded('DISTRIBUCION_VERIFICADA_HEREDADA')],
             ['Versión del inventario antiguo', t('1.b63d814 · no actual confirmada')],
             ['Prueba local', t('No realizada')],
             ['Fecha fuentes', t('2026-11-22')],
@@ -326,11 +409,15 @@ export const FICHAS = {
         classification: 'Auditoría · SAST · Ficha individual',
         checked: 'Comprobación documental del 22 de noviembre de 2026.',
         version: '1.186.0',
-        hostNote: 'Instalación y funcionamiento en CachyOS: no verificados.',
+        hostNote: 'No verificada: el Atlas no instaló ni ejecutó la herramienta.',
         application: [
+          'Auditoría automatizada de repositorios de software y comprobaciones en integración continua (CI) mediante reglas explícitas de análisis estático.',
+        ],
+        example: [
           'Auditoría automatizada de repositorios EVOL y comprobaciones en CI con reglas explícitas.',
           'Candidata para análisis estático de los repositorios de Evol OS, Evol Guard y Evol Memory Engine.',
         ],
+        history: [['Instalación y funcionamiento', 'Instalación y funcionamiento en CachyOS: no verificados.']],
         sources: [
           ['https://github.com/semgrep/semgrep', 'Repositorio oficial'],
           ['https://github.com/semgrep/semgrep/releases', 'Publicaciones oficiales'],
@@ -352,11 +439,14 @@ export const FICHAS = {
         checked: 'Comprobación documental del 25 de noviembre de 2026.',
         version: '0.13.2',
         hostNote: 'Instalación y funcionamiento en el host: no verificados.',
-        application: ['Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.'],
+        platforms: {
+          mentioned: 'Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente',
+          requirements: 'Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.',
+        },
+        application: ['Fuzzing de parsers y rutas de entrada no confiable en proyectos Rust.'],
+        example: ['Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.'],
         technical: [
           ['Licencia', 'MIT OR Apache-2.0'],
-          ['Sistemas', 'Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente'],
-          ['Dependencias', 'Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.'],
           ['Mantenimiento', 'ACTIVO · última release 0.13.2 (2026-06-09)'],
         ],
         sources: [
@@ -381,11 +471,14 @@ export const FICHAS = {
         checked: 'Comprobación documental del 25 de noviembre de 2026.',
         version: '2.16.0',
         hostNote: 'Instalación y funcionamiento en el host: no verificados.',
-        application: ['Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.'],
+        platforms: {
+          mentioned: 'Linux, macOS y Windows con Node.js 22.23.4+, 24.22.1+ o 26.12.1+',
+          requirements: 'Node.js y npm/npx; servidor MCP local o remoto.',
+        },
+        application: ['Verificar contratos, herramientas y recursos de servidores MCP antes de conectarlos a agentes.'],
+        example: ['Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.'],
         technical: [
           ['Licencia', 'Apache-2.0 (transición desde MIT; revisar LICENSE)'],
-          ['Sistemas', 'Linux, macOS y Windows con Node.js 22.23.4+, 24.22.1+ o 26.12.1+'],
-          ['Dependencias', 'Node.js y npm/npx; servidor MCP local o remoto.'],
           ['Mantenimiento', 'ACTIVO · última release 2.16.0 (2026-11-18)'],
         ],
         sources: [
@@ -408,19 +501,23 @@ export const FICHAS = {
         HISTORY_NOTE,
         ...facts('Estados del expediente anterior', [
           ['Referencia del expediente', code('FICHA / 13')],
-          ['Estado de fuente', code('FUENTE EXTERNA COMPROBADA')],
-          ['Mantenimiento', code('EVALUACION')],
+          ['Estado de fuente', coded('FUENTE EXTERNA COMPROBADA')],
+          ['Mantenimiento', coded('EVALUACION')],
           ['Versión del inventario antiguo', t('0.120.20 · no confirmada como actual')],
-          ['Estado operativo EVOL', code('NO APROBADA / SIN PRUEBA LOCAL')],
+          ['Estado operativo EVOL', coded('NO APROBADA / SIN PRUEBA LOCAL')],
         ]),
       ]),
-      section('uso-evol', 'Aplicación al laboratorio', [p(t('Regresiones de prompts, flujos y defensas de agentes EVOL.'))]),
+      compatibilitySectionHtml({ install: NO_LOCAL_TEST, run: NO_LOCAL_TEST }),
+      section('aplicaciones', 'Posibles aplicaciones', [
+        p(t('Pruebas de regresión de prompts, flujos y defensas de agentes y aplicaciones LLM.')),
+        ...evolExample(['Regresiones de prompts, flujos y defensas de agentes EVOL.']),
+      ]),
       section('fuentes', 'Fuente comprobada', ul([source('https://github.com/promptfoo/promptfoo', 'Repositorio promptfoo/promptfoo')])),
       section('limitaciones', 'Restricciones', [
         p(t('Configurar explícitamente el uso offline para evitar envío no deseado de datos.'), 'warning'),
       ]),
-      section('integracion', 'Integración pendiente', [
-        p(t('La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con CachyOS.'), 'muted'),
+      section('integracion', 'Verificaciones pendientes', [
+        p(t('La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con un sistema operativo determinado.'), 'muted'),
       ]),
     ],
   },
@@ -432,21 +529,25 @@ export const FICHAS = {
         HISTORY_NOTE,
         ...facts('Estados del expediente anterior', [
           ['Referencia del expediente', code('FICHA / 13')],
-          ['Estado de fuente', code('FUENTE EXTERNA COMPROBADA')],
-          ['Mantenimiento', code('EVALUACION')],
+          ['Estado de fuente', coded('FUENTE EXTERNA COMPROBADA')],
+          ['Mantenimiento', coded('EVALUACION')],
           ['Versión del inventario antiguo', t('1.20.1.r258.ge8cfffd · no confirmada como actual')],
-          ['Estado operativo EVOL', code('NO APROBADA / SIN PRUEBA LOCAL')],
+          ['Estado operativo EVOL', coded('NO APROBADA / SIN PRUEBA LOCAL')],
         ]),
       ]),
-      section('uso-evol', 'Aplicación al laboratorio', [p(t('Pruebas de robustez en modelos del laboratorio, con corpus sintéticos.'))]),
+      compatibilitySectionHtml({ install: NO_LOCAL_TEST, run: NO_LOCAL_TEST }),
+      section('aplicaciones', 'Posibles aplicaciones', [
+        p(t('Pruebas de robustez de modelos de aprendizaje automático, con corpus sintéticos.')),
+        ...evolExample(['Pruebas de robustez en modelos del laboratorio, con corpus sintéticos.']),
+      ]),
       section(
         'fuentes',
         'Fuente comprobada',
         ul([source('https://github.com/Trusted-AI/adversarial-robustness-toolbox', 'Repositorio Trusted-AI/adversarial-robustness-toolbox')]),
       ),
       section('limitaciones', 'Restricciones', [p(t('Confirmar versión y licencias de dependencias antes del uso.'), 'warning')]),
-      section('integracion', 'Integración pendiente', [
-        p(t('La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con CachyOS.'), 'muted'),
+      section('integracion', 'Verificaciones pendientes', [
+        p(t('La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con un sistema operativo determinado.'), 'muted'),
       ]),
     ],
   },
@@ -459,7 +560,7 @@ export const FICHAS = {
         ...facts('Estado de la información', [
           ['Fuente', t('Identidad registrada en expediente previo')],
           ['Versión del expediente', t('1.5 (no necesariamente vigente)')],
-          ['Estado en CachyOS', t('Sin instalación ni prueba funcional')],
+          ['Estado de verificación', t('Sin instalación ni prueba funcional')],
           ['Licencia', t('No verificada individualmente')],
         ]),
         p(
@@ -467,6 +568,7 @@ export const FICHAS = {
           'notice',
         ),
       ]),
+      compatibilitySectionHtml({ install: 'Sin instalación ni prueba funcional.', run: 'Sin instalación ni prueba funcional.' }),
       section('procedencia', 'Procedencia', [
         ...ul([source('https://jon.oberheide.org/0trace/', 'Abrir fuente identificada')]),
         p(`<strong>${t('Dirección histórica de referencia:')}</strong> <span class="mono">${t('http://jon.oberheide.org/0trace/')}</span>`),
@@ -476,7 +578,8 @@ export const FICHAS = {
       ]),
       section('evidencia', 'Evidencia archivada', [
         HISTORY_NOTE,
-        p(`${t('Tipo de fuente:')} ${code('OFICIAL_VERIFICADO')}. ${t('Comprobación del expediente:')} ${code('2026-11-21')}. ${t('Versión histórica declarada:')} ${code('1.5')}.`),
+        p(`${t('Tipo de fuente:')} ${coded('OFICIAL_VERIFICADO')}. ${t('Comprobación del expediente:')} ${code('2026-11-21')}. ${t('Versión histórica declarada:')} ${code('1.5')}.`),
+        p(t('Redacción original del expediente: «Estado en CachyOS: Sin instalación ni prueba funcional».'), 'note'),
       ]),
     ],
   },
@@ -489,8 +592,8 @@ export const FICHAS = {
 export const SCANNER_INDEX = {
   file: '02-catalogo/seguridad/catalogo/scanner/index.html',
   introHtml: [
-    '    <p class="notice">La inclusión de una ficha no acredita instalación, funcionamiento ni seguridad del programa en CachyOS. Las entradas no verificadas o históricas se excluyeron del índice operativo.</p>',
-    '    <p class="note">Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato (recursos presentes) y la procedencia histórica de la entrada. La procedencia procede del expediente documental y no es una acreditación ATDS.</p>',
+    '      <p class="notice">La inclusión de una ficha no acredita instalación, funcionamiento ni seguridad del programa en ningún sistema operativo. Las entradas no verificadas o históricas se excluyeron del índice operativo.</p>',
+    '      <p>Cada tarjeta muestra por separado el nivel ATDS validado, el nivel candidato y la procedencia histórica de la entrada:</p>',
   ].join('\n'),
   footerNote: 'Fuente documental v2.3.2 · Documentación offline',
   /** Historical provenance labels of the legacy cards (scripts/html-pilot/scanner-provenance.json). */

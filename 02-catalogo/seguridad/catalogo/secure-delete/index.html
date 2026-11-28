@@ -36,26 +36,45 @@
     p { margin: 0 0 .85rem; max-width: 72ch; }
     a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
     a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
-    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
-    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; font-variant-numeric: slashed-zero; font-feature-settings: "zero" 1; }
+    .skip-link { position: absolute; left: 1rem; top: -10rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); }
+    /* VIS-FIX-01: when focused, the skip link takes its own row above the header (static, in flow) instead of covering it. */
+    .skip-link:focus, .skip-link:focus-visible { position: static; display: block; width: max-content; max-width: calc(100% - 2rem); margin: .5rem auto 0; outline-color: var(--text); }
     .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
     .site-header { border-bottom: 1px solid var(--border); }
-    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    /* VIS-FIX-03: each separator is attached to the item it introduces, so a wrap never leaves it orphaned. */
+    .breadcrumb { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 0; align-items: baseline; }
+    .breadcrumb li { display: inline-flex; align-items: baseline; min-width: 0; }
+    .breadcrumb li + li::before { content: "›"; content: "›" / ""; margin: 0 .5rem; color: var(--muted); }
+    .breadcrumb [aria-current="page"] { overflow-wrap: anywhere; }
     .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
     .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     .muted, .eyebrow, .note { color: var(--muted); }
     .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow code { text-transform: none; letter-spacing: .02em; font-size: .95em; }
     .lead { font-size: 1.1rem; }
     .note { font-size: .9rem; }
     .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
     .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
     .ficha-meta { margin: 0 0 .75rem; }
-    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
-    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
-    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .ficha-meta div, .facts div { display: flex; gap: .15rem 1rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta div + div, .facts div + div { border-top: 1px dotted var(--border); }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 13rem; max-width: 100%; font-size: .95rem; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; max-width: 72ch; }
     .facts { margin: 0; }
-    main section { margin: 1.5rem 0; }
+    main section { margin: 1.25rem 0; }
+    .panel > :last-child { margin-bottom: 0; }
+    .toc { margin: 1rem 0 0; padding: .75rem 1.25rem; border: 1px solid var(--border); border-radius: 14px; }
+    .toc-title { margin: 0 0 .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .toc ol { margin: 0; padding-left: 1.25rem; columns: 2 15rem; column-gap: 2rem; }
+    .toc li { break-inside: avoid; padding: .1rem 0; }
+    .raw-code { color: var(--muted); font-size: .85em; }
+    .context-block { margin: .75rem 0 0; padding: .6rem 1rem; border-left: 3px dashed var(--border); }
+    .context-block > :last-child { margin-bottom: 0; }
+    .context-label { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+    .compat-state { display: inline-block; margin-right: .35rem; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .8rem; }
+    .compat-state--declared { border-color: var(--accent); }
+    .compat-state--unavailable, .compat-state--not-verified, .compat-state--inferred { border-style: dashed; }
     .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
     .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
     .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
@@ -63,6 +82,16 @@
     .provenance-note { font-size: .9rem; color: var(--muted); }
     .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
     .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .index-stats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .5rem; }
+    .index-stats div { display: flex; flex-direction: column-reverse; min-width: 9rem; padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .index-stats dt { font-size: .85rem; color: var(--muted); }
+    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    .legend { margin: .5rem 0 0; }
+    .legend div { padding: .3rem 0; }
+    .legend dt { display: inline; font-weight: 700; }
+    .legend dt::after { content: " — "; content: " — " / ""; font-weight: 400; }
+    .legend dd { display: inline; margin: 0; }
+    .tools-summary { margin: -.25rem 0 1rem; }
     .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
     .tool-grid > li { display: flex; min-width: 0; }
     .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
@@ -84,16 +113,18 @@
   <header class="site-header" role="banner">
     <p class="brand">Evol Tool Atlas</p>
     <nav aria-label="Ruta de navegación">
-      <a href="../../../../index.html">Inicio</a> ›
-      <a href="../anti-forense/index.html">Anti-forense</a> ›
-      <span aria-current="page">secure-delete</span>
+      <ol class="breadcrumb">
+        <li><a href="../../../../index.html">Inicio</a></li>
+        <li><a href="../anti-forense/index.html">Anti-forense</a></li>
+        <li><span aria-current="page">secure-delete</span></li>
+      </ol>
     </nav>
   </header>
 
   <main id="main-content">
     <article class="tool-ficha">
       <div class="ficha-header">
-        <p class="eyebrow">Anti-forense · Ficha secure-delete</p>
+        <p class="eyebrow">Anti-forense · Ficha <code>secure-delete</code></p>
         <h1>secure-delete</h1>
         <p class="lead">Conjunto de utilidades de THC (srm, sfill, sswap y sdmem) que sobrescriben archivos, espacio libre, particiones de intercambio y memoria libre con secuencias de pasadas basadas en el método de Peter Gutmann.</p>
 
@@ -106,19 +137,31 @@
           <div><dt>Normalización HTML</dt><dd>2026-11-28</dd></div>
         </dl>
         <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
+        <nav class="toc" aria-label="Contenido de la ficha">
+          <p class="toc-title">En esta ficha</p>
+          <ol>
+            <li><a href="#estado-h">Estado de la información</a></li>
+            <li><a href="#identificacion-h">Identificación técnica</a></li>
+            <li><a href="#compatibilidad-h">Compatibilidad y plataformas</a></li>
+            <li><a href="#aplicaciones-h">Posibles aplicaciones</a></li>
+            <li><a href="#limitaciones-h">Limitaciones y advertencias</a></li>
+            <li><a href="#fuentes-h">Fuentes oficiales verificadas</a></li>
+            <li><a href="#procedencia-h">Procedencia histórica</a></li>
+            <li><a href="#recursos-h">Recursos técnicos disponibles</a></li>
+          </ol>
+        </nav>
       </div>
 
       <section aria-labelledby="estado-h" class="panel">
         <h2 id="estado-h">Estado de la información</h2>
         <dl class="facts" aria-label="Estado de la información verificada">
-          <div><dt>Estado de la fuente</dt><dd><code>DISTRIBUCION_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Estado de la fuente</dt><dd>Distribución verificada (heredada) <span class="raw-code">(valor original: <code>DISTRIBUCION_VERIFICADA_HEREDADA</code>)</span></dd></div>
           <div><dt>Verificación documental (lote E3-01)</dt><dd>2026-11-26</dd></div>
           <div><dt>Mantenimiento</dt><dd>UPSTREAM_INACTIVO · copyright 1997-2003; descarga thc.org/releases/secure_delete-3.1.tar.gz devuelve 404 (2026-11-26); mantenido como paquete Debian 3.1-12.</dd></div>
           <div><dt>Versión upstream</dt><dd><code>3.1</code></dd></div>
           <div><dt>Versión de distribución</dt><dd>Debian trixie 3.1-12 · Debian sid 3.1-12</dd></div>
           <div><dt>Versión del inventario antiguo</dt><dd><code>1.b63d814</code> · El valor histórico 1.b63d814 procede de un espejo GitHub no identificado y no coincide con la numeración upstream 3.1; se conserva como trazabilidad.</dd></div>
           <div><dt>Licencia</dt><dd>GPL-2.0-only (upstream, según debian/copyright); empaquetado Debian GPL-2.0-or-later</dd></div>
-          <div><dt>Instalación o prueba local</dt><dd>No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
         </dl>
       </section>
 
@@ -128,14 +171,23 @@
           <div><dt>Tipo</dt><dd>Utilidades de línea de comandos (CLI) de sobrescritura de datos</dd></div>
           <div><dt>Problema que resuelve</dt><dd>Reduce la posibilidad de recuperar el contenido de archivos borrados en medios magnéticos y sistemas de archivos que sobrescriben en el mismo lugar, sin garantizar la irrecuperabilidad en SSD, copy-on-write, snapshots, RAID, NFS ni copias de seguridad.</dd></div>
           <div><dt>Funciones principales</dt><dd>srm: sobrescritura, renombrado aleatorio, truncado y eliminación de archivos (recursiva con -r); sfill: relleno del espacio libre e inodos libres; sswap: sobrescritura de una partición de swap desactivada; sdmem: sobrescritura de memoria libre; modos reducidos -l/-ll, pasada final con ceros -z y modo rápido inseguro -f.</dd></div>
-          <div><dt>Plataformas (según fuente)</dt><dd>Linux; Debian empaqueta 3.1-12 para amd64, arm64, armel, armhf, i386, ppc64el, riscv64 y s390x. sswap declara estar probado solo en Linux.</dd></div>
-          <div><dt>Dependencias</dt><dd>Paquete Debian: libc6 (&gt;= 2.34); recomienda libgsecuredelete0; sugiere nautilus-wipe.</dd></div>
-          <div><dt>Requisitos</dt><dd>Privilegios de administrador para sfill sobre puntos de montaje ajenos, sswap y sdmem; swap desactivada antes de sswap; uso exclusivo en entornos desechables para pruebas.</dd></div>
         </dl>
       </section>
 
-      <section aria-labelledby="uso-evol-h" class="panel">
-        <h2 id="uso-evol-h">Uso propuesto en el laboratorio EVOL</h2>
+      <section aria-labelledby="compatibilidad-h" class="panel" data-contract="compatibility">
+        <h2 id="compatibilidad-h">Compatibilidad y plataformas</h2>
+        <dl class="facts" data-compat-list aria-label="Compatibilidad por plataforma">
+          <div data-compat="official" data-compat-state="unavailable"><dt>Plataformas oficialmente soportadas</dt><dd><span class="compat-state compat-state--unavailable">No disponible o no verificado</span> Sin información verificada en las fuentes registradas por el Atlas.</dd></div>
+          <div data-compat="mentioned" data-compat-state="declared"><dt>Sistemas o arquitecturas mencionados en las fuentes</dt><dd><span class="compat-state compat-state--declared">Según fuente</span> Linux; Debian empaqueta 3.1-12 para amd64, arm64, armel, armhf, i386, ppc64el, riscv64 y s390x. sswap declara estar probado solo en Linux.</dd></div>
+          <div data-compat="requirements" data-compat-state="declared"><dt>Requisitos y dependencias conocidos</dt><dd><span class="compat-state compat-state--declared">Según fuente</span> Dependencias: Paquete Debian: libc6 (&gt;= 2.34); recomienda libgsecuredelete0; sugiere nautilus-wipe.<br>Requisitos: Privilegios de administrador para sfill sobre puntos de montaje ajenos, sswap y sdmem; swap desactivada antes de sswap; uso exclusivo en entornos desechables para pruebas.</dd></div>
+          <div data-compat="install" data-compat-state="not-verified"><dt>Instalación comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+          <div data-compat="run" data-compat-state="not-verified"><dt>Ejecución comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+        </dl>
+        <p class="note compat-note">Compatibilidad documental: reproduce lo que declaran las fuentes registradas, sin ampliarlo. Una plataforma mencionada no implica soporte en todas sus distribuciones, versiones o arquitecturas. No es una certificación ATDS.</p>
+      </section>
+
+      <section aria-labelledby="aplicaciones-h" class="panel">
+        <h2 id="aplicaciones-h">Posibles aplicaciones</h2>
         <p>Comparar mecanismos de eliminación de datos y documentar limitaciones frente a cifrado por volumen, borrado criptográfico y retención de snapshots.</p>
       </section>
 
@@ -147,7 +199,10 @@
           <li>Sin desarrollo upstream conocido posterior a 2003; la descarga original de THC no está disponible.</li>
           <li>No se ejecutó ninguna utilidad para esta ficha.</li>
         </ul>
-        <p class="warning">No prometer borrado irrecuperable en SSD, Btrfs, snapshots, copy-on-write, remapeo de bloques o backups. No ejecutar sobre el disco anfitrión ni sobre recuerdos reales. El sitio THC del catálogo no identifica el recurso; se verificó paquete Debian.</p>
+        <div class="context-block" data-editorial-context="historical">
+          <p class="context-label">Advertencia del registro documental (redacción original)</p>
+          <p class="warning">No prometer borrado irrecuperable en SSD, Btrfs, snapshots, copy-on-write, remapeo de bloques o backups. No ejecutar sobre el disco anfitrión ni sobre recuerdos reales. El sitio THC del catálogo no identifica el recurso; se verificó paquete Debian.</p>
+        </div>
       </section>
 
       <section aria-labelledby="fuentes-h" class="panel">
@@ -160,12 +215,12 @@
         <p class="note">Fuentes registradas en metadata.json (registro_fuentes) y consultadas externamente; no se descargó ni instaló software.</p>
       </section>
 
-      <section aria-labelledby="procedencia-h" class="panel">
+      <section aria-labelledby="procedencia-h" class="panel" data-editorial-context="historical">
         <h2 id="procedencia-h">Procedencia histórica</h2>
         <p class="provenance-note">Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.</p>
         <p class="note">Registro del expediente del 2026-11-22, con su redacción original. Los datos verificados de E3-01 (arriba) lo actualizan cuando difieren.</p>
         <dl class="facts" aria-label="Estados del expediente anterior">
-          <div><dt>Estado editorial</dt><dd><code>DISTRIBUCION_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Estado editorial</dt><dd>Distribución verificada (heredada) <span class="raw-code">(valor original: <code>DISTRIBUCION_VERIFICADA_HEREDADA</code>)</span></dd></div>
           <div><dt>Versión del inventario antiguo</dt><dd>1.b63d814 · no actual confirmada</dd></div>
           <div><dt>Prueba local</dt><dd>No realizada</dd></div>
           <div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div>

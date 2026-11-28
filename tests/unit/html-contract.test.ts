@@ -18,8 +18,12 @@ import {
   CONTRACT_CHECK_IDS,
   HtmlOperationalError,
   TARGETS_SCHEMA,
+  COMPATIBILITY_ROWS,
+  COMPATIBILITY_STATE_LABELS,
+  EDITORIAL_CONTEXTS,
   categoryContractVars,
   certifyHtml,
+  compatibilitySectionHtml,
   createAtdsLookup,
   fichaContractVars,
   loadTargets,
@@ -28,6 +32,7 @@ import {
   rootPrefix,
 } from '../../scripts/lib/html-contract.mjs';
 import type { ContractId } from '../../scripts/lib/html-contract.mjs';
+import { parse } from 'node-html-parser';
 import { scanHtml } from '../../scripts/lib/html-scan.mjs';
 import { DOCUMENT_CSP_HEADER } from '../../scripts/lib/security-headers.mjs';
 import { STATIC_CATALOG_ITEMS, isPublishedPath } from '../../scripts/lib/static-publish.mjs';
@@ -45,6 +50,7 @@ const SAMPLE_SECTION = [
   '        <h2 id="problema-h">Problema que resuelve</h2>',
   '        <p>Contenido ATDS L1 verificado.</p>',
   '      </section>',
+  compatibilitySectionHtml({ install: 'No comprobada.', run: 'No comprobada.' }),
 ].join('\n');
 
 const tmpDirs: string[] = [];
@@ -528,6 +534,253 @@ describe('committed pilot pages (PR #6)', () => {
       const html = fs.readFileSync(path.join(ROOT, t.file), 'utf8');
       expect(html).not.toMatch(/<script|<form|<base|<iframe|<img|<link\b|\son[a-z]+=|javascript:/i);
     }
+  });
+});
+
+// ============================================================
+// PLAT-01..04: platform neutrality (general editorial requirement, PR #6)
+// ============================================================
+
+describe('PLAT-01/03/04: no operating system is presented as the platform of the catalogue', () => {
+  const good = render(BASE, THREAT_DRAGON, 'ficha');
+  const withExtra = (extra: string) => good.replace(SAMPLE_SECTION, `${SAMPLE_SECTION}\n${extra}`);
+  const neutral = (html: string) => certify(html, THREAT_DRAGON, 'ficha').blocking.filter((b) => b.id === 'platform-neutral');
+  const panel = (h2: string, body: string) => `<section aria-labelledby="x-h"><h2 id="x-h">${h2}</h2>${body}</section>`;
+
+  it('the product brand alone is allowed', () => {
+    expect(good).toContain('Evol Tool Atlas');
+    expect(neutral(good)).toEqual([]);
+  });
+
+  it.each([
+    'Uso en EVOL',
+    'Aplicación al entorno EVOL',
+    'Uso propuesto en el laboratorio EVOL',
+    'Instalación en CachyOS',
+    'Estado en CachyOS',
+    'Instalación en Windows',
+    'Ejecución en macOS',
+    'Soporte para Arch Linux',
+  ])('rejects the scoped heading "%s" outside a declared context', (heading) => {
+    const found = neutral(withExtra(panel(heading, '<p>Texto.</p>')));
+    expect(found.length, heading).toBeGreaterThan(0);
+  });
+
+  it('rejects EVOL or CachyOS presented as the place of use in body text', () => {
+    for (const text of [
+      'Esta herramienta puede utilizarse para auditar los repositorios de Evol OS.',
+      'Fuzzing de componentes Rust de EVOL.',
+      'Instalación probada en CachyOS.',
+      'Modelar amenazas de Memory Engine.',
+    ]) {
+      expect(neutral(withExtra(panel('Casos de uso', `<p>${text}</p>`))).length, text).toBeGreaterThan(0);
+    }
+  });
+
+  it('checks labelling attributes too (aria-label, meta content, title)', () => {
+    expect(neutral(withExtra('<nav aria-label="Herramientas de Evol OS"><a href="#main-content">Inicio</a></nav>')).length).toBeGreaterThan(0);
+    expect(neutral(good.replace('<meta name="description" content="', '<meta name="description" content="Para CachyOS: ')).length).toBeGreaterThan(0);
+  });
+
+  it('allows tool facts that name operating systems in body text (they are data, not the catalogue scope)', () => {
+    expect(neutral(withExtra(panel('Casos de uso', '<p>La fuente menciona Linux, Windows, macOS y FreeBSD.</p>')))).toEqual([]);
+  });
+
+  it('accepts the same mentions verbatim inside a labelled historical or integration-example block', () => {
+    for (const kind of Object.keys(EDITORIAL_CONTEXTS)) {
+      const historical = `<section aria-labelledby="h-h" data-editorial-context="${kind}"><h2 id="h-h">Procedencia histórica</h2><dl><div><dt>Instalación en CachyOS</dt><dd>No verificada</dd></div></dl></section>`;
+      expect(neutral(withExtra(historical)), kind).toEqual([]);
+      const example = `<div class="context-block" data-editorial-context="${kind}"><p class="context-label">Ejemplo específico (proyectos EVOL)</p><p>Auditar los repositorios de Evol OS.</p></div>`;
+      expect(neutral(withExtra(panel('Casos de uso', example))), kind).toEqual([]);
+    }
+  });
+
+  it('a context block needs a visible label and a known kind: it cannot silence the check', () => {
+    const unlabeled = '<div data-editorial-context="historical"><p>Auditar los repositorios de Evol OS.</p></div>';
+    expect(neutral(withExtra(panel('Casos de uso', unlabeled))).map((b) => b.message).join(' ')).toMatch(/needs a visible label/);
+    const unknown = '<div data-editorial-context="hidden"><p class="context-label">x</p><p>EVOL</p></div>';
+    expect(neutral(withExtra(panel('Casos de uso', unknown))).map((b) => b.message).join(' ')).toMatch(/Unknown data-editorial-context/);
+  });
+
+  it('the canonical templates and the rendered pilot have no scoped mention outside a declared context', () => {
+    for (const file of ['ficha.template.html', 'category-index.template.html']) {
+      const tpl = fs.readFileSync(path.join(ROOT, 'scripts', 'contracts', file), 'utf8').replace(/\bEVOL Tool Atlas\b/gi, '');
+      expect(tpl, file).not.toMatch(/\b(CachyOS|Evol\s*OS|EVOL|Memory Engine)\b/i);
+    }
+    const sel = loadTargets(PILOT_FILE, { rootDir: ROOT, catalogo: CATALOGO });
+    for (const t of sel.targets) {
+      const r = certify(fs.readFileSync(path.join(ROOT, t.file), 'utf8'), t.file, t.contract);
+      expect(r.blocking.filter((b) => b.id === 'platform-neutral'), t.file).toEqual([]);
+    }
+  });
+
+  it('legitimate historical mentions are preserved verbatim, inside their declared context (PLAT-04)', () => {
+    const inContext = (rel: string, text: string) => {
+      const root = parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+      const hits = root.querySelectorAll('p, dt, dd, li').filter((el) => el.textContent.includes(text));
+      expect(hits.length, `${rel}: ${text}`).toBeGreaterThan(0);
+      for (const el of hits) {
+        let node: typeof el | null = el;
+        while (node && !node.getAttribute?.('data-editorial-context')) node = node.parentNode as typeof el | null;
+        expect(node, `${rel}: "${text}" must be inside a data-editorial-context block`).not.toBeNull();
+      }
+    };
+    inContext(THREAT_DRAGON, 'Instalación en CachyOS');
+    inContext(THREAT_DRAGON, 'Modelar amenazas de Evol Guard, Evol Core y Memory Engine');
+    inContext(SEMGREP, 'Candidata para análisis estático de los repositorios de Evol OS, Evol Guard y Evol Memory Engine.');
+    inContext(SEMGREP, 'Instalación y funcionamiento en CachyOS: no verificados.');
+    inContext(CARGO_FUZZ, 'componentes Rust de EVOL');
+    inContext('02-catalogo/seguridad/catalogo/sagan/index.html', 'No consta prueba de instalación en CachyOS.');
+    inContext('02-catalogo/seguridad/catalogo/0trace/index.html', 'Estado en CachyOS');
+    inContext('02-catalogo/seguridad/catalogo/promptfoo/index.html', 'Estado operativo EVOL');
+  });
+
+  it('the Scanner index makes no platform-specific claim', () => {
+    const html = fs.readFileSync(path.join(ROOT, SCANNER_INDEX), 'utf8');
+    expect(html).not.toMatch(/CachyOS|Evol OS/);
+    expect(html).toContain('en ningún sistema operativo');
+  });
+});
+
+describe('PLAT-02: documentary compatibility contract', () => {
+  const sel = loadTargets(PILOT_FILE, { rootDir: ROOT, catalogo: CATALOGO });
+  const fichas = sel.targets.filter((t) => t.contract === 'ficha');
+  const rowsOf = (html: string) =>
+    parse(html)
+      .querySelectorAll('[data-contract="compatibility"] [data-compat]')
+      .map((r) => ({ key: r.getAttribute('data-compat'), state: r.getAttribute('data-compat-state'), text: r.querySelector('dd')?.textContent ?? '' }));
+
+  it('every pilot ficha has the fixed rows, in order, with an allowed state', () => {
+    for (const t of fichas) {
+      const rows = rowsOf(fs.readFileSync(path.join(ROOT, t.file), 'utf8'));
+      const expected = COMPATIBILITY_ROWS.filter((r) => !r.optional || rows.some((x) => x.key === r.key)).map((r) => r.key);
+      expect(rows.map((r) => r.key), t.file).toEqual(expected);
+      for (const r of rows) {
+        const spec = COMPATIBILITY_ROWS.find((x) => x.key === r.key)!;
+        expect(spec.states, `${t.file} ${r.key}`).toContain(r.state);
+        expect(r.text.startsWith(COMPATIBILITY_STATE_LABELS[r.state as keyof typeof COMPATIBILITY_STATE_LABELS]), `${t.file} ${r.key}`).toBe(true);
+      }
+    }
+  });
+
+  it('no installation or execution is presented as verified', () => {
+    for (const t of fichas) {
+      for (const r of rowsOf(fs.readFileSync(path.join(ROOT, t.file), 'utf8')).filter((x) => x.key === 'install' || x.key === 'run')) {
+        expect(r.state, t.file).toBe('not-verified');
+      }
+    }
+  });
+
+  it('declared platforms reproduce the verified records verbatim; nothing is invented', () => {
+    for (const id of ['threat-dragon', 'sagan', 'secure-delete', 'nfcutils']) {
+      const tool = CATALOGO.herramientas.find((x: ToolRecord) => x.id === id);
+      const meta = JSON.parse(fs.readFileSync(path.join(ROOT, path.posix.dirname(tool.href), 'metadata.json'), 'utf8'));
+      const rows = rowsOf(fs.readFileSync(path.join(ROOT, tool.href), 'utf8'));
+      const platform = rows.find((r) => r.key === (id === 'nfcutils' ? 'inferred' : 'mentioned'))!;
+      expect(platform.text, id).toContain(meta.sistema_operativo);
+      // No source lists formally supported platforms for these four: the row stays neutral.
+      expect(rows.find((r) => r.key === 'official')!.state, id).toBe('unavailable');
+    }
+    for (const id of ['semgrep', 'promptfoo', 'adversarial-robustness-toolbox', '0trace']) {
+      const tool = CATALOGO.herramientas.find((x: ToolRecord) => x.id === id);
+      const rows = rowsOf(fs.readFileSync(path.join(ROOT, tool.href), 'utf8'));
+      for (const key of ['official', 'mentioned', 'requirements']) expect(rows.find((r) => r.key === key)!.state, `${id} ${key}`).toBe('unavailable');
+    }
+  });
+
+  it('a missing value renders the neutral state, never a declared one', () => {
+    const html = compatibilitySectionHtml({ install: 'No comprobada.', run: 'No comprobada.' });
+    const rows = rowsOf(html);
+    expect(rows.filter((r) => r.key !== 'install' && r.key !== 'run').every((r) => r.state === 'unavailable')).toBe(true);
+    expect(rows.some((r) => r.key === 'inferred')).toBe(false);
+    expect(() => compatibilitySectionHtml({ install: '', run: 'x' })).toThrow(HtmlOperationalError);
+  });
+
+  it('certification blocks a missing section, a reordered row, a verified install and a missing note', () => {
+    const good = render(BASE, THREAT_DRAGON, 'ficha');
+    const section = compatibilitySectionHtml({ install: 'No comprobada.', run: 'No comprobada.' });
+    const fails = (html: string) => ids(certify(html, THREAT_DRAGON, 'ficha')).includes('compatibility-section');
+    expect(fails(good)).toBe(false);
+    expect(fails(good.replace(section, ''))).toBe(true);
+    expect(fails(good.replace('data-compat="install" data-compat-state="not-verified"', 'data-compat="install" data-compat-state="verified"'))).toBe(true);
+    expect(fails(good.replace(/<p class="note compat-note">[^<]*<\/p>/, ''))).toBe(true);
+    const official = /\s*<div data-compat="official"[^\n]*<\/div>/.exec(good)![0];
+    expect(fails(good.replace(official, '').replace('</dl>\n        <p class="note compat-note">', `${official}\n</dl>\n        <p class="note compat-note">`))).toBe(true);
+  });
+
+  it('compatibility is never expressed as an ATDS level', () => {
+    for (const t of fichas) {
+      const sec = parse(fs.readFileSync(path.join(ROOT, t.file), 'utf8')).querySelector('[data-contract="compatibility"]')!;
+      expect(sec.querySelectorAll('[data-atds-validated], [data-atds-candidate]'), t.file).toHaveLength(0);
+      expect(sec.textContent).toContain('No es una certificación ATDS');
+    }
+  });
+});
+
+describe('VIS-FIX-01..06: visual corrections of the pilot', () => {
+  const sel = loadTargets(PILOT_FILE, { rootDir: ROOT, catalogo: CATALOGO });
+  const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+  it('VIS-FIX-01: the focused skip link is placed in flow above the header, not over it', () => {
+    for (const t of sel.targets) {
+      const html = read(t.file);
+      expect(html, t.file).toMatch(/\.skip-link:focus, \.skip-link:focus-visible \{ position: static;/);
+      expect(html.indexOf('class="skip-link"'), t.file).toBeLessThan(html.indexOf('<header'));
+    }
+  });
+
+  it('VIS-FIX-02: internal codes are shown with a readable label and keep the original value', () => {
+    for (const t of sel.targets) {
+      const html = read(t.file);
+      // No bare status code as the whole value of a fact.
+      expect(html, t.file).not.toMatch(/<dd><code>[A-Z][A-Z_ /]{5,}<\/code><\/dd>/);
+      for (const m of html.matchAll(/<span class="raw-code">\(valor original: <code>([^<]+)<\/code>\)<\/span>/g)) {
+        expect(m[1]).toMatch(/^[A-Z][A-Z_ /]+$/);
+      }
+    }
+    expect(read(THREAT_DRAGON)).toContain('Fuente y release oficiales verificadas <span class="raw-code">(valor original: <code>FUENTE_Y_RELEASE_OFICIALES_VERIFICADOS</code>)</span>');
+    const index = read(SCANNER_INDEX);
+    expect(index).not.toMatch(/>(Validado|Candidato): NONE</);
+    expect(index).toMatch(/data-atds-validated="NONE" title="Sin nivel ATDS">Validado: Sin nivel</);
+  });
+
+  it('VIS-FIX-03: the breadcrumb is an ordered list; separators are CSS-only and stay with their item', () => {
+    for (const t of sel.targets) {
+      const nav = parse(read(t.file)).querySelector('nav[aria-label="Ruta de navegación"]')!;
+      expect(nav.querySelector('ol.breadcrumb'), t.file).not.toBeNull();
+      expect(nav.textContent, t.file).not.toContain('›');
+      expect(read(t.file)).toContain('.breadcrumb li + li::before');
+    }
+  });
+
+  it('VIS-FIX-04: every ficha has an in-page index listing each section, and each link resolves', () => {
+    for (const t of sel.targets.filter((x) => x.contract === 'ficha')) {
+      const root = parse(read(t.file));
+      const toc = root.querySelectorAll('nav.toc a').map((a) => a.getAttribute('href'));
+      const h2 = root.querySelectorAll('main h2[id]').map((h) => `#${h.getAttribute('id')}`);
+      expect(toc, t.file).toEqual(h2);
+    }
+    const good = render(BASE, THREAT_DRAGON, 'ficha');
+    expect(ids(certify(good.replace('href="#recursos-h"', 'href="#no-existe"'), THREAT_DRAGON, 'ficha'))).toContain('fragment-links-resolve');
+  });
+
+  it('VIS-FIX-05: the Scanner index keeps its 228 cards, adds the reading guide and the category figures', () => {
+    const root = parse(read(SCANNER_INDEX));
+    expect(root.querySelectorAll('ul.tool-grid > li > article.tool-card')).toHaveLength(228);
+    expect(root.querySelector('#guide-h')?.textContent).toBe('Cómo leer este índice');
+    expect(root.querySelectorAll('dl.legend > div')).toHaveLength(3);
+    expect(root.querySelectorAll('dl.index-stats dd').map((d) => d.textContent)).toEqual(['310', '228', '82']);
+    // No search box or filters.
+    expect(read(SCANNER_INDEX)).not.toMatch(/<input|<select|role="search"/);
+  });
+
+  it('VIS-FIX-06: the canonical identifier 0trace is kept, with its case and a distinguishable zero', () => {
+    const html = read('02-catalogo/seguridad/catalogo/0trace/index.html');
+    expect(html).toContain('<h1>0trace</h1>');
+    expect(html).toContain('Ficha <code>0trace</code></p>');
+    expect(html).toContain('<dd><code>0trace</code></dd>');
+    expect(html).toMatch(/\.eyebrow code \{ text-transform: none;/);
+    expect(html).toMatch(/code, \.mono \{[^}]*font-variant-numeric: slashed-zero;/);
   });
 });
 

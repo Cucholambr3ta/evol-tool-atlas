@@ -36,26 +36,45 @@
     p { margin: 0 0 .85rem; max-width: 72ch; }
     a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
     a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
-    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
-    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; font-variant-numeric: slashed-zero; font-feature-settings: "zero" 1; }
+    .skip-link { position: absolute; left: 1rem; top: -10rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); }
+    /* VIS-FIX-01: when focused, the skip link takes its own row above the header (static, in flow) instead of covering it. */
+    .skip-link:focus, .skip-link:focus-visible { position: static; display: block; width: max-content; max-width: calc(100% - 2rem); margin: .5rem auto 0; outline-color: var(--text); }
     .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
     .site-header { border-bottom: 1px solid var(--border); }
-    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    /* VIS-FIX-03: each separator is attached to the item it introduces, so a wrap never leaves it orphaned. */
+    .breadcrumb { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 0; align-items: baseline; }
+    .breadcrumb li { display: inline-flex; align-items: baseline; min-width: 0; }
+    .breadcrumb li + li::before { content: "›"; content: "›" / ""; margin: 0 .5rem; color: var(--muted); }
+    .breadcrumb [aria-current="page"] { overflow-wrap: anywhere; }
     .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
     .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     .muted, .eyebrow, .note { color: var(--muted); }
     .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow code { text-transform: none; letter-spacing: .02em; font-size: .95em; }
     .lead { font-size: 1.1rem; }
     .note { font-size: .9rem; }
     .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
     .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
     .ficha-meta { margin: 0 0 .75rem; }
-    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
-    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
-    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .ficha-meta div, .facts div { display: flex; gap: .15rem 1rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta div + div, .facts div + div { border-top: 1px dotted var(--border); }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 13rem; max-width: 100%; font-size: .95rem; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; max-width: 72ch; }
     .facts { margin: 0; }
-    main section { margin: 1.5rem 0; }
+    main section { margin: 1.25rem 0; }
+    .panel > :last-child { margin-bottom: 0; }
+    .toc { margin: 1rem 0 0; padding: .75rem 1.25rem; border: 1px solid var(--border); border-radius: 14px; }
+    .toc-title { margin: 0 0 .35rem; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .toc ol { margin: 0; padding-left: 1.25rem; columns: 2 15rem; column-gap: 2rem; }
+    .toc li { break-inside: avoid; padding: .1rem 0; }
+    .raw-code { color: var(--muted); font-size: .85em; }
+    .context-block { margin: .75rem 0 0; padding: .6rem 1rem; border-left: 3px dashed var(--border); }
+    .context-block > :last-child { margin-bottom: 0; }
+    .context-label { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+    .compat-state { display: inline-block; margin-right: .35rem; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .8rem; }
+    .compat-state--declared { border-color: var(--accent); }
+    .compat-state--unavailable, .compat-state--not-verified, .compat-state--inferred { border-style: dashed; }
     .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
     .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
     .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
@@ -63,6 +82,16 @@
     .provenance-note { font-size: .9rem; color: var(--muted); }
     .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
     .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .index-stats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .5rem; }
+    .index-stats div { display: flex; flex-direction: column-reverse; min-width: 9rem; padding: .5rem .9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .index-stats dt { font-size: .85rem; color: var(--muted); }
+    .index-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    .legend { margin: .5rem 0 0; }
+    .legend div { padding: .3rem 0; }
+    .legend dt { display: inline; font-weight: 700; }
+    .legend dt::after { content: " — "; content: " — " / ""; font-weight: 400; }
+    .legend dd { display: inline; margin: 0; }
+    .tools-summary { margin: -.25rem 0 1rem; }
     .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
     .tool-grid > li { display: flex; min-width: 0; }
     .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
@@ -84,16 +113,18 @@
   <header class="site-header" role="banner">
     <p class="brand">Evol Tool Atlas</p>
     <nav aria-label="Ruta de navegación">
-      <a href="../../../../index.html">Inicio</a> ›
-      <a href="../nfc/index.html">NFC</a> ›
-      <span aria-current="page">nfcutils</span>
+      <ol class="breadcrumb">
+        <li><a href="../../../../index.html">Inicio</a></li>
+        <li><a href="../nfc/index.html">NFC</a></li>
+        <li><span aria-current="page">nfcutils</span></li>
+      </ol>
     </nav>
   </header>
 
   <main id="main-content">
     <article class="tool-ficha">
       <div class="ficha-header">
-        <p class="eyebrow">NFC · Ficha nfcutils</p>
+        <p class="eyebrow">NFC · Ficha <code>nfcutils</code></p>
         <h1>nfcutils</h1>
         <p class="lead">Proyecto que contiene lsnfc, utilidad de línea de comandos que enumera los lectores NFC detectados por libnfc y las etiquetas ISO14443A, ISO14443B y FeliCa presentes en su campo, identificando modelos como MIFARE Classic, Ultralight o DESFire.</p>
 
@@ -106,18 +137,30 @@
           <div><dt>Normalización HTML</dt><dd>2026-11-28</dd></div>
         </dl>
         <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
+        <nav class="toc" aria-label="Contenido de la ficha">
+          <p class="toc-title">En esta ficha</p>
+          <ol>
+            <li><a href="#estado-h">Estado de la información</a></li>
+            <li><a href="#identificacion-h">Identificación técnica</a></li>
+            <li><a href="#compatibilidad-h">Compatibilidad y plataformas</a></li>
+            <li><a href="#aplicaciones-h">Posibles aplicaciones</a></li>
+            <li><a href="#limitaciones-h">Limitaciones y advertencias</a></li>
+            <li><a href="#fuentes-h">Fuentes oficiales verificadas</a></li>
+            <li><a href="#procedencia-h">Procedencia histórica</a></li>
+            <li><a href="#recursos-h">Recursos técnicos disponibles</a></li>
+          </ol>
+        </nav>
       </div>
 
       <section aria-labelledby="estado-h" class="panel">
         <h2 id="estado-h">Estado de la información</h2>
         <dl class="facts" aria-label="Estado de la información verificada">
-          <div><dt>Estado de la fuente</dt><dd><code>FUENTE_PRIMARIA_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Estado de la fuente</dt><dd>Fuente primaria verificada (heredada) <span class="raw-code">(valor original: <code>FUENTE_PRIMARIA_VERIFICADA_HEREDADA</code>)</span></dd></div>
           <div><dt>Verificación documental (lote E3-01)</dt><dd>2026-11-26</dd></div>
           <div><dt>Mantenimiento</dt><dd>INACTIVO · último commit 2015-04-07 (49aa1781205f); sin releases ni etiquetas; repositorio no archivado.</dd></div>
           <div><dt>Versión declarada</dt><dd><code>0.3.2</code> · configure.ac (AC_INIT) en el commit 49aa1781205f</dd></div>
           <div><dt>Versión del inventario antiguo</dt><dd><code>61.49aa178</code> · El valor histórico 61.49aa178 corresponde a 61 commits con cabeza 49aa178, coherente con el repositorio actual.</dd></div>
           <div><dt>Licencia</dt><dd>GPL-3.0-or-later</dd></div>
-          <div><dt>Instalación o prueba local</dt><dd>No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
         </dl>
       </section>
 
@@ -127,14 +170,24 @@
           <div><dt>Tipo</dt><dd>Utilidad de línea de comandos (CLI) basada en libnfc</dd></div>
           <div><dt>Problema que resuelve</dt><dd>Identifica rápidamente qué tipo de etiqueta o tarjeta hay en el campo de un lector antes de elegir la herramienta o el procedimiento de análisis adecuado.</dd></div>
           <div><dt>Funciones principales</dt><dd>Enumeración de lectores libnfc; listado de objetivos pasivos ISO14443A/B y FeliCa a 212 y 424 kbps; identificación por SAK/ATS de MIFARE Ultralight/UL-C, Mini, Classic 1k/4k, DESFire/EV1, Plus, JCOP y FeliCa Lite/NDEF; recuento de etiquetas por dispositivo.</dd></div>
-          <div><dt>Plataformas (según fuente)</dt><dd>Sin lista oficial. Inferido de sus dependencias: sistemas tipo Unix con autotools, pkg-config y libnfc &gt;= 1.7.0; el repositorio incluye empaquetado debian/ propio.</dd></div>
-          <div><dt>Dependencias</dt><dd>libnfc &gt;= 1.7.0 (libnfc-dev), pkg-config, compilador C99, autoconf y automake.</dd></div>
-          <div><dt>Requisitos</dt><dd>Lector NFC soportado por libnfc, permisos de acceso al dispositivo (regla udev 93-pn53x.rules) y módulos del núcleo nfc/pn533 en lista negra según libnfc.</dd></div>
         </dl>
       </section>
 
-      <section aria-labelledby="uso-evol-h" class="panel">
-        <h2 id="uso-evol-h">Uso propuesto en el laboratorio EVOL</h2>
+      <section aria-labelledby="compatibilidad-h" class="panel" data-contract="compatibility">
+        <h2 id="compatibilidad-h">Compatibilidad y plataformas</h2>
+        <dl class="facts" data-compat-list aria-label="Compatibilidad por plataforma">
+          <div data-compat="official" data-compat-state="unavailable"><dt>Plataformas oficialmente soportadas</dt><dd><span class="compat-state compat-state--unavailable">No disponible o no verificado</span> Sin información verificada en las fuentes registradas por el Atlas.</dd></div>
+          <div data-compat="mentioned" data-compat-state="unavailable"><dt>Sistemas o arquitecturas mencionados en las fuentes</dt><dd><span class="compat-state compat-state--unavailable">No disponible o no verificado</span> Sin información verificada en las fuentes registradas por el Atlas.</dd></div>
+          <div data-compat="inferred" data-compat-state="inferred"><dt>Inferencia documental (no declarada por el proyecto)</dt><dd><span class="compat-state compat-state--inferred">Inferido, no declarado</span> Sin lista oficial. Inferido de sus dependencias: sistemas tipo Unix con autotools, pkg-config y libnfc &gt;= 1.7.0; el repositorio incluye empaquetado debian/ propio.</dd></div>
+          <div data-compat="requirements" data-compat-state="declared"><dt>Requisitos y dependencias conocidos</dt><dd><span class="compat-state compat-state--declared">Según fuente</span> Dependencias: libnfc &gt;= 1.7.0 (libnfc-dev), pkg-config, compilador C99, autoconf y automake.<br>Requisitos: Lector NFC soportado por libnfc, permisos de acceso al dispositivo (regla udev 93-pn53x.rules) y módulos del núcleo nfc/pn533 en lista negra según libnfc.</dd></div>
+          <div data-compat="install" data-compat-state="not-verified"><dt>Instalación comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+          <div data-compat="run" data-compat-state="not-verified"><dt>Ejecución comprobada</dt><dd><span class="compat-state compat-state--not-verified">No comprobada</span> No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+        </dl>
+        <p class="note compat-note">Compatibilidad documental: reproduce lo que declaran las fuentes registradas, sin ampliarlo. Una plataforma mencionada no implica soporte en todas sus distribuciones, versiones o arquitecturas. No es una certificación ATDS.</p>
+      </section>
+
+      <section aria-labelledby="aplicaciones-h" class="panel">
+        <h2 id="aplicaciones-h">Posibles aplicaciones</h2>
         <p>Documentar pruebas de interoperabilidad en dispositivos NFC propios, con hardware autorizado y datos de prueba.</p>
       </section>
 
@@ -146,7 +199,10 @@
           <li>No se probó ningún lector NFC ni la compatibilidad con libnfc 1.8.0.</li>
           <li>lsnfc envía comandos a las etiquetas (selección, GetVersion, autenticación UL-C); no es pasivo.</li>
         </ul>
-        <p class="warning">Se verificó el proyecto y su código, no la compatibilidad con lectores NFC del equipo ni una publicación reciente. La actividad conocida es antigua.</p>
+        <div class="context-block" data-editorial-context="historical">
+          <p class="context-label">Advertencia del registro documental (redacción original)</p>
+          <p class="warning">Se verificó el proyecto y su código, no la compatibilidad con lectores NFC del equipo ni una publicación reciente. La actividad conocida es antigua.</p>
+        </div>
       </section>
 
       <section aria-labelledby="fuentes-h" class="panel">
@@ -159,12 +215,12 @@
         <p class="note">Fuentes registradas en metadata.json (registro_fuentes) y consultadas externamente; no se descargó ni instaló software.</p>
       </section>
 
-      <section aria-labelledby="procedencia-h" class="panel">
+      <section aria-labelledby="procedencia-h" class="panel" data-editorial-context="historical">
         <h2 id="procedencia-h">Procedencia histórica</h2>
         <p class="provenance-note">Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.</p>
         <p class="note">Registro del expediente del 2026-11-22, con su redacción original. Los datos verificados de E3-01 (arriba) lo actualizan cuando difieren.</p>
         <dl class="facts" aria-label="Estados del expediente anterior">
-          <div><dt>Estado editorial</dt><dd><code>FUENTE_PRIMARIA_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Estado editorial</dt><dd>Fuente primaria verificada (heredada) <span class="raw-code">(valor original: <code>FUENTE_PRIMARIA_VERIFICADA_HEREDADA</code>)</span></dd></div>
           <div><dt>Versión del inventario antiguo</dt><dd>61.49aa178 · no actual confirmada</dd></div>
           <div><dt>Prueba local</dt><dd>No realizada</dd></div>
           <div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div>
