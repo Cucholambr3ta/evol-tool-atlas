@@ -1,8 +1,9 @@
-# EVOL Tool Atlas — Contratos HTML Canónicos (v2.0)
+# EVOL Tool Atlas — Contratos HTML Canónicos (v2.1)
 
-**PR:** #5 — validador estructural + auditoría DOM + contratos propuestos
-**Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4, estabilización post-E3-01)
-**Estado:** contratos publicables y certificables; **no se migra ninguna página en este PR**
+**PR:** #5 — validador estructural + auditoría DOM + contratos propuestos · **PR #6** — piloto de 11 páginas
+**Baseline aprobada:** `main` = `1144dedd1b65fe3c9a844fc0519e3a441f931ba6` (PR #4) para PR #5; `65a945b19cf2b944da8aee165a1ec5e598cd7ddc` (PR #5) para PR #6
+**Estado:** contratos publicables y certificables; PR #6 migra **solo** las 11 páginas del §8 (pendiente de aprobación visual humana)
+**Migrador del piloto:** `scripts/migrate-html-pilot.mjs` (comprobación por defecto, `--write` para escribir) con el contenido de `scripts/html-pilot/content.mjs`
 **Plantillas canónicas:** `scripts/contracts/ficha.template.html` y `scripts/contracts/category-index.template.html`
 **Fuente de verdad ATDS:** el resultado oficial de `evaluateToolSafe()` (`scripts/lib/atds/evaluate.mjs`), el mismo que usa `scripts/build-catalog-index.mjs` para `tool.atds`. Se calcula en proceso y **no depende** de artefactos gitignored. `reports/atds-validation.json` es opcional (`--atds-source=report`).
 **Validador:** `scripts/validate-html-structure.mjs` (advisory por defecto; certificación por `--targets-file`)
@@ -123,9 +124,11 @@ Cualquier placeholder sin valor, o valor sin placeholder, es un error.
 | `{{CATEGORY_NAME}}`, `{{CATEGORY_HREF}}` | `catalogo.json.categorias[tool.cat]` (ruta relativa calculada) |
 | `{{ROOT}}` | Profundidad de la página (§3) |
 | `{{ATDS_VALIDATED}}`, `{{ATDS_CANDIDATE}}` | Resultado ATDS oficial (`level`, `candidateLevel`), **nunca** `catalogo.json.evidence` |
+| `{{ATDS_VALIDATED_LABEL}}`, `{{ATDS_CANDIDATE_LABEL}}` | Etiquetas de nivel idénticas a las de la PWA (`ATDS_LEVEL_LABELS`, `src/lib/labels.ts`) |
+| `{{FOOTER_NOTE_HTML}}` | Nota editorial del pie (opcional, texto escapado) |
 | `{{RESOURCE_LINKS_HTML}}` | Solo los recursos que existen en disco: `README.md`, `metadata.json`, `SHA256SUMS.txt`, `GUIA.md`, `casos-uso.json`, `SKILL.md`, `evidencias.json` |
 | `{{CONTENT_SECTIONS_HTML}}` | Secciones de contenido ATDS L1 (`<section aria-labelledby>` + `<h2>`) |
-| `{{DATE}}` | Fecha de verificación |
+| `{{DATE}}` | Fecha de normalización HTML (la fecha de verificación documental de fuentes va en el contenido) |
 
 Estructura (extracto de la plantilla):
 
@@ -142,8 +145,10 @@ Estructura (extracto de la plantilla):
     <article class="tool-ficha">
       <div class="ficha-header">            <!-- no <header> dentro de <main> -->
         <h1>{{TOOL_NAME}}</h1>
-        <dl class="ficha-meta"> … <span class="atds-badge" data-atds-validated="{{ATDS_VALIDATED}}"
-            data-atds-candidate="{{ATDS_CANDIDATE}}">…</span> … </dl>
+        <dl class="ficha-meta">
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge" data-atds-validated="{{ATDS_VALIDATED}}">…</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge" data-atds-candidate="{{ATDS_CANDIDATE}}">…</span></dd></div>
+        … </dl>
       </div>
       {{CONTENT_SECTIONS_HTML}}
       <section aria-labelledby="recursos-h"> <h2 id="recursos-h">…</h2>
@@ -165,6 +170,10 @@ En certificación **bloquean todas**, no solo P1. Proceden de `CONTRACTS.ficha` 
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style`, `internal-link`, `category-link`, `resource-links`, `atds-badge` |
 | Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `atds-badge-required`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve` |
 
+`atds-badge-required` (PR #6): el nivel validado y el candidato se muestran **por separado**. La
+ficha debe declarar exactamente un `data-atds-validated` y exactamente un `data-atds-candidate`
+(en el mismo elemento o en dos); faltar uno o repetirlo bloquea.
+
 `skip-link` bloquea aquí como **obligación de la plantilla**, y el mensaje lo dice
 explícitamente. No es un veredicto automático de WCAG 2.4.1; en el corpus advisory sigue
 siendo P2 `wcag-candidate`.
@@ -174,17 +183,32 @@ siendo P2 `wcag-candidate`.
 ## 5. Contrato B — Índice de categoría
 
 Plantilla canónica: `scripts/contracts/category-index.template.html`, renderizada con
-`categoryContractVars(rel, base, atdsLookup, { date })`. Las tarjetas se generan para
-**todas** las herramientas de la categoría en `catalogo.json`, con un badge por tarjeta tomado del
-resultado ATDS oficial. El enlace `README.md` ("Criterios de la categoría") solo aparece si
-el archivo existe en el directorio del índice.
+`categoryContractVars(rel, base, atdsLookup, { date, introHtml, footerNote, provenance })`. Las
+tarjetas se generan para **todas** las herramientas de la categoría en `catalogo.json`, en su orden.
+Cada tarjeta (`<li><article class="tool-card" data-tool-id="…">`) lleva un único enlace a la ficha
+cuyo nombre accesible es el `name` del catálogo, el nivel validado y el candidato en dos badges
+separados tomados del resultado ATDS oficial y, si se aporta, la **procedencia histórica** de la
+entrada (`provenance`, p. ej. «Expediente anterior»), que nunca se confunde con un nivel ATDS. El
+enlace `README.md` ("Criterios de la categoría") solo aparece si el archivo existe.
+
+### 5.1 Cobertura exacta de tarjetas (PILOT-01, PR #6)
+
+Solo cuentan las tarjetas que son hijas directas de un `<li>` de la única `ul.tool-grid[role=list]`.
+Una lista de enlaces fuera de la cuadrícula, o una tarjeta fuera de ella, no satisface la cobertura.
+
+| Comprobación | Dirección | Bloquea si |
+|---|---|---|
+| `tool-grid-list` | — | no hay exactamente una `ul.tool-grid` con `role="list"` |
+| `tool-cards-valid` | tarjetas → catálogo | una tarjeta está fuera de la cuadrícula; un `<li>` no tiene exactamente una tarjeta; la tarjeta no enlaza exactamente una ficha catalogada; el enlace no tiene nombre accesible o no coincide con `name`; `data-tool-id` no identifica la herramienta enlazada; la herramienta es de otra categoría; hay dos tarjetas de la misma herramienta |
+| `links-every-tool` | catálogo → tarjetas | una herramienta admitida no tiene tarjeta o tiene más de una; `admitidas` no coincide con las herramientas listadas; el número de tarjetas no coincide con el de herramientas admitidas |
+| `card-badges-match-atds` | — | una tarjeta no declara exactamente un nivel validado y uno candidato, o no coinciden con el resultado ATDS oficial |
 
 | Tipo | Reglas / comprobaciones |
 |---|---|
 | Normativa HTML (P1) | `dl-valid` |
 | Reglas del validador como obligación de contrato | `skip-link`, `main-id`, `header-footer-landmarks`, `nav-present`, `nav-named`, `section-heading`, `focus-visible`, `link-text`, `meta-description`, `no-inline-style` |
 | No aplican (solo fichas) | `internal-link`, `category-link`, `resource-links`, `atds-badge` |
-| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `tool-grid-list` (`ul.tool-grid[role=list]`), `links-every-tool`, `card-badges-match-atds` |
+| Comprobaciones de contrato | `single-h1`, `h1-matches-catalog`, `no-external-stylesheet`, `no-web-fonts`, `external-link-rel`, `local-links-resolve`, `tool-grid-list` (`ul.tool-grid[role=list]`), `tool-cards-valid`, `links-every-tool`, `card-badges-match-atds` |
 
 ---
 
@@ -201,7 +225,7 @@ el archivo existe en el directorio del índice.
 | `scripts/build-catalog-index.mjs` | Publica `tool.atds.validatedLevel`/`candidateLevel` con `evaluateToolSafe()` | Misma función que la certificación | Sin lógica ATDS duplicada; funciona en un build limpio |
 | CSP SPA | Cabecera + meta: `script-src 'self'; style-src 'self'; ...` | Mantener | No se toca |
 | CSP documentos | Cabecera `default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; ...` | Mantener | No se inyecta meta CSP en estáticas |
-| `SHA256SUMS.txt` | Raíz + por herramienta; copiado a `dist/` | Regenerar si cambia HTML | PR #5 no cambia HTML; PR #6 debe regenerar y verificar `sha256sum -c` |
+| `SHA256SUMS.txt` | Raíz + por herramienta; copiado a `dist/` | Regenerar si cambia HTML | PR #5 no cambia HTML; PR #6 sustituye solo la línea `index.html` del manifiesto de cada ficha migrada y verifica el manifiesto completo (`sha256sum -c`). El raíz no lista páginas HTML y no cambia |
 | `public/data/offline-manifest.json` | **6.672** entradas, revisión determinista por SHA-256 | Incluir cada HTML nuevo | `build-catalog-index.mjs` ya recorre las 2.186 páginas |
 | Base path | `/evol-tool-atlas/` (`scripts/lib/base-path.mjs`) | Rutas relativas calculadas por profundidad (§3) | Nunca rutas absolutas `/…`; se comprueba bajo `/` y `/evol-tool-atlas/` |
 | Identidad | Fine Line Premium, Manrope + Atkinson Hyperlegible, paleta oficial | Mantener | Un test exige que el `<style>` de las plantillas use solo la paleta oficial de `scripts/verify-atlas.mjs`; las fuentes se declaran por nombre, con *fallback* (§2) |
@@ -236,6 +260,8 @@ masiva y además `frame-ancestors` se ignora en `<meta>`.
   verifica cada hash (`verifyManifestAgainstDist`).
 - **PR #5 no modifica HTML**, por lo que los hashes y el manifiesto actuales siguen
   siendo válidos; se comprueba en la evidencia.
+- **PR #6** cambia 11 `index.html`: actualiza los 10 manifiestos de ficha (el índice Scanner no
+  tiene manifiesto propio) y regenera `public/data/` con `npm run generate:data`.
 
 ---
 
@@ -261,6 +287,20 @@ Opciones: `--root=<dir>` (raíz documental alternativa, para tests),
 `--atds-source=evaluate|report`, `--atds-report=<file>`, `--output=<file>` (JSON completo),
 `--summary-md=<file>` (resumen Markdown), `--compact` (artefacto agregado versionado:
 `scripts/html-validation-results.json`), `--no-security`, `--no-allowlist`.
+
+**Seguridad obligatoria en certificación (PILOT-02, PR #6).** Con `--targets-file`, el escáner
+`scripts/lib/html-scan.mjs` se ejecuta siempre sobre todo el corpus:
+
+| Situación | Exit |
+|---|---|
+| `--no-security`, `--no-allowlist` o `--allowlist=` junto a `--targets-file` | 2 (invocación inválida) |
+| El escáner lanza un error, no devuelve resultado o analiza menos páginas que el corpus | 2 |
+| Una página no se puede leer | 2 |
+| El escáner encuentra un hallazgo bloqueante (en cualquier página) | 1 |
+| Un target incumple su contrato | 1 |
+| Todos los targets cumplen y el escáner no bloquea | 0 |
+
+En advisory, `--no-security` sigue disponible porque ese modo nunca bloquea.
 
 ### 7.2 Selección de targets (`--targets-file`)
 
@@ -294,16 +334,18 @@ La certificación **no aplica la allowlist**: una página migrada cumple el cont
 - Si una ficha no tiene resultado oficial, o su evaluación se interrumpe, es exit 2. Si el badge
   no coincide con `level`/`candidateLevel`, es FAIL (exit 1).
 
-### 7.4 Allowlist (9 entradas, P2/P3 solamente)
+### 7.4 Allowlist (7 entradas, P2/P3 solamente)
 
-`scripts/html-validation-allowlist.json` contiene 9 pares `file:focus-visible` del
-template legacy `pruebas-tecnicas/`. Cada entrada declara `reason`, `ticket` y
-`expiresAt: 2027-03-31`.
+`scripts/html-validation-allowlist.json` contenía en PR #5 9 pares `file:focus-visible` del
+template legacy `pruebas-tecnicas/`. **PR #6 (PILOT-03)** retira solo las 2 entradas de las
+páginas migradas (`cargo-fuzz`, `mcp-inspector`) y conserva las 7 de las páginas no migradas
+(`cargo-audit`, `cargo-mutants`, `dm-flakey`, `dm-log-writes`, `gitleaks`, `loom` y el índice
+`pruebas-tecnicas/index.html`). Cada entrada declara `reason`, `ticket` y `expiresAt: 2027-03-31`.
 
 1. **P1 nunca se permite.** `loadAllowlist()` lanza un error si una entrada referencia una
    regla P1.
-2. **Solo suprime en strict global.** En advisory se reportan las 228 fichas sin
-   `:focus-visible`; en strict se suprimen 9. En certificación no se aplica.
+2. **Solo suprime en strict global.** En advisory se reportan las 220 páginas sin
+   `:focus-visible` (228 antes del piloto); en strict se suprimen 7. En certificación no se aplica.
 3. **Una entrada caducada no suprime nada.**
 4. **Una entrada obsoleta rompe el test.** Si se arregla el archivo, hay que borrar la entrada.
 5. **El archivo y la regla deben existir.**
@@ -328,7 +370,7 @@ resumen del corpus y exige que coincida con el artefacto.
 
 ---
 
-## 8. Piloto PR #6 (10 fichas + 1 índice)
+## 8. Piloto PR #6 (10 fichas + 1 índice) — migrado, pendiente de aprobación visual
 
 | # | Herramienta | Ruta | Familia | Por qué |
 |---|---|---|---|---|
@@ -346,22 +388,37 @@ resumen del corpus y exige que coincida con el artefacto.
 
 ### Criterios de aceptación del piloto
 
-- [ ] `npm run validate:html -- --targets-file=scripts/html-pilot-targets.json` termina con
-      exit 0 (11/11 PASS). Hoy termina con exit 1, porque ninguna página está migrada; el resto
-      del corpus sigue en advisory.
-- [ ] `npm run check:release` pasa completo (check + verify:release + E2E).
-- [ ] `scripts/verify-atlas.mjs` pasa sin cambios y `html-scan.mjs` sigue bloqueando.
-- [ ] `SHA256SUMS.txt` regenerado y `sha256sum -c` OK para los 11 archivos.
-- [ ] Manifiesto offline regenerado, con revisión nueva y cobertura de los 11 HTML.
-- [ ] Políticas ATDS sin cambios; badge = `level`/`candidateLevel` oficiales (certificación).
-- [ ] Base path probado en `/` y `/evol-tool-atlas/`.
-- [ ] Sin scripts, sin recursos remotos, sin formularios, sin `<base>`.
-- [ ] Identidad Fine Line Premium y contraste WCAG AA verificados.
-- [ ] Las 9 entradas de allowlist se eliminan al migrar el template.
+Las casillas marcadas se verifican con comandos en la evidencia del PR #6; la aprobación visual
+es humana y **no** la declara el agente.
 
----
+- [x] `npm run validate:html -- --targets-file=scripts/html-pilot-targets.json` termina con
+      exit 0 (11/11 PASS); el resto del corpus sigue en advisory.
+- [x] `npm run check:release` pasa completo (check + verify:release + E2E).
+- [x] `scripts/verify-atlas.mjs` pasa sin cambios y `html-scan.mjs` sigue bloqueando.
+- [x] `SHA256SUMS.txt` de las 10 fichas actualizado y verificado (el índice no tiene manifiesto).
+- [x] Manifiesto offline regenerado, con revisión nueva y cobertura de los 11 HTML.
+- [x] Políticas ATDS sin cambios; badge = `level`/`candidateLevel` oficiales (certificación).
+- [x] Base path probado en `/` y `/evol-tool-atlas/`.
+- [x] Sin scripts, sin recursos remotos, sin formularios, sin `<base>`.
+- [ ] Identidad Fine Line Premium y contraste WCAG AA: contraste calculado en la evidencia; la
+      **aprobación visual** es humana y está pendiente.
+- [x] Allowlist: se eliminan solo las 2 entradas de páginas migradas (PILOT-03); las 7 de páginas
+      no migradas se conservan hasta su migración.
 
-## 9. Fuera de alcance de PR #5
+### Decisiones de contenido del piloto
+
+- Se conserva cada afirmación técnica de la página legacy (misma redacción; cambia el marcado).
+- Fichas E3-01 (`threat-dragon`, `sagan`, `nfcutils`, `secure-delete`): los datos verificados en
+  E3-01 se leen del `metadata.json` de la propia ficha; el texto legacy del 2026-11-22 queda en
+  «Procedencia histórica», porque E3-01 actualizó parte de él.
+- `sagan`, `nfcutils` y `secure-delete` no tienen `description` en `catalogo.json`: el migrador pasa
+  explícitamente `metadata.json → descripcion` (verificada en E3-01) y `catalogo.json` no cambia.
+- Los estados de expediente (inventario antiguo, estado editorial, «Expediente anterior») se
+  muestran aparte y rotulados como procedencia histórica, nunca como nivel ATDS.
+- Enlaces externos con nombre descriptivo y dirección visible (`link-text`); `target="_blank"` con
+  `rel="noopener noreferrer"`.
+
+## 9. Fuera de alcance de PR #5 (y de PR #6, salvo las 11 páginas del §8)
 
 - No se migra ninguna ficha ni índice.
 - No se modifica `catalogo.json`, `02-catalogo/`, `docs/diseno/` ni las políticas ATDS.

@@ -30,20 +30,52 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.6 var(--font-body); }
     h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
-    a { color: var(--accent); text-underline-offset: 3px; }
-    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    code { font-family: var(--font-mono); }
-    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); }
-    .skip-link:focus-visible { top: 1rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 500; letter-spacing: -.03em; margin: .25rem 0 .75rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.2rem; font-weight: 650; margin: 0 0 .75rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+    p { margin: 0 0 .85rem; max-width: 72ch; }
+    a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
+    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
     .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
-    .muted, .eyebrow { color: var(--muted); }
-    .ficha-meta, .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; }
-    .ficha-meta div { display: flex; gap: .75rem; flex-wrap: wrap; }
-    .ficha-meta dt { font-weight: 700; min-width: 12rem; }
-    .ficha-meta dd { margin: 0; }
-    .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-    .tool-grid { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .site-header { border-bottom: 1px solid var(--border); }
+    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
+    .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .muted, .eyebrow, .note { color: var(--muted); }
+    .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .lead { font-size: 1.1rem; }
+    .note { font-size: .9rem; }
+    .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
+    .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+    .ficha-meta { margin: 0 0 .75rem; }
+    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .facts { margin: 0; }
+    main section { margin: 1.5rem 0; }
+    .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+    .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
+    .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
+    .notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--surface); border-radius: 0 10px 10px 0; }
+    .provenance-note { font-size: .9rem; color: var(--muted); }
+    .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .tool-grid > li { display: flex; min-width: 0; }
+    .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
+    .tool-card p { margin: 0; font-size: .9rem; }
+    .card-atds { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .35rem; }
+    .provenance { color: var(--muted); }
     .atds-badge { display: inline-block; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .875rem; }
+    .atds-badge--validated { border-color: var(--accent); font-weight: 700; }
+    .atds-badge--candidate { border-style: dashed; }
+    @media (max-width: 40rem) {
+      .site-header, .site-footer, main { padding: .75rem 1rem; }
+      .ficha-meta dt, .facts dt { flex-basis: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -65,13 +97,15 @@
         <h1>{{TOOL_NAME}}</h1>
         <p class="lead">{{DESCRIPTION}}</p>
 
+        <svg class="fine-line" viewBox="0 0 780 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 28 C120 28 130 6 250 6 S410 36 540 22 690 5 780 12" stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>
+
         <dl class="ficha-meta" aria-label="Metadatos de la herramienta">
-          <div><dt>Identificador</dt><dd>{{TOOL_ID}}</dd></div>
-          <div><dt>Estado documental ATDS</dt><dd>
-            <span class="atds-badge" data-atds-validated="{{ATDS_VALIDATED}}" data-atds-candidate="{{ATDS_CANDIDATE}}">Validado: {{ATDS_VALIDATED}} · Candidato: {{ATDS_CANDIDATE}}</span>
-          </dd></div>
-          <div><dt>Fecha de verificación</dt><dd>{{DATE}}</dd></div>
+          <div><dt>Identificador</dt><dd><code>{{TOOL_ID}}</code></dd></div>
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge atds-badge--validated" data-atds-validated="{{ATDS_VALIDATED}}">{{ATDS_VALIDATED_LABEL}}</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge atds-badge--candidate" data-atds-candidate="{{ATDS_CANDIDATE}}">{{ATDS_CANDIDATE_LABEL}}</span></dd></div>
+          <div><dt>Normalización HTML</dt><dd>{{DATE}}</dd></div>
         </dl>
+        <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
       </div>
 
 {{CONTENT_SECTIONS_HTML}}
@@ -86,6 +120,7 @@
   </main>
 
   <footer class="site-footer" role="contentinfo">
+{{FOOTER_NOTE_HTML}}
     <p><small>Fine Line Premium · Evol Tool Atlas · {{DATE}} · <a href="{{ROOT}}docs/atds/ATDS-v1.md">ATDS v1</a></small></p>
   </footer>
 </body>

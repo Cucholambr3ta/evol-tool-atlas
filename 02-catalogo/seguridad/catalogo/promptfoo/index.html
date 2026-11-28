@@ -1,1 +1,165 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>promptfoo · Evol Tool Atlas</title><style>:root{color-scheme:light;--bg:#F6F3ED;--fg:#30383C;--accent:#365568;--line:#BEC5C6;--muted:#657078;--card:#FFFFFFAF}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}main{max-width:1050px;margin:auto;padding:52px 26px 90px}.eyebrow{font-size:.72rem;letter-spacing:.23em;text-transform:uppercase;font-weight:700;color:var(--accent)}h1{font-size:clamp(2rem,6vw,4.4rem);font-weight:470;letter-spacing:-.06em;line-height:1.1;margin:18px 0 14px}h2{font-size:1.17rem;font-weight:570;margin:30px 0 8px;letter-spacing:-.03em}p{max-width:74ch}header{border-bottom:1px solid var(--line);padding-bottom:24px}.lead{font-size:1.1rem;color:#506068}.rule{height:1px;background:var(--line);margin:24px 0}.number{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:100px;font-size:.76rem;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px}.tile{background:var(--card);border:1px solid #C7CCCA;border-radius:12px;padding:20px}.tile h2{margin:0}.tile p{margin:.45rem 0}.tile a{text-decoration:none;color:var(--accent);font-weight:650}.muted{color:var(--muted);font-size:.9rem}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}.meta div{border-top:1px solid var(--line);padding-top:10px}.meta dt{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;color:var(--muted)}.meta dd{margin:6px 0 0;overflow-wrap:anywhere}.status{font-size:.77rem;border:1px solid var(--line);display:inline-block;border-radius:6px;padding:3px 8px;overflow-wrap:anywhere}.warning{border-left:2px solid #A66C4B;padding:8px 16px;background:rgba(166,108,75,.07)}.foot{font-size:.8rem;color:var(--muted);margin-top:50px;border-top:1px solid var(--line);padding-top:14px}a{color:var(--accent);overflow-wrap:anywhere}a:hover{text-decoration:underline}@media(prefers-color-scheme:dark){:root{--bg:#20282B;--fg:#F0EEE8;--accent:#93B5C8;--line:#4A575A;--muted:#BCC4C5;--card:#2B363BAF}.lead{color:#C1CFD3}.warning{background:rgba(202,156,119,.1)}}</style></head><body><main><div class="eyebrow">EVOL / TOOL ATLAS · FINE LINE PREMIUM</div><header><span class="number">FICHA / 13</span><h1>promptfoo</h1><p class="lead">Evaluación de prompts, agentes y aplicaciones LLM mediante casos reproducibles.</p></header><section><dl class="meta"><div><dt>Estado de fuente</dt><dd><span class="status">FUENTE EXTERNA COMPROBADA</span></dd></div><div><dt>Mantenimiento</dt><dd>EVALUACION</dd></div><div><dt>Versión del inventario antiguo</dt><dd>0.120.20 · no confirmada como actual</dd></div><div><dt>Estado operativo EVOL</dt><dd>NO APROBADA / SIN PRUEBA LOCAL</dd></div></dl><h2>Aplicación al laboratorio</h2><p>Regresiones de prompts, flujos y defensas de agentes EVOL.</p><h2>Fuente comprobada</h2><p><a href="https://github.com/promptfoo/promptfoo" rel="noopener noreferrer">https://github.com/promptfoo/promptfoo</a></p><h2>Restricciones</h2><div class="warning">Configurar explícitamente el uso offline para evitar envío no deseado de datos.</div><h2>Integración pendiente</h2><p class="muted">La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con CachyOS.</p></section><footer class="foot">Evol Tool Atlas · documentación estática · sin instalaciones ni scripts externos · 2026-11-22</footer></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Evaluación de prompts, agentes y aplicaciones LLM mediante casos reproducibles.">
+  <title>promptfoo · Evol Tool Atlas</title>
+  <!--
+    CSS strategy: Option A (embedded). The DOCUMENT CSP is
+    "default-src 'none'; style-src 'unsafe-inline'; ...": it allows <style> blocks and
+    blocks any external stylesheet (no 'self') and any web font (no font-src).
+    Official Fine Line Premium palette; fonts fall back to locally installed faces.
+  -->
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #f6f3ed; --surface: #fffdf7; --text: #30383c; --muted: #4d4b48;
+      --accent: #365568; --on-accent: #ffffff; --border: #9b8793;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #191b1e; --surface: #27292d; --text: #faf8f0; --muted: #ccc9c1;
+        --accent: #f6f3ed; --on-accent: #30383c; --border: #a98a9f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.6 var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 500; letter-spacing: -.03em; margin: .25rem 0 .75rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.2rem; font-weight: 650; margin: 0 0 .75rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+    p { margin: 0 0 .85rem; max-width: 72ch; }
+    a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
+    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
+    .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
+    .site-header { border-bottom: 1px solid var(--border); }
+    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
+    .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .muted, .eyebrow, .note { color: var(--muted); }
+    .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .lead { font-size: 1.1rem; }
+    .note { font-size: .9rem; }
+    .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
+    .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+    .ficha-meta { margin: 0 0 .75rem; }
+    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .facts { margin: 0; }
+    main section { margin: 1.5rem 0; }
+    .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+    .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
+    .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
+    .notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--surface); border-radius: 0 10px 10px 0; }
+    .provenance-note { font-size: .9rem; color: var(--muted); }
+    .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .tool-grid > li { display: flex; min-width: 0; }
+    .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
+    .tool-card p { margin: 0; font-size: .9rem; }
+    .card-atds { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .35rem; }
+    .provenance { color: var(--muted); }
+    .atds-badge { display: inline-block; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .875rem; }
+    .atds-badge--validated { border-color: var(--accent); font-weight: 700; }
+    .atds-badge--candidate { border-style: dashed; }
+    @media (max-width: 40rem) {
+      .site-header, .site-footer, main { padding: .75rem 1rem; }
+      .ficha-meta dt, .facts dt { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner">
+    <p class="brand">Evol Tool Atlas</p>
+    <nav aria-label="Ruta de navegación">
+      <a href="../../../../index.html">Inicio</a> ›
+      <a href="../ia/index.html">ia</a> ›
+      <span aria-current="page">promptfoo</span>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <article class="tool-ficha">
+      <div class="ficha-header">
+        <p class="eyebrow">ia · Ficha promptfoo</p>
+        <h1>promptfoo</h1>
+        <p class="lead">Evaluación de prompts, agentes y aplicaciones LLM mediante casos reproducibles.</p>
+
+        <svg class="fine-line" viewBox="0 0 780 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 28 C120 28 130 6 250 6 S410 36 540 22 690 5 780 12" stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>
+
+        <dl class="ficha-meta" aria-label="Metadatos de la herramienta">
+          <div><dt>Identificador</dt><dd><code>promptfoo</code></dd></div>
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge atds-badge--validated" data-atds-validated="NONE">Sin nivel ATDS</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge atds-badge--candidate" data-atds-candidate="L4">L4 · Evidencia experimental</span></dd></div>
+          <div><dt>Normalización HTML</dt><dd>2026-11-28</dd></div>
+        </dl>
+        <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
+      </div>
+
+      <section aria-labelledby="procedencia-h" class="panel">
+        <h2 id="procedencia-h">Procedencia histórica</h2>
+        <p class="provenance-note">Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.</p>
+        <dl class="facts" aria-label="Estados del expediente anterior">
+          <div><dt>Referencia del expediente</dt><dd><code>FICHA / 13</code></dd></div>
+          <div><dt>Estado de fuente</dt><dd><code>FUENTE EXTERNA COMPROBADA</code></dd></div>
+          <div><dt>Mantenimiento</dt><dd><code>EVALUACION</code></dd></div>
+          <div><dt>Versión del inventario antiguo</dt><dd>0.120.20 · no confirmada como actual</dd></div>
+          <div><dt>Estado operativo EVOL</dt><dd><code>NO APROBADA / SIN PRUEBA LOCAL</code></dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="uso-evol-h" class="panel">
+        <h2 id="uso-evol-h">Aplicación al laboratorio</h2>
+        <p>Regresiones de prompts, flujos y defensas de agentes EVOL.</p>
+      </section>
+
+      <section aria-labelledby="fuentes-h" class="panel">
+        <h2 id="fuentes-h">Fuente comprobada</h2>
+        <ul>
+          <li><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">Repositorio promptfoo/promptfoo</a> <span class="mono muted">github.com/promptfoo/promptfoo</span></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="limitaciones-h" class="panel">
+        <h2 id="limitaciones-h">Restricciones</h2>
+        <p class="warning">Configurar explícitamente el uso offline para evitar envío no deseado de datos.</p>
+      </section>
+
+      <section aria-labelledby="integracion-h" class="panel">
+        <h2 id="integracion-h">Integración pendiente</h2>
+        <p class="muted">La existencia de un repositorio o canal de distribución no demuestra mantenimiento actual, licencia adecuada, seguridad ni compatibilidad con CachyOS.</p>
+      </section>
+
+      <section aria-labelledby="recursos-h">
+        <h2 id="recursos-h">Recursos técnicos disponibles</h2>
+        <nav class="resource-links" aria-label="Recursos técnicos">
+          <a href="README.md">README</a>
+          <a href="metadata.json">Metadatos JSON</a>
+          <a href="SHA256SUMS.txt">SHA-256</a>
+          <a href="GUIA.md">Guía técnica</a>
+          <a href="casos-uso.json">Casos de uso</a>
+          <a href="SKILL.md">Skill reutilizable</a>
+          <a href="evidencias.json">Registro de evidencias</a>
+        </nav>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p class="muted"><small>Documentación estática · sin instalaciones ni scripts externos · 2026-11-22</small></p>
+    <p><small>Fine Line Premium · Evol Tool Atlas · 2026-11-28 · <a href="../../../../docs/atds/ATDS-v1.md">ATDS v1</a></small></p>
+  </footer>
+</body>
+</html>

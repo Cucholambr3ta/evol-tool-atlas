@@ -1,3 +1,201 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>secure-delete · Evol Tool Atlas</title><style>
-:root{color-scheme:light;--bg:#F6F3ED;--fg:#30383C;--accent:#365568;--line:#BEC5C6;--muted:#657078;--card:#FFFFFFAF}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}main{max-width:950px;margin:auto;padding:52px 26px 90px}.eyebrow{font-size:.72rem;letter-spacing:.23em;text-transform:uppercase;font-weight:700;color:var(--accent)}h1{font-size:clamp(2.2rem,6vw,4.4rem);font-weight:470;letter-spacing:-.06em;line-height:1.1;margin:18px 0 14px}h2{font-size:1.2rem;font-weight:560;margin:34px 0 8px;letter-spacing:-.03em}p{max-width:70ch}header{border-bottom:1px solid var(--line);padding-bottom:25px}.lead{font-size:1.12rem;color:#506068}.rule{height:1px;background:var(--line);margin:24px 0}.number{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:100px;font-size:.76rem;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.tile{background:var(--card);border:1px solid #C7CCCA;border-radius:12px;padding:21px}.tile h2{margin:0}.tile p{margin:.45rem 0}.tile a{text-decoration:none;color:var(--accent);font-weight:650}.muted{color:var(--muted);font-size:.9rem}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin:22px 0}.meta div{border-top:1px solid var(--line);padding-top:10px}.meta dt{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;color:var(--muted)}.meta dd{margin:6px 0 0;word-break:break-word}.status{font-size:.78rem;border:1px solid var(--line);display:inline-block;border-radius:6px;padding:3px 9px;overflow-wrap:anywhere}.warning{border-left:2px solid #A66C4B;padding:8px 16px;background:rgba(166,108,75,.07)}.foot{font-size:.78rem;color:var(--muted);margin-top:48px;border-top:1px solid var(--line);padding-top:12px}a{color:var(--accent);overflow-wrap:anywhere}a:hover{text-decoration:underline}@media(prefers-color-scheme:dark){:root{--bg:#20282B;--fg:#F0EEE8;--accent:#93B5C8;--line:#4A575A;--muted:#BCC4C5;--card:#2B363BAF}.lead{color:#C1CFD3}.warning{background:rgba(202,156,119,.1)}}
-</style></head><body><main><div class="eyebrow">EVOL / TOOL ATLAS · FINE LINE PREMIUM</div><header><h1>secure-delete</h1><div class="lead">Anti-forense y eliminación · ficha comprobada</div></header><section><dl class="meta"><div><dt>Estado editorial</dt><dd><span class="status">DISTRIBUCION_VERIFICADA_HEREDADA</span></dd></div><div><dt>Versión del inventario antiguo</dt><dd>1.b63d814 · no actual confirmada</dd></div><div><dt>Prueba local</dt><dd>No realizada</dd></div><div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div></dl></section><section><h2>Qué es</h2><p>Conjunto histórico de utilidades para sobrescritura de archivos y espacios libres en determinados soportes. Se conserva como referencia de análisis de sanitización.</p><h2>Uso propuesto en el laboratorio EVOL</h2><p>Comparar mecanismos de eliminación de datos y documentar limitaciones frente a cifrado por volumen, borrado criptográfico y retención de snapshots.</p><h2>Riesgos, límites y compatibilidad</h2><p class="warning">No prometer borrado irrecuperable en SSD, Btrfs, snapshots, copy-on-write, remapeo de bloques o backups. No ejecutar sobre el disco anfitrión ni sobre recuerdos reales. El sitio THC del catálogo no identifica el recurso; se verificó espejo histórico y paquete Debian.</p><h2>Fuentes consultadas</h2><ul><li><a href="https://packages.debian.org/trixie/secure-delete" rel="noopener noreferrer" target="_blank">https://packages.debian.org/trixie/secure-delete</a></li></ul><p class="muted">Utilidad heredada; la fuente GitHub consultada es un espejo, no upstream. Esta ficha documenta el proyecto, pero no valida instalaciones, binarios descargados ni seguridad del software.</p></section><footer class="foot">EVOL TOOL ATLAS · 22 NOV 2026 · Catálogo editorial basado en fuentes verificadas. Una referencia no es una instalación ni una prueba funcional.</footer></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Conjunto de utilidades de THC (srm, sfill, sswap y sdmem) que sobrescriben archivos, espacio libre, particiones de intercambio y memoria libre con secuencias de pasadas basadas en el método de Peter Gutmann.">
+  <title>secure-delete · Evol Tool Atlas</title>
+  <!--
+    CSS strategy: Option A (embedded). The DOCUMENT CSP is
+    "default-src 'none'; style-src 'unsafe-inline'; ...": it allows <style> blocks and
+    blocks any external stylesheet (no 'self') and any web font (no font-src).
+    Official Fine Line Premium palette; fonts fall back to locally installed faces.
+  -->
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #f6f3ed; --surface: #fffdf7; --text: #30383c; --muted: #4d4b48;
+      --accent: #365568; --on-accent: #ffffff; --border: #9b8793;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #191b1e; --surface: #27292d; --text: #faf8f0; --muted: #ccc9c1;
+        --accent: #f6f3ed; --on-accent: #30383c; --border: #a98a9f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.6 var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 500; letter-spacing: -.03em; margin: .25rem 0 .75rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.2rem; font-weight: 650; margin: 0 0 .75rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+    p { margin: 0 0 .85rem; max-width: 72ch; }
+    a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    code, .mono { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+    .skip-link { position: absolute; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); z-index: 10; }
+    .skip-link:focus-visible { top: 1rem; outline-color: var(--text); }
+    .site-header, .site-footer, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem; }
+    .site-header { border-bottom: 1px solid var(--border); }
+    .site-header nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 2rem; color: var(--muted); }
+    .brand { margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .muted, .eyebrow, .note { color: var(--muted); }
+    .eyebrow { margin: 1rem 0 0; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .lead { font-size: 1.1rem; }
+    .note { font-size: .9rem; }
+    .fine-line { display: block; width: 100%; height: 2.5rem; margin: .5rem 0 1rem; color: var(--accent); }
+    .ficha-meta, .tool-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+    .ficha-meta { margin: 0 0 .75rem; }
+    .ficha-meta div, .facts div { display: flex; gap: .25rem .75rem; flex-wrap: wrap; padding: .35rem 0; }
+    .ficha-meta dt, .facts dt { font-weight: 700; flex: 0 0 15rem; max-width: 100%; }
+    .ficha-meta dd, .facts dd { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+    .facts { margin: 0; }
+    main section { margin: 1.5rem 0; }
+    .panel ul { margin: .25rem 0 .75rem; padding-left: 1.25rem; }
+    .panel dl + h3, .panel p + h3, .panel ul + h3 { margin-top: 1.25rem; }
+    .warning { border-left: 3px solid var(--accent); padding: .5rem 1rem; background: var(--surface); }
+    .notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--surface); border-radius: 0 10px 10px 0; }
+    .provenance-note { font-size: .9rem; color: var(--muted); }
+    .resource-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    .index-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0; }
+    .tool-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+    .tool-grid > li { display: flex; min-width: 0; }
+    .tool-card { display: flex; flex-direction: column; gap: .35rem; width: 100%; min-width: 0; }
+    .tool-card p { margin: 0; font-size: .9rem; }
+    .card-atds { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .35rem; }
+    .provenance { color: var(--muted); }
+    .atds-badge { display: inline-block; border: 1px solid var(--border); border-radius: 10px; padding: 0 .5rem; font-size: .875rem; }
+    .atds-badge--validated { border-color: var(--accent); font-weight: 700; }
+    .atds-badge--candidate { border-style: dashed; }
+    @media (max-width: 40rem) {
+      .site-header, .site-footer, main { padding: .75rem 1rem; }
+      .ficha-meta dt, .facts dt { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner">
+    <p class="brand">Evol Tool Atlas</p>
+    <nav aria-label="Ruta de navegación">
+      <a href="../../../../index.html">Inicio</a> ›
+      <a href="../anti-forense/index.html">Anti-forense</a> ›
+      <span aria-current="page">secure-delete</span>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <article class="tool-ficha">
+      <div class="ficha-header">
+        <p class="eyebrow">Anti-forense · Ficha secure-delete</p>
+        <h1>secure-delete</h1>
+        <p class="lead">Conjunto de utilidades de THC (srm, sfill, sswap y sdmem) que sobrescriben archivos, espacio libre, particiones de intercambio y memoria libre con secuencias de pasadas basadas en el método de Peter Gutmann.</p>
+
+        <svg class="fine-line" viewBox="0 0 780 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 28 C120 28 130 6 250 6 S410 36 540 22 690 5 780 12" stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>
+
+        <dl class="ficha-meta" aria-label="Metadatos de la herramienta">
+          <div><dt>Identificador</dt><dd><code>secure-delete</code></dd></div>
+          <div><dt>Nivel ATDS validado</dt><dd><span class="atds-badge atds-badge--validated" data-atds-validated="L3">L3 · Conocimiento aplicado</span></dd></div>
+          <div><dt>Nivel ATDS candidato (recursos presentes)</dt><dd><span class="atds-badge atds-badge--candidate" data-atds-candidate="L3">L3 · Conocimiento aplicado</span></dd></div>
+          <div><dt>Normalización HTML</dt><dd>2026-11-28</dd></div>
+        </dl>
+        <p class="note">Niveles calculados por el validador ATDS v1. El nivel candidato solo indica qué recursos existen; el validado exige que sus controles se cumplan. Ningún nivel certifica instalación ni funcionamiento.</p>
+      </div>
+
+      <section aria-labelledby="estado-h" class="panel">
+        <h2 id="estado-h">Estado de la información</h2>
+        <dl class="facts" aria-label="Estado de la información verificada">
+          <div><dt>Estado de la fuente</dt><dd><code>DISTRIBUCION_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Verificación documental (lote E3-01)</dt><dd>2026-11-26</dd></div>
+          <div><dt>Mantenimiento</dt><dd>UPSTREAM_INACTIVO · copyright 1997-2003; descarga thc.org/releases/secure_delete-3.1.tar.gz devuelve 404 (2026-11-26); mantenido como paquete Debian 3.1-12.</dd></div>
+          <div><dt>Versión upstream</dt><dd><code>3.1</code></dd></div>
+          <div><dt>Versión de distribución</dt><dd>Debian trixie 3.1-12 · Debian sid 3.1-12</dd></div>
+          <div><dt>Versión del inventario antiguo</dt><dd><code>1.b63d814</code> · El valor histórico 1.b63d814 procede de un espejo GitHub no identificado y no coincide con la numeración upstream 3.1; se conserva como trazabilidad.</dd></div>
+          <div><dt>Licencia</dt><dd>GPL-2.0-only (upstream, según debian/copyright); empaquetado Debian GPL-2.0-or-later</dd></div>
+          <div><dt>Instalación o prueba local</dt><dd>No realizada: ningún procedimiento se ejecutó en el Atlas.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="identificacion-h" class="panel">
+        <h2 id="identificacion-h">Identificación técnica</h2>
+        <dl class="facts" aria-label="Identificación técnica">
+          <div><dt>Tipo</dt><dd>Utilidades de línea de comandos (CLI) de sobrescritura de datos</dd></div>
+          <div><dt>Problema que resuelve</dt><dd>Reduce la posibilidad de recuperar el contenido de archivos borrados en medios magnéticos y sistemas de archivos que sobrescriben en el mismo lugar, sin garantizar la irrecuperabilidad en SSD, copy-on-write, snapshots, RAID, NFS ni copias de seguridad.</dd></div>
+          <div><dt>Funciones principales</dt><dd>srm: sobrescritura, renombrado aleatorio, truncado y eliminación de archivos (recursiva con -r); sfill: relleno del espacio libre e inodos libres; sswap: sobrescritura de una partición de swap desactivada; sdmem: sobrescritura de memoria libre; modos reducidos -l/-ll, pasada final con ceros -z y modo rápido inseguro -f.</dd></div>
+          <div><dt>Plataformas (según fuente)</dt><dd>Linux; Debian empaqueta 3.1-12 para amd64, arm64, armel, armhf, i386, ppc64el, riscv64 y s390x. sswap declara estar probado solo en Linux.</dd></div>
+          <div><dt>Dependencias</dt><dd>Paquete Debian: libc6 (&gt;= 2.34); recomienda libgsecuredelete0; sugiere nautilus-wipe.</dd></div>
+          <div><dt>Requisitos</dt><dd>Privilegios de administrador para sfill sobre puntos de montaje ajenos, sswap y sdmem; swap desactivada antes de sswap; uso exclusivo en entornos desechables para pruebas.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="uso-evol-h" class="panel">
+        <h2 id="uso-evol-h">Uso propuesto en el laboratorio EVOL</h2>
+        <p>Comparar mecanismos de eliminación de datos y documentar limitaciones frente a cifrado por volumen, borrado criptográfico y retención de snapshots.</p>
+      </section>
+
+      <section aria-labelledby="limitaciones-h" class="panel">
+        <h2 id="limitaciones-h">Limitaciones y advertencias</h2>
+        <ul>
+          <li>No garantiza irrecuperabilidad: SSD/flash con wear levelling y celdas de reserva, Btrfs y otros copy-on-write, snapshots, RAID, NFS, cachés, bloques remapeados y copias de seguridad pueden conservar datos.</li>
+          <li>sswap y sdmem se declaran beta; sswap exige desactivar la swap para no bloquear el sistema.</li>
+          <li>Sin desarrollo upstream conocido posterior a 2003; la descarga original de THC no está disponible.</li>
+          <li>No se ejecutó ninguna utilidad para esta ficha.</li>
+        </ul>
+        <p class="warning">No prometer borrado irrecuperable en SSD, Btrfs, snapshots, copy-on-write, remapeo de bloques o backups. No ejecutar sobre el disco anfitrión ni sobre recuerdos reales. El sitio THC del catálogo no identifica el recurso; se verificó paquete Debian.</p>
+      </section>
+
+      <section aria-labelledby="fuentes-h" class="panel">
+        <h2 id="fuentes-h">Fuentes oficiales verificadas</h2>
+        <ul>
+          <li><a href="https://packages.debian.org/trixie/secure-delete" target="_blank" rel="noopener noreferrer">Paquete Debian (trixie)</a> <span class="mono muted">packages.debian.org/trixie/secure-delete</span></li>
+          <li><a href="https://metadata.ftp-master.debian.org/changelogs/main/s/secure-delete/unstable_copyright" target="_blank" rel="noopener noreferrer">Archivo copyright de Debian</a> <span class="mono muted">metadata.ftp-master.debian.org/changelogs/main/s/secure-delete/unstable_copyright</span></li>
+          <li><a href="https://manpages.debian.org/trixie/secure-delete/srm.1.en.html" target="_blank" rel="noopener noreferrer">Manual de srm (Debian)</a> <span class="mono muted">manpages.debian.org/trixie/secure-delete/srm.1.en.html</span></li>
+        </ul>
+        <p class="note">Fuentes registradas en metadata.json (registro_fuentes) y consultadas externamente; no se descargó ni instaló software.</p>
+      </section>
+
+      <section aria-labelledby="procedencia-h" class="panel">
+        <h2 id="procedencia-h">Procedencia histórica</h2>
+        <p class="provenance-note">Estados del expediente documental anterior, conservados como trazabilidad. No son niveles ATDS: el nivel oficial es el que figura en la cabecera de la ficha.</p>
+        <p class="note">Registro del expediente del 2026-11-22, con su redacción original. Los datos verificados de E3-01 (arriba) lo actualizan cuando difieren.</p>
+        <dl class="facts" aria-label="Estados del expediente anterior">
+          <div><dt>Estado editorial</dt><dd><code>DISTRIBUCION_VERIFICADA_HEREDADA</code></dd></div>
+          <div><dt>Versión del inventario antiguo</dt><dd>1.b63d814 · no actual confirmada</dd></div>
+          <div><dt>Prueba local</dt><dd>No realizada</dd></div>
+          <div><dt>Fecha fuentes</dt><dd>2026-11-22</dd></div>
+        </dl>
+        <h3>Descripción del expediente</h3>
+        <p>Conjunto histórico de utilidades para sobrescritura de archivos y espacios libres en determinados soportes. Se conserva como referencia de análisis de sanitización.</p>
+        <p class="warning">No prometer borrado irrecuperable en SSD, Btrfs, snapshots, copy-on-write, remapeo de bloques o backups. No ejecutar sobre el disco anfitrión ni sobre recuerdos reales. El sitio THC del catálogo no identifica el recurso; se verificó espejo histórico y paquete Debian.</p>
+        <h3>Fuentes consultadas en el expediente</h3>
+        <ul>
+          <li><a href="https://packages.debian.org/trixie/secure-delete" target="_blank" rel="noopener noreferrer">Paquete Debian (trixie)</a> <span class="mono muted">packages.debian.org/trixie/secure-delete</span></li>
+        </ul>
+        <p class="muted">Utilidad heredada; la fuente GitHub consultada es un espejo, no upstream. Esta ficha documenta el proyecto, pero no valida instalaciones, binarios descargados ni seguridad del software.</p>
+      </section>
+
+      <section aria-labelledby="recursos-h">
+        <h2 id="recursos-h">Recursos técnicos disponibles</h2>
+        <nav class="resource-links" aria-label="Recursos técnicos">
+          <a href="README.md">README</a>
+          <a href="metadata.json">Metadatos JSON</a>
+          <a href="SHA256SUMS.txt">SHA-256</a>
+          <a href="GUIA.md">Guía técnica</a>
+          <a href="casos-uso.json">Casos de uso</a>
+        </nav>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p class="muted"><small>Catálogo editorial basado en fuentes verificadas. Una referencia no es una instalación ni una prueba funcional.</small></p>
+    <p><small>Fine Line Premium · Evol Tool Atlas · 2026-11-28 · <a href="../../../../docs/atds/ATDS-v1.md">ATDS v1</a></small></p>
+  </footer>
+</body>
+</html>

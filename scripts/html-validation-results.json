@@ -155,61 +155,58 @@
     "advisoryTotal": 2186,
     "stats": {
       "inlineStyleBlocks": 2186,
-      "styleAttributes": 696,
-      "externalLinks": 2733
+      "styleAttributes": 468,
+      "externalLinks": 2747
     }
   },
   "allowlist": {
     "schema": "evol-tool-atlas/html-validation-allowlist/1",
     "expiresAt": "2027-03-31",
-    "owner": "PR #5 (validator) — must be removed by the PR #6 template pilot",
-    "entries": 9,
+    "owner": "PR #5 (validator); PR #6 removed the entries of the migrated pilot pages (cargo-fuzz, mcp-inspector). The remaining entries belong to pages that are not migrated yet.",
+    "entries": 7,
     "expired": 0,
     "suppressed": 0,
     "warnings": []
   },
   "summary": {
-    "total": 28518,
+    "total": 28135,
     "byPriority": {
-      "P1": 6156,
-      "P2": 19499,
-      "P3": 2863
+      "P1": 6148,
+      "P2": 19359,
+      "P3": 2628
     },
     "byCategory": {
-      "wcag-candidate": 2186,
-      "recommendation": 17313,
-      "normative-html": 6156,
-      "visual-contract": 2863
+      "wcag-candidate": 2175,
+      "recommendation": 17184,
+      "visual-contract": 2628,
+      "normative-html": 6148
     },
     "byRule": {
-      "skip-link": 2186,
-      "nav-present": 918,
-      "main-id": 2186,
-      "header-footer-landmarks": 3605,
-      "category-link": 604,
-      "resource-links": 6419,
-      "section-heading": 765,
-      "focus-visible": 228,
-      "dl-valid": 6156,
-      "nav-named": 1268,
-      "meta-description": 2167,
-      "internal-link": 594,
-      "link-text": 726,
-      "no-inline-style": 696
+      "skip-link": 2175,
+      "nav-present": 909,
+      "main-id": 2175,
+      "header-footer-landmarks": 3583,
+      "category-link": 596,
+      "resource-links": 6375,
+      "section-heading": 753,
+      "focus-visible": 220,
+      "internal-link": 588,
+      "nav-named": 1266,
+      "meta-description": 2160,
+      "dl-valid": 6148,
+      "link-text": 719,
+      "no-inline-style": 468
     },
     "byFile": {
       "02-catalogo/pruebas-tecnicas/cargo-audit/index.html": 12,
-      "02-catalogo/pruebas-tecnicas/cargo-fuzz/index.html": 12,
       "02-catalogo/pruebas-tecnicas/cargo-mutants/index.html": 12,
       "02-catalogo/pruebas-tecnicas/dm-flakey/index.html": 12,
       "02-catalogo/pruebas-tecnicas/dm-log-writes/index.html": 12,
       "02-catalogo/pruebas-tecnicas/gitleaks/index.html": 12,
       "02-catalogo/pruebas-tecnicas/index.html": 6,
       "02-catalogo/pruebas-tecnicas/loom/index.html": 12,
-      "02-catalogo/pruebas-tecnicas/mcp-inspector/index.html": 12,
       "02-catalogo/pruebas-tecnicas/miri/index.html": 12,
       "02-catalogo/pruebas-tecnicas/proptest/index.html": 12,
-      "02-catalogo/seguridad/catalogo/0trace/index.html": 18,
       "02-catalogo/seguridad/catalogo/3proxy/index.html": 13,
       "02-catalogo/seguridad/catalogo/3proxy-win32/index.html": 9,
       "02-catalogo/seguridad/catalogo/a2sv/index.html": 18,
@@ -229,7 +226,6 @@
       "02-catalogo/seguridad/catalogo/adfspray/index.html": 9,
       "02-catalogo/seguridad/catalogo/adidnsdump/index.html": 18,
       "02-catalogo/seguridad/catalogo/adpeas/index.html": 9,
-      "02-catalogo/seguridad/catalogo/adversarial-robustness-toolbox/index.html": 13,
       "02-catalogo/seguridad/catalogo/afflib/index.html": 11,
       "02-catalogo/seguridad/catalogo/agafi/index.html": 9,
       "02-catalogo/seguridad/catalogo/against/index.html": 9,
@@ -1412,7 +1408,6 @@
       "02-catalogo/seguridad/catalogo/nexfil/index.html": 11,
       "02-catalogo/seguridad/catalogo/nextnet/index.html": 9,
       "02-catalogo/seguridad/catalogo/nfc/index.html": 14,
-      "02-catalogo/seguridad/catalogo/nfcutils/index.html": 17,
       "02-catalogo/seguridad/catalogo/nfdump/index.html": 9,
       "02-catalogo/seguridad/catalogo/nfspy/index.html": 11,
       "02-catalogo/seguridad/catalogo/ngrok/index.html": 18,
@@ -1623,7 +1618,6 @@
       "02-catalogo/seguridad/catalogo/procyon/index.html": 18,
       "02-catalogo/seguridad/catalogo/prometheus-firewall/index.html": 9,
       "02-catalogo/seguridad/catalogo/promiscdetect/index.html": 9,
-      "02-catalogo/seguridad/catalogo/promptfoo/index.html": 17,
       "02-catalogo/seguridad/catalogo/protosint/index.html": 18,
       "02-catalogo/seguridad/catalogo/prowler/index.html": 11,
       "02-catalogo/seguridad/catalogo/proxenet/index.html": 18,
@@ -1814,7 +1808,6 @@
       "02-catalogo/seguridad/catalogo/s3enum/index.html": 18,
       "02-catalogo/seguridad/catalogo/s3scanner/index.html": 18,
       "02-catalogo/seguridad/catalogo/safecopy/index.html": 11,
-      "02-catalogo/seguridad/catalogo/sagan/index.html": 17,
       "02-catalogo/seguridad/catalogo/saleae-logic/index.html": 13,
       "02-catalogo/seguridad/catalogo/sambascan/index.html": 18,
       "02-catalogo/seguridad/catalogo/samdump2/index.html": 9,
@@ -1832,7 +1825,6 @@
       "02-catalogo/seguridad/catalogo/sc-make/index.html": 9,
       "02-catalogo/seguridad/catalogo/scamper/index.html": 18,
       "02-catalogo/seguridad/catalogo/scanless/index.html": 18,
-      "02-catalogo/seguridad/catalogo/scanner/index.html": 234,
       "02-catalogo/seguridad/catalogo/scannerl/index.html": 9,
       "02-catalogo/seguridad/catalogo/scanqli/index.html": 18,
       "02-catalogo/seguridad/catalogo/scansploit/index.html": 9,
@@ -1856,7 +1848,6 @@
       "02-catalogo/seguridad/catalogo/seclists/index.html": 14,
       "02-catalogo/seguridad/catalogo/second-order/index.html": 18,
       "02-catalogo/seguridad/catalogo/secretfinder/index.html": 18,
-      "02-catalogo/seguridad/catalogo/secure-delete/index.html": 16,
       "02-catalogo/seguridad/catalogo/secure2csv/index.html": 11,
       "02-catalogo/seguridad/catalogo/see-surf/index.html": 18,
       "02-catalogo/seguridad/catalogo/seeker/index.html": 11,
@@ -2090,7 +2081,6 @@
       "02-catalogo/seguridad/catalogo/thefuzz/index.html": 11,
       "02-catalogo/seguridad/catalogo/theharvester/index.html": 18,
       "02-catalogo/seguridad/catalogo/themole/index.html": 18,
-      "02-catalogo/seguridad/catalogo/threat-dragon/index.html": 10,
       "02-catalogo/seguridad/catalogo/threatspec/index.html": 11,
       "02-catalogo/seguridad/catalogo/thumbcacheviewer/index.html": 11,
       "02-catalogo/seguridad/catalogo/tidos-framework/index.html": 18,
@@ -2382,10 +2372,9 @@
       "02-catalogo/seguridad/catalogo/zond/index.html": 18,
       "02-catalogo/seguridad/catalogo/zsteg/index.html": 13,
       "02-catalogo/seguridad/catalogo/zulu/index.html": 9,
-      "02-catalogo/seguridad/catalogo/zulucrypt/index.html": 11,
-      "02-catalogo/testing-y-auditoria/semgrep/index.html": 17
+      "02-catalogo/seguridad/catalogo/zulucrypt/index.html": 11
     },
-    "filesWithFindings": 2186
+    "filesWithFindings": 2175
   },
   "note": "Compact output: per-finding detail omitted. Re-run `npm run validate:html` without --compact for the complete list."
 }

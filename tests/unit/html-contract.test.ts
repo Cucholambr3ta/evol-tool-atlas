@@ -31,6 +31,7 @@ import type { ContractId } from '../../scripts/lib/html-contract.mjs';
 import { scanHtml } from '../../scripts/lib/html-scan.mjs';
 import { DOCUMENT_CSP_HEADER } from '../../scripts/lib/security-headers.mjs';
 import { STATIC_CATALOG_ITEMS, isPublishedPath } from '../../scripts/lib/static-publish.mjs';
+import { renderPilot, verifyManifest } from '../../scripts/migrate-html-pilot.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CLI = path.join(ROOT, 'scripts', 'validate-html-structure.mjs');
@@ -98,7 +99,9 @@ describe('contract catalogue', () => {
       expect.arrayContaining(['dl-valid', 'skip-link', 'nav-named', 'category-link', 'resource-links', 'atds-badge', 'no-inline-style']),
     );
     expect(CONTRACTS.ficha.checks).toEqual(expect.arrayContaining(['atds-badge-required', 'local-links-resolve']));
-    expect(CONTRACTS['category-index'].checks).toEqual(expect.arrayContaining(['card-badges-match-atds', 'links-every-tool']));
+    expect(CONTRACTS['category-index'].checks).toEqual(
+      expect.arrayContaining(['card-badges-match-atds', 'links-every-tool', 'tool-cards-valid', 'tool-grid-list']),
+    );
   });
 });
 
@@ -252,7 +255,11 @@ describe('canonical contracts rendered at real pilot paths', () => {
     const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.href === THREAT_DRAGON);
     const official = LOOKUP(tool);
     const td = render(BASE, THREAT_DRAGON, 'ficha');
-    expect(td).toContain(`data-atds-validated="${official.level}" data-atds-candidate="${official.candidateLevel}"`);
+    // Validated and candidate are shown separately, each with its own badge.
+    expect(td).toContain(`data-atds-validated="${official.level}"`);
+    expect(td).toContain(`data-atds-candidate="${official.candidateLevel}"`);
+    expect(td).toMatch(/<dt>Nivel ATDS validado<\/dt>/);
+    expect(td).toMatch(/<dt>Nivel ATDS candidato \(recursos presentes\)<\/dt>/);
   });
 
   it('copy-static-catalog.mjs publishes exactly the shared list used by the link check', () => {
@@ -292,9 +299,15 @@ describe('certification blocks contract violations', () => {
   });
 
   it('a missing ATDS badge blocks a migrated ficha', () => {
-    const bad = good.replace(/<span class="atds-badge"[^>]*>[^<]*<\/span>/, 'sin badge');
-    const r = certify(bad, THREAT_DRAGON, 'ficha');
-    expect(ids(r)).toContain('atds-badge-required');
+    const noCandidate = good.replace(/<span class="atds-badge atds-badge--candidate"[^>]*>[^<]*<\/span>/, 'sin badge');
+    expect(ids(certify(noCandidate, THREAT_DRAGON, 'ficha'))).toContain('atds-badge-required');
+    const none = good.replace(/<span class="atds-badge[^"]*"[^>]*>[^<]*<\/span>/g, 'sin badge');
+    expect(ids(certify(none, THREAT_DRAGON, 'ficha'))).toContain('atds-badge-required');
+  });
+
+  it('declaring the ATDS level twice blocks the ficha (one validated and one candidate level)', () => {
+    const twice = good.replace('</article>', `<p><span class="atds-badge" data-atds-validated="${official.level}">${official.level}</span></p></article>`);
+    expect(ids(certify(twice, THREAT_DRAGON, 'ficha'))).toContain('atds-badge-required');
   });
 
   it('a missing skip link blocks as a contract obligation, not as a WCAG verdict', () => {
@@ -356,15 +369,164 @@ describe('certification blocks contract violations', () => {
     const cardRe = new RegExp(`(<a href="cargo-fuzz/index.html">[\\s\\S]*?data-atds-validated=")${o.level}"`);
     const badBadge = index.replace(cardRe, `$1${other(o.level)}"`);
     expect(ids(certify(badBadge, PRUEBAS_INDEX, 'category-index'))).toContain('card-badges-match-atds');
-    const missing = index.replace(/<li>\s*<article class="tool-card">\s*<h3><a href="cargo-fuzz\/index.html">[\s\S]*?<\/li>/, '');
+    const missing = index.replace(CARD('cargo-fuzz'), '');
     expect(ids(certify(missing, PRUEBAS_INDEX, 'category-index'))).toContain('links-every-tool');
   });
+});
 
-  it('the legacy pilot pages fail certification today (none is migrated in PR #5)', () => {
-    const sel = loadTargets(PILOT_FILE, { rootDir: ROOT, catalogo: CATALOGO });
+// ============================================================
+// PILOT-01: exact card coverage of the category index
+// ============================================================
+
+/** The whole <li> of one tool card in a rendered index. */
+const CARD = (id: string) => new RegExp(`\\s*<li>\\s*<article class="tool-card" data-tool-id="${id}">[\\s\\S]*?</li>`);
+
+describe('PILOT-01: one valid grid card per admitted tool', () => {
+  const index = render(BASE, PRUEBAS_INDEX, 'category-index');
+  const cert = (html: string, base: BaseContext = BASE) => certify(html, PRUEBAS_INDEX, 'category-index', base);
+  const card = (id: string) => (CARD(id).exec(index) as RegExpExecArray)[0];
+  const blockers = (html: string, base?: BaseContext) => cert(html, base).blocking.map((b) => `${b.id}: ${b.message}`).join('\n');
+
+  it('baseline: the rendered index passes and has one card per tool, in catalogue order', () => {
+    expect(cert(index).status).toBe('PASS');
+    const tools = CATALOGO.herramientas.filter((t: ToolRecord) => Number(t.cat) === 49).map((t: ToolRecord) => t.id);
+    expect([...index.matchAll(/data-tool-id="([^"]+)"/g)].map((m) => m[1])).toEqual(tools);
+  });
+
+  it('a list of links outside the grid does not satisfy coverage', () => {
+    const tools = CATALOGO.herramientas.filter((t: ToolRecord) => Number(t.cat) === 49);
+    let gridless = index;
+    for (const t of tools) gridless = gridless.replace(CARD(t.id), '');
+    const links = tools.map((t: ToolRecord) => `<li><a href="${path.posix.basename(path.posix.dirname(t.href))}/index.html">${t.name}</a></li>`).join('');
+    const html = gridless.replace('</section>\n  </main>', `</section>\n<ul>${links}</ul>\n  </main>`);
+    expect(html).toContain('cargo-fuzz/index.html');
+    const msgs = blockers(html);
+    expect(msgs).toMatch(/links-every-tool: Category index has no grid card for cargo-fuzz/);
+    expect(msgs).toMatch(new RegExp(`Grid has 0 cards for ${tools.length} admitted tools`));
+  });
+
+  it('a tool card outside the grid is rejected even if the tool is also in the grid', () => {
+    const html = index.replace('</section>\n  </main>', `</section>\n${card('cargo-fuzz').replace('<li>', '<div>').replace('</li>', '</div>')}\n  </main>`);
+    expect(blockers(html)).toMatch(/tool-cards-valid: Tool card outside ul\.tool-grid > li/);
+  });
+
+  it('a duplicated card is rejected (unique identity)', () => {
+    const html = index.replace(CARD('loom'), (m) => `${m}${card('cargo-fuzz')}`);
+    const msgs = blockers(html);
+    expect(msgs).toMatch(/tool-cards-valid: Duplicate card for cargo-fuzz/);
+    expect(msgs).toMatch(/links-every-tool: Category index has 2 grid cards for cargo-fuzz/);
+  });
+
+  it('a card for a tool of another category is rejected (bidirectional correspondence)', () => {
+    const other = card('cargo-fuzz').replace(/data-tool-id="cargo-fuzz"/, 'data-tool-id="semgrep"').replace('href="cargo-fuzz/index.html">cargo-fuzz', 'href="../testing-y-auditoria/semgrep/index.html">Semgrep');
+    const html = index.replace(CARD('loom'), (m) => `${m}${other}`);
+    expect(blockers(html)).toMatch(/tool-cards-valid: Card for semgrep belongs to category 24, not 49/);
+  });
+
+  it('a card without an accessible name, with a wrong name or a wrong data-tool-id is rejected', () => {
+    const noName = index.replace('href="cargo-fuzz/index.html">cargo-fuzz</a>', 'href="cargo-fuzz/index.html"></a>');
+    expect(blockers(noName)).toMatch(/Card link for cargo-fuzz has no accessible name/);
+    const wrongName = index.replace('href="cargo-fuzz/index.html">cargo-fuzz</a>', 'href="cargo-fuzz/index.html">Ver ficha</a>');
+    expect(blockers(wrongName)).toMatch(/Card link name "Ver ficha" does not match catalogo\.json "cargo-fuzz"/);
+    const wrongId = index.replace('data-tool-id="cargo-fuzz"', 'data-tool-id="loom"');
+    expect(blockers(wrongId)).toMatch(/Card data-tool-id "loom" does not identify the linked tool cargo-fuzz/);
+  });
+
+  it('a card without the candidate level, or with a wrong one, is rejected', () => {
+    const c = card('cargo-fuzz');
+    const noCandidate = index.replace(c, c.replace(/\s*<span class="atds-badge atds-badge--candidate"[^>]*>[^<]*<\/span>/, ''));
+    expect(blockers(noCandidate)).toMatch(/card-badges-match-atds: Card for cargo-fuzz must declare one validated and one candidate ATDS level/);
+    const o = LOOKUP(CATALOGO.herramientas.find((t: ToolRecord) => t.id === 'cargo-fuzz'));
+    const wrong = index.replace(c, c.replace(`data-atds-candidate="${o.candidateLevel}"`, 'data-atds-candidate="NONE"'));
+    expect(blockers(wrong)).toMatch(/Card badge for cargo-fuzz .* != official ATDS/);
+  });
+
+  it('a second grid, or a grid without role="list", is rejected', () => {
+    expect(blockers(index.replace('</section>\n  </main>', '</section>\n<ul class="tool-grid" role="list"></ul>\n  </main>'))).toMatch(/tool-grid-list/);
+    expect(blockers(index.replace('<ul class="tool-grid" role="list">', '<ul class="tool-grid">'))).toMatch(/tool-grid-list/);
+  });
+
+  it('a catalogue whose admitidas disagrees with its tools blocks the index', () => {
+    const catalogo = {
+      ...CATALOGO,
+      categorias: CATALOGO.categorias.map((c: CategoryRecord) => (c.href === PRUEBAS_INDEX ? { ...c, admitidas: 99 } : c)),
+    };
+    const base = createContext({ rootDir: ROOT, catalogo, atdsLookup: LOOKUP });
+    const n = CATALOGO.herramientas.filter((t: ToolRecord) => Number(t.cat) === 49).length;
+    expect(blockers(index, base)).toMatch(new RegExp(`declares 99 admitted tools for pruebas-tecnicas but lists ${n}`));
+  });
+
+  it('the committed Scanner index has exactly one card per admitted tool (228)', () => {
+    const html = fs.readFileSync(path.join(ROOT, SCANNER_INDEX), 'utf8');
+    const scanner = CATALOGO.categorias.find((c: CategoryRecord) => c.href === SCANNER_INDEX);
+    const tools = CATALOGO.herramientas.filter((t: ToolRecord) => Number(t.cat) === Number(scanner.numero)).map((t: ToolRecord) => t.id);
+    expect(scanner.admitidas).toBe(228);
+    expect([...html.matchAll(/data-tool-id="([^"]+)"/g)].map((m) => m[1])).toEqual(tools);
+    expect(certify(html, SCANNER_INDEX, 'category-index').status).toBe('PASS');
+  });
+});
+
+// ============================================================
+// The committed pilot (PR #6)
+// ============================================================
+
+describe('committed pilot pages (PR #6)', () => {
+  const sel = loadTargets(PILOT_FILE, { rootDir: ROOT, catalogo: CATALOGO });
+
+  it('all 11 targets pass certification', () => {
     for (const t of sel.targets) {
       const r = certify(fs.readFileSync(path.join(ROOT, t.file), 'utf8'), t.file, t.contract);
-      expect(r.status, t.file).toBe('FAIL');
+      expect(r.blocking, t.file).toEqual([]);
+    }
+  });
+
+  it('are reproducible: the committed files equal the contract rendering of scripts/html-pilot/content.mjs', () => {
+    const pages = renderPilot(ROOT);
+    expect(pages.map((p) => p.file)).toEqual(sel.targets.map((t) => t.file));
+    for (const page of pages) expect(fs.readFileSync(path.join(ROOT, page.file), 'utf8'), page.file).toBe(page.html);
+  });
+
+  it('every migrated ficha manifest (SHA256SUMS.txt) matches the files on disk', () => {
+    for (const t of sel.targets.filter((x) => x.contract === 'ficha')) {
+      const manifest = path.join(ROOT, path.posix.dirname(t.file), 'SHA256SUMS.txt');
+      expect(verifyManifest(manifest), manifest).toEqual([]);
+      expect(fs.readFileSync(manifest, 'utf8')).toMatch(/^[a-f0-9]{64} {2}index\.html$/m);
+    }
+  });
+
+  it('sagan, nfcutils and secure-delete use their verified metadata.json description; catalogo.json keeps it empty', () => {
+    for (const id of ['sagan', 'nfcutils', 'secure-delete']) {
+      const tool = CATALOGO.herramientas.find((t: ToolRecord) => t.id === id);
+      expect(String(tool.description ?? ''), id).toBe('');
+      const meta = JSON.parse(fs.readFileSync(path.join(ROOT, path.posix.dirname(tool.href), 'metadata.json'), 'utf8'));
+      const html = fs.readFileSync(path.join(ROOT, tool.href), 'utf8');
+      const escaped = String(meta.descripcion).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      expect(html, id).toContain(`<meta name="description" content="${escaped}">`);
+      // The official level is shown; no L1 or other level is asserted beyond it.
+      const o = LOOKUP(tool);
+      expect(html).toContain(`data-atds-validated="${o.level}"`);
+      expect(html).toContain(`data-atds-candidate="${o.candidateLevel}"`);
+    }
+  });
+
+  it('historical provenance is kept apart from the ATDS levels', () => {
+    for (const t of sel.targets) {
+      const html = fs.readFileSync(path.join(ROOT, t.file), 'utf8');
+      if (t.contract === 'category-index') {
+        expect(html).toMatch(/<p class="provenance">Procedencia histórica: Expediente anterior<\/p>/);
+        expect(html).toMatch(/<p class="provenance">Procedencia histórica: Revisada web<\/p>/);
+        continue;
+      }
+      // A ficha declares exactly one validated and one candidate level, in the header <dl>.
+      expect(html.match(/data-atds-validated=/g), t.file).toHaveLength(1);
+      expect(html.match(/data-atds-candidate=/g), t.file).toHaveLength(1);
+    }
+  });
+
+  it('adds no scripts, forms, <base>, remote resources or evidence files', () => {
+    for (const t of sel.targets) {
+      const html = fs.readFileSync(path.join(ROOT, t.file), 'utf8');
+      expect(html).not.toMatch(/<script|<form|<base|<iframe|<img|<link\b|\son[a-z]+=|javascript:/i);
     }
   });
 });
@@ -410,6 +572,11 @@ describe('ATDS results for certification', () => {
 // CLI: isolation, exit codes and CI summary (fixture tree)
 // ============================================================
 
+const LEGACY_SAGAN = '02-catalogo/seguridad/catalogo/sagan/index.html';
+/** Legacy-style page: valid for the security scanner, but without the contract structure. */
+const LEGACY_STUB =
+  '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Sagan</title></head><body><main><header><h1>Sagan</h1></header><section><dt>Estado</dt><dd>histórico</dd></section></main></body></html>';
+
 interface Fixture {
   root: string;
   targets: (list: Array<{ file: string; contract: ContractId }>) => string;
@@ -418,7 +585,9 @@ interface Fixture {
 /**
  * Fixture documentary root: a reduced catalogo.json with three real tools and their
  * three categories. Two fichas and one index are rendered from the contracts; the legacy
- * `sagan` ficha and the other two indices are copied unchanged (and fail the contract).
+ * `sagan` ficha (migrated in PR #6) is replaced by a legacy-style page, and the other two
+ * indices are copied unchanged; both fail the contract. `admitidas` is set to the reduced
+ * tool count so the fixture catalogue stays coherent (PILOT-01 checks it).
  */
 function makeFixture(): Fixture {
   const root = tmpDir('atlas-cert-fixture-');
@@ -427,7 +596,11 @@ function makeFixture(): Fixture {
   const cats: CategoryRecord[] = [...new Set(tools.map((t) => Number(t.cat)))].map((n) =>
     CATALOGO.categorias.find((c: CategoryRecord) => Number(c.numero) === n),
   );
-  const catalogo = { ...CATALOGO, herramientas: tools, categorias: cats };
+  const catalogo = {
+    ...CATALOGO,
+    herramientas: tools,
+    categorias: cats.map((c) => ({ ...c, admitidas: tools.filter((t) => Number(t.cat) === Number(c.numero)).length })),
+  };
   fs.writeFileSync(path.join(root, 'catalogo.json'), JSON.stringify(catalogo));
   const copy = (rel: string) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -443,6 +616,7 @@ function makeFixture(): Fixture {
   write(THREAT_DRAGON, 'ficha');
   write(CARGO_FUZZ, 'ficha');
   write(PRUEBAS_INDEX, 'category-index');
+  fs.writeFileSync(path.join(root, LEGACY_SAGAN), LEGACY_STUB);
   let n = 0;
   return {
     root,
@@ -466,7 +640,7 @@ describe('CLI certification on a fixture tree', () => {
     { file: CARGO_FUZZ, contract: 'ficha' as const },
     { file: PRUEBAS_INDEX, contract: 'category-index' as const },
   ];
-  const SAGAN = '02-catalogo/seguridad/catalogo/sagan/index.html';
+  const LEGACY = LEGACY_SAGAN;
 
   it('positive: migrated targets PASS (exit 0) while legacy pages stay advisory', () => {
     const out = path.join(fx.root, 'cert.json');
@@ -482,16 +656,17 @@ describe('CLI certification on a fixture tree', () => {
 
   it('negative: adding a legacy page to the selection fails (exit 1) without affecting the others', () => {
     const out = path.join(fx.root, 'cert-fail.json');
-    const r = cli([`--root=${fx.root}`, `--targets-file=${fx.targets([...migrated, { file: SAGAN, contract: 'ficha' }])}`, `--output=${out}`]);
+    const r = cli([`--root=${fx.root}`, `--targets-file=${fx.targets([...migrated, { file: LEGACY, contract: 'ficha' }])}`, `--output=${out}`]);
     expect(r.code, r.out).toBe(1);
     const results = JSON.parse(fs.readFileSync(out, 'utf8')).certification.results;
     expect(results.filter((x: { status: string }) => x.status === 'PASS')).toHaveLength(3);
-    expect(results.find((x: { file: string }) => x.file === SAGAN).status).toBe('FAIL');
+    expect(results.find((x: { file: string }) => x.file === LEGACY).status).toBe('FAIL');
   });
 
   it('isolation: breaking an untargeted page never changes the certification result', () => {
     const fx2 = makeFixture();
-    const idsIndex = CATALOGO.categorias.find((c: CategoryRecord) => c.slug === 'ids').href;
+    const legacyTool = CATALOGO.herramientas.find((t: ToolRecord) => t.href === LEGACY);
+    const idsIndex = CATALOGO.categorias.find((c: CategoryRecord) => Number(c.numero) === Number(legacyTool.cat)).href;
     fs.appendFileSync(path.join(fx2.root, idsIndex), '<dt>suelto</dt>');
     const r = cli([`--root=${fx2.root}`, `--targets-file=${fx2.targets(migrated)}`]);
     expect(r.code, r.out).toBe(0);
@@ -514,9 +689,42 @@ describe('CLI certification on a fixture tree', () => {
     expect(r.out).toMatch(/ATDS results not found/);
   });
 
+  it('PILOT-02: the security scanner cannot be disabled in certification (exit 2, never 0)', () => {
+    const r = cli([`--root=${fx.root}`, `--targets-file=${fx.targets(migrated)}`, '--no-security']);
+    expect(r.code, r.out).toBe(2);
+    expect(r.out).toMatch(/--no-security is not allowed with --targets-file/);
+    // Allowlist flags are meaningless in certification and rejected too.
+    expect(cli([`--root=${fx.root}`, `--targets-file=${fx.targets(migrated)}`, '--no-allowlist']).code).toBe(2);
+    expect(cli([`--root=${fx.root}`, `--targets-file=${fx.targets(migrated)}`, `--allowlist=${path.join(fx.root, 'x.json')}`]).code).toBe(2);
+    // Advisory mode may still skip the scan (it never gates anything).
+    expect(cli([`--root=${fx.root}`, '--no-security']).code).toBe(0);
+  });
+
+  it('PILOT-02: a blocking security finding is a contract failure (exit 1), even outside the targets', () => {
+    const fx2 = makeFixture();
+    fs.appendFileSync(path.join(fx2.root, LEGACY), '<iframe src="https://example.org/"></iframe>');
+    const r = cli([`--root=${fx2.root}`, `--targets-file=${fx2.targets(migrated)}`]);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toMatch(/security blocking=[1-9]/);
+  });
+
+  // chmod cannot deny read access to root, so the case is skipped there.
+  it.skipIf(process.getuid?.() === 0)('PILOT-02: an unreadable page is an operational error (exit 2), never a PASS or FAIL', () => {
+    const fx2 = makeFixture();
+    const legacy = path.join(fx2.root, LEGACY);
+    fs.chmodSync(legacy, 0o000);
+    try {
+      const r = cli([`--root=${fx2.root}`, `--targets-file=${fx2.targets(migrated)}`]);
+      expect(r.code, r.out).toBe(2);
+      expect(r.out).toMatch(/OPERATIONAL ERROR/);
+    } finally {
+      fs.chmodSync(legacy, 0o644);
+    }
+  });
+
   it('operational: an invalid selection, an unknown argument or a bad combination exit 2', () => {
     expect(cli([`--root=${fx.root}`, `--targets-file=${path.join(fx.root, 'nope.json')}`]).code).toBe(2);
-    expect(cli([`--root=${fx.root}`, `--targets-file=${fx.targets([{ file: SAGAN, contract: 'category-index' }])}`]).code).toBe(2);
+    expect(cli([`--root=${fx.root}`, `--targets-file=${fx.targets([{ file: LEGACY, contract: 'category-index' }])}`]).code).toBe(2);
     expect(cli([`--root=${fx.root}`, '--target-file=x.json']).code).toBe(2);
     expect(cli([`--root=${fx.root}`, `--targets-file=${fx.targets(migrated)}`, '--strict']).code).toBe(2);
   });
@@ -538,7 +746,7 @@ describe('CLI advisory mode (as run by CI)', () => {
 
   it('fails with exit 2 when a catalogued page is missing (incomplete corpus)', () => {
     const fx = makeFixture();
-    fs.rmSync(path.join(fx.root, '02-catalogo/seguridad/catalogo/sagan/index.html'));
+    fs.rmSync(path.join(fx.root, LEGACY_SAGAN));
     const r = cli([`--root=${fx.root}`, '--no-security']);
     expect(r.code, r.out).toBe(2);
     expect(r.out).toMatch(/catalogued page\(s\) not found/);
