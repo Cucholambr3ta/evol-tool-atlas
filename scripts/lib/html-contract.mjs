@@ -168,6 +168,7 @@ export const CONTRACTS = Object.freeze({
       'external-link-rel',
       'local-links-resolve',
       'tool-grid-list',
+      'tool-cards-valid',
       'links-every-tool',
       'card-badges-match-atds',
     ]),
@@ -183,6 +184,20 @@ function textOf(el) {
 }
 
 const EXTERNAL_RE = /^(https?:|mailto:|tel:|data:|javascript:)/i;
+
+function hasClass(el, name) {
+  return (el.getAttribute?.('class') ?? '').split(/\s+/).includes(name);
+}
+
+/** Direct <li> children of the grid (nested lists are not grid items). */
+function gridItems(grid) {
+  return grid ? grid.childNodes.filter((n) => n.tagName === 'LI') : [];
+}
+
+/** article.tool-card elements that are direct children of a grid item. */
+function gridCards(grid) {
+  return gridItems(grid).flatMap((li) => li.childNodes.filter((n) => n.tagName === 'ARTICLE' && hasClass(n, 'tool-card')));
+}
 
 /**
  * Resolve an href the way a browser does, for a page served at `basePath + rel`.
@@ -221,11 +236,16 @@ const CONTRACT_CHECKS = {
     return [check('h1-matches-catalog', `<h1> "${actual}" does not match catalogo.json "${expected}"`)];
   },
   'atds-badge-required'({ root, tool, atdsLookup }) {
-    const badge = root
-      .querySelectorAll(ATDS_BADGE_SELECTOR)
-      .find((b) => b.getAttribute('data-atds-validated') && b.getAttribute('data-atds-candidate'));
-    if (!badge) {
-      return [check('atds-badge-required', 'Migrated ficha must carry an ATDS badge with data-atds-validated and data-atds-candidate')];
+    // The validated and the candidate level are shown separately (two badges) or together
+    // (one badge carrying both attributes). Either way both must be declared, exactly once.
+    const badges = root.querySelectorAll(ATDS_BADGE_SELECTOR);
+    const validated = badges.filter((b) => b.getAttribute('data-atds-validated'));
+    const candidate = badges.filter((b) => b.getAttribute('data-atds-candidate'));
+    if (validated.length === 0 || candidate.length === 0) {
+      return [check('atds-badge-required', 'Migrated ficha must declare the ATDS level with data-atds-validated and data-atds-candidate')];
+    }
+    if (validated.length > 1 || candidate.length > 1) {
+      return [check('atds-badge-required', `Migrated ficha declares the ATDS level more than once (${validated.length} validated, ${candidate.length} candidate)`)];
     }
     atdsLookup(tool); // operational error if the official result is missing
     return [];
@@ -279,43 +299,111 @@ const CONTRACT_CHECKS = {
     return out;
   },
   'tool-grid-list'({ root }) {
-    return root.querySelector('ul.tool-grid[role="list"]')
-      ? []
-      : [check('tool-grid-list', 'Category index needs <ul class="tool-grid" role="list">')];
-  },
-  'links-every-tool'({ root, rel, categoryRecord, catalogo }) {
-    const linked = new Set();
-    for (const a of root.querySelectorAll('a[href]')) {
-      const r = resolveBrowserHref(rel, a.getAttribute('href'), '/');
-      if (r && 'target' in r) linked.add(r.target);
+    const grids = root.querySelectorAll('ul.tool-grid');
+    if (grids.length !== 1 || grids[0].getAttribute('role') !== 'list') {
+      return [check('tool-grid-list', `Category index needs exactly one <ul class="tool-grid" role="list"> (found ${grids.length})`)];
     }
-    return catalogo.herramientas
-      .filter((t) => Number(t.cat) === Number(categoryRecord.numero) && !linked.has(t.href))
-      .map((t) => check('links-every-tool', `Category index does not link ${t.id} (${t.href})`));
+    return [];
+  },
+  /**
+   * PILOT-01 (cards -> catalogue): every card is a grid item, names one catalogued tool of
+   * this category through a single link with an accessible name, and no tool has two cards.
+   */
+  'tool-cards-valid'({ root, rel, toolsByHref, categoryRecord }) {
+    const out = [];
+    const grid = root.querySelector('ul.tool-grid');
+    const items = gridItems(grid);
+    for (const card of root.querySelectorAll('.tool-card')) {
+      if (!items.some((li) => li.childNodes.includes(card))) {
+        out.push(check('tool-cards-valid', 'Tool card outside ul.tool-grid > li (cards and links outside the grid do not count)', card.toString()));
+      }
+    }
+    const seen = new Map();
+    for (const [i, li] of items.entries()) {
+      const cards = li.childNodes.filter((n) => n.tagName === 'ARTICLE' && hasClass(n, 'tool-card'));
+      if (cards.length !== 1) {
+        out.push(check('tool-cards-valid', `Grid item #${i + 1} must contain exactly one article.tool-card (found ${cards.length})`, li.toString()));
+        continue;
+      }
+      const card = cards[0];
+      const cardId = card.getAttribute('data-tool-id') ?? '';
+      const links = card.querySelectorAll('a[href]');
+      const toolLinks = links
+        .map((a) => ({ a, r: resolveBrowserHref(rel, a.getAttribute('href'), '/') }))
+        .filter(({ r }) => r && 'target' in r && toolsByHref.has(r.target));
+      if (toolLinks.length !== 1) {
+        out.push(check('tool-cards-valid', `Card ${cardId || `#${i + 1}`} must link exactly one catalogued ficha (found ${toolLinks.length})`, card.toString()));
+        continue;
+      }
+      const { a, r } = toolLinks[0];
+      const tool = toolsByHref.get(r.target);
+      const name = textOf(a) || (a.getAttribute('aria-label') ?? '').trim();
+      if (!name) out.push(check('tool-cards-valid', `Card link for ${tool.id} has no accessible name`, a.toString()));
+      else if (name !== String(tool.name)) {
+        out.push(check('tool-cards-valid', `Card link name "${name}" does not match catalogo.json "${tool.name}"`, a.toString()));
+      }
+      if (cardId !== tool.id) {
+        out.push(check('tool-cards-valid', `Card data-tool-id "${cardId}" does not identify the linked tool ${tool.id}`, card.toString()));
+      }
+      if (Number(tool.cat) !== Number(categoryRecord?.numero)) {
+        out.push(check('tool-cards-valid', `Card for ${tool.id} belongs to category ${tool.cat}, not ${categoryRecord?.numero}`));
+      }
+      if (seen.has(tool.id)) out.push(check('tool-cards-valid', `Duplicate card for ${tool.id} (grid items #${seen.get(tool.id)} and #${i + 1})`));
+      else seen.set(tool.id, i + 1);
+    }
+    return out;
+  },
+  /**
+   * PILOT-01 (catalogue -> cards): exactly one grid card per admitted tool. Only cards
+   * inside the grid count; a plain list of links elsewhere on the page does not.
+   */
+  'links-every-tool'({ root, rel, categoryRecord, catalogo, toolsByHref }) {
+    const counts = new Map();
+    for (const card of gridCards(root.querySelector('ul.tool-grid'))) {
+      for (const a of card.querySelectorAll('a[href]')) {
+        const r = resolveBrowserHref(rel, a.getAttribute('href'), '/');
+        if (r && 'target' in r && toolsByHref.has(r.target)) counts.set(r.target, (counts.get(r.target) ?? 0) + 1);
+      }
+    }
+    const admitted = catalogo.herramientas.filter((t) => Number(t.cat) === Number(categoryRecord.numero));
+    const out = [];
+    for (const t of admitted) {
+      const n = counts.get(t.href) ?? 0;
+      if (n === 0) out.push(check('links-every-tool', `Category index has no grid card for ${t.id} (${t.href})`));
+      else if (n > 1) out.push(check('links-every-tool', `Category index has ${n} grid cards for ${t.id}`));
+    }
+    const declared = categoryRecord.admitidas;
+    if (Number.isInteger(declared) && declared !== admitted.length) {
+      out.push(check('links-every-tool', `catalogo.json declares ${declared} admitted tools for ${categoryRecord.slug} but lists ${admitted.length}`));
+    }
+    const cards = gridCards(root.querySelector('ul.tool-grid')).length;
+    if (cards !== admitted.length) {
+      out.push(check('links-every-tool', `Grid has ${cards} cards for ${admitted.length} admitted tools`));
+    }
+    return out;
   },
   'card-badges-match-atds'({ root, rel, toolsByHref, atdsLookup }) {
     const out = [];
-    for (const card of root.querySelectorAll('.tool-card')) {
-      const a = card.querySelector('a[href]');
-      const r = a ? resolveBrowserHref(rel, a.getAttribute('href'), '/') : null;
-      const tool = r && 'target' in r ? toolsByHref.get(r.target) : null;
-      if (!tool) {
-        out.push(check('card-badges-match-atds', 'Tool card does not link a catalogued ficha', card.toString()));
+    for (const card of gridCards(root.querySelector('ul.tool-grid'))) {
+      const tool = card
+        .querySelectorAll('a[href]')
+        .map((a) => resolveBrowserHref(rel, a.getAttribute('href'), '/'))
+        .map((r) => (r && 'target' in r ? toolsByHref.get(r.target) : null))
+        .find(Boolean);
+      if (!tool) continue; // reported by tool-cards-valid
+      const badges = card.querySelectorAll(ATDS_BADGE_SELECTOR);
+      const v = badges.map((b) => b.getAttribute('data-atds-validated')).filter(Boolean);
+      const c = badges.map((b) => b.getAttribute('data-atds-candidate')).filter(Boolean);
+      if (v.length !== 1 || c.length !== 1) {
+        out.push(check('card-badges-match-atds', `Card for ${tool.id} must declare one validated and one candidate ATDS level (found ${v.length}/${c.length})`));
         continue;
       }
-      const badge = card.querySelector(ATDS_BADGE_SELECTOR);
       const official = atdsLookup(tool);
-      if (!badge) {
-        out.push(check('card-badges-match-atds', `Card for ${tool.id} has no ATDS badge`));
-        continue;
-      }
-      const v = badge.getAttribute('data-atds-validated');
-      const c = badge.getAttribute('data-atds-candidate');
-      if (v !== official.level || c !== official.candidateLevel) {
+      if (v[0] !== official.level || c[0] !== official.candidateLevel) {
         out.push(
           check(
             'card-badges-match-atds',
-            `Card badge for ${tool.id} (${v}/${c}) != official ATDS (${official.level}/${official.candidateLevel})`,
+            `Card badge for ${tool.id} (${v[0]}/${c[0]}) != official ATDS (${official.level}/${official.candidateLevel})`,
           ),
         );
       }
@@ -515,6 +603,26 @@ export function relativeHref(fromRel, toRel) {
   return path.posix.relative(path.posix.dirname(fromRel), toRel);
 }
 
+/** Same wording as the PWA (src/lib/labels.ts, ATDS_LEVEL_LABELS). */
+export const ATDS_LEVEL_LABELS = Object.freeze({
+  NONE: 'Sin nivel ATDS',
+  L1: 'L1 · Identificación verificable',
+  L2: 'L2 · Guía técnica',
+  L3: 'L3 · Conocimiento aplicado',
+  L4: 'L4 · Evidencia experimental',
+});
+
+function levelLabel(level) {
+  const label = ATDS_LEVEL_LABELS[level];
+  if (!label) throw new HtmlOperationalError(`Unknown ATDS level: ${String(level)}`);
+  return label;
+}
+
+function footerNoteHtml(note) {
+  const text = String(note ?? '').trim();
+  return text ? `    <p class="muted"><small>${escapeHtml(text)}</small></p>` : '';
+}
+
 const RESOURCE_LINKS = Object.freeze([
   ['README.md', 'README'],
   ['metadata.json', 'Metadatos JSON'],
@@ -533,9 +641,9 @@ const RESOURCE_LINKS = Object.freeze([
  * @param {string} rel
  * @param {object} base createContext() result
  * @param {(tool: any) => { level: string, candidateLevel: string }} atdsLookup
- * @param {{ date: string, contentSectionsHtml?: string, description?: string }} options
+ * @param {{ date: string, contentSectionsHtml?: string, description?: string, footerNote?: string }} options
  */
-export function fichaContractVars(rel, base, atdsLookup, { date, contentSectionsHtml = '', description }) {
+export function fichaContractVars(rel, base, atdsLookup, { date, contentSectionsHtml = '', description, footerNote = '' }) {
   const tool = base.toolsByHref.get(rel);
   if (!tool) throw new HtmlOperationalError(`Not a catalogued ficha: ${rel}`);
   const text = String(description ?? tool.description ?? '').trim();
@@ -558,32 +666,48 @@ export function fichaContractVars(rel, base, atdsLookup, { date, contentSections
     CATEGORY_NAME: category.nombre,
     ATDS_VALIDATED: official.level,
     ATDS_CANDIDATE: official.candidateLevel,
+    ATDS_VALIDATED_LABEL: levelLabel(official.level),
+    ATDS_CANDIDATE_LABEL: levelLabel(official.candidateLevel),
     DATE: date,
     CONTENT_SECTIONS_HTML: contentSectionsHtml,
     RESOURCE_LINKS_HTML: links.join('\n'),
+    FOOTER_NOTE_HTML: footerNoteHtml(footerNote),
   };
 }
 
 /**
- * Template values for a category index at its real path.
+ * Template values for a category index at its real path. One card per admitted tool
+ * (catalogo.json order), each with its identity (`data-tool-id`), a single link whose
+ * accessible name is the catalogued name, and the official validated and candidate
+ * ATDS levels shown separately. Historical provenance labels, when given, are rendered
+ * apart from the ATDS levels and never influence them.
  *
  * @param {string} rel
  * @param {object} base createContext() result
  * @param {(tool: any) => { level: string, candidateLevel: string }} atdsLookup
- * @param {{ date: string }} options
+ * @param {{ date: string, introHtml?: string, footerNote?: string, provenance?: Record<string, string> }} options
  */
-export function categoryContractVars(rel, base, atdsLookup, { date }) {
+export function categoryContractVars(rel, base, atdsLookup, { date, introHtml = '', footerNote = '', provenance = {} }) {
   const category = base.categoriesByHref.get(rel);
   if (!category) throw new HtmlOperationalError(`Not a catalogued category index: ${rel}`);
   const tools = base.catalogo.herramientas.filter((t) => Number(t.cat) === Number(category.numero));
+  for (const id of Object.keys(provenance)) {
+    if (!tools.some((t) => t.id === id)) throw new HtmlOperationalError(`Provenance label for ${id}, which is not a tool of ${category.slug}`);
+  }
   const cards = tools.map((t) => {
     const o = atdsLookup(t);
+    const desc = String(t.description ?? '').trim();
+    const origin = String(provenance[t.id] ?? '').trim();
     return [
       '        <li>',
-      '          <article class="tool-card">',
+      `          <article class="tool-card" data-tool-id="${escapeHtml(t.id)}">`,
       `            <h3><a href="${escapeHtml(relativeHref(rel, t.href))}">${escapeHtml(t.name)}</a></h3>`,
-      `            <p class="muted">${escapeHtml(t.description ?? '')}</p>`,
-      `            <span class="atds-badge" data-atds-validated="${escapeHtml(o.level)}" data-atds-candidate="${escapeHtml(o.candidateLevel)}">ATDS: ${escapeHtml(o.level)}</span>`,
+      ...(desc ? [`            <p class="muted">${escapeHtml(desc)}</p>`] : []),
+      ...(origin ? [`            <p class="provenance">Procedencia histórica: ${escapeHtml(origin)}</p>`] : []),
+      '            <p class="card-atds">',
+      `              <span class="atds-badge atds-badge--validated" data-atds-validated="${escapeHtml(o.level)}">Validado: ${escapeHtml(o.level)}</span>`,
+      `              <span class="atds-badge atds-badge--candidate" data-atds-candidate="${escapeHtml(o.candidateLevel)}">Candidato: ${escapeHtml(o.candidateLevel)}</span>`,
+      '            </p>',
       '          </article>',
       '        </li>',
     ].join('\n');
@@ -591,14 +715,21 @@ export function categoryContractVars(rel, base, atdsLookup, { date }) {
   const readme = fs.existsSync(path.join(base.rootDir, path.posix.dirname(rel), 'README.md'))
     ? '      <a href="README.md">Criterios de la categoría</a>'
     : '';
+  const lead =
+    Number.isInteger(category.entradas) && Number.isInteger(category.excluidas)
+      ? `${category.entradas} entradas en la guía documental · ${tools.length} fichas documentales con procedencia · ${category.excluidas} entradas fuera de este índice.`
+      : `${tools.length} herramientas documentadas`;
   return {
     TOOL_COUNT: tools.length,
     CATEGORY_NAME: category.nombre,
     CATEGORY_NUMBER: category.numero,
     CATEGORY_SLUG: category.slug,
+    LEAD: lead,
     ROOT: rootPrefix(rel),
     DATE: date,
+    INTRO_HTML: introHtml,
     CATEGORY_README_LINK_HTML: readme,
     TOOL_CARDS_HTML: cards.join('\n'),
+    FOOTER_NOTE_HTML: footerNoteHtml(footerNote),
   };
 }

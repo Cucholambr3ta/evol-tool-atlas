@@ -38,6 +38,7 @@ export declare const CONTRACT_BASE_PATHS: readonly string[];
 export declare const TARGETS_SCHEMA: string;
 export declare const CONTRACTS: Readonly<Record<ContractId, Contract>>;
 export declare const CONTRACT_CHECK_IDS: readonly string[];
+export declare const ATDS_LEVEL_LABELS: Readonly<Record<string, string>>;
 
 export declare class HtmlOperationalError extends Error {
   exitCode: 2;
@@ -72,11 +73,11 @@ export declare function fichaContractVars(
   rel: string,
   base: BaseContext,
   atdsLookup: AtdsLookup,
-  options: { date: string; contentSectionsHtml?: string; description?: string },
+  options: { date: string; contentSectionsHtml?: string; description?: string; footerNote?: string },
 ): Record<string, string>;
 export declare function categoryContractVars(
   rel: string,
   base: BaseContext,
   atdsLookup: AtdsLookup,
-  options: { date: string },
+  options: { date: string; introHtml?: string; footerNote?: string; provenance?: Record<string, string> },
 ): Record<string, string | number>;
