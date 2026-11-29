@@ -34,7 +34,7 @@
   "aplicacion_evol": "Auditoría documental de vulnerabilidades de bases de datos en laboratorio aislado; análisis de configuración y versión sin ejecutar exploits; no se usa en producción ni contra sistemas ajenos.",
   "mantenimiento": "Proyecto histórico; última actualización SourceForge 2013-03-22 (versión 0.8.0); MetaCoretex-NG fork activo hasta ~2013; CVS de solo lectura en SourceForge; sin commits recientes; proyecto en estado beta sin releases formales recientes.",
   "riesgos": "Escaneo de bases de datos ajenas sin autorización es ilegal; uso de probes puede afectar rendimiento o disponibilidad; no ejecutar contra sistemas de producción; credenciales usadas en escaneo deben ser de cuentas de solo lectura/ auditoría.",
-  "observaciones": "Proyecto original 2003-2004 (visigoth@securitycentric.com); MetaCoretex-NG fork 2013; versión 0.8.0 declarada en distribución Linux de pruebas de penetración y SourceForge; CVS de solo lectura en SourceForge; sin releases formales tipo GitHub; versión 0.8.0 registrada en dicha distribución.",
+  "observaciones": "Proyecto original 2003-2004 (visigoth@securitycentric.com); MetaCoretex-NG fork 2013; versión 0.8.0 declarada en BlackArch y SourceForge; CVS de solo lectura en SourceForge; sin releases formales tipo GitHub; versión 0.8.0 registrada en BlackArch.",
   "limites": [
     "Proyecto en estado beta sin mantenimiento activo desde 2013.",
     "No se instaló ni ejecutó en el host; análisis documental únicamente.",
@@ -51,9 +51,9 @@
   },
   "version_historica": "0.8.0",
   "version_declarada": "0.8.0",
-  "version_release_verificada": "0.8.0 (SourceForge / distribución Linux de pruebas de penetración 2013)",
-  "version_distribucion": "SourceForge (archivos ZIP/JAR); distribución Linux de pruebas de penetración (paquete metacoretex 0.8.0)",
-  "nota_version_historica": "El registro documental 0.8.0 coincide con la versión en SourceForge y la distribución Linux de pruebas de penetración; sin esquema semántico formal ni tags Git.",
+  "version_release_verificada": "0.8.0 (SourceForge / BlackArch 2013)",
+  "version_distribucion": "SourceForge (archivos ZIP/JAR); BlackArch Linux (paquete metacoretex 0.8.0)",
+  "nota_version_historica": "El registro documental 0.8.0 coincide con la versión en SourceForge y BlackArch; sin esquema semántico formal ni tags Git.",
   "registro_fuentes": [
     {
       "dato": "Proyecto MetaCoretex en SourceForge; creado 2003-05-17; última actualización 2013-03-22; estado Beta; licencia BSD; lenguaje Java; categoría Database/Security",
@@ -86,9 +86,9 @@
       "contradicciones": null
     },
     {
-      "dato": "Distribución Linux de pruebas de penetración incluye paquete metacoretex 0.8.0 en categoría database; descripción: 'MetaCoretex is an entirely JAVA vulnerability scanning framework for databases'",
-      "fuente": "Lista de paquetes de distribución Linux de pruebas de penetración",
-      "url": "https://security-distro.org/database.html",
+      "dato": "BlackArch Linux incluye paquete metacoretex 0.8.0 en categoría database; descripción: 'MetaCoretex is an entirely JAVA vulnerability scanning framework for databases'",
+      "fuente": "BlackArch Linux packages list",
+      "url": "https://blackarch.org/database.html",
       "tipo": "distribucion",
       "version": "0.8.0",
       "fecha_consulta": "2026-11-29",

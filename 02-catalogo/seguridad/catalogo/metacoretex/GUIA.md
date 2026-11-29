@@ -55,7 +55,7 @@ cd metacoretex-ng
 # Requiere Java 8+ y javac para probe generator
 ```
 
-**Distribución Linux de pruebas de penetración** (paquete precompilado) [Upstream]:
+**BlackArch Linux** (paquete precompilado) [Upstream]:
 
 ```bash
 pacman -S metacoretex
@@ -261,8 +261,8 @@ Schema XSD disponible en `report-schema.xsd` [Upstream].
 - MetaCoretex-NG: http://metacoretex-ng.sourceforge.net/
 - Documentación NG: http://metacoretex-ng.sourceforge.net/docs.html
 - Probes NG: http://metacoretex-ng.sourceforge.net/probes.html
-- Bugtraq Announcement (2003): https://lwn.net/Articles/55297/
-- Paquete de distribución de pruebas de penetración: https://security-distro.org/database.html
+- Bugtraq Announcement (2003): https://lwn.net/Articles/52297/
+- BlackArch Package: https://blackarch.org/database.html
 
 ## Limitaciones
 

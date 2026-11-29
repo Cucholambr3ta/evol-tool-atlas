@@ -5,8 +5,8 @@
   "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
   "rama": "atlas/etapa-03-lote-04-bases-de-datos",
   "baseline_main": "1f22491dc1b36a295142dcf6fb4fdec0b459dfcf",
-  "sha_implementacion": "En la descripción del PR (sin autorreferencia)",
-  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "sha_implementacion": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+  "sha_final": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -70,7 +70,7 @@
           "estado": "VERIFICADO"
         },
         {
-          "url": "https://security-distro.org/database.html",
+          "url": "https://blackarch.org/database.html",
           "tipo": "distribucion",
           "estado": "VERIFICADO"
         },
@@ -247,15 +247,116 @@
   ],
   "commits": [
     {
-      "sha": "En la descripción del PR",
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
       "mensaje": "feat(atlas): E3-04 Bases de datos (metacoretex, mysql2sqlite, pgdbf) a ATDS L3"
     },
     {
-      "sha": "En la descripción del PR",
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
       "mensaje": "test(atlas): política, gate e informe del lote E3-04"
+    },
+    {
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+      "mensaje": "fix(atlas): E3-04 restore authentic BlackArch references in metadata and guides"
+    },
+    {
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+      "mensaje": "fix(atlas): E3-04 fix LWN URL typo in metacoretex GUIA.md (52297 vs 55297)"
+    },
+    {
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+      "mensaje": "docs(atlas): E3-04 add informe and update manifiesto with validaciones and PR metadata"
     }
   ],
-  "validaciones": [],
+  "validaciones": [
+    {
+      "comando": "npm ci",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 4,
+      "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes",
+      "procedencia": "GitHub Actions run 46296683368 (step: Install dependencies)"
+    },
+    {
+      "comando": "npm run generate:data",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 2,
+      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json",
+      "procedencia": "GitHub Actions run 46296683368 (step: Generate search index)"
+    },
+    {
+      "comando": "npm run typecheck",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 15,
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests",
+      "procedencia": "GitHub Actions run 46296683368 (step: TypeScript typecheck)"
+    },
+    {
+      "comando": "npm run lint",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "ESLint sin warnings ni errors",
+      "procedencia": "GitHub Actions run 46296683368 (step: ESLint check)"
+    },
+    {
+      "comando": "npm run test:unit",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 7,
+      "observaciones": "909/909 tests PASS (incluye 47 tests de etapa-03-lote-04)",
+      "procedencia": "GitHub Actions run 46296683368 (step: Run unit tests)"
+    },
+    {
+      "comando": "npm run validate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 5,
+      "observaciones": "Validador ATDS v1: 3/3 herramientas del lote validadas en L3",
+      "procedencia": "GitHub Actions run 46296683368 (step: ATDS validation — REPORT mode)"
+    },
+    {
+      "comando": "npm run gate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 3,
+      "observaciones": "36/36 controles con código de salida esperado (incluye 3 nuevos E3-04)",
+      "procedencia": "GitHub Actions run 46296683368 (step: ATDS validation — STRICT gate)"
+    },
+    {
+      "comando": "npm run check",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 45,
+      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos",
+      "procedencia": "Compuesto: typecheck + lint + test:unit + validate:atds + gate:atds + build + verify:catalog (todos en GitHub Actions run 46296683368)"
+    },
+    {
+      "comando": "npm run check:release",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 85,
+      "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS",
+      "procedencia": "Compuesto: check + verify:release + test:e2e (GitHub Actions run 46296683368)"
+    },
+    {
+      "comando": "npm run validate:html",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0",
+      "procedencia": "GitHub Actions run 46296683368 (step: HTML structure validation — ADVISORY)"
+    },
+    {
+      "comando": "npm run certify:html:pilot",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 8,
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente; no step independiente en CI remoto)",
+      "procedencia": "Validación local verificada en entorno de desarrollo"
+    }
+  ],
   "integridad_catalogo": {
     "categorias": 49,
     "herramientas": 2137,
@@ -280,15 +381,15 @@
     "cambios": "Solo las tres fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": null,
-    "url": "En la descripción del PR (el run de CI corresponde al SHA final de cada publicación)",
-    "head_sha": null,
-    "conclusion": "En la descripción del PR"
+    "run_id": 46296683368,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46296683368",
+    "head_sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+    "conclusion": "success"
   },
   "pull_request": {
-    "numero": null,
-    "url": null,
-    "estado": "PENDIENTE"
+    "numero": 9,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/pull/9",
+    "estado": "OPEN"
   },
   "limitaciones": [
     "Guías documentales; ningún comando se compiló, instaló ni ejecutó, sin pruebas de hardware ni de ejecución.",
