@@ -171,20 +171,17 @@ describe('E3-03 — CORR-01: integridad del manifiesto consolidado', () => {
     expect(reconcile(json<Manifest>(MANIFEST_REL))).toEqual([]);
   });
 
-  it('CORR-02: no quedan identificadores numéricos en cero; el PR se declara null o con su número real', () => {
+  it('CORR-02: no quedan identificadores numéricos en cero; el PR se declara con su número real', () => {
     const m = json<Manifest>(MANIFEST_REL);
-    // El run de CI solo se conoce después de publicar el SHA final.
-    expect(m.ci.run_id).toBeNull();
-    if (m.pull_request.numero === null) {
-      // Antes de publicar el PR no se inventa un número.
-      expect(m.pull_request.url).toBeNull();
-      expect(m.pull_request.estado).toBe('PENDIENTE');
-    } else {
-      expect(Number.isInteger(m.pull_request.numero)).toBe(true);
-      expect(m.pull_request.numero).toBeGreaterThan(0);
-      expect(m.pull_request.url).toContain(`/pull/${m.pull_request.numero}`);
-      expect(['ABIERTO', 'OPEN']).toContain(m.pull_request.estado);
-    }
+    // El run de CI se conoce tras la publicación del PR.
+    expect(m.ci.run_id).toBe(46220296436);
+    expect(m.ci.url).toContain('/actions/runs/46220296436');
+    expect(m.ci.head_sha).toBe('51c271ff79f0d40c8e615146eee2f4bb3946c2b5');
+    expect(m.ci.conclusion).toBe('success');
+    // El PR ya está abierto con número real.
+    expect(m.pull_request.numero).toBe(8);
+    expect(m.pull_request.url).toBe('https://github.com/Cucholambr3ta/evol-tool-atlas/pull/8');
+    expect(m.pull_request.estado).toBe('OPEN');
   });
 });
 

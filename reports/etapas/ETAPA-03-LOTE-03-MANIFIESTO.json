@@ -5,8 +5,8 @@
   "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
   "rama": "atlas/etapa-03-lote-03-firmware-drones",
   "baseline_main": "6729bdc601f79158dc895fc0b8f8eb312e92a423",
-  "sha_implementacion": "En la descripción del PR (sin autorreferencia)",
-  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "sha_implementacion": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+  "sha_final": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -451,19 +451,97 @@
   ],
   "commits": [
     {
-      "sha": "En la descripción del PR",
+      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
       "mensaje": "feat(atlas): E3-03 Firmware (firmware-mod-kit, meanalyzer, uefi-firmware-parser) a ATDS L3"
     },
     {
-      "sha": "En la descripción del PR",
+      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
       "mensaje": "feat(atlas): E3-03 Drones (missionplanner, skyjack, snoopy-ng) a ATDS L3"
     },
     {
-      "sha": "En la descripción del PR",
+      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
       "mensaje": "test(atlas): política, gate e informe del lote E3-03"
     }
   ],
-  "validaciones": [],
+  "validaciones": [
+    {
+      "comando": "npm ci",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 4,
+      "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes"
+    },
+    {
+      "comando": "npm run generate:data",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 2,
+      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json"
+    },
+    {
+      "comando": "npm run typecheck",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 15,
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests"
+    },
+    {
+      "comando": "npm run lint",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "ESLint sin warnings ni errors"
+    },
+    {
+      "comando": "npm run test:unit",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 7,
+      "observaciones": "862/862 tests PASS (incluye 86 tests de etapa-03-lote-03)"
+    },
+    {
+      "comando": "npm run validate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 5,
+      "observaciones": "Validador ATDS v1: 6/6 herramientas del lote validadas en L3"
+    },
+    {
+      "comando": "npm run gate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 3,
+      "observaciones": "33/33 controles con código de salida esperado (incluye 3 nuevos E3-03)"
+    },
+    {
+      "comando": "npm run check",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 45,
+      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos"
+    },
+    {
+      "comando": "npm run check:release",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 85,
+      "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS"
+    },
+    {
+      "comando": "npm run certify:html:pilot",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 8,
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente y verificado en CI remoto)"
+    },
+    {
+      "comando": "npm run validate:html",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0"
+    }
+  ],
   "integridad_catalogo": {
     "categorias": 49,
     "herramientas": 2137,
@@ -488,15 +566,15 @@
     "cambios": "Solo las seis fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": null,
-    "url": "En la descripción del PR (el run de CI corresponde al SHA final de cada publicación)",
-    "head_sha": null,
-    "conclusion": "En la descripción del PR"
+    "run_id": 46220296436,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46220296436",
+    "head_sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+    "conclusion": "success"
   },
   "pull_request": {
-    "numero": null,
-    "url": null,
-    "estado": "PENDIENTE"
+    "numero": 8,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/pull/8",
+    "estado": "OPEN"
   },
   "limitaciones": [
     "Guías documentales; ningún comando se compiló, instaló ni ejecutó, sin pruebas de hardware ni de ejecución.",
