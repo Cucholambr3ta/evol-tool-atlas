@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "ME Analyzer",
+  "id_herramienta": "meanalyzer",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos para análisis documental de firmware Intel en laboratorio aislado a partir del README y del código de ME Analyzer. Ninguno se ejecutó en el Atlas; no se flashea ni se modifica la BIOS del host.",
+  "casos": [
+    {
+      "id": "CU-MEA-01",
+      "titulo": "Caracterizar una imagen de firmware Intel de laboratorio",
+      "escenario": "Un analista dispone de una imagen de firmware Intel obtenida de forma autorizada y necesita identificar su familia, versión, tipo y estado sin usar herramientas propietarias.",
+      "objetivo": "Ejecutar ME Analyzer sobre una copia de la imagen, generar un informe JSON y documentar la familia, la versión y el tipo detectados para compararlos con la documentación del fabricante.",
+      "prerequisitos": [
+        "Máquina virtual aislada con Python 3.7 o superior y los módulos colorama, crccheck y pltable",
+        "MEA.py y las bases MEA.dat, Huffman.dat y FileTable.dat de una release oficial",
+        "Imagen de firmware Intel de laboratorio obtenida de forma autorizada",
+        "Directorio de salida escribible para el informe"
+      ],
+      "pasos": [
+        "Crear la máquina virtual, instalar Python y los módulos indicados por el README.",
+        "Copiar la imagen de laboratorio y calcular su hash SHA-256 antes del análisis.",
+        "Ejecutar python3 MEA.py -skip -exit -json -out ./informes firmware.bin.",
+        "Revisar el informe JSON y anotar familia, versión, release, tipo, fecha y tamaño detectados.",
+        "Contrastar los valores con la documentación del fabricante y registrar cualquier discrepancia."
+      ],
+      "resultado_esperado": "Se obtiene un informe JSON con la familia, versión, tipo y estado del firmware, junto con el hash de la imagen original, sin modificar el firmware ni el equipo.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/platomav/MEAnalyzer",
+        "https://github.com/platomav/MEAnalyzer/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "CU-MEA-02",
+      "titulo": "Comparar dos versiones de firmware y detectar entradas desconocidas",
+      "escenario": "Un equipo de investigación quiere comparar dos imágenes de firmware Intel del mismo equipo y comprobar si la base de datos de ME Analyzer reconoce ambas versiones.",
+      "objetivo": "Analizar un directorio con dos imágenes mediante el modo -mass, comparar los informes y documentar las versiones reconocidas, las desconocidas y la versión de la base de datos utilizada.",
+      "prerequisitos": [
+        "Caso CU-MEA-01 completado y ME Analyzer operativo en la máquina virtual",
+        "Dos imágenes de firmware Intel de laboratorio, claramente identificadas y con hash",
+        "Copia de la base de datos utilizada y anotación de su versión",
+        "Entorno sin acceso a red para evitar comprobaciones automáticas de actualización"
+      ],
+      "pasos": [
+        "Reunir las dos imágenes en un directorio dedicado y calcular sus hashes SHA-256.",
+        "Ejecutar python3 MEA.py -skip -exit -duc -mass -json -out ./comparativa ./imagenes.",
+        "Revisar los informes generados y localizar las entradas marcadas como desconocidas o incompletas.",
+        "Anotar la versión de MEA.dat y contrastarla con las releases de bases publicadas por el proyecto.",
+        "Documentar las diferencias entre ambas imágenes y las limitaciones del reconocimiento."
+      ],
+      "resultado_esperado": "Se obtienen dos informes comparables, con las versiones reconocidas y las entradas desconocidas señaladas, y queda registrada la versión de la base de datos usada y su posible desactualización.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/platomav/MEAnalyzer",
+        "https://github.com/platomav/MEAnalyzer/releases"
+      ]
+    }
+  ]
+}

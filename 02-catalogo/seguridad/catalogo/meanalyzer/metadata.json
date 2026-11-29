@@ -4,7 +4,8 @@
   "categoria_origen": "grupo-firmware",
   "categoria_evol": "Seguridad / Firmware",
   "ubicacion": "02-catalogo/seguridad/catalogo/meanalyzer",
-  "fecha_verificacion": "2026-11-22",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
   "fuente_origen": "auditoria-documental-v2.3.2.zip",
   "categoria_del_dataset": "grupo-firmware",
   "version_dataset": "1.273.0",
@@ -16,17 +17,114 @@
   "fuente_distribucion": "https://github.com/platomav/MEAnalyzer/releases",
   "fuentes_consultadas": [
     "https://github.com/platomav/MEAnalyzer",
-    "https://github.com/platomav/MEAnalyzer/releases"
+    "https://github.com/platomav/MEAnalyzer/releases",
+    "https://github.com/platomav/MEAnalyzer/blob/master/README.md",
+    "https://github.com/platomav/MEAnalyzer/blob/master/MEA.py",
+    "https://github.com/platomav/MEAnalyzer/blob/master/Changelog.txt"
   ],
-  "descripcion": "Herramienta de análisis de firmware Intel Engine y Graphics. Examina familias ME/CSME, TXE y SPS, entre otras.",
-  "aplicacion_evol": "Inspección documental de componentes de firmware Intel en entornos de laboratorio; no requiere modificar el firmware del equipo.",
-  "mantenimiento": "Hay una publicación marcada Latest, sin inferir seguridad ni compatibilidad de ejecución en el host.",
-  "riesgos": "Tratar imágenes de firmware de terceros como entrada no confiable. No flashear ni modificar la BIOS del host. El análisis no reemplaza una validación de Secure Boot.",
-  "licencia": "BSD-2-Clause-Patent, según el repositorio oficial",
-  "observaciones": "La versión registro documental 1.273.0 es anterior a la publicación 1.312.0 r378; no se ha verificado actualización del paquete de referencia.",
+  "descripcion": "Analizador de firmware Intel Engine, Graphics e Independent que identifica familias, versiones, tipos y estado de salud, y permite desempaquetar estructuras CSE/GSC.",
+  "categoria": "Firmware",
+  "tipo": "CLI (script Python)",
+  "problema_que_resuelve": "Permitir el análisis documental de imágenes de firmware Intel ME/CSME, TXE, SPS, GSC, PMC, PCHC, PHY y OROM sin usar herramientas propietarias de Intel ni editar el firmware a mano.",
+  "funciones_principales": "Detección de familia, versión, release, tipo, fecha, SKU, plataforma y tamaño; validación de firmas RSA y checksums; análisis de FPT, BPDT/IFWI, layout tables y file systems CSE/GSC; desempaquetado de firmware CSE, GSC e IUP; informes en texto, HTML y JSON.",
+  "sistema_operativo": "Windows, GNU/Linux y macOS con Python 3.7 o superior, según el README; el script rechaza plataformas no reconocidas y comprueba la versión de Python al arrancar.",
+  "dependencias": "Python 3.7 o superior y los módulos colorama, crccheck y pltable; el paquete incluye MEA.py y las bases MEA.dat, Huffman.dat y FileTable.dat, necesarias para ejecutarse.",
+  "requisitos": "Python 3.7 o superior con pip; descarga de la release oficial con el script y sus tres bases de datos; imagen de firmware Intel obtenida de forma autorizada; directorio de salida escribible si se usan -out, -json o -html.",
+  "licencia": "BSD-2-Clause-Patent, según la licencia del repositorio y el identificador SPDX que devuelve la API de GitHub.",
+  "aplicacion_evol": "Inspección documental de componentes de firmware Intel en entornos de laboratorio aislados; no modifica el firmware del equipo ni se incorpora como dependencia operativa.",
+  "mantenimiento": "Repositorio activo; release v1.312.0-r378 publicada el 2026-09-06 y último commit d27ccdba0aad el mismo día. La base de datos del proyecto se actualiza con releases independientes (DB rXXX).",
+  "riesgos": "Tratar las imágenes de firmware de terceros como entrada no confiable. No flashear ni modificar la BIOS del host. El análisis no reemplaza una validación de Secure Boot ni una auditoría de la cadena de arranque.",
+  "observaciones": "La versión de registro documental 1.273.0 es anterior a la publicación verificada 1.312.0 r378; no se ha verificado la actualización del paquete de referencia ni la equivalencia entre ambos identificadores.",
   "limites": [
+    "La presencia del repositorio no implica que el código sea seguro ni que esté libre de errores.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "El soporte se limita a las familias y versiones enumeradas en el README; otras familias no están soportadas.",
+    "La base de datos incluida en una release puede quedar desactualizada respecto de releases de bases posteriores."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/platomav/MEAnalyzer",
+    "releases": "https://github.com/platomav/MEAnalyzer/releases",
+    "documentacion": "https://github.com/platomav/MEAnalyzer/blob/master/README.md",
+    "script_principal": "https://github.com/platomav/MEAnalyzer/blob/master/MEA.py",
+    "changelog": "https://github.com/platomav/MEAnalyzer/blob/master/Changelog.txt"
+  },
+  "version_historica": "1.273.0",
+  "version_declarada": "1.312.0 r378",
+  "version_release_verificada": "v1.312.0-r378 (2026-09-06)",
+  "version_distribucion": "Releases de GitHub: MEA.py, MEA.dat, Huffman.dat y FileTable.dat",
+  "nota_version_historica": "El expediente documental registra 1.273.0; la release verificada es 1.312.0 r378. No se equiparan automáticamente.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio oficial platomav/MEAnalyzer; licencia BSD-2-Clause-Patent; no archivado; release v1.312.0-r378 (2026-09-06); último commit d27ccdba0aad (2026-09-06)",
+      "fuente": "API de GitHub (repositorio, releases y commits)",
+      "url": "https://github.com/platomav/MEAnalyzer",
+      "tipo": "oficial_repositorio",
+      "version": "v1.312.0-r378",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "La release v1.312.0-r378 corrige un fallo al desempaquetar firmware CSE e incorpora entradas de bases para CSME, CSSPS y otras familias",
+      "fuente": "Notas de la release v1.312.0-r378",
+      "url": "https://github.com/platomav/MEAnalyzer/releases",
+      "tipo": "oficial_release",
+      "version": "v1.312.0-r378",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Soporta familias ME 2-15, TXE 0-4, SPS 1-5, GSC 100, PMC, PCHC, PHY y OROM; requiere Python 3.7 o superior y colorama, crccheck y pltable",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/platomav/MEAnalyzer/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "v1.312.0-r378",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El script comprueba sys.version_info contra (3, 7) y rechaza plataformas distintas de win32, linux, darwin y BSD; el título interno declara ME Analyzer v1.312.0",
+      "fuente": "MEA.py",
+      "url": "https://github.com/platomav/MEAnalyzer/blob/master/MEA.py",
+      "tipo": "oficial_codigo",
+      "version": "v1.312.0-r378",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Releases de bases de datos independientes (DB r378, r377, etc.) publicadas en la misma página de releases; actualizan MEA.dat, Huffman.dat y FileTable.dat sin cambiar MEA.py",
+      "fuente": "Releases de GitHub",
+      "url": "https://github.com/platomav/MEAnalyzer/releases",
+      "tipo": "oficial_release",
+      "version": "r378",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/meanalyzer/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/meanalyzer/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "El análisis de firmware ajeno puede exponer datos sensibles y no sustituye una auditoría de seguridad. No flashear imágenes ni modificar la BIOS del host; trabajar sobre copias en un entorno aislado.",
+  "aplicacion_evol_historica": "Inspección documental de componentes de firmware Intel en entornos de laboratorio; no requiere modificar el firmware del equipo.",
+  "mantenimiento_historico": "Hay una publicación marcada Latest, sin inferir seguridad ni compatibilidad de ejecución en el host.",
+  "limites_historicos": [
     "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
     "No se instaló ni ejecutó esta herramienta sobre CachyOS.",
     "No se infiere una versión upstream actual a partir del identificador del paquete de referencia."
-  ]
+  ],
+  "licencia_anterior": "BSD-2-Clause-Patent, según el repositorio oficial",
+  "observaciones_historicas": "La versión registro documental 1.273.0 es anterior a la publicación 1.312.0 r378; no se ha verificado actualización del paquete de referencia."
 }

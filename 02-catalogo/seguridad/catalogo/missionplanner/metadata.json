@@ -1,27 +1,132 @@
 {
-  "advertencia": "El repositorio de descargas visible incluye paquetes Windows; no declararlo instalado ni compatible de forma nativa con CachyOS. No operar aeronaves reales.",
-  "registro_origen": {
-    "categoria": "grupo-drone",
-    "fuente_historica": "https://firmware.ardupilot.org/Tools/MissionPlanner/",
-    "name": "missionplanner",
-    "sha256_registro_fuente": "8e851541bc54abb8ffe9e6947131e25bc0a9576ad45b4aad6bd0516fb1126633",
-    "version_historica": "1.3.83"
-  },
-  "categoria_atlas": "drones",
-  "detalle_verificacion": "DISTRIBUCION_OFICIAL_IDENTIFICADA",
-  "estado": "DISTRIBUCION_OFICIAL_VERIFICADA_LIMITACION_LINUX",
-  "estado_mantenimiento": "Los paquetes visibles no verifican compatibilidad nativa Linux",
-  "fuente_distribucion_comprobada": "https://firmware.ardupilot.org/Tools/MissionPlanner/",
-  "fuente_proyecto": "https://firmware.ardupilot.org/Tools/MissionPlanner/",
-  "fuentes_consultadas": [
-    "https://firmware.ardupilot.org/Tools/MissionPlanner/",
-    "https://ardupilot.org/planner/"
-  ],
   "id": "missionplanner",
-  "instalado_en_host": null,
   "nombre": "Mission Planner",
-  "probado_en_cachyos": false,
-  "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "categoria_origen": "grupo-drone",
+  "categoria_evol": "Seguridad / Drones",
+  "ubicacion": "02-catalogo/seguridad/catalogo/missionplanner",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
+  "fuente_origen": "auditoria-documental-v2.3.2.zip",
+  "categoria_del_dataset": "grupo-drone",
+  "version_dataset": "1.3.83",
+  "estado_fuente": "DISTRIBUCION_OFICIAL_VERIFICADA",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA",
+  "version_publicacion_verificada": "1.3.83",
+  "fuente_repositorio": "https://github.com/ArduPilot/MissionPlanner",
+  "fuente_distribucion": "https://github.com/ArduPilot/MissionPlanner/releases",
+  "fuentes_consultadas": [
+    "https://github.com/ArduPilot/MissionPlanner",
+    "https://github.com/ArduPilot/MissionPlanner/releases",
+    "https://github.com/ArduPilot/MissionPlanner/blob/master/README.md",
+    "https://github.com/ArduPilot/MissionPlanner/blob/master/Linux/README.md",
+    "https://ardupilot.org/planner/",
+    "https://github.com/ArduPilot/MissionPlanner/blob/master/COPYING.txt"
+  ],
+  "descripcion": "Estación de control terrestre para vehículos ArduPilot que permite planificar misiones, configurar parámetros, monitorizar telemetría y analizar registros de vuelo.",
+  "categoria": "Drones",
+  "tipo": "Aplicación de escritorio (GUI)",
+  "problema_que_resuelve": "Proporcionar una interfaz gráfica para planificar misiones, configurar y monitorizar vehículos ArduPilot, y revisar registros, sin depender de una consola de comandos ni de herramientas propietarias.",
+  "funciones_principales": "Planificación de misiones y waypoints; configuración de parámetros y calibraciones; monitorización de telemetría y actitud en vuelo; carga de firmware; análisis de registros de datos; simulación SITL; visor de mapas y elevación; soporte de conexiones serie, UDP y radio telemetría.",
+  "sistema_operativo": "Windows mediante el instalador MSI; GNU/Linux x86_64 con Mono 6.8 o superior, libgdiplus, fuentes y una sesión X11 o XWayland; Android mediante APK; macOS e iOS experimentales y no recomendados para usuarios sin experiencia.",
+  "dependencias": "Windows: instalador MSI y controladores de puerto serie incluidos. GNU/Linux: mono-runtime, ca-certificates-mono, libgdiplus, fonts-dejavu-core, ensamblados libmono-system-* y libgl1 con un driver OpenGL (GLX). Opcionales: GStreamer para vídeo y software de voz.",
+  "requisitos": "Windows con el MSI oficial, o GNU/Linux x86_64 con las dependencias de Mono y una sesión gráfica; permisos para acceder al puerto serie (grupo dialout en Linux); conexión a red solo si se usan mapas o servicios externos; no se necesita SDK para el archivo precompilado de Linux.",
+  "licencia": "GPL-3.0, según COPYING.txt del repositorio.",
+  "aplicacion_evol": "Consulta documental de planificación y configuración de vehículos ArduPilot en laboratorio; no se opera ninguna aeronave real ni se incorpora como dependencia operativa.",
+  "mantenimiento": "Repositorio activo; release estable 1.3.83 publicada el 2025-09-10, compilación Linux de desarrollo linux-latest del 2026-09-29 y último commit 1a3612200303 el 2026-11-25.",
+  "riesgos": "No operar aeronaves reales ni armar motores desde el Atlas. Usar exclusivamente SITL o un banco de laboratorio. La aplicación consulta servicios externos de mapas, firmware y estadísticas; revisar la configuración de privacidad antes de usarla.",
+  "observaciones": "La versión de registro documental 1.3.83 coincide con la última release estable verificada. La compilación Linux es un artefacto de desarrollo independiente y no equivale a la release estable de Windows.",
+  "limites": [
+    "La presencia del repositorio no implica que todas las funciones estén disponibles en GNU/Linux.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "macOS e iOS se consideran experimentales y no se recomiendan para usuarios sin experiencia.",
+    "La aplicación depende de servicios externos para mapas, firmware y datos de elevación; su disponibilidad no está garantizada."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/ArduPilot/MissionPlanner",
+    "releases": "https://github.com/ArduPilot/MissionPlanner/releases",
+    "documentacion": "https://ardupilot.org/planner/",
+    "linux": "https://github.com/ArduPilot/MissionPlanner/blob/master/Linux/README.md",
+    "licencia": "https://github.com/ArduPilot/MissionPlanner/blob/master/COPYING.txt"
+  },
+  "version_historica": "1.3.83",
+  "version_declarada": "1.3.83",
+  "version_release_verificada": "MissionPlanner1.3.83 (2025-09-10)",
+  "version_distribucion": "MSI y ZIP para Windows; archivo Linux x86_64 en la release linux-latest; APK para Android",
+  "nota_version_historica": "La versión histórica 1.3.83 coincide con la release estable verificada; no se infiere que el paquete de referencia esté actualizado.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio oficial ArduPilot/MissionPlanner; licencia GPL-3.0 según COPYING.txt; no archivado; release estable MissionPlanner1.3.83 (2025-09-10); último commit 1a3612200303 (2026-11-25)",
+      "fuente": "API de GitHub (repositorio, releases y commits)",
+      "url": "https://github.com/ArduPilot/MissionPlanner",
+      "tipo": "oficial_repositorio",
+      "version": "1.3.83",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "La release estable 1.3.83 publica MissionPlanner-1.3.83.msi y MissionPlanner-1.3.83.zip para Windows; la release linux-latest publica MissionPlanner-linux-x86_64.tar.gz y su .sha256",
+      "fuente": "API de releases de GitHub",
+      "url": "https://github.com/ArduPilot/MissionPlanner/releases",
+      "tipo": "oficial_release",
+      "version": "1.3.83 / linux-latest",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El README describe la compilación en Windows con Visual Studio 2022, el uso de Mono en Linux con funciones no disponibles, Android en Play Store y macOS/iOS experimentales",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/ArduPilot/MissionPlanner/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "1.3.83",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El archivo Linux x86_64 no requiere SDK ni compilador; necesita Mono 6.8+, libgdiplus, fuentes, libmono-system-*, OpenGL/GLX y X11 o XWayland; el puerto serie requiere el grupo dialout",
+      "fuente": "Linux/README.md del repositorio",
+      "url": "https://github.com/ArduPilot/MissionPlanner/blob/master/Linux/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "linux-latest",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "La documentación oficial de ArduPilot Planner describe Mission Planner como estación de control terrestre para planificación, configuración y análisis",
+      "fuente": "Sitio oficial de ArduPilot",
+      "url": "https://ardupilot.org/planner/",
+      "tipo": "oficial_documentacion",
+      "version": "1.3.83",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/missionplanner/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/missionplanner/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la aplicación y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con acceso, instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "No operar aeronaves reales ni armar motores desde el Atlas. Usar SITL o un banco de laboratorio, revisar la configuración de privacidad y no conectar un vehículo real sin autorización y supervisión.",
+  "advertencia_historica": "El repositorio de descargas visible incluye paquetes Windows; no declararlo instalado ni compatible de forma nativa con CachyOS. No operar aeronaves reales.",
+  "estado_historico": "DISTRIBUCION_OFICIAL_VERIFICADA_LIMITACION_LINUX",
+  "estado_mantenimiento_historico": "Los paquetes visibles no verifican compatibilidad nativa Linux",
+  "detalle_verificacion_historico": "DISTRIBUCION_OFICIAL_IDENTIFICADA",
+  "fuente_distribucion_comprobada_historica": "https://firmware.ardupilot.org/Tools/MissionPlanner/",
+  "fuente_proyecto_historica": "https://firmware.ardupilot.org/Tools/MissionPlanner/",
+  "instalado_en_host_historico": null,
+  "probado_en_cachyos_historico": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "verificacion_fecha_anterior": "2026-11-22"
 }

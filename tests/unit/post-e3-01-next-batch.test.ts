@@ -253,10 +253,10 @@ describe('CLI real: progresión en una raíz temporal y resultado actual del rep
     }
   });
 
-  it('repositorio real: tras E3-01 y E3-02, propone E3-03 = firmware-mod-kit, meanalyzer, uefi-firmware-parser, missionplanner, skyjack, snoopy-ng', () => {
+  it('repositorio real: tras E3-01, E3-02 y E3-03, propone E3-04 = metacoretex, mysql2sqlite, pgdbf', () => {
     const { status, plan } = run(ROOT);
     expect(status).toBe(0);
-    expect(plan.lote).toBe('E3-03');
-    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['firmware-mod-kit', 'meanalyzer', 'uefi-firmware-parser', 'missionplanner', 'skyjack', 'snoopy-ng']);
+    expect(plan.lote).toBe('E3-04');
+    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['metacoretex', 'mysql2sqlite', 'pgdbf']);
   });
 });

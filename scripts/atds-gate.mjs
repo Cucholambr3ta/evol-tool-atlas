@@ -24,6 +24,7 @@ const CLI = path.join(__dirname, 'validate-atds.mjs');
 const POLICY = path.join(__dirname, 'atds-strict-policy.json');
 const LOT_E3_01_POLICY = path.join(__dirname, 'atds-lote-e3-01-policy.json');
 const LOT_E3_02_POLICY = path.join(__dirname, 'atds-lote-e3-02-policy.json');
+const LOT_E3_03_POLICY = path.join(__dirname, 'atds-lote-e3-03-policy.json');
 
 function run(args) {
   const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
@@ -76,6 +77,13 @@ function main() {
     fs.rmSync(path.join(copyRealTool(lot2Bad, 'logkeys'), 'GUIA.md'));
     const lot2Policy = path.join(tmp, 'lot-e3-02-policy.json');
     fs.writeFileSync(lot2Policy, JSON.stringify({ targets: { logkeys: 'L3' } }));
+    // Lot E3-03 regression: a copy of firmware-mod-kit without its guide must fall below L3.
+    const lot3Ok = path.join(tmp, 'lot-e3-03-unchanged');
+    const lot3Bad = path.join(tmp, 'lot-e3-03-degraded');
+    copyRealTool(lot3Ok, 'firmware-mod-kit');
+    fs.rmSync(path.join(copyRealTool(lot3Bad, 'firmware-mod-kit'), 'GUIA.md'));
+    const lot3Policy = path.join(tmp, 'lot-e3-03-policy.json');
+    fs.writeFileSync(lot3Policy, JSON.stringify({ targets: { 'firmware-mod-kit': 'L3' } }));
     const badPolicy = path.join(tmp, 'bad-policy.json');
     fs.writeFileSync(badPolicy, JSON.stringify({ targets: { semgrep: 'L7' } }));
 
@@ -94,6 +102,8 @@ function main() {
       { name: 'Lote E3-01: copia intacta de threat-dragon / L3', expect: 0, args: ['--strict', '--root', lotOk, '--policy', lotPolicy] },
       { name: 'Lote E3-02: política de no regresión (4 fichas)', expect: 0, args: ['--strict', '--policy', LOT_E3_02_POLICY] },
       { name: 'Lote E3-02: copia intacta de logkeys / L3', expect: 0, args: ['--strict', '--root', lot2Ok, '--policy', lot2Policy] },
+      { name: 'Lote E3-03: política de no regresión (6 fichas)', expect: 0, args: ['--strict', '--policy', LOT_E3_03_POLICY] },
+      { name: 'Lote E3-03: copia intacta de firmware-mod-kit / L3', expect: 0, args: ['--strict', '--root', lot3Ok, '--policy', lot3Policy] },
       // Negative controls → 1
       { name: 'Semgrep L1 / mínimo L2', expect: 1, args: ['--strict', '--targets', 'semgrep', '--min-level', 'L2'] },
       { name: 'promptfoo NONE / mínimo L1', expect: 1, args: ['--strict', '--targets', 'promptfoo', '--min-level', 'L1'] },
@@ -108,6 +118,7 @@ function main() {
       { name: 'Regresión: semgrep sin fuentes / política L1', expect: 1, args: ['--strict', '--root', regBad, '--policy', regPolicy] },
       { name: 'Lote E3-01: threat-dragon sin GUIA.md / L3', expect: 1, args: ['--strict', '--root', lotBad, '--policy', lotPolicy] },
       { name: 'Lote E3-02: logkeys sin GUIA.md / L3', expect: 1, args: ['--strict', '--root', lot2Bad, '--policy', lot2Policy] },
+      { name: 'Lote E3-03: firmware-mod-kit sin GUIA.md / L3', expect: 1, args: ['--strict', '--root', lot3Bad, '--policy', lot3Policy] },
       // Operational errors → 2
       { name: 'Nivel inválido', expect: 2, args: ['--strict', '--targets', 'semgrep', '--min-level', 'L9'] },
       { name: 'Target inexistente', expect: 2, args: ['--strict', '--targets', 'semgrep,herramienta-inexistente', '--min-level', 'L1'] },

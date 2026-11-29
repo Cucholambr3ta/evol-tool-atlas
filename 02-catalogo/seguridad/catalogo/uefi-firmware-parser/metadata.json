@@ -4,7 +4,8 @@
   "categoria_origen": "grupo-firmware",
   "categoria_evol": "Seguridad / Firmware",
   "ubicacion": "02-catalogo/seguridad/catalogo/uefi-firmware-parser",
-  "fecha_verificacion": "2026-11-22",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
   "fuente_origen": "auditoria-documental-v2.3.2.zip",
   "categoria_del_dataset": "grupo-firmware",
   "version_dataset": "215.c4b8c64",
@@ -13,20 +14,117 @@
   "estado_prueba_funcional": "NO_EJECUTADA",
   "version_publicacion_verificada": "1.17",
   "fuente_repositorio": "https://github.com/theopolis/uefi-firmware-parser",
-  "fuente_distribucion": "https://pypi.org/project/uefi-firmware/",
+  "fuente_distribucion": "https://pypi.org/project/uefi_firmware/",
   "fuentes_consultadas": [
     "https://github.com/theopolis/uefi-firmware-parser",
-    "https://pypi.org/project/uefi-firmware/"
+    "https://github.com/theopolis/uefi-firmware-parser/releases",
+    "https://pypi.org/project/uefi_firmware/",
+    "https://github.com/theopolis/uefi-firmware-parser/blob/main/README.md",
+    "https://github.com/theopolis/uefi-firmware-parser/blob/main/LICENSE"
   ],
-  "descripcion": "Módulo y utilidad CLI de Python para analizar estructuras UEFI, cápsulas, volúmenes y otras estructuras de firmware.",
-  "aplicacion_evol": "Análisis sin ejecución de muestras UEFI en el laboratorio EVOL; apoyo a diagnósticos de compatibilidad de arranque.",
-  "mantenimiento": "Publicación 1.17 en PyPI el 15-11-2026; requiere Python 3.10 o superior.",
-  "riesgos": "Analizar firmware desconocido únicamente en entornos aislados; no ejecutar código extraído ni instalar globalmente por defecto.",
-  "licencia": "Consultar LICENSE del repositorio; licencia no ratificada en este paquete",
-  "observaciones": "El número 215.c4b8c64 del expediente documental corresponde a su esquema de paquetización, no se equipara directamente a la versión PyPI 1.17.",
+  "descripcion": "Analizador de firmware UEFI que detecta y extrae volúmenes, cápsulas, descriptores Intel, módulos ME, actualizaciones Dell PFS y cápsulas AMI Aptio.",
+  "categoria": "Firmware",
+  "tipo": "CLI (utilidad Python)",
+  "problema_que_resuelve": "Permitir la inspección y extracción de estructuras UEFI y de firmware relacionado sin depender de herramientas propietarias del fabricante, para diagnóstico, investigación y análisis forense en laboratorio.",
+  "funciones_principales": "Detección automática de formato; parseo de volúmenes, cápsulas, file systems, archivos y secciones UEFI; soporte de cápsulas AMI Aptio firmadas y no firmadas, descriptores flash Intel PCH, módulos y manifiestos ME/TXE, actualizaciones Dell PFS y blobs DEPEX; salida en árbol o JSON; extracción de objetos; generación de FDF; inyección de secciones por GUID mediante un script auxiliar.",
+  "sistema_operativo": "GNU/Linux, macOS y Windows con Python 3.10 o superior; en otras plataformas pip compila la extensión C incluida y requiere compilador de C y cabeceras de Python.",
+  "dependencias": "Python 3.10 o superior; extensión C incluida para compresión y descompresión Tiano/EFI y LZMA; en instalación desde código, compilador de C y cabeceras de desarrollo de Python (python3-dev en Debian/Ubuntu).",
+  "requisitos": "Python 3.10 o superior y pip; conectividad para instalar desde PyPI o un checkout del repositorio; una imagen de firmware UEFI obtenida de forma autorizada; espacio para los objetos extraídos y los informes.",
+  "licencia": "MIT, según el archivo LICENSE del repositorio; el código de compresión Tiano y LZMA incluido conserva las licencias indicadas en cada archivo fuente.",
+  "aplicacion_evol": "Análisis sin ejecución de muestras UEFI en laboratorio aislado; apoyo a diagnósticos de compatibilidad de arranque y a la documentación de estructuras de firmware.",
+  "mantenimiento": "Repositorio activo; release v1.17 publicada el 2026-11-15 en GitHub y PyPI, y último commit eaaa3e4d5f39 el 2026-11-25. El proyecto publica en PyPI al empujar una etiqueta de versión.",
+  "riesgos": "Analizar firmware desconocido únicamente en entornos aislados; no ejecutar código extraído ni instalar globalmente por defecto. La inyección de secciones no actualiza firmas, por lo que una imagen firmada deja de verificar.",
+  "observaciones": "El identificador 215.c4b8c64 del expediente documental corresponde al esquema de paquetización del registro y no se equipara directamente a la versión PyPI 1.17.",
   "limites": [
+    "La presencia del repositorio no implica que el código sea seguro ni que esté libre de errores.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "No todas las actualizaciones de todos los productos se parsean; algunas llegan envueltas en instaladores que hay que extraer antes.",
+    "La inyección de secciones por GUID solo reemplaza objetos y no vuelve a firmar la imagen."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/theopolis/uefi-firmware-parser",
+    "releases": "https://github.com/theopolis/uefi-firmware-parser/releases",
+    "documentacion": "https://github.com/theopolis/uefi-firmware-parser/blob/main/README.md",
+    "pypi": "https://pypi.org/project/uefi_firmware/",
+    "licencia": "https://github.com/theopolis/uefi-firmware-parser/blob/main/LICENSE"
+  },
+  "version_historica": "215.c4b8c64",
+  "version_declarada": "1.17",
+  "version_release_verificada": "v1.17 (2026-11-15)",
+  "version_distribucion": "PyPI: uefi_firmware 1.17; wheels para Linux, macOS y Windows",
+  "nota_version_historica": "El número 215.c4b8c64 del expediente documental corresponde a su esquema de paquetización; no se equipara directamente a la versión PyPI 1.17.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio oficial theopolis/uefi-firmware-parser; licencia MIT según LICENSE; no archivado; release v1.17 (2026-11-15); último commit eaaa3e4d5f39 (2026-11-25)",
+      "fuente": "API de GitHub (repositorio, releases y commits)",
+      "url": "https://github.com/theopolis/uefi-firmware-parser",
+      "tipo": "oficial_repositorio",
+      "version": "v1.17",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": "La API devuelve NOASSERTION para la licencia, pero el archivo LICENSE contiene el texto MIT y el README lo declara explícitamente."
+    },
+    {
+      "dato": "La release v1.17 incorpora soporte de cápsulas AMI, extracción PFS en AutoParser, corrección de reconstrucción FFS y mejoras de rendimiento",
+      "fuente": "Notas de la release v1.17",
+      "url": "https://github.com/theopolis/uefi-firmware-parser/releases",
+      "tipo": "oficial_release",
+      "version": "v1.17",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Requiere Python 3.10 o superior; instala con pip install uefi_firmware; añade el comando uefi-firmware-parser; soporta volúmenes, cápsulas, descriptores Intel, ME, Dell PFS y DEPEX",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/theopolis/uefi-firmware-parser/blob/main/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "v1.17",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "PyPI publica uefi_firmware 1.17 con wheels para Linux, macOS y Windows; el paquete declara la licencia MIT",
+      "fuente": "Ficha de PyPI",
+      "url": "https://pypi.org/project/uefi_firmware/",
+      "tipo": "distribucion",
+      "version": "1.17",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El archivo LICENSE contiene el texto de la licencia MIT y la atribución a Teddy Reed y Hector Martin; el README remite a él",
+      "fuente": "LICENSE del repositorio",
+      "url": "https://github.com/theopolis/uefi-firmware-parser/blob/main/LICENSE",
+      "tipo": "oficial_licencia",
+      "version": "v1.17",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/uefi-firmware-parser/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/uefi-firmware-parser/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "El firmware analizado puede contener código malicioso o datos sensibles. Trabajar sobre copias en un entorno aislado, no ejecutar objetos extraídos y no flashear imágenes modificadas.",
+  "aplicacion_evol_historica": "Análisis sin ejecución de muestras UEFI en el laboratorio EVOL; apoyo a diagnósticos de compatibilidad de arranque.",
+  "mantenimiento_historico": "Publicación 1.17 en PyPI el 15-11-2026; requiere Python 3.10 o superior.",
+  "limites_historicos": [
     "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
     "No se instaló ni ejecutó esta herramienta sobre CachyOS.",
     "No se infiere una versión upstream actual a partir del identificador del paquete de referencia."
-  ]
+  ],
+  "licencia_anterior": "Consultar LICENSE del repositorio; licencia no ratificada en este paquete",
+  "observaciones_historicas": "El número 215.c4b8c64 del expediente documental corresponde a su esquema de paquetización, no se equipara directamente a la versión PyPI 1.17."
 }

@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "Mission Planner",
+  "id_herramienta": "missionplanner",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos para laboratorio y simulación a partir del README y de la documentación de ArduPilot. Ninguno se ejecutó en el Atlas. No se opera ninguna aeronave real ni se arman motores.",
+  "casos": [
+    {
+      "id": "CU-MP-01",
+      "titulo": "Conectar Mission Planner a un SITL y recorrer la interfaz",
+      "escenario": "Un analista quiere familiarizarse con la estación de control terrestre sin disponer de un vehículo físico, usando un simulador ArduPilot en la misma máquina de laboratorio.",
+      "objetivo": "Abrir Mission Planner, conectar la aplicación a un SITL por UDP y documentar las vistas principales y la telemetría simulada sin armar motores ni operar hardware.",
+      "prerequisitos": [
+        "Máquina virtual o equipo de laboratorio con Mission Planner instalado y un entorno gráfico",
+        "SITL de ArduPilot en ejecución y accesible por UDP local",
+        "Permisos de red local y ausencia de un vehículo real conectado",
+        "Configuración de privacidad revisada antes de abrir la aplicación"
+      ],
+      "pasos": [
+        "Arrancar el SITL de ArduPilot y confirmar que escucha en el puerto UDP configurado.",
+        "Abrir Mission Planner y seleccionar la conexión UDP del simulador en la ventana de conexión.",
+        "Pulsar el botón de conectar y esperar a que la vista Flight Data muestre actitud y telemetría.",
+        "Recorrer las pestañas Flight Data, Flight Plan, Initial Setup y Config/Tuning sin modificar parámetros.",
+        "Anotar las vistas disponibles, los mensajes de estado y cualquier función no disponible en la plataforma usada."
+      ],
+      "resultado_esperado": "Mission Planner muestra telemetría simulada y permite recorrer las vistas principales sin conectar hardware real, sin armar motores y sin ejecutar una misión.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/ArduPilot/MissionPlanner",
+        "https://ardupilot.org/planner/"
+      ]
+    },
+    {
+      "id": "CU-MP-02",
+      "titulo": "Planificar una misión simulada y revisar el registro",
+      "escenario": "Un equipo de investigación quiere practicar la planificación de una misión y el análisis de un registro usando únicamente el simulador, sin riesgo para personas ni bienes.",
+      "objetivo": "Crear una misión sencilla en el editor de Flight Plan sobre el SITL, guardarla, ejecutarla en simulación y revisar el registro generado con el analizador de la aplicación.",
+      "prerequisitos": [
+        "Caso CU-MP-01 completado y conexión estable al SITL",
+        "Mapa o caché offline disponible para el editor de misión",
+        "Directorio de trabajo para misiones y registros",
+        "Confirmación de que no hay un vehículo real conectado"
+      ],
+      "pasos": [
+        "Abrir la vista Flight Plan y crear una misión de prueba con waypoints claramente identificados.",
+        "Guardar la misión en el directorio de trabajo y revisar que el archivo exportado contiene los waypoints.",
+        "Ejecutar la misión únicamente en el SITL y esperar a que termine o detenerla de forma controlada.",
+        "Abrir el registro generado con el analizador de registros de Mission Planner.",
+        "Documentar la ruta, los mensajes del registro y las diferencias entre la misión planificada y la simulada."
+      ],
+      "resultado_esperado": "Se obtiene una misión guardada y un registro de simulación revisable, con la ruta y los mensajes documentados, sin que se haya operado una aeronave real.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/ArduPilot/MissionPlanner",
+        "https://github.com/ArduPilot/MissionPlanner/blob/master/README.md"
+      ]
+    }
+  ]
+}

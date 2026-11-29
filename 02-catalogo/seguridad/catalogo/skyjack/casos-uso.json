@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "SkyJack",
+  "id_herramienta": "skyjack",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos con fines defensivos y documentales a partir del README y del código de SkyJack. Ninguno se ejecutó en el Atlas. No se incluyen procedimientos de intrusión ni se opera hardware real.",
+  "casos": [
+    {
+      "id": "CU-SKYJACK-01",
+      "titulo": "Revisión estática del script y de sus dependencias",
+      "escenario": "Un analista defensivo quiere entender qué componentes y privilegios requiere SkyJack para evaluar el riesgo de este tipo de herramienta, sin ejecutarla ni conectarla a ningún drone.",
+      "objetivo": "Inspeccionar el script Perl y el control JavaScript, inventariar dependencias, argumentos y comandos invocados, y documentar los indicadores que un defensor podría buscar sin realizar ninguna acción de red.",
+      "prerequisitos": [
+        "Máquina virtual aislada sin adaptadores inalámbricos conectados a redes reales",
+        "Copia del repositorio descargada y verificada con su hash",
+        "Perl y node.js instalados solo para comprobaciones de sintaxis",
+        "Autorización documentada para revisar el código con fines defensivos"
+      ],
+      "pasos": [
+        "Clonar el repositorio en la máquina aislada y calcular el hash del árbol descargado.",
+        "Ejecutar perl -c skyjack.pl y node --check drone_control/drone_pwn.js para validar la sintaxis.",
+        "Leer las primeras ochenta líneas del script y anotar argumentos, rutas y comandos externos.",
+        "Buscar en el código las referencias a airmon-ng, aireplay-ng, airodump-ng y nodejs.",
+        "Redactar un inventario de dependencias e indicadores defensivos sin ejecutar la lógica de red."
+      ],
+      "resultado_esperado": "Se obtiene un inventario documentado de dependencias, argumentos y comandos invocados, junto con indicadores defensivos, sin que se haya activado ninguna interfaz en modo monitor ni se haya interactuado con un drone.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/samyk/skyjack",
+        "https://github.com/samyk/skyjack/blob/master/skyjack.pl"
+      ]
+    },
+    {
+      "id": "CU-SKYJACK-02",
+      "titulo": "Análisis de riesgo y controles defensivos para drones Parrot",
+      "escenario": "Un equipo de seguridad de una organización que opera drones Parrot AR.Drone quiere evaluar el riesgo descrito por SkyJack y proponer controles, sin reproducir el ataque.",
+      "objetivo": "A partir de la documentación y del código, identificar las condiciones que harían posible una interferencia y proponer controles operativos, de configuración y de monitorización para reducir el riesgo.",
+      "prerequisitos": [
+        "Caso CU-SKYJACK-01 completado y el inventario técnico disponible",
+        "Inventario autorizado de drones y adaptadores de la organización",
+        "Marco legal y de seguridad aplicable a las operaciones con drones",
+        "Revisión por parte de un responsable de seguridad antes de cualquier prueba"
+      ],
+      "pasos": [
+        "Revisar el README y el script para identificar las condiciones que el proyecto aprovecha.",
+        "Contrastar esas condiciones con la configuración real de los drones y de sus enlaces de control.",
+        "Proponer controles como segmentación de radiofrecuencia, monitorización de deautenticación y procedimientos de respuesta.",
+        "Documentar el riesgo residual y las pruebas que requerirían autorización adicional.",
+        "Validar las conclusiones con el responsable de seguridad y archivar la evidencia documental."
+      ],
+      "resultado_esperado": "Se obtiene un análisis de riesgo con controles defensivos priorizados y un riesgo residual documentado, sin ejecutar SkyJack ni interferir con ningún dispositivo real.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/samyk/skyjack",
+        "https://github.com/samyk/skyjack/blob/master/README.md"
+      ]
+    }
+  ]
+}

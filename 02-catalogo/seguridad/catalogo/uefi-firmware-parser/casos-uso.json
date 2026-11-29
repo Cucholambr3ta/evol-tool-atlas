@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "UEFI Firmware Parser",
+  "id_herramienta": "uefi-firmware-parser",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos para análisis documental de firmware UEFI en laboratorio aislado a partir del README y del código de uefi-firmware-parser. Ninguno se ejecutó en el Atlas; no se flashea ni se ejecuta código extraído.",
+  "casos": [
+    {
+      "id": "CU-UEFI-01",
+      "titulo": "Identificar e inventariar una imagen UEFI de laboratorio",
+      "escenario": "Un analista dispone de una imagen de actualización UEFI obtenida de forma autorizada y necesita saber qué formato tiene y qué estructuras contiene antes de decidir cómo tratarla.",
+      "objetivo": "Usar uefi-firmware-parser para detectar el formato de la imagen, volcar la jerarquía en JSON y documentar los volúmenes, cápsulas o descriptores encontrados sin modificar la imagen.",
+      "prerequisitos": [
+        "Máquina virtual aislada con Python 3.10 o superior y el paquete uefi_firmware instalado",
+        "Imagen UEFI de laboratorio obtenida de forma autorizada y con hash SHA-256 calculado",
+        "Directorio de salida escribible para el informe JSON",
+        "Conocimiento básico de los formatos UEFI, cápsula y descriptor flash"
+      ],
+      "pasos": [
+        "Crear la máquina virtual e instalar el paquete con python3 -m pip install --user uefi_firmware.",
+        "Ejecutar uefi-firmware-parser --test firmware.rom y anotar el tipo detectado.",
+        "Volcar la jerarquía con uefi-firmware-parser -j -o ./salida firmware.rom.",
+        "Revisar el JSON y registrar los volúmenes, archivos y secciones de primer nivel.",
+        "Contrastar el inventario con la documentación del fabricante y anotar las estructuras no reconocidas."
+      ],
+      "resultado_esperado": "Se obtiene un informe JSON con el tipo de imagen y la jerarquía de estructuras detectadas, junto con el hash de la muestra, sin modificar el firmware ni el equipo.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/theopolis/uefi-firmware-parser",
+        "https://github.com/theopolis/uefi-firmware-parser/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "CU-UEFI-02",
+      "titulo": "Extraer objetos y documentar un volumen de firmware",
+      "escenario": "Un equipo de investigación quiere extraer los archivos y secciones de un volumen UEFI para revisar su estructura y generar un FDF de referencia, sin flashear la imagen ni ejecutar los binarios extraídos.",
+      "objetivo": "Extraer los objetos de un volumen con las opciones de salida del parser, generar un FDF y documentar la correspondencia entre archivos y secciones para un análisis posterior.",
+      "prerequisitos": [
+        "Caso CU-UEFI-01 completado y el paquete operativo en la máquina virtual",
+        "Imagen UEFI de laboratorio con copia de solo lectura",
+        "Espacio suficiente para los objetos extraídos y el FDF",
+        "Entorno aislado sin acceso a red ni a dispositivos de arranque reales"
+      ],
+      "pasos": [
+        "Duplicar la imagen de laboratorio y conservar el original en almacenamiento de solo lectura.",
+        "Ejecutar uefi-firmware-parser -e -O firmware.rom para extraer los objetos en una carpeta por entrada.",
+        "Generar un FDF con uefi-firmware-parser -g ./fdf firmware.rom y revisar los volúmenes descritos.",
+        "Listar los archivos extraídos y comparar su estructura con la jerarquía JSON del caso anterior.",
+        "Documentar las secciones que el generador no pudo describir y las que quedaron como comentarios en el FDF."
+      ],
+      "resultado_esperado": "Se obtiene una carpeta con los objetos extraídos y un FDF por volumen que referencia los archivos volcados; las secciones no descritas quedan documentadas y no se ejecuta ni flashea ningún binario.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/theopolis/uefi-firmware-parser",
+        "https://pypi.org/project/uefi_firmware/"
+      ]
+    }
+  ]
+}
