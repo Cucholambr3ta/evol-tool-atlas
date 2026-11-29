@@ -5,8 +5,8 @@
   "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
   "rama": "atlas/etapa-03-lote-03-firmware-drones",
   "baseline_main": "6729bdc601f79158dc895fc0b8f8eb312e92a423",
-  "sha_implementacion": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
-  "sha_final": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+  "sha_implementacion": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
+  "sha_final": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -451,16 +451,20 @@
   ],
   "commits": [
     {
-      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+      "sha": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
       "mensaje": "feat(atlas): E3-03 Firmware (firmware-mod-kit, meanalyzer, uefi-firmware-parser) a ATDS L3"
     },
     {
-      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+      "sha": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
       "mensaje": "feat(atlas): E3-03 Drones (missionplanner, skyjack, snoopy-ng) a ATDS L3"
     },
     {
-      "sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+      "sha": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
       "mensaje": "test(atlas): política, gate e informe del lote E3-03"
+    },
+    {
+      "sha": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
+      "mensaje": "fix(atlas): E3-03 manifiesto y test — trazabilidad PR #8 y CI"
     }
   ],
   "validaciones": [
@@ -566,9 +570,9 @@
     "cambios": "Solo las seis fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": 46220296436,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46220296436",
-    "head_sha": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+    "run_id": 46222116639,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46222116639",
+    "head_sha": "c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8",
     "conclusion": "success"
   },
   "pull_request": {
