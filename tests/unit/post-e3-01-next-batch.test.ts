@@ -253,10 +253,10 @@ describe('CLI real: progresión en una raíz temporal y resultado actual del rep
     }
   });
 
-  it('repositorio real: tras E3-01, E3-02 y E3-03, propone E3-04 = metacoretex, mysql2sqlite, pgdbf', () => {
+  it('repositorio real: tras E3-01, E3-02, E3-03 y E3-04, propone E3-05 = can-utils, canalyzat0r, cantoolz, savvycan', () => {
     const { status, plan } = run(ROOT);
     expect(status).toBe(0);
-    expect(plan.lote).toBe('E3-04');
-    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['metacoretex', 'mysql2sqlite', 'pgdbf']);
+    expect(plan.lote).toBe('E3-05');
+    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['can-utils', 'canalyzat0r', 'cantoolz', 'savvycan']);
   });
 });

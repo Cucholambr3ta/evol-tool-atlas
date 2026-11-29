@@ -1,26 +1,136 @@
 {
-  "advertencia": "No ejecutar conversiones sobre bases reales sin respaldo, validación de tipos y reconciliación de datos.",
-  "registro_origen": {
-    "categoria": "grupo-database",
-    "fuente_historica": "https://gist.github.com/esperlu/943776",
-    "name": "mysql2sqlite",
-    "sha256_registro_fuente": "6e1b181f213b28ad0a078b3b4fce2178aae1999ffbd1c1794434912721270132",
-    "version_historica": "14.e5b2c31"
-  },
-  "categoria_atlas": "bases-de-datos",
-  "detalle_verificacion": "SCRIPT_DE_AUTOR_IDENTIFICADO",
-  "estado": "FUENTE_PRIMARIA_VERIFICADA_HEREDADA",
-  "estado_mantenimiento": "Script histórico; mantenimiento y compatibilidad no comprobados",
-  "fuente_distribucion_comprobada": "https://gist.github.com/esperlu/943776",
-  "fuente_proyecto": "https://gist.github.com/esperlu/943776",
-  "fuentes_consultadas": [
-    "https://gist.github.com/esperlu/943776"
-  ],
   "id": "mysql2sqlite",
-  "instalado_en_host": null,
   "nombre": "mysql2sqlite",
-  "probado_en_cachyos": false,
-  "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "categoria_origen": "grupo-database",
+  "categoria_evol": "Seguridad / Bases de datos",
+  "ubicacion": "02-catalogo/seguridad/catalogo/mysql2sqlite",
+  "fecha_verificacion": "2026-11-29",
+  "fecha_verificacion_anterior": "2026-11-22",
+  "fuente_origen": "auditoria-documental-v2.3.2.zip",
+  "categoria_del_dataset": "grupo-database",
+  "version_dataset": "14.e5b2c31",
+  "estado_fuente": "GIST_GITHUB_VERIFICADO",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA",
+  "version_publicacion_verificada": "MIT license (2016 retrospectivo)",
+  "fuente_repositorio": "https://gist.github.com/esperlu/943776",
+  "fuente_distribucion": "https://github.com/mysql2sqlite/mysql2sqlite",
+  "fuentes_consultadas": [
+    "https://gist.github.com/esperlu/943776",
+    "https://github.com/mysql2sqlite/mysql2sqlite",
+    "https://github.com/dumblob/mysql2sqlite",
+    "https://github.com/techouse/mysql-to-sqlite3",
+    "https://github.com/fleckwerk/mysql2sqlite"
+  ],
+  "descripcion": "Script awk/Shell POSIX que convierte volcado de MySQL (mysqldump) a formato compatible con SQLite3, extrayendo claves (KEY/INDEX) del bloque CREATE y recreándolas tras las inserciones.",
+  "categoria": "Bases de datos",
+  "tipo": "CLI (script awk/Shell)",
+  "problema_que_resuelve": "Permitir la migración de esquemas y datos de MySQL/MariaDB a SQLite3 transformando el volcado SQL, manejando diferencias de sintaxis (AUTO_INCREMENT, KEY/INDEX, tipos de datos, comillas, triggers, vistas).",
+  "funciones_principales": "Convierte mysqldump (--compatible=ansi --skip-extended-insert --compact) a SQLite3; extrae KEY/INDEX del CREATE TABLE y los recrea como CREATE INDEX tras los INSERTs; maneja AUTO_INCREMENT, tipos ENUM/SET, CHARACTER SET, COLLATE, DEFAULT CURRENT_TIMESTAMP; preserva triggers; escapa comillas y secuencias de escape; genera PRAGMA y transacción para carga eficiente.",
+  "sistema_operativo": "Cualquier sistema POSIX con awk (gawk, mawk, nawk) y shell sh; Linux, macOS, BSD, Windows (WSL/Git Bash/Cygwin); requiere mysqldump y sqlite3 en PATH.",
+  "dependencias": "awk (gawk, mawk o nawk recomendado); shell POSIX (sh/bash); mysqldump (cliente MySQL/MariaDB); sqlite3; coreutils estándar.",
+  "requisitos": "Volcado MySQL generado con --compatible=ansi --skip-extended-insert --compact; sqlite3 instalado; permisos de lectura/escritura en archivos de entrada/salida; espacio en disco para volcado y base SQLite resultante.",
+  "licencia": "MIT License (declarada por @esperlu 2016-05-11 retrospectivamente; repositorio mysql2sqlite/mysql2sqlite incluye LICENSE MIT; gist original sin licencia explícita, asumida dominio público).",
+  "aplicacion_evol": "Migración documental de esquemas MySQL a SQLite en laboratorio; análisis de compatibilidad de tipos y claves; no se usa en producción ni con datos reales sin validación.",
+  "mantenimiento": "Gist original @esperlu (2011) sin mantenimiento desde 2011; fork principal @dumblob (github.com/dumblob/mysql2sqlite, 2015-2026) con MIT license y patches comunitarios; organización github.com/mysql2sqlite/mysql2sqlite (2015) como punto de convergencia; último commit 2026-05-23 en forks activos.",
+  "riesgos": "Conversión puede perder precisión en tipos (ENUM→TEXT, UNSIGNED removido, hex >16 chars truncado); triggers y vistas requieren revisión manual; claves foráneas no se recrean automáticamente en versión gist; datos binarios/hex >16 chars truncados con warning; ejecutar solo sobre copias de volcado, nunca en producción.",
+  "observaciones": "Gist original 2011 por @esperlu (856 stars, 277 forks); versión gist revisión 11 (be469f0a); versión dataset 14.e5b2c31 (identificador interno); repositorio mysql2sqlite/mysql2sqlite es punto de convergencia canónico; @esperlu declaró MIT 2016-05-11 retrospectivamente; gist original deprecado por autor.",
+  "limites": [
+    "No recrea FOREIGN KEY constraints (solo KEY/INDEX).",
+    "Tipos ENUM/SET convertidos a TEXT sin validación de valores.",
+    "UNSIGNED removido sin preservar rango.",
+    "Hexadecimales >16 chars truncados (límite SQLite).",
+    "AUTO_INCREMENT removido (SQLite usa ROWID implícito).",
+    "Triggers pasados tal cual; pueden fallar por sintaxis MySQL-specific.",
+    "No soporta CREATE DATABASE / USE statements.",
+    "No valida integridad referencial ni tipos de datos complejos.",
+    "Requiere revisión manual de salida antes de usar en producción."
+  ],
+  "fuentes_oficiales": {
+    "gist_original": "https://gist.github.com/esperlu/943776",
+    "repo_canonico": "https://github.com/mysql2sqlite/mysql2sqlite",
+    "fork_principal": "https://github.com/dumblob/mysql2sqlite",
+    "fork_codeberg": "https://codeberg.org/fleckwerk/mysql2sqlite",
+    "licencia": "https://github.com/mysql2sqlite/mysql2sqlite/blob/master/LICENSE"
+  },
+  "version_historica": "14.e5b2c31",
+  "version_declarada": "Sin versión semántica; gist revisión 11 (be469f0a); repositorio canónico sin tags",
+  "version_release_verificada": "Sin releases formales; desarrollo continuo en master",
+  "version_distribucion": "Gist GitHub (script único); repositorio GitHub mysql2sqlite/mysql2sqlite; forks activos (dumblob, fleckwerk, techouse)",
+  "nota_version_historica": "Identificador dataset 14.e5b2c31 no corresponde a versión semántica; gist original sin versionado; repositorio canónico usa desarrollo continuo sin tags.",
+  "registro_fuentes": [
+    {
+      "dato": "Gist original mysql2sqlite.sh por @esperlu (2011-04-27); 856 stars, 277 forks; revisión 11 (be469f0a); script awk/Shell POSIX; convierte mysqldump a SQLite3; MIT license declarada 2016-05-11",
+      "fuente": "GitHub Gist",
+      "url": "https://gist.github.com/esperlu/943776",
+      "tipo": "oficial_repositorio",
+      "version": "gist rev 11",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": "Gist original sin licencia explícita; @esperlu declaró MIT 2016 retrospectivamente."
+    },
+    {
+      "dato": "Repositorio canónico mysql2sqlite/mysql2sqlite (2015); MIT license; 54 commits; README documenta patches sobre gist original: FOREIGN KEY, AUTO_INCREMENT, hex >16 chars, case sensitivity, COLLATE, COMMENT field, multiple INSERT VALUES; último commit 2026-05-23",
+      "fuente": "GitHub Repository",
+      "url": "https://github.com/mysql2sqlite/mysql2sqlite",
+      "tipo": "oficial_repositorio",
+      "version": "master",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": "Sin releases/tags; desarrollo continuo en master."
+    },
+    {
+      "dato": "Fork principal @dumblob/mysql2sqlite (2015); aplicó patches de forks; MIT license asumida; último commit 2026-05-23; README documenta historia y patches",
+      "fuente": "GitHub Repository",
+      "url": "https://github.com/dumblob/mysql2sqlite",
+      "tipo": "oficial_repositorio",
+      "version": "master",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": "Licencia MIT asumida por @dumblob bajo asunción dominio público gist original."
+    },
+    {
+      "dato": "Script awk procesa mysqldump --compatible=ansi --skip-extended-insert --compact; extrae KEY/INDEX a CREATE INDEX post-INSERT; maneja AUTO_INCREMENT, ENUM/SET, CHARACTER SET, COLLATE, DEFAULT CURRENT_TIMESTAMP, triggers, escapes; genera PRAGMA synchronous=OFF, journal_mode=MEMORY, BEGIN/END TRANSACTION",
+      "fuente": "Código fuente mysql2sqlite.sh / awk",
+      "url": "https://gist.github.com/esperlu/943776",
+      "tipo": "oficial_codigo",
+      "version": "gist rev 11",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "Bug conocido línea 69 gsub CHARACTER SET (espacio extra); hex >16 chars truncado; FOREIGN KEY no soportado en gist original (sí en repo canónico)."
+    },
+    {
+      "dato": "@esperlu declaró MIT license 2016-05-11 en comentario gist; gist original deprecado por autor; repositorio mysql2sqlite/mysql2sqlite incluye LICENSE MIT; @dumblob asumió MIT bajo asunción dominio público gist original",
+      "fuente": "Comentario gist / LICENSE repo",
+      "url": "https://gist.github.com/esperlu/943776",
+      "tipo": "oficial_licencia",
+      "version": "MIT",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": "Gist original sin licencia explícita; declaración retrospectiva."
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/mysql2sqlite/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/mysql2sqlite/casos-uso.json"
+  },
+  "nivel_atds_e3_04": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_04": "Desde E3-04 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "Conversión puede perder integridad referencial, precisión de tipos y datos; validar salida antes de usar; no ejecutar sobre volcado de producción sin respaldo y validación; claves foráneas no se recrean; tipos ENUM/SET→TEXT sin validación.",
+  "advertencia_historica": "No ejecutar conversiones sobre bases reales sin respaldo, validación de tipos y reconciliación de datos.",
+  "estado_historico": "FUENTE_PRIMARIA_VERIFICADA_HEREDADA",
+  "estado_mantenimiento_historico": "Script histórico; mantenimiento y compatibilidad no comprobados",
+  "detalle_verificacion_historico": "SCRIPT_DE_AUTOR_IDENTIFICADO",
+  "fuente_distribucion_comprobada_historica": "https://gist.github.com/esperlu/943776",
+  "fuente_proyecto_historica": "https://gist.github.com/esperlu/943776",
+  "instalado_en_host_historico": null,
+  "probado_en_cachyos_historico": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "verificacion_fecha_anterior": "2026-11-22"
 }

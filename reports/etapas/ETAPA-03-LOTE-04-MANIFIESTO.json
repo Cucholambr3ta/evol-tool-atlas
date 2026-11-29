@@ -1,0 +1,301 @@
+{
+  "lote": "E3-04",
+  "etapa": 3,
+  "fecha_consulta": "2026-11-29",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "atlas/etapa-03-lote-04-bases-de-datos",
+  "baseline_main": "1f22491dc1b36a295142dcf6fb4fdec0b459dfcf",
+  "sha_implementacion": "En la descripción del PR (sin autorreferencia)",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
+  "categorias": [
+    {
+      "numero": 10,
+      "nombre": "Bases de datos",
+      "admitidas": 3
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "metacoretex",
+      "ruta": "02-catalogo/seguridad/catalogo/metacoretex",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "33992cebfe5d8581c761db9ee10b04092492e82963fff076cdcc790d2c17cb03"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "3c0966fb01ec59418af45078f2095172d36ac3635dea574c444b95fa28d35570"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "82f8cab5c3c28c139cdd66dffcabc18ab225bd1f39474341f20db97ca54a81b4"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "30de713d15c58ab8a64b20a25f0156e718fc8576c03324e43b96e5b3bf22a7c5"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "649776daefd7afd0a66f54cfe915d3267fc59207da4d919a6e9e5a53153d775a"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://sourceforge.net/projects/metacoretex/",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "http://metacoretex-ng.sourceforge.net/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://lwn.net/Articles/52297/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://security-distro.org/database.html",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://sourceforge.net/p/metacoretex/code/",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [
+        "Proyecto histórico (2003-2013), sin mantenimiento activo; CVS solo lectura.",
+        "Drivers JDBC específicos requeridos por motor.",
+        "Probes limitados; sin autenticación moderna (Kerberos, LDAP, OAuth)."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (Java/JDBC, probes, KB, XML, probe generator) y dos casos sustantivos. No alcanza L4: no se instaló ni ejecutó."
+    },
+    {
+      "id": "mysql2sqlite",
+      "ruta": "02-catalogo/seguridad/catalogo/mysql2sqlite",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "830b67fce04e10c3ffc44d679057bbf7ee3af85361c770ce8e81aa9fdf14b5e6"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "0023eed98a2f3cb2f671cbfb51b891f3e9295cc64eaa76e62ae7c876e6fbbf46"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "046055f433fa1fe5829c87b01f3d1353caf68ea78d0ef630f4d6fd98e0c5ed45"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "30ae2d46735ebe944cbf9818a5b8222a21865ec5357ee00fa85f38381de6b7dd"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "eff0b42e33c6b896e2ef5a8ea136ef0686f7f7589d0549e99a17ce61e2dcf474"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/mysql2sqlite/mysql2sqlite",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/dumblob/mysql2sqlite",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_licencia",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [
+        "FOREIGN KEY no recreadas en gist original (sí en repo canónico).",
+        "ENUM/SET→TEXT sin validación; UNSIGNED removido; hex >16 chars truncado.",
+        "Triggers/vistas pueden fallar por sintaxis MySQL-specific."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (awk/Shell POSIX, mysqldump, KEY/INDEX, transacción) y dos casos sustantivos. No alcanza L4: no se ejecutó."
+    },
+    {
+      "id": "pgdbf",
+      "ruta": "02-catalogo/seguridad/catalogo/pgdbf",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "6388bb12d87ae66c0e7e48a605c83c3e2bb6f8d192a886b09afcf521c41afb99"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "93dc966f77c2c76be0791d3cff7b3990376b31dc46f00e29a2b9a1e6ff2e12c7"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "6fff1c903a62dfe56decf15541f83e942eae687d201fbb83d363403b8ea5a856"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "6f2e0dfd22776878bdf4e5aede55ce4d0550f721754859635fb57c783c86652e"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "e473b9c34a14862ecd07d074baf9b030e7741e3e49ca46d8ae87787ae6dc6d52"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/kstrauser/pgdbf",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kstrauser/pgdbf/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://manpages.debian.org/unstable/pgdbf/pgdbf.1.en.html",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://formulae.brew.sh/formula/pgdbf",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kstrauser/pgdbf/blob/master/src/pgdbf.c",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [
+        "Tipo B ambiguo (FoxPro double); tipo G (OLE) → vacío.",
+        "DROP TABLE por defecto borra tabla destino.",
+        "Encoding requiere iconv; memo fragmentados degradan rendimiento."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (C, DBF/FPT→PostgreSQL COPY, memo, encoding, tipos) y dos casos sustantivos. No alcanza L4: no se instaló ni ejecutó."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "feat(atlas): E3-04 Bases de datos (metacoretex, mysql2sqlite, pgdbf) a ATDS L3"
+    },
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "test(atlas): política, gate e informe del lote E3-04"
+    }
+  ],
+  "validaciones": [],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2114,
+      "L1": 9,
+      "L2": 0,
+      "L3": 14,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2111,
+      "L1": 9,
+      "L2": 0,
+      "L3": 17,
+      "L4": 0
+    },
+    "cambios": "Solo las tres fichas del lote pasan de NONE a L3; ninguna otra cambia."
+  },
+  "ci": {
+    "run_id": null,
+    "url": "En la descripción del PR (el run de CI corresponde al SHA final de cada publicación)",
+    "head_sha": null,
+    "conclusion": "En la descripción del PR"
+  },
+  "pull_request": {
+    "numero": null,
+    "url": null,
+    "estado": "PENDIENTE"
+  },
+  "limitaciones": [
+    "Guías documentales; ningún comando se compiló, instaló ni ejecutó, sin pruebas de hardware ni de ejecución.",
+    "MetaCoretex: proyecto histórico (2003-2013), sin mantenimiento; drivers JDBC por motor requeridos.",
+    "mysql2sqlite: FOREIGN KEY no recreadas (gist), ENUM/SET→TEXT, hex truncado.",
+    "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
+    "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
+  ],
+  "aprobacion": "Pendiente de auditoría independiente"
+}

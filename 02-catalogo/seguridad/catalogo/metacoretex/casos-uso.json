@@ -1,0 +1,64 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "MetaCoretex",
+  "id_herramienta": "metacoretex",
+  "fecha_actualizacion": "2026-11-29",
+  "nota": "Casos propuestos para auditoría de vulnerabilidades de bases de datos en laboratorio aislado a partir de fuentes MetaCoretex/MetaCoretex-NG. Ninguno se ejecutó en el Atlas. No se ejecuta contra bases de datos ajenas sin autorización expresa.",
+  "casos": [
+    {
+      "id": "CU-MCTX-01",
+      "titulo": "Inventario de versiones y configuración por defecto en MySQL de laboratorio",
+      "escenario": "Un analista quiere auditar una instancia MySQL de laboratorio para detectar versión expuesta, cuentas por defecto y acceso anónimo, sin ejecutar exploits.",
+      "objetivo": "Ejecutar MetaCoretex-NG con probes VersionProbe, AnonymousAccessProbe y DefaultAccountsProbe contra MySQL de laboratorio, generar reporte XML y documentar hallazgos sin ejecutar exploits ni modificar configuración.",
+      "prerequisitos": [
+        "Máquina virtual aislada con Java 8+ y MetaCoretex-NG JAR",
+        "Driver JDBC MySQL (mysql-connector-java) en classpath",
+        "Instancia MySQL de laboratorio con credenciales de solo lectura/ auditoría",
+        "Red aislada sin acceso a bases de datos de producción",
+        "Archivo scan-config.xml configurado con probes VersionProbe, AnonymousAccessProbe, DefaultAccountsProbe"
+      ],
+      "pasos": [
+        "Preparar classpath con MetaCoretex-NG JAR y driver MySQL (mysql-connector-java).",
+        "Crear scan-config.xml con target MySQL (JDBC URL, driver, usuario solo lectura) y probes VersionProbe, AnonymousAccessProbe, DefaultAccountsProbe.",
+        "Ejecutar MetaCoretex-NG: java -jar metacoretex-ng.jar -config scan-config.xml -output report.xml.",
+        "Analizar report.xml: extraer versión detectada, resultado acceso anónimo, cuentas por defecto encontradas.",
+        "Documentar hallazgos en bitácora de auditoría; clasificar severidad según hallazgo (versión antigua = MEDIUM, acceso anónimo = HIGH, cuentas por defecto = CRITICAL)."
+      ],
+      "resultado_esperado": "Reporte XML con versión MySQL detectada, estado de acceso anónimo (habilitado/deshabilitado), lista de cuentas por defecto con contraseñas por defecto encontradas; sin modificaciones en la base de datos ni ejecución de exploits.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "http://metacoretex-ng.sourceforge.net/docs.html",
+        "https://sourceforge.net/projects/metacoretex/files/",
+        "https://lwn.net/Articles/52297/"
+      ]
+    },
+    {
+      "id": "CU-MCTX-02",
+      "titulo": "Auditoría de configuración insegura en PostgreSQL de laboratorio mediante probe generator",
+      "escenario": "Un equipo de seguridad quiere crear un probe personalizado para auditar configuración `postgresql.conf` (parámetros `listen_addresses`, `ssl`, `password_encryption`) y ejecutarlo via MetaCoretex-NG probe generator.",
+      "objetivo": "Usar el Probe Generator de MetaCoretex para crear un probe Java que consulte `SHOW ALL` / `SHOW config_file` y valide parámetros de seguridad; compilar y ejecutar probe contra PostgreSQL de laboratorio; documentar hallazgos.",
+      "prerequisitos": [
+        "Máquina virtual con JDK 8+ (requerido tools.jar para compilación dinámica)",
+        "MetaCoretex-NG JAR y driver JDBC PostgreSQL en classpath",
+        "Instancia PostgreSQL de laboratorio con acceso superusuario/ solo lectura a pg_settings",
+        "Conocimiento básico de Java para revisar probe generado",
+        "Red aislada sin acceso a sistemas de producción"
+      ],
+      "pasos": [
+        "Ejecutar Probe Generator: java -jar metacoretex-ng.jar -probe-generator.",
+        "En wizard: seleccionar tipo 'SQL Query Probe'; query: SELECT name, setting, unit, context FROM pg_settings WHERE name IN ('listen_addresses','ssl','password_encryption','log_connections','log_disconnections'); mapear columnas a hallazgos.",
+        "Generar código Java; revisar probe generado (clase extiende AbstractProbe, implementa execute()).",
+        "Compilar probe (el generator usa sun javac/tools.jar); copiar .class a directorio probes/.",
+        "Crear scan-config.xml incluyendo probe personalizado; ejecutar MetaCoretex-NG contra PostgreSQL de laboratorio.",
+        "Analizar reporte XML: verificar parámetros listen_addresses='*', ssl=on, password_encryption=scram-sha-256; documentar desviaciones."
+      ],
+      "resultado_esperado": "Probe personalizado compilado y ejecutado; reporte XML con valores actuales de parámetros de seguridad PostgreSQL; desviaciones documentadas (ej. listen_addresses='*', ssl=off, password_encryption=md5); sin modificación de configuración ni reinicio de servicio.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "http://metacoretex-ng.sourceforge.net/docs.html",
+        "http://metacoretex-ng.sourceforge.net/probes.html",
+        "https://sourceforge.net/projects/metacoretex/files/"
+      ]
+    }
+  ]
+}
