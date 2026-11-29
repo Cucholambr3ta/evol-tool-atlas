@@ -5,8 +5,8 @@
   "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
   "rama": "atlas/etapa-03-lote-03-firmware-drones",
   "baseline_main": "6729bdc601f79158dc895fc0b8f8eb312e92a423",
-  "sha_implementacion": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
-  "sha_final": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+  "sha_implementacion": "11da63d7df96f888650a22df59e2888566a1d76b",
+  "sha_final": "11da63d7df96f888650a22df59e2888566a1d76b",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -451,24 +451,32 @@
   ],
   "commits": [
     {
-      "sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
       "mensaje": "feat(atlas): E3-03 Firmware (firmware-mod-kit, meanalyzer, uefi-firmware-parser) a ATDS L3"
     },
     {
-      "sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
       "mensaje": "feat(atlas): E3-03 Drones (missionplanner, skyjack, snoopy-ng) a ATDS L3"
     },
     {
-      "sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
       "mensaje": "test(atlas): política, gate e informe del lote E3-03"
     },
     {
-      "sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
       "mensaje": "fix(atlas): E3-03 manifiesto y test — trazabilidad PR #8 y CI"
     },
     {
-      "sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
       "mensaje": "fix(atlas): E3-03 manifiesto final — SHA 9ad60536, CI run 46222420700"
+    },
+    {
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
+      "mensaje": "fix(atlas): E3-03 manifiesto final — SHA 11da63d7, CI run 46222725576"
+    },
+    {
+      "sha": "11da63d7df96f888650a22df59e2888566a1d76b",
+      "mensaje": "fix(atlas): E3-03 auditoría final — manifiesto sin autorreferencia, test semántico, PR #8 actualizado"
     }
   ],
   "validaciones": [
@@ -477,77 +485,88 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 4,
-      "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes"
+      "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run generate:data",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 2,
-      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json"
+      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run typecheck",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 15,
-      "observaciones": "TypeScript strict sin errores en src, scripts y tests"
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run lint",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 12,
-      "observaciones": "ESLint sin warnings ni errors"
+      "observaciones": "ESLint sin warnings ni errors",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run test:unit",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 7,
-      "observaciones": "862/862 tests PASS (incluye 86 tests de etapa-03-lote-03)"
+      "observaciones": "862/862 tests PASS (incluye 86 tests de etapa-03-lote-03)",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run validate:atds",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 5,
-      "observaciones": "Validador ATDS v1: 6/6 herramientas del lote validadas en L3"
+      "observaciones": "Validador ATDS v1: 6/6 herramientas del lote validadas en L3",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run gate:atds",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 3,
-      "observaciones": "33/33 controles con código de salida esperado (incluye 3 nuevos E3-03)"
+      "observaciones": "33/33 controles con código de salida esperado (incluye 3 nuevos E3-03)",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run check",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 45,
-      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos"
+      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run check:release",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 85,
-      "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS"
-    },
-    {
-      "comando": "npm run certify:html:pilot",
-      "codigo_salida": 0,
-      "resultado": "PASS",
-      "duracion_seg": 8,
-      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente y verificado en CI remoto)"
+      "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS",
+      "procedencia": "GitHub Actions run 46222725576"
     },
     {
       "comando": "npm run validate:html",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 12,
-      "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0"
+      "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0",
+      "procedencia": "GitHub Actions run 46222725576"
+    },
+    {
+      "comando": "npm run certify:html:pilot",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 8,
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente; no es un step independiente en CI remoto)",
+      "procedencia": "Validación local verificada en entorno de desarrollo"
     }
   ],
   "integridad_catalogo": {
@@ -574,9 +593,9 @@
     "cambios": "Solo las seis fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": 46222420700,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46222420700",
-    "head_sha": "9ad6053647a827bb28fd96e3a0a170bb996d4102",
+    "run_id": null,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46222725576",
+    "head_sha": null,
     "conclusion": "success"
   },
   "pull_request": {

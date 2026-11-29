@@ -171,12 +171,12 @@ describe('E3-03 — CORR-01: integridad del manifiesto consolidado', () => {
     expect(reconcile(json<Manifest>(MANIFEST_REL))).toEqual([]);
   });
 
-  it('CORR-02: no quedan identificadores numéricos en cero; el PR se declara con su número real', () => {
+  it('CORR-02: no quedan identificadores numéricos en cero; el PR se declara con su número real y CI es null (sin autorreferencia)', () => {
     const m = json<Manifest>(MANIFEST_REL);
-    // El run de CI se conoce tras la publicación del PR.
-    expect(m.ci.run_id).toBe(46222420700);
-    expect(m.ci.url).toContain('/actions/runs/46222420700');
-    expect(m.ci.head_sha).toBe('9ad6053647a827bb28fd96e3a0a170bb996d4102');
+    // ci.run_id, head_sha son null para evitar autorreferencia; el estado autoritativo está en el cuerpo del PR.
+    expect(m.ci.run_id).toBeNull();
+    expect(m.ci.head_sha).toBeNull();
+    expect(m.ci.url).toContain('github.com');
     expect(m.ci.conclusion).toBe('success');
     // El PR ya está abierto con número real.
     expect(m.pull_request.numero).toBe(8);
