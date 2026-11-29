@@ -253,10 +253,10 @@ describe('CLI real: progresión en una raíz temporal y resultado actual del rep
     }
   });
 
-  it('repositorio real: E3-02 = sherlocked, vbsmin, logkeys, python-keylogger', () => {
+  it('repositorio real: tras E3-01 y E3-02, propone E3-03 = firmware-mod-kit, meanalyzer, uefi-firmware-parser, missionplanner, skyjack, snoopy-ng', () => {
     const { status, plan } = run(ROOT);
     expect(status).toBe(0);
-    expect(plan.lote).toBe('E3-02');
-    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['sherlocked', 'vbsmin', 'logkeys', 'python-keylogger']);
+    expect(plan.lote).toBe('E3-03');
+    expect(plan.propuesta?.herramientas.map((h) => h.id)).toEqual(['firmware-mod-kit', 'meanalyzer', 'uefi-firmware-parser', 'missionplanner', 'skyjack', 'snoopy-ng']);
   });
 });

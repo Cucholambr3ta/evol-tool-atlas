@@ -1,5 +1,5 @@
 {
-  "advertencia": "Su ejecución puede revelar credenciales e información privada. La ficha es solo documentación de investigación; no incluye instrucciones de despliegue ni herramientas de vigilancia.",
+  "advertencia": "Un registrador de pulsaciones captura credenciales e información privada. Esta ficha documenta la herramienta con fines defensivos y de investigación; su uso solo es legítimo sobre equipos propios o con autorización expresa y en un entorno aislado. Capturar pulsaciones de terceros sin consentimiento es ilegal en la mayoría de las jurisdicciones.",
   "registro_origen": {
     "categoria": "grupo-keylogger",
     "fuente_historica": "https://github.com/kernc/logkeys",
@@ -9,18 +9,124 @@
   },
   "categoria_atlas": "keylogger",
   "detalle_verificacion": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
-  "estado": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
-  "estado_mantenimiento": "Estado de mantenimiento/compatibilidad no comprobado",
+  "estado": "FUENTE_PRIMARIA_VERIFICADA",
+  "estado_mantenimiento": "MANTENIMIENTO_BAJO · última release 0.2.0 (2019-10-15); último commit en master 98aac72b91bc (2022-12-21); repositorio no archivado.",
   "fuente_distribucion_comprobada": "https://github.com/kernc/logkeys",
   "fuente_proyecto": "https://github.com/kernc/logkeys",
   "fuentes_consultadas": [
-    "https://github.com/kernc/logkeys"
+    "https://github.com/kernc/logkeys",
+    "https://github.com/kernc/logkeys/blob/master/INSTALL",
+    "https://github.com/kernc/logkeys/blob/master/COPYING",
+    "https://github.com/kernc/logkeys/blob/master/src/usage.cc",
+    "https://github.com/kernc/logkeys/blob/master/configure.ac",
+    "https://github.com/kernc/logkeys/blob/master/ChangeLog",
+    "https://sources.debian.org/src/logkeys/"
   ],
   "id": "logkeys",
   "instalado_en_host": null,
   "nombre": "logkeys",
   "probado_en_cachyos": false,
   "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "sin_instrucciones_de_instalacion": false,
+  "verificacion_fecha": "2026-11-22",
+  "categoria": "Keylogger",
+  "tipo": "Utilidad de línea de comandos (CLI) y demonio escrita en C++",
+  "descripcion": "Registrador de pulsaciones de teclado para GNU/Linux que lee el subsistema de eventos de entrada del núcleo (/dev/input/eventX) y escribe en un archivo de registro las teclas de carácter y de función, teniendo en cuenta los modificadores Shift y AltGr y el mapa de teclado configurado. Se ejecuta como demonio y se detiene con una orden propia.",
+  "problema_que_resuelve": "Permite estudiar de forma defensiva cómo un registrador de pulsaciones captura la entrada de teclado en Linux, qué privilegios necesita y qué deja en los registros, para diseñar controles de aislamiento, permisos y detección.",
+  "funciones_principales": "Captura de teclas de carácter y de función desde /dev/input/eventX con reconocimiento de Shift, AltGr y Bloq Mayús; selección manual o automática del dispositivo de entrada; mapas de teclado por idioma con exportación e importación (--export-keymap); marcas de tiempo configurables; salida a archivo o a la salida estándar; ejecución en segundo plano como demonio y parada con --kill; envío opcional del registro por HTTP (--post-http); scripts auxiliares llk/llkk para arrancar y detener.",
+  "sistema_operativo": "GNU/Linux exclusivamente: depende del subsistema de entrada del núcleo Linux (/dev/input/eventX) y de utilidades como dumpkeys (paquete kbd) y ps. No funciona en Windows, macOS ni BSD. No hay lista de distribuciones soportadas; el INSTALL da dependencias para Debian/Ubuntu, openSUSE, Fedora/Red Hat/CentOS y Arch Linux.",
+  "licencia": "Doble licencia a elección del usuario: GPL-3.0-or-later o WTFPL-2.0-or-later (archivo COPYING).",
+  "dependencias": "Herramientas de compilación C++ (build-essential o equivalente), autoconf, automake y el paquete kbd (dumpkeys); en ejecución, procps (ps) y kbd.",
+  "requisitos": "Un sistema GNU/Linux con el subsistema de entrada del núcleo; privilegios de root para leer /dev/input y para instalar; una configuración regional (locale) UTF-8 para una transcripción correcta de caracteres.",
+  "estado_fuente": "FUENTE_PRIMARIA_VERIFICADA",
+  "version_release_verificada": "0.2.0",
+  "version_release_publicada": "2019-10-15",
+  "version_distribucion": "Debian empaquetó una versión antigua (0.1.0-1 en la suite squeeze); Ubuntu y Raspbian distribuyeron ramas derivadas 0.1.1a. La release estable actual del repositorio es 0.2.0.",
+  "nota_version_historica": "El valor histórico 97.98aac72 corresponde a 97 commits con cabeza 98aac72 (git describe); el commit 98aac72b91bc es de 2022-12-21, posterior a la release 0.2.0.",
+  "fecha_verificacion": "2026-11-26",
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/kernc/logkeys",
+    "instalacion": "https://github.com/kernc/logkeys/blob/master/INSTALL",
+    "documentacion": "https://github.com/kernc/logkeys/blob/master/docs/Documentation.md",
+    "licencia": "https://github.com/kernc/logkeys/blob/master/COPYING"
+  },
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/logkeys/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/logkeys/casos-uso.json"
+  },
+  "limites": [
+    "Solo funciona en GNU/Linux sobre el subsistema de entrada del núcleo; no cubre Wayland de forma específica ni otros sistemas operativos.",
+    "Requiere privilegios de root y una configuración de mapa de teclado correcta; con el dispositivo o el mapa equivocados el registro sale vacío o con caracteres erróneos.",
+    "Release 0.2.0 de 2019 con commits posteriores en master sin release asociada; mantenimiento bajo.",
+    "No se compiló ni ejecutó la herramienta en el Atlas; los procedimientos proceden del README, el INSTALL, el manual y el código."
+  ],
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio vigente kernc/logkeys; doble licencia GPLv3+/WTFPLv2 (COPYING); último commit master 98aac72b91bc (2022-12-21); no archivado; descripción 'A GNU/Linux keylogger that works!'",
+      "fuente": "API de GitHub (repositorio y commits) y COPYING",
+      "url": "https://github.com/kernc/logkeys",
+      "tipo": "oficial_repositorio",
+      "version": "98aac72b91bc",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Última release 0.2.0 publicada 2019-10-15 (commit 2e33f93efdf1); etiquetas 0.2.0, 0.1.1c, 0.1.1b, 0.1.1a, 0.1.0; la versión histórica 97.98aac72 corresponde al commit 98aac72 (2022-12-21)",
+      "fuente": "API de releases y etiquetas de GitHub",
+      "url": "https://github.com/kernc/logkeys/releases",
+      "tipo": "oficial_release",
+      "version": "0.2.0",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": "La release 0.2.0 es de 2019 pero hay commits posteriores en master (hasta 2022) sin release asociada."
+    },
+    {
+      "dato": "Opciones de línea de comandos: --start, --keymap, --output, --us-keymap, --kill, --device, --export-keymap, --no-func-keys, --no-timestamps, --timestamp-every, --post-http, --post-size, --no-daemon; archivo de registro por defecto no legible por otros",
+      "fuente": "src/usage.cc",
+      "url": "https://github.com/kernc/logkeys/blob/master/src/usage.cc",
+      "tipo": "oficial_codigo",
+      "version": "98aac72b91bc",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Compilación con autotools (autogen.sh, configure en build/, make, make install); dependencias por distribución (build-essential/autoconf/kbd en Debian, base-devel/kbd en Arch); configure.ac exige which, grep, ps, dumpkeys",
+      "fuente": "INSTALL y configure.ac",
+      "url": "https://github.com/kernc/logkeys/blob/master/INSTALL",
+      "tipo": "oficial_documentacion",
+      "version": "98aac72b91bc",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Uso: logkeys --start [--output file], tail del log, --kill; necesita locale UTF-8; scripts setuid llk/llkk; solución de problemas de dispositivo (--device eventX) y de mapa (--export-keymap)",
+      "fuente": "README",
+      "url": "https://github.com/kernc/logkeys/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "98aac72b91bc",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Debian empaquetó logkeys 0.1.0-1 (suite squeeze); Ubuntu y Raspbian distribuyeron ramas 0.1.1a, versiones antiguas respecto de la release 0.2.0",
+      "fuente": "sources.debian.org",
+      "url": "https://sources.debian.org/src/logkeys/",
+      "tipo": "distribucion",
+      "version": "0.1.0-1",
+      "fecha_consulta": "2026-11-26",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_02": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se compiló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_02": "Desde E3-02 la ficha incluye GUIA.md con compilación y uso documentados (no ejecutados en el Atlas)."
 }

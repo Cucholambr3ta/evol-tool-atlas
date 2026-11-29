@@ -1,0 +1,400 @@
+{
+  "lote": "E3-02",
+  "etapa": 3,
+  "fecha_consulta": "2026-11-26",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "atlas/etapa-03-lote-02-packer-keylogger",
+  "baseline_main": "374161209ea466c3f4c60e86880ecada6b164adf",
+  "sha_implementacion": "En la descripción del PR (sin autorreferencia)",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
+  "categorias": [
+    {
+      "numero": 6,
+      "nombre": "Packer",
+      "admitidas": 2
+    },
+    {
+      "numero": 7,
+      "nombre": "Keylogger",
+      "admitidas": 2
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "sherlocked",
+      "ruta": "02-catalogo/seguridad/catalogo/sherlocked",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "e1b611a45fe3ebe16066b95d77991652784502d92600825cf30ea53c6cea3bc4"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "90daa9dae2bc5d8b21032db02987ae0b23de40332a1a491e2102bc338d4d7e98"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "a4afc45214f65df4bd45ea7ed7373ddef289cef0e752e412ee337ac551eaca04"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "65b11eb8d1c0365440eb5d4aaa06eafec12b7bb098e5616893122669c7b86bc6"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "5e3dee5a682d205cd35fbf36510aa0eb40c2faaee71c7a0bbfc54aa7698322f2"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/elfmaster/sherlocked",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/elfmaster/sherlocked/blob/master/README",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/elfmaster/sherlocked/blob/master/sherlocked.c",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/elfmaster/sherlocked/blob/master/Makefile",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [
+        "Sin archivo de licencia (la API de GitHub devuelve licencia nula); reuso jurídicamente indeterminado."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por el validador)"
+      ],
+      "justificacion_nivel": "L3 por guía CLI completa y dos casos sustantivos. No alcanza L4: no se compiló ni ejecutó la herramienta."
+    },
+    {
+      "id": "vbsmin",
+      "ruta": "02-catalogo/seguridad/catalogo/vbsmin",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "b4e59f4d503fb6a88bd3fcad25be14e5be1d1f0deeac89c9d8706e54838c86e9"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "600cb9ad301c27725327103e7f29b866e3735a0149d7f13d69a047f5d3c3e1ea"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "3987640912d2fcc69b66065d0fa508e17205a6f8b34e8bea16955c47bf48d20a"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "657b88ec18a3ddb2dc93ccc8d2e7d1394168e60975439a9ad5330bafa526ac5e"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "31b42a732d02f95c6d3d12e1131ac046067fd94a134d5b66a2985f5ea797d5a1"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/noraj/vbsmin",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/noraj/vbsmin/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/noraj/vbsmin/blob/master/lib/vbsmin.rb",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://rubygems.org/gems/vbsmin",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://repology.org/project/vbsmin/versions",
+          "tipo": "secundaria",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía CLI completa y dos casos sustantivos. No alcanza L4: no se instaló ni ejecutó la herramienta."
+    },
+    {
+      "id": "logkeys",
+      "ruta": "02-catalogo/seguridad/catalogo/logkeys",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "974146913abcd8267eaeda95144250898269456bce7bbeeeb401ae0b2a98f44a"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "eb659dadf7fdecef8558c8a0be62d424061a84cafec8aa2481812b5ab80a2550"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "042940ce331d5141ace5cbbe0470c8764d95fed3a96c4c6494a0951b7414268d"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "34458bcc796bf10abfb97e82c193edaa0fd79627e5dfc307017a8288ed5acef2"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "0d84afa3d5aef25edf39415d39c2fe6ee44e84273c5aa81bb771cfca70bf1af0"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/kernc/logkeys",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kernc/logkeys/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kernc/logkeys/blob/master/src/usage.cc",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/kernc/logkeys/blob/master/INSTALL",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://sources.debian.org/src/logkeys/",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12",
+        "Herramienta sensible: tratamiento defensivo (ver informe §8)"
+      ],
+      "justificacion_nivel": "L3 por guía CLI completa y dos casos sustantivos defensivos. No alcanza L4: no se compiló ni ejecutó la herramienta."
+    },
+    {
+      "id": "python-keylogger",
+      "ruta": "02-catalogo/seguridad/catalogo/python-keylogger",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "688ea8ebb76fea1220a3551fe251d083c9f76c7d9be31c9e42d0b19b22a62cbc"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "8374cbf6505f85c507589d2510d00ddf4b4bd2702b5543aff9c872957f9cb04d"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "e2452b7898b4ef6c4fc137c9b4057144281ed596d7c3dd2216d9d50a00884a52"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "4a10e5e97173a9422b7045ae421b612e6682c87ad220d85222f93e72c76b8ec1"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "234757592b2add3380f4271163d0abc963bd4e5034ee36b79251fe3f936ebb47"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/GiacomoLaw/Keylogger",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/GiacomoLaw/Keylogger/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/GiacomoLaw/Keylogger/blob/master/linux/keylogger.py",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://pypi.org/project/keylogger/",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-05 acotado (compatibilidad Wayland no demostrada)",
+        "DOC-12",
+        "Herramienta sensible: tratamiento defensivo (ver informe §8)"
+      ],
+      "justificacion_nivel": "L3 por guía CLI completa (variante Linux) y dos casos sustantivos defensivos. No alcanza L4: no se instaló ni ejecutó la herramienta."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "feat(atlas): E3-02 Packer (sherlocked, vbsmin) a ATDS L3"
+    },
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "feat(atlas): E3-02 Keylogger (logkeys, python-keylogger) a ATDS L3"
+    },
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "test(atlas): política, gate e informe del lote E3-02"
+    }
+  ],
+  "validaciones": [
+    {
+      "comando": "node scripts/atlas-next-batch.mjs --json",
+      "exit": 0,
+      "resultado": "Propuesta E3-02 = sherlocked, vbsmin, logkeys, python-keylogger; sin discrepancias ni errores de política."
+    },
+    {
+      "comando": "node scripts/validate-atds.mjs --strict --targets sherlocked,vbsmin,logkeys,python-keylogger --min-level L3",
+      "exit": 0,
+      "resultado": "4/4 PASS a L3."
+    },
+    {
+      "comando": "node scripts/atds-gate.mjs",
+      "exit": 0,
+      "resultado": "30/30 controles con el código de salida esperado (incluye los tres nuevos de E3-02: política del lote, copia intacta y copia degradada; el gate pasa de 27 a 30)."
+    },
+    {
+      "comando": "npm run test:unit",
+      "exit": 0,
+      "resultado": "Suite unitaria completa en verde, incluido tests/unit/etapa-03-lote-02.test.ts (51 pruebas)."
+    },
+    {
+      "comando": "npm run check:release",
+      "exit": 0,
+      "resultado": "check + verify:release + E2E sobre dist/ en verde."
+    },
+    {
+      "comando": "npm run certify:html:pilot",
+      "exit": 0,
+      "resultado": "Piloto HTML de PR #6: 11/11 PASS, seguridad 0 bloqueantes."
+    },
+    {
+      "comando": "npm run validate:html",
+      "exit": 0,
+      "resultado": "Advisory 2186 páginas, P1=6148, seguridad 0 bloqueantes; recomendaciones 17184 -> 17192 por los nuevos recursos GUIA.md/casos-uso.json no enlazados en las fichas estáticas."
+    }
+  ],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2124,
+      "L1": 9,
+      "L2": 0,
+      "L3": 4,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2120,
+      "L1": 9,
+      "L2": 0,
+      "L3": 8,
+      "L4": 0
+    },
+    "cambios": "Solo las cuatro fichas del lote pasan de NONE a L3; ninguna otra cambia."
+  },
+  "ci": {
+    "run_id": null,
+    "url": "En la descripción del PR #7 (el run de CI corresponde al SHA final de cada publicación)",
+    "head_sha": null,
+    "conclusion": "En la descripción del PR #7"
+  },
+  "pull_request": {
+    "numero": 7,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/pull/7",
+    "estado": "OPEN"
+  },
+  "limitaciones": [
+    "Guías documentales; ningún comando se compiló ni ejecutó, sin pruebas de hardware ni de ejecución.",
+    "Sherlocked sin archivo de licencia; reuso jurídicamente indeterminado y compatibilidad inferida.",
+    "Compatibilidad Wayland de la variante Linux de Python Keylogger no demostrada (depende de X11).",
+    "index.html y README.md de las fichas no rediseñados; el advisory HTML no es un gate de release."
+  ],
+  "aprobacion": "Pendiente de auditoría independiente"
+}

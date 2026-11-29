@@ -79,7 +79,7 @@ describe('La skill solo cita comandos y archivos existentes', () => {
 });
 
 describe('Planificador del siguiente lote (solo lectura)', () => {
-  it('propone E3-02 por orden ascendente, excluye E3-01 y no modifica archivos', () => {
+  it('propone E3-03 por orden ascendente, excluye E3-01 y E3-02 y no modifica archivos', () => {
     const before = fs.statSync(path.join(ROOT, 'catalogo.json')).mtimeMs;
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'atlas-next-batch.mjs'), '--json'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
@@ -91,15 +91,15 @@ describe('Planificador del siguiente lote (solo lectura)', () => {
       propuesta: { tipo: string; total: number; herramientas: Array<{ id: string }> };
     };
     expect(plan.modo).toMatch(/solo lectura/);
-    expect(plan.lote).toBe('E3-02');
-    expect(plan.lotes_aprobados.map((l) => l.lote)).toEqual(['E3-01']);
+    expect(plan.lote).toBe('E3-03');
+    expect(plan.lotes_aprobados.map((l) => l.lote)).toEqual(['E3-01', 'E3-02']);
     const slugs = plan.categorias_pendientes_en_orden.map((c) => c.slug);
-    for (const done of ['modelado-amenazas', 'ids', 'nfc', 'anti-forense']) expect(slugs).not.toContain(done);
+    for (const done of ['modelado-amenazas', 'ids', 'nfc', 'anti-forense', 'packer', 'keylogger']) expect(slugs).not.toContain(done);
     const counts = plan.categorias_pendientes_en_orden.map((c) => c.efectivas);
     expect([...counts].sort((a, b) => a - b)).toEqual(counts);
     expect(plan.propuesta.tipo).toBe('lote');
     expect(plan.propuesta.total).toBeLessThanOrEqual(6);
-    expect(plan.propuesta.herramientas.map((h) => h.id)).toEqual(['sherlocked', 'vbsmin', 'logkeys', 'python-keylogger']);
+    expect(plan.propuesta.herramientas.map((h) => h.id)).toEqual(['firmware-mod-kit', 'meanalyzer', 'uefi-firmware-parser', 'missionplanner', 'skyjack', 'snoopy-ng']);
     expect(fs.statSync(path.join(ROOT, 'catalogo.json')).mtimeMs).toBe(before);
   });
 });

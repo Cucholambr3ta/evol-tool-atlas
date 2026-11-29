@@ -1,0 +1,80 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "logkeys",
+  "id_herramienta": "logkeys",
+  "fecha_actualizacion": "2026-11-26",
+  "nota": "Casos propuestos con fines defensivos a partir del README, el manual y el código de logkeys. Ninguno se ejecutó en el Atlas; requieren una máquina virtual de laboratorio desechable, equipo propio y no introducir credenciales reales.",
+  "casos": [
+    {
+      "id": "CU-LOGKEYS-01",
+      "titulo": "Prueba controlada de captura en el propio equipo de laboratorio",
+      "escenario": "Un analista de seguridad quiere entender qué registra un keylogger de entrada de teclado en Linux y qué privilegios necesita, usando su propio equipo de laboratorio y texto sintético.",
+      "objetivo": "Verificar la cadena de captura de logkeys (selección de dispositivo, inicio, registro y parada) y comprobar qué información queda en el archivo de registro, sin introducir datos sensibles reales.",
+      "prerequisitos": [
+        "Máquina virtual de laboratorio GNU/Linux desechable con locale UTF-8",
+        "logkeys compilado e instalado desde el repositorio",
+        "Privilegios de root en la VM",
+        "Acuerdo de no teclear contraseñas ni datos personales reales durante la prueba"
+      ],
+      "pasos": [
+        "Crear el archivo de registro con touch test.log.",
+        "Iniciar la captura con sudo logkeys --start --output test.log (añadir -u si el teclado es US).",
+        "En otra terminal, seguir el registro con tail --follow test.log y teclear una frase sintética de prueba.",
+        "Comprobar que las pulsaciones registradas coinciden con lo tecleado.",
+        "Detener la captura con sudo logkeys --kill y revisar el contenido final de test.log."
+      ],
+      "resultado_esperado": "test.log contiene las marcas de inicio y fin y la transcripción de la frase sintética tecleada, demostrando la captura; el archivo se crea con permisos no legibles por otros usuarios.",
+      "interpretacion": "Muestra el alcance de la amenaza (toda la entrada de teclado queda en texto claro) y los requisitos (root, dispositivo y mapa correctos), base para diseñar controles de aislamiento y detección.",
+      "limites_y_advertencias": [
+        "Solo sobre equipo propio y en VM aislada; nunca sobre terceros.",
+        "No teclear credenciales reales; borrar el registro al terminar."
+      ],
+      "referencias": [
+        "https://github.com/kernc/logkeys/blob/master/README.md",
+        "https://github.com/kernc/logkeys/blob/master/src/usage.cc"
+      ],
+      "evidencia_requerida": [
+        "Salida de logkeys --help (versión)",
+        "Fragmento de test.log con la frase sintética",
+        "SHA-256 del archivo de registro"
+      ],
+      "riesgo": "MEDIO · Captura de teclado en VM propia; mitigado por aislamiento y texto sintético.",
+      "estado": "propuesto_no_ejecutado"
+    },
+    {
+      "id": "CU-LOGKEYS-02",
+      "titulo": "Corrección del mapa de teclado para transcripción fiel",
+      "escenario": "Durante una evaluación defensiva, el registro de logkeys muestra caracteres incorrectos y se quiere obtener una transcripción fiel para analizar el riesgo real de exposición.",
+      "objetivo": "Diagnosticar y corregir la transcripción errónea de caracteres exportando el mapa de teclado, ajustándolo y reiniciando la captura con el mapa corregido.",
+      "prerequisitos": [
+        "Máquina virtual de laboratorio GNU/Linux con logkeys instalado",
+        "Un mapa de teclado distinto del US por defecto (por ejemplo un teclado local)",
+        "Privilegios de root"
+      ],
+      "pasos": [
+        "Ejecutar una captura breve y observar en el registro los caracteres mal transcritos.",
+        "Exportar el mapa configurado con logkeys --export-keymap my_lang.keymap, preferiblemente desde una terminal virtual.",
+        "Editar my_lang.keymap en un editor UTF-8 y corregir las asignaciones incorrectas.",
+        "Reiniciar la captura con sudo logkeys --start --keymap my_lang.keymap --output test2.log.",
+        "Teclear la misma frase de prueba y comparar la transcripción con la del intento anterior."
+      ],
+      "resultado_esperado": "Con el mapa corregido, test2.log transcribe correctamente los caracteres de la frase de prueba, a diferencia del registro inicial con el mapa por defecto.",
+      "interpretacion": "Demuestra que la fidelidad del registro depende del mapa y del locale; para valorar el riesgo real de un keylogger hay que considerar la correcta transcripción, no solo la captura.",
+      "limites_y_advertencias": [
+        "Trabajo solo en laboratorio y sobre equipo propio.",
+        "Un mapa corregido no legitima el uso sobre terceros."
+      ],
+      "referencias": [
+        "https://github.com/kernc/logkeys/blob/master/README.md",
+        "https://github.com/kernc/logkeys/blob/master/docs/Keymaps.md"
+      ],
+      "evidencia_requerida": [
+        "Mapa exportado my_lang.keymap",
+        "Fragmentos de test.log y test2.log para comparar",
+        "SHA-256 de los artefactos"
+      ],
+      "riesgo": "MEDIO · Captura de teclado en VM propia; mitigado por aislamiento y texto sintético.",
+      "estado": "propuesto_no_ejecutado"
+    }
+  ]
+}

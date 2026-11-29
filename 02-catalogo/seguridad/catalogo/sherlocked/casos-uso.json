@@ -1,0 +1,80 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "Sherlocked",
+  "id_herramienta": "sherlocked",
+  "fecha_actualizacion": "2026-11-26",
+  "nota": "Casos propuestos a partir del README y del código de Sherlocked. Ninguno se ejecutó en el Atlas; requieren una máquina virtual de laboratorio desechable y x86-64.",
+  "casos": [
+    {
+      "id": "CU-SHERLOCKED-01",
+      "titulo": "Empaquetar un script propio y observar el archivo temporal descifrado",
+      "escenario": "Un analista quiere entender cómo un empaquetador de scripts oculta el código fuente y qué exposición introduce al descifrarlo en disco, usando un script inofensivo propio.",
+      "objetivo": "Comprobar que Sherlocked produce un ELF que ejecuta el script original y observar la ventana en la que el script descifrado queda en texto claro en un archivo temporal de /tmp.",
+      "prerequisitos": [
+        "Máquina virtual de laboratorio Linux x86-64 desechable",
+        "Sherlocked compilado con make (binarios sherlocked y stub)",
+        "Un script propio inofensivo, por ejemplo demo.sh con un echo",
+        "Permisos para observar /tmp con herramientas como ls o inotifywait"
+      ],
+      "pasos": [
+        "Crear demo.sh con una línea echo y darle permisos de ejecución.",
+        "Empaquetar con ./sherlocked demo.sh demo.elf claveDemo /bin/bash.",
+        "Dar permisos a demo.elf con chmod +x demo.elf.",
+        "En una terminal, vigilar la ruta temporal con inotifywait -m /tmp o un bucle de ls -l /tmp.",
+        "Ejecutar ./demo.elf y comparar su salida con la de bash demo.sh."
+      ],
+      "resultado_esperado": "demo.elf produce la misma salida que el script original, y durante su ejecución aparece y desaparece un archivo temporal en /tmp que contiene el script en texto claro.",
+      "interpretacion": "Confirma que el empaquetado oculta el código solo frente a una inspección estática del binario: el contenido queda expuesto en disco durante la ejecución, por lo que no es una medida de confidencialidad.",
+      "limites_y_advertencias": [
+        "Usar solo scripts propios e inofensivos y una VM aislada.",
+        "No tratar el resultado como protección real del código."
+      ],
+      "referencias": [
+        "https://github.com/elfmaster/sherlocked/blob/master/README",
+        "https://github.com/elfmaster/sherlocked/blob/master/stub.c"
+      ],
+      "evidencia_requerida": [
+        "Salida de ./demo.elf y de bash demo.sh",
+        "Captura del archivo temporal observado en /tmp",
+        "SHA-256 de demo.sh y demo.elf"
+      ],
+      "riesgo": "BAJO · Script propio inofensivo en VM aislada.",
+      "estado": "propuesto_no_ejecutado"
+    },
+    {
+      "id": "CU-SHERLOCKED-02",
+      "titulo": "Evaluar la robustez del modo con clave requerida (-r)",
+      "escenario": "Un equipo de laboratorio quiere valorar si el modo -r, que pide la clave al ejecutar, aporta confidencialidad frente a quien solo tiene el binario.",
+      "objetivo": "Determinar si el modo -r impide recuperar el script sin la clave y qué limitaciones de uso introduce respecto del modo por defecto.",
+      "prerequisitos": [
+        "Máquina virtual de laboratorio Linux x86-64 desechable",
+        "Sherlocked compilado",
+        "Un script propio de prueba que acepte argumentos"
+      ],
+      "pasos": [
+        "Empaquetar el script con ./sherlocked prueba.sh prueba.elf claveSecreta /bin/bash -r.",
+        "Ejecutar ./prueba.elf sin argumentos y comprobar que no ejecuta el script.",
+        "Ejecutar ./prueba.elf claveSecreta y confirmar que ahora sí se ejecuta.",
+        "Intentar pasar un argumento al script (./prueba.elf claveSecreta arg1) y anotar el comportamiento documentado de que -r no admite argumentos.",
+        "Inspeccionar el binario con strings prueba.elf para ver si la clave o el script aparecen en claro."
+      ],
+      "resultado_esperado": "El binario solo ejecuta el script cuando se aporta la clave correcta como primer argumento, no acepta argumentos adicionales para el script, y strings no revela el script en texto claro dentro del ELF.",
+      "interpretacion": "El modo -r evita almacenar la clave en el binario, pero el cifrado XOR sigue siendo débil y el script se descifra a /tmp al ejecutarse; sirve para estudiar el compromiso entre usabilidad (sin argumentos) y ocultación, no como cifrado fuerte.",
+      "limites_y_advertencias": [
+        "El cifrado XOR no resiste un análisis dedicado; no usar para secretos reales.",
+        "Mantener la prueba en laboratorio aislado y con scripts propios."
+      ],
+      "referencias": [
+        "https://github.com/elfmaster/sherlocked/blob/master/README",
+        "https://github.com/elfmaster/sherlocked/blob/master/sherlocked.c"
+      ],
+      "evidencia_requerida": [
+        "Registro de las tres ejecuciones (sin clave, con clave, con argumento)",
+        "Salida de strings prueba.elf",
+        "SHA-256 de los artefactos"
+      ],
+      "riesgo": "BAJO · Script propio en VM aislada; no se protege información real.",
+      "estado": "propuesto_no_ejecutado"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "vbsmin",
+  "id_herramienta": "vbsmin",
+  "fecha_actualizacion": "2026-11-26",
+  "nota": "Casos propuestos a partir de la documentación y el código de vbsmin. Ninguno se ejecutó en el Atlas; usan los scripts de ejemplo del propio repositorio en un entorno de laboratorio.",
+  "casos": [
+    {
+      "id": "CU-VBSMIN-01",
+      "titulo": "Minificar un VBScript de ejemplo y medir la reducción de tamaño",
+      "escenario": "Un analista quiere observar cómo vbsmin transforma un VBScript legible en una versión compacta en una sola línea y cuánto reduce su tamaño, usando los archivos de ejemplo del repositorio.",
+      "objetivo": "Comprobar que vbsmin produce un archivo .min.vbs equivalente eliminando comentarios y espacios, y cuantificar el ahorro de tamaño respecto del original.",
+      "prerequisitos": [
+        "Entorno de laboratorio con Ruby compatible (>= 3.2) y la gema vbsmin instalada",
+        "Los archivos de ejemplo samples/features.vbs del repositorio"
+      ],
+      "pasos": [
+        "Ejecutar vbsmin samples/features.vbs y anotar el informe de tamaños que imprime.",
+        "Abrir samples/features.min.vbs y comprobar que está en una sola línea, sin comentarios ni líneas en blanco.",
+        "Ejecutar diff -u samples/features.vbs samples/features.min.vbs para ver las transformaciones aplicadas.",
+        "Comparar los tamaños con ls -l de ambos archivos y verificar que coinciden con el informe."
+      ],
+      "resultado_esperado": "Se crea samples/features.min.vbs en una sola línea, el informe indica un tamaño minificado menor que el original, y el diff muestra la eliminación de comentarios, espacios y saltos de línea.",
+      "interpretacion": "Confirma el alcance real de la herramienta: una transformación sintáctica que reduce tamaño y legibilidad sin cambiar la lógica; útil para comparar antes y después, no para validar el script.",
+      "limites_y_advertencias": [
+        "Conservar siempre el archivo original: la versión minificada es difícil de auditar.",
+        "La equivalencia funcional debe confirmarse con el intérprete de destino."
+      ],
+      "referencias": [
+        "https://noraj.github.io/vbsmin/#/pages/usage",
+        "https://github.com/noraj/vbsmin/blob/master/lib/vbsmin.rb"
+      ],
+      "evidencia_requerida": [
+        "Informe de tamaños de vbsmin",
+        "Salida de diff -u entre original y minificado",
+        "SHA-256 de ambos archivos"
+      ],
+      "riesgo": "BAJO · Scripts de ejemplo inofensivos en laboratorio.",
+      "estado": "propuesto_no_ejecutado"
+    },
+    {
+      "id": "CU-VBSMIN-02",
+      "titulo": "Verificar la integridad semántica de comentarios en línea tras minificar",
+      "escenario": "Un revisor quiere comprobar que vbsmin elimina comentarios sin borrar sentencias válidas, dado que una versión antigua (anterior a 1.0.1) tuvo un fallo de eliminación agresiva de comentarios.",
+      "objetivo": "Determinar si la versión instalada conserva las sentencias que contienen comillas simples dentro de cadenas y solo elimina los comentarios reales, comparando entrada y salida.",
+      "prerequisitos": [
+        "Entorno de laboratorio con Ruby y la gema vbsmin instalada",
+        "Un VBScript propio con comentarios en línea y cadenas que contengan el carácter comilla simple"
+      ],
+      "pasos": [
+        "Confirmar la versión instalada con vbsmin --version.",
+        "Preparar un .vbs con una línea de código seguida de un comentario en línea y otra con una cadena que incluya una comilla simple.",
+        "Ejecutar vbsmin prueba.vbs para generar prueba.min.vbs.",
+        "Revisar prueba.min.vbs y comprobar que las sentencias siguen presentes y solo se han quitado los comentarios.",
+        "Registrar cualquier diferencia inesperada entre la lógica original y la minificada."
+      ],
+      "resultado_esperado": "El archivo minificado conserva todas las sentencias, incluidas las cadenas con comilla simple, y solo elimina los comentarios reales; no desaparece código no comentado.",
+      "interpretacion": "Permite validar que la versión usada no reintroduce el fallo histórico de eliminación agresiva de comentarios (corregido en 1.0.1) antes de confiar en la salida.",
+      "limites_y_advertencias": [
+        "Usar scripts propios; no procesar código sospechoso fuera de un entorno aislado.",
+        "La ausencia de fallo en un caso no garantiza corrección en todos los scripts."
+      ],
+      "referencias": [
+        "https://github.com/noraj/vbsmin/blob/master/docs/CHANGELOG.md",
+        "https://github.com/noraj/vbsmin/blob/master/lib/vbsmin.rb"
+      ],
+      "evidencia_requerida": [
+        "Salida de vbsmin --version",
+        "Archivos prueba.vbs y prueba.min.vbs",
+        "Notas de la comparación de lógica"
+      ],
+      "riesgo": "BAJO · Scripts propios en laboratorio.",
+      "estado": "propuesto_no_ejecutado"
+    }
+  ]
+}
