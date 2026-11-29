@@ -1,26 +1,130 @@
 {
-  "advertencia": "No recopilar información de ubicación de personas ni dispositivos ajenos. No incluye instrucciones de seguimiento.",
-  "registro_origen": {
-    "categoria": "grupo-drone",
-    "fuente_historica": "https://github.com/sensepost/snoopy-ng",
-    "name": "snoopy-ng",
-    "sha256_registro_fuente": "548b5dbbe14889e213ab115f0e7a51e4629d32fe2db5101a04917c21e4537023",
-    "version_historica": "128.eac73f5"
-  },
-  "categoria_atlas": "drones",
-  "detalle_verificacion": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
-  "estado": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
-  "estado_mantenimiento": "Compatibilidad actual y mantenimiento sin comprobar",
-  "fuente_distribucion_comprobada": "https://github.com/sensepost/snoopy-ng",
-  "fuente_proyecto": "https://github.com/sensepost/snoopy-ng",
-  "fuentes_consultadas": [
-    "https://github.com/sensepost/snoopy-ng"
-  ],
   "id": "snoopy-ng",
-  "instalado_en_host": null,
   "nombre": "Snoopy-ng",
-  "probado_en_cachyos": false,
-  "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "categoria_origen": "grupo-drone",
+  "categoria_evol": "Seguridad / Drones",
+  "ubicacion": "02-catalogo/seguridad/catalogo/snoopy-ng",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
+  "fuente_origen": "auditoria-documental-v2.3.2.zip",
+  "categoria_del_dataset": "grupo-drone",
+  "version_dataset": "128.eac73f5",
+  "estado_fuente": "REPOSITORIO_HISTORICO_ACCESIBLE",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA",
+  "version_publicacion_verificada": null,
+  "fuente_repositorio": "https://github.com/sensepost/snoopy-ng",
+  "fuente_distribucion": null,
+  "fuentes_consultadas": [
+    "https://github.com/sensepost/snoopy-ng",
+    "https://github.com/sensepost/snoopy-ng/blob/master/README.md",
+    "https://github.com/sensepost/snoopy-ng/blob/master/LICENSE.txt",
+    "https://github.com/sensepost/snoopy-ng/blob/master/install.sh",
+    "https://github.com/sensepost/snoopy-ng/blob/master/snoopy.py"
+  ],
+  "descripcion": "Framework distribuido de sensores y recolección de datos para redes inalámbricas, con plugins de WiFi, Bluetooth, GSM, GPS y sincronización entre nodos.",
+  "categoria": "Drones",
+  "tipo": "CLI (Python 2)",
+  "problema_que_resuelve": "Permitir el estudio documental y defensivo de la recolección distribuida de datos de red y de la sincronización entre nodos sensores, para entender qué información expone una red y cómo protegerla.",
+  "funciones_principales": "Plugins de WiFi, Bluetooth, GSM, GPS, sysinfo, heartbeat, cookie thief y ejemplo; almacenamiento local en SQLite o mediante SQLAlchemy; sincronización cliente-servidor con autenticación por clave; extracción remota de datos; transformaciones para Maltego; scripts de arranque y servicio.",
+  "sistema_operativo": "GNU/Linux; el README indica Kali 1.05 y Ubuntu 12.04 probados por upstream y recomienda Python 2.7; requiere adaptadores y controladores compatibles con los plugins usados.",
+  "dependencias": "Python 2.7, SQLAlchemy 0.7.4, una versión parcheada de scapy, dpkt, pylibpcap, requests 0.14.2, BeautifulSoup, pyinotify, netifaces, dnslib, python-bluez, python-gps, python-serial, Flask, tcpdump y aircrack-ng; install.sh instala paquetes con apt-get y pip.",
+  "requisitos": "Sistema GNU/Linux con Python 2.7 y privilegios de root; adaptador WiFi con monitor mode para los plugins inalámbricos; opcionalmente GPS, módem 3G y adaptador Bluetooth; base de datos local o servidor SQLAlchemy; espacio para la base y los logs.",
+  "licencia": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International), según LICENSE.txt y LICENSE.html; el uso comercial requiere una licencia separada de SensePost.",
+  "aplicacion_evol": "Estudio documental y defensivo de la recolección distribuida de datos en un laboratorio autorizado; no se recopilan datos de terceros ni se incorpora como dependencia operativa.",
+  "mantenimiento": "Proyecto histórico; último commit eac73f5 (2015-07-27), sin releases. El README declara la versión 2.0 y pruebas en Kali 1.05 y Ubuntu 12.04, ambas distribuciones antiguas.",
+  "riesgos": "Puede recopilar datos de redes y dispositivos; usar solo en un laboratorio propio o con autorización expresa. No interceptar comunicaciones de terceros ni almacenar datos personales. Python 2 y varias dependencias están sin soporte.",
+  "observaciones": "La versión histórica 128.eac73f5 coincide con el último commit del repositorio (eac73f5, 2015-07-27); no es una release upstream. El proyecto usa Python 2 y dependencias fijadas a versiones antiguas.",
+  "limites": [
+    "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "El proyecto depende de Python 2 y de versiones antiguas de scapy, SQLAlchemy y requests, sin soporte actual.",
+    "No se incluye un procedimiento para interceptar comunicaciones de terceros ni para desplegar sensores fuera de un laboratorio autorizado."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/sensepost/snoopy-ng",
+    "documentacion": "https://github.com/sensepost/snoopy-ng/blob/master/README.md",
+    "licencia": "https://github.com/sensepost/snoopy-ng/blob/master/LICENSE.txt",
+    "instalacion": "https://github.com/sensepost/snoopy-ng/blob/master/install.sh"
+  },
+  "version_historica": "128.eac73f5",
+  "version_declarada": "2.0 (README); último commit eac73f5 (2015-07-27)",
+  "version_release_verificada": "Sin releases publicadas",
+  "version_distribucion": "Repositorio de GitHub; instalación mediante install.sh, sin paquete oficial",
+  "nota_version_historica": "El identificador 128.eac73f5 del expediente documental coincide con el último commit del repositorio (eac73f5); no equivale a una release upstream.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio oficial sensepost/snoopy-ng; licencia CC BY-NC-SA 4.0 según LICENSE.txt; no archivado; sin releases; último commit eac73f5 (2015-07-27)",
+      "fuente": "API de GitHub (repositorio, releases y commits)",
+      "url": "https://github.com/sensepost/snoopy-ng",
+      "tipo": "oficial_repositorio",
+      "version": "eac73f5",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": "La API devuelve NOASSERTION para la licencia, pero LICENSE.txt y LICENSE.html declaran CC BY-NC-SA 4.0."
+    },
+    {
+      "dato": "El README declara la versión 2.0, uso no comercial, plugins de WiFi/Bluetooth/GSM/GPS, sincronización cliente-servidor y pruebas en Kali 1.05 y Ubuntu 12.04",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/sensepost/snoopy-ng/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "2.0",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "LICENSE.txt declara Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International; LICENSE.html enlaza la misma licencia",
+      "fuente": "LICENSE.txt y LICENSE.html",
+      "url": "https://github.com/sensepost/snoopy-ng/blob/master/LICENSE.txt",
+      "tipo": "oficial_licencia",
+      "version": "eac73f5",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "install.sh instala paquetes con apt-get (python-setuptools, libpcap, python-bluez, python-gps, python-serial, flask, tcpdump, aircrack-ng) y dependencias con pip (SQLAlchemy 0.7.4, requests 0.14.2, scapy parcheado, dpkt, pylibpcap)",
+      "fuente": "install.sh",
+      "url": "https://github.com/sensepost/snoopy-ng/blob/master/install.sh",
+      "tipo": "oficial_codigo",
+      "version": "eac73f5",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "snoopy.py usa Python 2 (urllib2, decodestring, sintaxis de excepciones antigua), SQLAlchemy, plugins y opciones -m/--plugin, -d/--drone, -l/--location, -s/--server, -b/--dbms",
+      "fuente": "snoopy.py",
+      "url": "https://github.com/sensepost/snoopy-ng/blob/master/snoopy.py",
+      "tipo": "oficial_codigo",
+      "version": "eac73f5",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/snoopy-ng/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/snoopy-ng/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas); no se incluye un procedimiento para interceptar comunicaciones de terceros.",
+  "advertencia": "Puede recopilar datos de redes y dispositivos. Usar solo en un laboratorio propio o con autorización expresa; no interceptar comunicaciones de terceros ni almacenar datos personales. Python 2 y varias dependencias están sin soporte.",
+  "advertencia_historica": "No recopilar información de ubicación de personas ni dispositivos ajenos. No incluye instrucciones de seguimiento.",
+  "estado_historico": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
+  "estado_mantenimiento_historico": "Compatibilidad actual y mantenimiento sin comprobar",
+  "detalle_verificacion_historico": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
+  "fuente_distribucion_comprobada_historica": "https://github.com/sensepost/snoopy-ng",
+  "fuente_proyecto_historica": "https://github.com/sensepost/snoopy-ng",
+  "instalado_en_host_historico": null,
+  "probado_en_cachyos_historico": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "verificacion_fecha_anterior": "2026-11-22"
 }

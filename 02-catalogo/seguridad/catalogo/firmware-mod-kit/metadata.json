@@ -4,7 +4,8 @@
   "categoria_origen": "grupo-firmware",
   "categoria_evol": "Seguridad / Firmware",
   "ubicacion": "02-catalogo/seguridad/catalogo/firmware-mod-kit",
-  "fecha_verificacion": "2026-11-22",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
   "fuente_origen": "auditoria-documental-v2.3.2.zip",
   "categoria_del_dataset": "grupo-firmware",
   "version_dataset": "0.99.r119.gc72f45d",
@@ -16,17 +17,116 @@
   "fuente_distribucion": null,
   "fuentes_consultadas": [
     "https://github.com/rampageX/firmware-mod-kit",
-    "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md"
+    "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+    "https://github.com/rampageX/firmware-mod-kit/blob/master/extract-firmware.sh",
+    "https://github.com/rampageX/firmware-mod-kit/blob/master/build-firmware.sh",
+    "https://github.com/rampageX/firmware-mod-kit/blob/master/src/Makefile",
+    "https://github.com/rampageX/firmware-mod-kit/blob/master/firmware_mod_kit_version.txt"
   ],
-  "descripcion": "Colección histórica de scripts para extraer y modificar imágenes de firmware, preservada en un repositorio exportado desde Google Code.",
-  "aplicacion_evol": "Consultar formatos antiguos de firmware y técnicas de análisis en un entorno desechable. No se incorpora como dependencia operativa de Evol OS.",
-  "mantenimiento": "Repositorio público accesible, identificado como una exportación histórica; mantenimiento, release actual y compatibilidad con CachyOS no verificados.",
-  "riesgos": "El contenido modifica firmware y puede requerir herramientas antiguas. No usar para modificar imágenes reales ni instalar en el host sin auditoría independiente.",
-  "licencia": "No verificada en las fuentes consultadas",
-  "observaciones": "La versión registro documental 0.99.r119.gc72f45d no debe mostrarse como versión upstream actual. Sin release oficial moderno comprobado.",
+  "descripcion": "Colección de scripts y utilidades para extraer, analizar y reconstruir imágenes de firmware basadas en Linux, orientada a routers y dispositivos embebidos con sistemas de archivos SquashFS, CramFS, JFFS2 y formatos TRX/uImage.",
+  "categoria": "Firmware",
+  "tipo": "CLI (scripts de shell y utilidades C)",
+  "problema_que_resuelve": "Permitir la extracción y reconstrucción de imágenes de firmware embebido sin acceso al código fuente del fabricante, para análisis de seguridad, investigación de vulnerabilidades y personalización de firmware en entornos de laboratorio autorizados.",
+  "funciones_principales": "Detección automática de cabecera y sistema de archivos mediante binwalk; extracción de cabecera, sistema de archivos y pie de imagen; reconstrucción de imagen modificada con build-firmware.sh; scripts auxiliares para DD-WRT (extracción/reconstrucción de GUI web) y Linksys (reconstrucción de pie HDR0); entorno de trabajo aislado en directorio fmk/ con logs, partes de imagen y rootfs extraído.",
+  "sistema_operativo": "GNU/Linux (principalmente); el README indica que con modificaciones menores podría funcionar en otras plataformas POSIX. Requiere gcc, make, autoconf, python-magic/python3-magic, zlib1g-dev, liblzma-dev. Binwalk 2.1.1 incluido se instala con Python 2.",
+  "dependencias": "Herramientas de desarrollo estándar (gcc, make, autoconf), python-magic o python3-magic, zlib1g-dev, liblzma-dev, binwalk 2.1.1 (incluido en src/, requiere Python 2 para instalarse). El README documenta comandos de instalación para Ubuntu 18.04/20.04+, RedHat, Arch Linux.",
+  "requisitos": "Sistema GNU/Linux con privilegios de root para extracción de sistemas de archivos (montaje loop, unsquashfs, etc.); imagen de firmware obtenida de forma autorizada; directorio de trabajo sin un subdirectorio fmk previo; copia de seguridad de la imagen original.",
+  "licencia": "Sin licencia SPDX declarada: el repositorio no incluye archivo LICENSE/COPYING y la API de GitHub devuelve licencia nula. El README incluye un EULA que exonera a los autores de responsabilidad por daños (bricking).",
+  "aplicacion_evol": "Análisis documental de formatos de firmware históricos y técnicas de extracción/reconstrucción en laboratorio aislado; no se incorpora como dependencia operativa ni se usa para modificar firmware de dispositivos en producción.",
+  "mantenimiento": "Repositorio exportado desde Google Code (2015); último commit c72f45d7a062 (2026-02-17); sin releases ni etiquetas de versión; versión declarada 0.99 en firmware_mod_kit_version.txt; issues abiertos sin resolver desde 2020; mantenimiento activo no evidente.",
+  "riesgos": "Modificar y flashear firmware puede dejar el dispositivo inutilizable (brick); el README advierte explícitamente. La extracción requiere root y monta sistemas de archivos en loop. Binwalk incluido usa Python 2 sin soporte. No usar en dispositivos de producción ni sin procedimiento de recuperación verificado (JTAG/serie).",
+  "observaciones": "La versión registro documental 0.99.r119.gc72f45d no equivale a una release upstream; el proyecto no publica releases formales. El directorio de trabajo fmk/ está codificado (hardcoded) en los scripts.",
   "limites": [
+    "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "No se infiere una versión upstream actual a partir del identificador del paquete de referencia.",
+    "Solo soporta Linux; binwalk 2.1.1 requiere Python 2 para su instalación.",
+    "El directorio de trabajo fmk/ es fijo; no permite extracciones paralelas sin renombrar."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/rampageX/firmware-mod-kit",
+    "readme": "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+    "extract_script": "https://github.com/rampageX/firmware-mod-kit/blob/master/extract-firmware.sh",
+    "build_script": "https://github.com/rampageX/firmware-mod-kit/blob/master/build-firmware.sh",
+    "makefile": "https://github.com/rampageX/firmware-mod-kit/blob/master/src/Makefile"
+  },
+  "version_historica": "0.99.r119.gc72f45d",
+  "version_declarada": "0.99 (firmware_mod_kit_version.txt)",
+  "version_release_verificada": "Sin releases publicadas",
+  "version_distribucion": "Repositorio GitHub; clonar y compilar con make en src/",
+  "nota_version_historica": "El identificador 0.99.r119.gc72f45d del expediente documental corresponde al esquema git describe (119 commits, cabeza c72f45d); no equivale a una versión semántica upstream.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio rampageX/firmware-mod-kit; exportado desde Google Code en 2015; 189 commits; último commit c72f45d7a062 (2026-02-17); sin releases ni etiquetas; sin archivo de licencia; API GitHub devuelve licencia nula",
+      "fuente": "API de GitHub (repositorio, commits, metadatos)",
+      "url": "https://github.com/rampageX/firmware-mod-kit",
+      "tipo": "oficial_repositorio",
+      "version": "c72f45d7a062",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": "El README se titula 'Firmware Mod Kit' sin versión semántica; firmware_mod_kit_version.txt dice 0.99; el registro documental usa 0.99.r119.gc72f45d."
+    },
+    {
+      "dato": "Descripción funcional: extrae y reconstruye firmware Linux (TRX/uImage, SquashFS/CramFS/JFFS2); scripts principales extract-firmware.sh y build-firmware.sh; usa binwalk 2.1.1 incluido; directorio de trabajo fmk/ hardcoded",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "c72f45d7a062",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": "El README menciona 'Linux platform only' pero sugiere que con modificaciones funciona en POSIX; no se verifica."
+    },
+    {
+      "dato": "extract-firmware.sh: detecta cabecera y FS con binwalk, extrae header/rootfs/footer a fmk/image_parts/, crea fmk/rootfs/; build-firmware.sh: reconstruye con opciones -nopad y -min; ambos requieren root y abortan si existe fmk/",
+      "fuente": "extract-firmware.sh y build-firmware.sh",
+      "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/extract-firmware.sh",
+      "tipo": "oficial_codigo",
+      "version": "c72f45d7a062",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "extract-firmware.sh -h muestra uso y sale con código 1 (comportamiento documentado, no error)."
+    },
+    {
+      "dato": "Compilación en src/ con make; construye utilidades (uncpio, uncramfs, unsquashfs, etc.) y binwalk 2.1.1 (python2 setup.py install); binwalk instalado globalmente con sudo",
+      "fuente": "src/Makefile y common.inc",
+      "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/src/Makefile",
+      "tipo": "oficial_codigo",
+      "version": "c72f45d7a062",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "Binwalk 2.1.1 usa Python 2; python2 setup.py install requerido."
+    },
+    {
+      "dato": "README incluye EULA: 'By downloading or using this kit, you agree to accept liability for consequences of use or misuse... Do NOT use this kit if you are not prepared to have your router bricked!'",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "c72f45d7a062",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/firmware-mod-kit/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/firmware-mod-kit/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se compiló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "Modificar y flashear firmware puede dejar el dispositivo inutilizable (brick). Trabajar solo sobre copias en entorno aislado con procedimiento de recuperación verificado (JTAG/serie). Binwalk 2.1.1 usa Python 2 sin soporte. No usar en dispositivos de producción.",
+  "aplicacion_evol_historica": "Consultar formatos antiguos de firmware y técnicas de análisis en un entorno desechable. No se incorpora como dependencia operativa de Evol OS.",
+  "mantenimiento_historico": "Repositorio público accesible, identificado como una exportación histórica; mantenimiento, release actual y compatibilidad con CachyOS no verificados.",
+  "limites_historicos": [
     "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
     "No se instaló ni ejecutó esta herramienta sobre CachyOS.",
     "No se infiere una versión upstream actual a partir del identificador del paquete de referencia."
-  ]
+  ],
+  "licencia_anterior": "No verificada en las fuentes consultadas",
+  "observaciones_historicas": "La versión registro documental 0.99.r119.gc72f45d no debe mostrarse como versión upstream actual. Sin release oficial moderno comprobado."
 }

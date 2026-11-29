@@ -1,0 +1,510 @@
+{
+  "lote": "E3-03",
+  "etapa": 3,
+  "fecha_consulta": "2026-11-28",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "atlas/etapa-03-lote-03-firmware-drones",
+  "baseline_main": "6729bdc601f79158dc895fc0b8f8eb312e92a423",
+  "sha_implementacion": "En la descripción del PR (sin autorreferencia)",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
+  "categorias": [
+    {
+      "numero": 1,
+      "nombre": "Firmware",
+      "admitidas": 3
+    },
+    {
+      "numero": 9,
+      "nombre": "Drones",
+      "admitidas": 3
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "firmware-mod-kit",
+      "ruta": "02-catalogo/seguridad/catalogo/firmware-mod-kit",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "93a4f23181d25272344f71d9566d6f2497235cbdb82b7c36165d699b32a3b8a6"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "2dd785dfba8c4c039c262029bf7b7def4082af06a9137267dcac21cecc42a392"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "25a53a358dfacacd7de9c5649f3c96644e3dc2a66aa4e00f34280333c132d566"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "8759c11f49cca6b2cf31b8c0a09438b4aa04fb7943779f37d57a2d155941fb07"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "d10185fe8b4e81c0ba37580f897b8ffc66d8d8511cfaaf62cc40004b97c96537"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/rampageX/firmware-mod-kit",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/extract-firmware.sh",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/src/Makefile",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    },
+    {
+      "id": "meanalyzer",
+      "ruta": "02-catalogo/seguridad/catalogo/meanalyzer",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "8f43d32d96b502e57781d33166038d578af7f66c0ff8511da6fcb05aa4feebac"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "6fd50ad886f5cf6f49c6fc9241b1b148a911a73e3b95130cf0a5a88994b5628a"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "538a463d2a2c5f10e07c52c0dce903090365a799db04efda44199b7e449f70df"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "1e92eb15c4a17616e195d7fb7f6280925154b3daeea79927866d7342e274d127"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "eb1aec6bf1ba38910b1c53316ffbba6eaf498b5cc8f3b1cc4936ac150a001a05"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/platomav/MEAnalyzer",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/platomav/MEAnalyzer/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/platomav/MEAnalyzer/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/platomav/MEAnalyzer/blob/master/MEA.py",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/platomav/MEAnalyzer/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    },
+    {
+      "id": "uefi-firmware-parser",
+      "ruta": "02-catalogo/seguridad/catalogo/uefi-firmware-parser",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "e5021dda65c815e20dca7804cead0701d96f4b4987be2f868b77ceb586cbdf35"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "01796399359b915127019b57eed3c9ec6fbb3b8defe3e364aaada3d2abbfa20e"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "517bc5d732fcd5409ba63ad893854bebb0b6d85a5a21aa01c1787bb5d620cf6c"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "8824d860cdc35a0916f21a8eeeceee3d9f66dad0b9b011acf6bef9c4c193c86d"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "4f835a3f5b82d6dc4b2bd1b94580140900ac81bfc630a57ad4619b5bd7890079"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/theopolis/uefi-firmware-parser",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/theopolis/uefi-firmware-parser/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/theopolis/uefi-firmware-parser/blob/main/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://pypi.org/project/uefi_firmware/",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/theopolis/uefi-firmware-parser/blob/main/LICENSE",
+          "tipo": "oficial_licencia",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    },
+    {
+      "id": "missionplanner",
+      "ruta": "02-catalogo/seguridad/catalogo/missionplanner",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "c0b46c82e7106856770cc9276806ac750e988a46024d6f978d474e0469530638"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "5f899d581e37d717d120c68cc2063907ebdb8431a7b981ad4354fb7e7f2536fe"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "21ffa440a2855cc8e2484a342f88947b0896636dfd4d1f1fbe73cd86ee2ebd13"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "df90eac29238e1bddde323684cf8ab2476536289767b8745d081e2f00385d693"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "a26580fb1acbf8b3c63782dea5bc47b1b8e69507fec40edae00c3f32e749aa0c"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/ArduPilot/MissionPlanner",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/ArduPilot/MissionPlanner/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/ArduPilot/MissionPlanner/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/ArduPilot/MissionPlanner/blob/master/Linux/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://ardupilot.org/planner/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    },
+    {
+      "id": "skyjack",
+      "ruta": "02-catalogo/seguridad/catalogo/skyjack",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "94b8aed80e14aa0baa044e75dc4c51b449365d34438c2f36d86ba0b7fd5035da"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "c46ea2162e36a0fdd5597f5a44fcd5331b22bacb5c1a1eed923675ab952b5139"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "1f35451ec33c1d43d4008b217c4c0d9da96acb3296b04619d091f7a85bffda1c"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "7bd4da56c8025cf369572e9866fa0f3a0ac585c41afef32025366afb498ccd12"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "a8b53e42d80ca94ff0d29092b81bbaa59869bf91b1c11f1ef1f03ccb9b855210"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/samyk/skyjack",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/samyk/skyjack/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/samyk/skyjack/blob/master/skyjack.pl",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://samy.pl/skyjack/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    },
+    {
+      "id": "snoopy-ng",
+      "ruta": "02-catalogo/seguridad/catalogo/snoopy-ng",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "85f1b57ed97dff2208d58b4c9a8f3446b0f2d071371d3908775e25e01da7c9ad"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "109bb0667ef0101e33f92e0cc8c856c1534335280f627dd68945ce56108bb31e"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "0bd09ac9c0a4513fb48444174bccf6fbeeeaa86e68fc0ca074e505444f8f6b85"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "a9561f14e9c6be6e0570a36f393c78e56f0688bbd1cd5b3848306c10ad77de65"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "2f59889016fd9ce108b3e2f8484ccb820fe2db79d8e9107c2e47337097bcae18"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/sensepost/snoopy-ng",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/sensepost/snoopy-ng/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/sensepost/snoopy-ng/blob/master/LICENSE.txt",
+          "tipo": "oficial_licencia",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/sensepost/snoopy-ng/blob/master/install.sh",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/sensepost/snoopy-ng/blob/master/snoopy.py",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 por guía completa y dos casos sustantivos. No alcanza L4: no se ejecutó la herramienta."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "feat(atlas): E3-03 Firmware (firmware-mod-kit, meanalyzer, uefi-firmware-parser) a ATDS L3"
+    },
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "feat(atlas): E3-03 Drones (missionplanner, skyjack, snoopy-ng) a ATDS L3"
+    },
+    {
+      "sha": "En la descripción del PR",
+      "mensaje": "test(atlas): política, gate e informe del lote E3-03"
+    }
+  ],
+  "validaciones": [],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2120,
+      "L1": 9,
+      "L2": 0,
+      "L3": 8,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2114,
+      "L1": 9,
+      "L2": 0,
+      "L3": 14,
+      "L4": 0
+    },
+    "cambios": "Solo las seis fichas del lote pasan de NONE a L3; ninguna otra cambia."
+  },
+  "ci": {
+    "run_id": null,
+    "url": "En la descripción del PR (el run de CI corresponde al SHA final de cada publicación)",
+    "head_sha": null,
+    "conclusion": "En la descripción del PR"
+  },
+  "pull_request": {
+    "numero": null,
+    "url": null,
+    "estado": "PENDIENTE"
+  },
+  "limitaciones": [
+    "Guías documentales; ningún comando se compiló, instaló ni ejecutó, sin pruebas de hardware ni de ejecución.",
+    "Firmware Mod Kit y SkyJack carecen de archivo de licencia; su reuso queda jurídicamente indeterminado.",
+    "Snoopy-ng usa una licencia CC BY-NC-SA 4.0 que prohíbe el uso comercial y depende de Python 2 sin soporte.",
+    "Mission Planner en Linux no ofrece paridad funcional con Windows; la compilación Linux es un artefacto de desarrollo.",
+    "SkyJack y Snoopy-ng son herramientas sensibles: la guía es defensiva y no incluye procedimientos de intrusión.",
+    "index.html y README.md de las fichas no se rediseñaron; el advisory HTML no es un gate de release."
+  ],
+  "aprobacion": "Pendiente de auditoría independiente"
+}

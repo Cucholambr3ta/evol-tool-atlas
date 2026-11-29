@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "Snoopy-ng",
+  "id_herramienta": "snoopy-ng",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos con fines defensivos y documentales a partir del README y del código de Snoopy-ng. Ninguno se ejecutó en el Atlas. No se recopilan datos de terceros ni se despliegan sensores fuera de un laboratorio autorizado.",
+  "casos": [
+    {
+      "id": "CU-SNOOPY-01",
+      "titulo": "Instalar Snoopy-ng en una VM aislada y probar el plugin example",
+      "escenario": "Un analista quiere entender la arquitectura de plugins y el almacenamiento local de Snoopy-ng sin capturar tráfico de red ni usar adaptadores inalámbricos.",
+      "objetivo": "Instalar el proyecto en una máquina virtual desechable, ejecutar el plugin example, comprobar que se crea la base SQLite y documentar las tablas y los mensajes generados.",
+      "prerequisitos": [
+        "Máquina virtual desechable con GNU/Linux y Python 2.7 disponible",
+        "Copia del repositorio descargada y revisada antes de ejecutar install.sh",
+        "Ausencia de adaptadores inalámbricos conectados a redes reales",
+        "Directorio de trabajo para la base snoopy.db y los logs"
+      ],
+      "pasos": [
+        "Crear la máquina virtual, instalar Python 2.7 y revisar las dependencias de install.sh.",
+        "Clonar el repositorio y ejecutar el instalador solo dentro de la VM desechable.",
+        "Ejecutar snoopy -v -m example:x=1 -d laboratorio -l laboratorio y detenerlo con Ctrl+C.",
+        "Abrir snoopy.db con sqlite3 y listar las tablas creadas.",
+        "Documentar la estructura de la base, los mensajes de consola y las dependencias instaladas."
+      ],
+      "resultado_esperado": "Se crea una base snoopy.db con las tablas de los plugins y se documenta el flujo del plugin example, sin capturar tráfico de red ni recopilar datos de terceros.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/sensepost/snoopy-ng",
+        "https://github.com/sensepost/snoopy-ng/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "CU-SNOOPY-02",
+      "titulo": "Revisar la arquitectura de plugins y proponer controles defensivos",
+      "escenario": "Un equipo de seguridad quiere evaluar qué tipos de datos podría recoger un framework como Snoopy-ng y qué controles reducirían la exposición, sin desplegar sensores sobre redes ajenas.",
+      "objetivo": "Inventariar los plugins y sus dependencias a partir del README y del código, clasificar los datos que podrían recogerse y proponer controles de segmentación, monitorización y protección de datos.",
+      "prerequisitos": [
+        "Caso CU-SNOOPY-01 completado y el proyecto disponible en la VM aislada",
+        "Inventario autorizado de redes y activos de la organización",
+        "Marco legal y de protección de datos aplicable",
+        "Revisión por parte de un responsable de seguridad antes de cualquier prueba"
+      ],
+      "pasos": [
+        "Listar los plugins con snoopy --list y anotar los parámetros que requiere cada uno.",
+        "Leer el README y el código para clasificar los datos que cada plugin podría generar.",
+        "Contrastar esa clasificación con las redes y los activos reales de la organización.",
+        "Proponer controles como segmentación, monitorización de asociaciones y minimización de datos.",
+        "Documentar el riesgo residual y las pruebas que requerirían autorización adicional."
+      ],
+      "resultado_esperado": "Se obtiene un inventario de plugins y datos potenciales, con controles defensivos priorizados y un riesgo residual documentado, sin desplegar sensores ni recopilar datos reales de terceros.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/sensepost/snoopy-ng",
+        "https://github.com/sensepost/snoopy-ng/blob/master/LICENSE.txt"
+      ]
+    }
+  ]
+}

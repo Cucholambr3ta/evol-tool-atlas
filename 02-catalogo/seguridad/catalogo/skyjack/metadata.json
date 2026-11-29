@@ -1,26 +1,119 @@
 {
-  "advertencia": "Puede interferir con dispositivos y producir pérdida de control. Uso estrictamente documental y defensivo; no se proporcionan procedimientos de intrusión o vuelo.",
-  "registro_origen": {
-    "categoria": "grupo-drone",
-    "fuente_historica": "https://github.com/samyk/skyjack",
-    "name": "skyjack",
-    "sha256_registro_fuente": "708dbad51532890ec5a26cc18f615a3fe3dd61fa5aaa3b2b675cc1a442e8da54",
-    "version_historica": "16.24e3878"
-  },
-  "categoria_atlas": "drones",
-  "detalle_verificacion": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
-  "estado": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
-  "estado_mantenimiento": "Proyecto histórico sin mantenimiento ni compatibilidad comprobados",
-  "fuente_distribucion_comprobada": "https://github.com/samyk/skyjack",
-  "fuente_proyecto": "https://github.com/samyk/skyjack",
-  "fuentes_consultadas": [
-    "https://github.com/samyk/skyjack"
-  ],
   "id": "skyjack",
-  "instalado_en_host": null,
   "nombre": "SkyJack",
-  "probado_en_cachyos": false,
-  "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "categoria_origen": "grupo-drone",
+  "categoria_evol": "Seguridad / Drones",
+  "ubicacion": "02-catalogo/seguridad/catalogo/skyjack",
+  "fecha_verificacion": "2026-11-28",
+  "fecha_verificacion_anterior": "2026-11-22",
+  "fuente_origen": "auditoria-documental-v2.3.2.zip",
+  "categoria_del_dataset": "grupo-drone",
+  "version_dataset": "16.24e3878",
+  "estado_fuente": "REPOSITORIO_HISTORICO_ACCESIBLE",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA",
+  "version_publicacion_verificada": null,
+  "fuente_repositorio": "https://github.com/samyk/skyjack",
+  "fuente_distribucion": null,
+  "fuentes_consultadas": [
+    "https://github.com/samyk/skyjack",
+    "https://github.com/samyk/skyjack/blob/master/README.md",
+    "https://github.com/samyk/skyjack/blob/master/skyjack.pl",
+    "https://samy.pl/skyjack/"
+  ],
+  "descripcion": "Script Perl histórico que automatiza la detección y el control de drones Parrot AR.Drone en un laboratorio autorizado, apoyándose en aircrack-ng y node-ar-drone.",
+  "categoria": "Drones",
+  "tipo": "CLI (script Perl)",
+  "problema_que_resuelve": "Permitir el estudio documental y defensivo de las técnicas de deautenticación y toma de control de drones Parrot AR.Drone, para entender el riesgo y diseñar controles de protección en un laboratorio autorizado.",
+  "funciones_principales": "Detección de redes Parrot por prefijos OUI; puesta de una interfaz en modo monitor con airmon-ng; deautenticación del propietario con aireplay-ng; conexión a la red del drone; ejecución de un control node-ar-drone; registro temporal de redes y clientes en archivos CSV.",
+  "sistema_operativo": "GNU/Linux con dos adaptadores inalámbricos (uno para monitor e inyección y otro para la conexión), Perl, aircrack-ng, node.js y node-ar-drone; el README no declara compatibilidad con otros sistemas.",
+  "dependencias": "Perl, aircrack-ng (airmon-ng, aireplay-ng y airodump-ng), node.js con node-ar-drone, dhclient, iwconfig e ifconfig; dos adaptadores inalámbricos y un Parrot AR.Drone de laboratorio.",
+  "requisitos": "Sistema GNU/Linux con privilegios de root o sudo; un adaptador inalámbrico con soporte de monitor mode e inyección; un segundo adaptador para conectarse al drone; un Parrot AR.Drone 1 o 2 de laboratorio, propiedad del investigador o con autorización expresa; node-ar-drone instalado.",
+  "licencia": "Sin licencia SPDX declarada: el repositorio no incluye LICENSE/COPYING y la API de GitHub devuelve licencia nula.",
+  "aplicacion_evol": "Estudio documental y defensivo de las técnicas de interferencia y toma de control de drones Parrot en un laboratorio autorizado; no se proporciona un procedimiento operativo de intrusión ni se opera hardware real.",
+  "mantenimiento": "Proyecto histórico; último commit 24e3878 (2017-11-21), sin releases ni mantenimiento reciente. El README describe el proyecto original de 2013 y una actualización de 2015 para 3D Robotics.",
+  "riesgos": "Puede interferir con dispositivos y producir pérdida de control. Su uso no autorizado puede ser ilegal y peligroso. No se debe ejecutar sobre drones ajenos ni en entornos con personas o bienes.",
+  "observaciones": "La versión de registro documental 16.24e3878 coincide con el último commit del repositorio (24e3878, 2017-11-21); no es una release upstream. El repositorio no incluye archivo de licencia.",
+  "limites": [
+    "La presencia del repositorio no implica mantenimiento ni seguridad del código.",
+    "No se instaló ni ejecutó esta herramienta en el host; el análisis es documental.",
+    "El proyecto es histórico y depende de Perl, aircrack-ng y node-ar-drone, cuya compatibilidad actual no está verificada.",
+    "No se incluye un procedimiento operativo de intrusión ni instrucciones para interrumpir comunicaciones de terceros."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://github.com/samyk/skyjack",
+    "documentacion": "https://github.com/samyk/skyjack/blob/master/README.md",
+    "sitio": "https://samy.pl/skyjack/",
+    "codigo": "https://github.com/samyk/skyjack/blob/master/skyjack.pl"
+  },
+  "version_historica": "16.24e3878",
+  "version_declarada": "Último commit 24e3878 (2017-11-21); sin etiquetas de versión",
+  "version_release_verificada": "Sin releases publicadas",
+  "version_distribucion": "Repositorio de GitHub; sin paquete de distribución oficial",
+  "nota_version_historica": "El identificador 16.24e3878 del expediente documental coincide con el último commit del repositorio (24e3878); no equivale a una release upstream.",
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio oficial samyk/skyjack; sin licencia declarada (API de GitHub devuelve licencia nula); no archivado; sin releases; último commit 24e3878 (2017-11-21)",
+      "fuente": "API de GitHub (repositorio, releases y commits)",
+      "url": "https://github.com/samyk/skyjack",
+      "tipo": "oficial_repositorio",
+      "version": "24e3878",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": "No hay archivo LICENSE/COPYING; el README no declara una licencia de reuso."
+    },
+    {
+      "dato": "El proyecto detecta drones Parrot por OUI, usa aircrack-ng para monitor mode y deautenticación, y node-ar-drone para el control; requiere Raspberry Pi o Linux, dos adaptadores y un AR.Drone",
+      "fuente": "README del repositorio",
+      "url": "https://github.com/samyk/skyjack/blob/master/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "24e3878",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El script Perl recibe interfaz de monitor, interfaz gestionada y ruta del control JS; invoca ifconfig, iwconfig, airmon-ng, aireplay-ng, airodump-ng, dhclient y nodejs",
+      "fuente": "skyjack.pl",
+      "url": "https://github.com/samyk/skyjack/blob/master/skyjack.pl",
+      "tipo": "oficial_codigo",
+      "version": "24e3878",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "El sitio del autor describe SkyJack como un proyecto de 2013 y una actualización de 2015 para drones 3D Robotics; incluye vídeo y contexto del proyecto",
+      "fuente": "Sitio oficial del autor",
+      "url": "https://samy.pl/skyjack/",
+      "tipo": "oficial_documentacion",
+      "version": "2013-2015",
+      "fecha_consulta": "2026-11-28",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/skyjack/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/skyjack/casos-uso.json"
+  },
+  "nivel_atds_e3_03": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_03": "Desde E3-03 la ficha incluye GUIA.md con verificación e inspección documentadas (no ejecutadas en el Atlas); no se incluye un procedimiento operativo de intrusión.",
+  "advertencia": "Puede interferir con dispositivos y producir pérdida de control. Uso estrictamente documental y defensivo, solo sobre equipos propios o con autorización expresa. No se proporcionan procedimientos de intrusión, vuelo ni seguimiento.",
+  "advertencia_historica": "Puede interferir con dispositivos y producir pérdida de control. Uso estrictamente documental y defensivo; no se proporcionan procedimientos de intrusión o vuelo.",
+  "estado_historico": "FUENTE_PRIMARIA_VERIFICADA_RESTRINGIDA",
+  "estado_mantenimiento_historico": "Proyecto histórico sin mantenimiento ni compatibilidad comprobados",
+  "detalle_verificacion_historico": "REPOSITORIO_ORIGINAL_IDENTIFICADO",
+  "fuente_distribucion_comprobada_historica": "https://github.com/samyk/skyjack",
+  "fuente_proyecto_historica": "https://github.com/samyk/skyjack",
+  "instalado_en_host_historico": null,
+  "probado_en_cachyos_historico": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "verificacion_fecha_anterior": "2026-11-22"
 }

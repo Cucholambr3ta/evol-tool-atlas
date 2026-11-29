@@ -1,0 +1,59 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "Firmware Mod Kit",
+  "id_herramienta": "firmware-mod-kit",
+  "fecha_actualizacion": "2026-11-28",
+  "nota": "Casos propuestos para laboratorio aislado y análisis autorizado a partir del README y del código de firmware-mod-kit. Ninguno se ejecutó en el Atlas. No se debe flashear ni aplicar el resultado sobre hardware real sin un procedimiento de recuperación verificado.",
+  "casos": [
+    {
+      "id": "CU-FMK-01",
+      "titulo": "Extraer y auditar una imagen de firmware de laboratorio",
+      "escenario": "Un analista dispone de una imagen de firmware de un router de laboratorio, obtenida de forma autorizada, y quiere inventariar sus componentes sin modificar el dispositivo.",
+      "objetivo": "Comprobar que firmware-mod-kit reconoce la cabecera y el sistema de archivos, extraer el árbol en un directorio de trabajo y documentar los componentes encontrados sin ejecutar binarios del firmware.",
+      "prerequisitos": [
+        "Máquina virtual GNU/Linux desechable con gcc, make, python3-magic, zlib1g-dev y liblzma-dev",
+        "firmware-mod-kit compilado y binwalk disponible según el README",
+        "Imagen de firmware de laboratorio obtenida de forma autorizada y con copia de seguridad",
+        "Directorio de trabajo sin un subdirectorio fmk previo"
+      ],
+      "pasos": [
+        "Crear la máquina virtual aislada e instalar las dependencias de compilación indicadas por el README.",
+        "Clonar el repositorio y ejecutar make dentro de src para compilar las utilidades del kit.",
+        "Ejecutar ./extract-firmware.sh firmware.bin y revisar el mensaje de detección de cabecera y sistema de archivos.",
+        "Listar el árbol fmk con find y registrar los directorios y archivos relevantes en una nota de laboratorio.",
+        "Calcular los hashes de la imagen original y del árbol extraído para conservar una referencia reproducible."
+      ],
+      "resultado_esperado": "El directorio fmk contiene image_parts, logs y un sistema de archivos extraído; el inventario documenta la cabecera, el tipo de sistema de archivos y los archivos observados sin que se haya modificado ningún dispositivo.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/rampageX/firmware-mod-kit",
+        "https://github.com/rampageX/firmware-mod-kit/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "CU-FMK-02",
+      "titulo": "Reconstruir una imagen modificada y comparar su integridad",
+      "escenario": "Un equipo de investigación quiere entender cómo cambia una imagen al reemplazar un archivo del sistema extraído, sin flashear el resultado y sin tocar hardware real.",
+      "objetivo": "Reconstruir una imagen con build-firmware.sh, comparar tamaño y hashes frente a la original y documentar las diferencias observadas para un análisis posterior.",
+      "prerequisitos": [
+        "Caso CU-FMK-01 completado con una imagen extraída en fmk",
+        "Copia de la imagen original y del árbol extraído en almacenamiento de solo lectura",
+        "Conocimiento del formato de cabecera y del sistema de archivos de la imagen",
+        "Entorno aislado sin acceso a dispositivos de red reales"
+      ],
+      "pasos": [
+        "Duplicar el directorio fmk para conservar una copia intacta del árbol extraído.",
+        "Reemplazar un archivo de prueba dentro de fmk/rootfs por una versión sintética y registrar el cambio.",
+        "Ejecutar ./build-firmware.sh -nopad y comprobar que se genera fmk/new-firmware.bin.",
+        "Comparar el tamaño y el hash SHA-256 de la imagen nueva con la original y anotar las diferencias.",
+        "Revisar el log de reconstrucción para confirmar el tipo de sistema de archivos y las herramientas usadas."
+      ],
+      "resultado_esperado": "Se obtiene una imagen nueva en fmk/new-firmware.bin, con un hash distinto al de la original y un log que documenta el sistema de archivos reconstruido; no se flashea ni se prueba sobre hardware.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/rampageX/firmware-mod-kit",
+        "https://github.com/rampageX/firmware-mod-kit/blob/master/src/Makefile"
+      ]
+    }
+  ]
+}
