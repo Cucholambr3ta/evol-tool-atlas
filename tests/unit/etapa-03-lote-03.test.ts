@@ -174,9 +174,9 @@ describe('E3-03 — CORR-01: integridad del manifiesto consolidado', () => {
   it('CORR-02: no quedan identificadores numéricos en cero; el PR se declara con su número real', () => {
     const m = json<Manifest>(MANIFEST_REL);
     // El run de CI se conoce tras la publicación del PR.
-    expect(m.ci.run_id).toBe(46222116639);
-    expect(m.ci.url).toContain('/actions/runs/46222116639');
-    expect(m.ci.head_sha).toBe('c1ebf1de72c1e99ddbc3962fe8e995c6e72f6ee8');
+    expect(m.ci.run_id).toBe(46222420700);
+    expect(m.ci.url).toContain('/actions/runs/46222420700');
+    expect(m.ci.head_sha).toBe('9ad6053647a827bb28fd96e3a0a170bb996d4102');
     expect(m.ci.conclusion).toBe('success');
     // El PR ya está abierto con número real.
     expect(m.pull_request.numero).toBe(8);
