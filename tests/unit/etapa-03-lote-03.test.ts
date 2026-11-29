@@ -100,7 +100,7 @@ describe('E3-03 — alcance y orden del lote', () => {
 interface ManifestFile { archivo: string; estado: string; sha256: string | null }
 interface Manifest {
   herramientas: Array<{ id: string; ruta: string; archivos: ManifestFile[] }>;
-  ci: { run_id: number | null; head_sha: string | null };
+  ci: { run_id: number | null; head_sha: string | null; url?: string; conclusion?: string };
   pull_request: { numero: number | null; url: string | null; estado: string };
   [k: string]: unknown;
 }
