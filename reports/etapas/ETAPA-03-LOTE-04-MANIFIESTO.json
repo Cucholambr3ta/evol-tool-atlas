@@ -25,12 +25,12 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "33992cebfe5d8581c761db9ee10b04092492e82963fff076cdcc790d2c17cb03"
+          "sha256": "5fb5442987a2ea6c899a26c834b307ec75859c831089f797cacd4b1035dcc397"
         },
         {
           "archivo": "GUIA.md",
           "estado": "creado",
-          "sha256": "3c0966fb01ec59418af45078f2095172d36ac3635dea574c444b95fa28d35570"
+          "sha256": "a9faecc715ed9c5972db6e1e9e8745ab234c978783bbe913e0e2a6ba80583fc1"
         },
         {
           "archivo": "casos-uso.json",
@@ -381,9 +381,9 @@
     "cambios": "Solo las tres fichas del lote pasan de NONE a L3; ninguna otra cambia."
   },
   "ci": {
-    "run_id": 46296683368,
+    "run_id": null,
     "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46296683368",
-    "head_sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+    "head_sha": null,
     "conclusion": "success"
   },
   "pull_request": {
