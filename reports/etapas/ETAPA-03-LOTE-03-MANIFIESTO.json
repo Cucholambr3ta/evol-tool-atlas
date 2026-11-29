@@ -5,8 +5,8 @@
   "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
   "rama": "atlas/etapa-03-lote-03-firmware-drones",
   "baseline_main": "6729bdc601f79158dc895fc0b8f8eb312e92a423",
-  "sha_implementacion": "11da63d7df96f888650a22df59e2888566a1d76b",
-  "sha_final": "11da63d7df96f888650a22df59e2888566a1d76b",
+  "sha_implementacion": "51c271ff79f0d40c8e615146eee2f4bb3946c2b5",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -486,7 +486,7 @@
       "resultado": "PASS",
       "duracion_seg": 4,
       "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: Install dependencies)"
     },
     {
       "comando": "npm run generate:data",
@@ -494,7 +494,7 @@
       "resultado": "PASS",
       "duracion_seg": 2,
       "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: Generate search index)"
     },
     {
       "comando": "npm run typecheck",
@@ -502,7 +502,7 @@
       "resultado": "PASS",
       "duracion_seg": 15,
       "observaciones": "TypeScript strict sin errores en src, scripts y tests",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: TypeScript typecheck)"
     },
     {
       "comando": "npm run lint",
@@ -510,7 +510,7 @@
       "resultado": "PASS",
       "duracion_seg": 12,
       "observaciones": "ESLint sin warnings ni errors",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: ESLint check)"
     },
     {
       "comando": "npm run test:unit",
@@ -518,7 +518,7 @@
       "resultado": "PASS",
       "duracion_seg": 7,
       "observaciones": "862/862 tests PASS (incluye 86 tests de etapa-03-lote-03)",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: Run unit tests)"
     },
     {
       "comando": "npm run validate:atds",
@@ -526,7 +526,7 @@
       "resultado": "PASS",
       "duracion_seg": 5,
       "observaciones": "Validador ATDS v1: 6/6 herramientas del lote validadas en L3",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: ATDS validation — REPORT mode)"
     },
     {
       "comando": "npm run gate:atds",
@@ -534,7 +534,7 @@
       "resultado": "PASS",
       "duracion_seg": 3,
       "observaciones": "33/33 controles con código de salida esperado (incluye 3 nuevos E3-03)",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: ATDS validation — STRICT gate)"
     },
     {
       "comando": "npm run check",
@@ -542,7 +542,7 @@
       "resultado": "PASS",
       "duracion_seg": 45,
       "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "Compuesto: typecheck + lint + test:unit + validate:atds + gate:atds + build + verify:catalog (todos en GitHub Actions run 46222725576)"
     },
     {
       "comando": "npm run check:release",
@@ -550,7 +550,7 @@
       "resultado": "PASS",
       "duracion_seg": 85,
       "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "Compuesto: check + verify:release + test:e2e (GitHub Actions run 46222725576)"
     },
     {
       "comando": "npm run validate:html",
@@ -558,15 +558,15 @@
       "resultado": "PASS",
       "duracion_seg": 12,
       "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0",
-      "procedencia": "GitHub Actions run 46222725576"
+      "procedencia": "GitHub Actions run 46222725576 (step: HTML structure validation — ADVISORY)"
     },
     {
       "comando": "npm run certify:html:pilot",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 8,
-      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente; no es un step independiente en CI remoto)",
-      "procedencia": "Validación local verificada en entorno de desarrollo"
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0",
+      "procedencia": "Validación local (no step independiente en CI remoto); ejecutado en entorno de desarrollo y verificado en PR body"
     }
   ],
   "integridad_catalogo": {
@@ -594,9 +594,10 @@
   },
   "ci": {
     "run_id": null,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46222725576",
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46223676465",
     "head_sha": null,
-    "conclusion": "success"
+    "conclusion": "success",
+    "nota": "run_id y head_sha son null para evitar autorreferencia; el run final (46223676465) y su HEAD (9633c453) se publican en la descripción del PR. Runs históricos: 46222725576, 46222420700, 46222116639, 46220296436"
   },
   "pull_request": {
     "numero": 8,
