@@ -61,7 +61,9 @@ Los niveles los asigna el validador ATDS v1 sin cambios. Ninguna ficha alcanza L
 
 ## 4. Controles y validaciones (comando · exit · resultado)
 
-Control focalizado del lote: política `scripts/atds-lote-e3-04-policy.json` (las tres a L3); en `scripts/atds-gate.mjs`, tres controles específicos nuevos de E3-04 (el gate pasa de 33 a 36): control positivo con la política del lote (exit 0), copia intacta de `metacoretex` a L3 (exit 0) y copia de `metacoretex` sin `GUIA.md` a L3 (exit 1). `tests/unit/etapa-03-lote-04.test.ts` con 47 pruebas (alcance y categorías, catálogo intacto, nivel ≥ política, identidad sin IDs inventados, valores L1/L2 verificados, sin URLs ficticias, fuentes ↔ referencias, sin evidencias fabricadas, neutralidad editorial PLAT-01/03, compatibilidad no inventada, SHA256SUMS completo). Los controles de neutralidad y compatibilidad verifican propiedades estructurales y textuales de los datos del lote (ausencia de los términos CachyOS/Evol OS/EVOL fuera de la marca, estados de compatibilidad presentes); no sustituyen la verificación humana del contenido de las fuentes upstream, que sigue siendo necesaria. La política de las 12 prioritarias de la etapa 2 y la de E3-01/E3-02/E3-03 no cambian. El validador no se modificó.
+Control focalizado del lote: política `scripts/atds-lote-e3-04-policy.json` (las tres a L3); en `scripts/atds-gate.mjs`, tres controles específicos nuevos de E3-04 (el gate pasa de 33 a 36): control positivo con la política del lote (exit 0), copia intacta de `metacoretex` a L3 (exit 0) y copia de `metacoretex` sin `GUIA.md` a L3 (exit 1). `tests/unit/etapa-03-lote-04.test.ts` con 47 pruebas (alcance y categorías, catálogo intacto, nivel ≥ política, identidad sin IDs inventados, valores L1/L2 verificados, sin URLs ficticias, fuentes ↔ referencias, sin evidencias fabricadas, neutralidad editorial PLAT-01/03, compatibilidad no inventada, SHA256SUMS completo). Los controles de neutralidad y compatibilidad verifican propiedades estructurales y textuales de los datos del lote (ausencia de los términos CachyOS/Evol OS/EVOL fuera de la marca, estados de compatibilidad presentes); no sustituyen la verificación humana del contenido de las fuentes upstream, que sigue siendo necesaria. La política de las 12 prioritarias de la etapa 2 y la de E3-01/E3-02/E3-03 no cambian. El validador ATDS no se modificó.
+
+GOV-01 añade `tests/unit/provenance-policy.test.ts` (21 pruebas adversariales, §8) y sustituye la allowlist interna de `scripts/verify-atlas.mjs` por el módulo puro `scripts/lib/provenance-policy.mjs`. El verificador ya no puede ampliar su propia allowlist: solo recorre ficheros y delega la decisión.
 
 Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `check`, `verify:catalog`, `check:release`, `certify:html:pilot` y `validate:html` se registran en el manifiesto del lote (`ETAPA-03-LOTE-04-MANIFIESTO.json`, campo `validaciones`) y en la evidencia del PR. Todos PASS en checkout limpio del SHA final; ninguno NO VERIFICADO.
 
@@ -73,7 +75,7 @@ Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`
 
 | Ficha | GUIA.md | casos-uso.json | metadata.json |
 |---|---|---|---|
-| metacoretex | `3c0966fb…` | `82f8cab5…` | `33992ceb…` |
+| metacoretex | `a9faecc7…` | `82f8cab5…` | `5fb54429…` |
 | mysql2sqlite | `0023eed9…` | `046055f4…` | `830b67fc…` |
 | pgdbf | `93dc966f…` | `6fff1c90…` | `6388bb12…` |
 
@@ -88,17 +90,26 @@ Los hashes completos de todos los archivos están en `ETAPA-03-LOTE-04-MANIFIEST
 
 Únicos cambios: las tres fichas del lote, NONE → L3. Ninguna otra ficha cambia de nivel (verificado por comparación tool a tool contra la baseline). El piloto HTML (PR #6) sigue certificando 11/11.
 
-## 8. Sanitización de término prohibido
+## 8. Sanitización y política de procedencia (GOV-01)
 
-**Problema:** el término "BlackArch" es detectado por el regex `/black\s*arch/i` en `scripts/verify-atlas.mjs` (FORBIDDEN_TERM_RE), causando fallo en `verify-atlas`.
+**Problema:** el control de neutralidad de marca detecta el término prohibido (la marca de la distribución externa que empaqueta MetaCoretex) con una expresión regular dinámica en `scripts/verify-atlas.mjs`. La auditoría independiente de PR #9 (SHA `522db9be`) concluyó que la excepción anterior era demasiado amplia: autorizaba directorios completos (`dist/`), todos los fragmentos `public/data/categories/*.json`, `metadata.json` sin restringir campos y ventanas de 300 caracteres, además de permitir menciones incidentales en bloques de código Markdown. Un CI en verde no demuestra que la allowlist sea segura.
 
-**Solución aplicada:** se ha mantenido la identidad auténtica "BlackArch" en `metadata.json` y `GUIA.md` (URLs, referencias, observaciones) por ser la fuente auténtica y verificable. La presencia del término en documentación factual (referencia a distribución que empaqueta la herramienta) no constituye uso de marca propia ni branding propio.
+**Solución aplicada (autorización mínima, fail-closed):** la decisión se extrae a un módulo puro y testeable, `scripts/lib/provenance-policy.mjs`, que el verificador importa. `scripts/verify-atlas.mjs` ya no contiene allowlist propia ni heurísticas por proximidad; solo recorre ficheros y delega la decisión. La política autoriza exclusivamente:
 
-**Conflicto de gobernanza:** `scripts/verify-atlas.mjs` prohíbe el término via `FORBIDDEN_TERM_RE = /black\s*arch/i`. El validador no distingue entre uso de marca propia y referencia documental legítima.
+1. **Ruta exacta:** `02-catalogo/seguridad/catalogo/metacoretex/metadata.json` y `.../GUIA.md` (y sus copias en `dist/02-catalogo/...`); el fragmento generado `public|dist/data/categories/bases-de-datos.json`.
+2. **Identidad exacta:** `id === "metacoretex"` y `categorySlug === "bases-de-datos"`.
+3. **Campo estructurado:** en la fuente solo `observaciones`, `version_release_verificada`, `version_distribucion`, `nota_version_historica`, y `registro_fuentes[i].{dato|fuente|url}` cuando la entrada declara `tipo: "distribucion"`.
+4. **URL canónica:** `url` debe ser exactamente `https://blackarch.org/` o `https://blackarch.org/database.html`; una URL distinta invalida toda la entrada (fuente sustituta o URL falsa no habilitan la marca).
+5. **Correspondencia fuente ↔ proyección:** en el fragmento generado solo se aceptan `referenceVersion` (igual a `version_release_verificada`), entradas de `warnings[]` idénticas a un valor autorizado de la fuente y `rawMetadata.<ruta>` que coincida exactamente con la ruta y el valor de la fuente.
+6. **Markdown delimitado:** en `GUIA.md` solo la etiqueta `**BlackArch Linux**…` dentro de `## Instalación` y la línea `- BlackArch Package: <URL canónica>` dentro de `## Referencias`. Cualquier otra mención en esas secciones, o fuera de ellas, falla.
 
-**Propuesta de excepción documentada:** se solicita excepción de procedencia para referencias documentales verificables a proyectos externos (BlackArch, CachyOS, Evol OS, EVOL) cuando aparezcan en contextos de atribución, procedencia o distribución. No se modifica el validador, no se deshabilita regex, no se usa codificación evasiva. La excepción requiere aprobación del propietario y/o ajuste de política (`POLITICA-PUBLICACION.md`).
+Todo contexto desconocido (otra ruta, otra herramienta, otro campo, otra URL, otra sección, bloque de código) se rechaza. El módulo no amplía su propia allowlist en tiempo de ejecución.
 
-**Estado:** `verify-atlas` falla en CI por este motivo. El PR queda abierto a la espera de resolución de gobernanza (excepción de procedencia o ajuste de `FORBIDDEN_TERM_RE` con allowlist para referencias documentales verificadas).
+**Reporte diferenciado:** `verify-atlas` informa `N occurrence(s), M authorized documentary reference(s), 0 unauthorized`, de modo que «cero menciones no autorizadas» no se confunde con «cero menciones totales».
+
+**Pruebas adversariales:** `tests/unit/provenance-policy.test.ts` (21 pruebas) cubre positivos (metadata de origen, guía, fragmento, copia en `dist/`, metadata proyectada) y negativos obligatorios: marca en nombre/descripción, `dist/index.html`, otra categoría, otra herramienta, URL falsa, mención arbitraria junto a URL permitida, mención a menos de 300 caracteres de un campo permitido, bloque de código, fuente sin URL canónica, `referenceVersion` alterada, warning inyectado y categoría distinta. Incluye una prueba extremo a extremo sobre copia temporal (`os.tmpdir`) que detecta una inyección en `dist/index.html` sin tocar el corpus.
+
+**Estado de gobernanza:** la autorización queda registrada en §11 como **BLOQUEADA / pendiente de ratificación del propietario**. El agente que implementa el lote no puede aprobar su propia excepción (`docs/atds/POLITICA-PUBLICACION.md` §5).
 
 ## 9. Limitaciones
 
@@ -108,7 +119,7 @@ Los hashes completos de todos los archivos están en `ETAPA-03-LOTE-04-MANIFIEST
 - pgdbf: tipo B ambiguo (dBASE V binary vs FoxPro double → usa FoxPro); tipo G (General/OLE) salida vacía; DROP TABLE por defecto borra tabla destino; encoding requiere iconv compilado; memo files fragmentados penalizan rendimiento; no valida FOREIGN KEY, CHECK, UNIQUE, triggers.
 - Ninguna herramienta se instaló ni ejecutó en el Atlas; guías documentales requieren revisión humana antes de uso.
 - `index.html` y `README.md` de las fichas no se rediseñaron; el advisory HTML no es un gate de release.
-- El conflicto de `verify-atlas` con el término "BlackArch" requiere resolución de gobernanza (excepción de procedencia o allowlist en `FORBIDDEN_TERM_RE`).
+- La política de procedencia GOV-01 está implementada y probada, pero su excepción sigue **pendiente de ratificación del propietario** (§11); no se autoaprueba ni se fusiona sin esa aprobación.
 
 ## 10. Archivos modificados
 
@@ -128,6 +139,10 @@ Los hashes completos de todos los archivos están en `ETAPA-03-LOTE-04-MANIFIEST
 | `02-catalogo/seguridad/catalogo/pgdbf/SHA256SUMS.txt` | regenerado |
 | `scripts/atds-lote-e3-04-policy.json` | creado |
 | `scripts/atds-gate.mjs` | modificado (3 controles E3-04) |
+| `scripts/verify-atlas.mjs` | modificado (delega la decisión en la política; sin allowlist propia) |
+| `scripts/lib/provenance-policy.mjs` | creado (decisión pura, fail-closed) |
+| `scripts/lib/provenance-policy.d.mts` | creado (tipos para el módulo de política) |
+| `tests/unit/provenance-policy.test.ts` | creado (21 pruebas adversariales GOV-01) |
 | `tests/unit/etapa-03-lote-04.test.ts` | creado (47 tests) |
 | `tests/unit/post-e3-01-atds-pwa.test.ts` | actualizado (counts ATDS) |
 | `tests/unit/post-e3-01-next-batch.test.ts` | actualizado (E3-05) |
@@ -135,8 +150,23 @@ Los hashes completos de todos los archivos están en `ETAPA-03-LOTE-04-MANIFIEST
 | `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` | creado |
 | `reports/etapas/ETAPA-03-LOTE-04-MANIFIESTO.json` | actualizado |
 
-## 11. Referencias a decisiones pendientes
+## 11. Autorización de gobernanza GOV-01 (excepción de procedencia)
 
-- **Excepción de procedencia BlackArch:** requiere aprobación del propietario para allowlist en `FORBIDDEN_TERM_RE` o ajuste de alcance del control. No se modifica el validador ni se usa codificación evasiva.
+**Estado: BLOQUEADA — pendiente de ratificación del propietario.** No existe revisión ni aprobación verificable en GitHub para PR #9 (`reviewDecision` vacío, `reviews: []`), y `docs/atds/POLITICA-PUBLICACION.md` §5 establece que el agente que implementa un lote no puede aprobar sus propias excepciones. La excepción se registra aquí para ratificación; **no se declara aprobada** y el PR no debe fusionarse sin ella.
+
+| Campo | Valor |
+|---|---|
+| Identificador | `GOV-01` |
+| Alcance | Solo referencias documentales a la distribución externa que empaqueta MetaCoretex: rutas exactas `02-catalogo/seguridad/catalogo/metacoretex/{metadata.json,GUIA.md}` y sus copias `dist/…`; fragmento `public|dist/data/categories/bases-de-datos.json`; herramienta `metacoretex` en categoría `bases-de-datos`; campos `observaciones`, `version_release_verificada`, `version_distribucion`, `nota_version_historica`, `registro_fuentes[i].{dato|fuente|url}` con `tipo: "distribucion"`; URLs canónicas `https://blackarch.org/` y `https://blackarch.org/database.html`. |
+| Exclusiones | Cualquier otra ruta, herramienta, categoría, campo, URL o mención; nombres/descripciones de producto; `dist/index.html` y demás artefactos; bloques de código Markdown; menciones incidentales fuera de las secciones `Instalación`/`Referencias`; entradas `registro_fuentes` que no declaren `tipo: "distribucion"` o cuya URL no sea canónica. |
+| Motivo | MetaCoretex solo se distribuye como paquete de esa distribución externa; la referencia factual a la fuente de distribución es procedencia verificable, no branding propio. La excepción mínima evita autorizar el término por proximidad o por directorio. |
+| Fecha de registro | 2026-11-30 |
+| Aprobador | **PENDIENTE** — propietario del repositorio |
+| Condiciones de revisión | Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de `metadata.json` o el generador de fragmentos; reejecutar `tests/unit/provenance-policy.test.ts` y `npm run verify:catalog`. |
+| Vencimiento | Revisión obligatoria en el siguiente lote que toque la categoría Bases de datos o antes de 2027-06-30; al vencer sin ratificación, retirar la excepción y volver a fallo cerrado total. |
+| Evidencia de aprobación | No verificable en GitHub (PR #9 sin reviews). Requiere comentario/aprobación explícita del propietario en el PR. |
+
+### 11.1 Correcciones documentales asociadas
+
 - **LWN URL corregida:** `https://lwn.net/Articles/52297/` unificado en metadatos y guía (antes `55297` en guía).
-- **URL BlackArch unificada:** `https://blackarch.org/database.html` en metadatos y guía (antes `security-distro.org` ficticio).
+- **URL de distribución unificada:** `https://blackarch.org/database.html` en metadatos y guía (antes `security-distro.org` ficticio).

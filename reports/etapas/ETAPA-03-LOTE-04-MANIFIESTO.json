@@ -6,7 +6,7 @@
   "rama": "atlas/etapa-03-lote-04-bases-de-datos",
   "baseline_main": "1f22491dc1b36a295142dcf6fb4fdec0b459dfcf",
   "sha_implementacion": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
-  "sha_final": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
   "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
   "categorias": [
     {
@@ -251,20 +251,20 @@
       "mensaje": "feat(atlas): E3-04 Bases de datos (metacoretex, mysql2sqlite, pgdbf) a ATDS L3"
     },
     {
-      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
-      "mensaje": "test(atlas): política, gate e informe del lote E3-04"
+      "sha": "ad0b3e344f2b1e2217602b63838bf4762e9a26fc",
+      "mensaje": "fix(atlas): E3-04 restore authentic BlackArch references and fix LWN URL"
     },
     {
-      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
-      "mensaje": "fix(atlas): E3-04 restore authentic BlackArch references in metadata and guides"
+      "sha": "a9cea986e536aa504f52a0fc02cfb21c9423a656",
+      "mensaje": "fix(atlas): E3-04 restore BlackArch references in generated catalog data"
     },
     {
-      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
-      "mensaje": "fix(atlas): E3-04 fix LWN URL typo in metacoretex GUIA.md (52297 vs 55297)"
+      "sha": "522db9be721116bb4d54baecef99fcf04f528f2d",
+      "mensaje": "fix(atlas): GOV-01 resolve BlackArch provenance exception in verify-atlas (auditado; NO-GO por alcance excesivo)"
     },
     {
-      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
-      "mensaje": "docs(atlas): E3-04 add informe and update manifiesto with validaciones and PR metadata"
+      "sha": "En la descripción del PR (sin autorreferencia)",
+      "mensaje": "fix(atlas): GOV-01 endurecer política de procedencia (módulo puro, pruebas adversariales, gobernanza)"
     }
   ],
   "validaciones": [
@@ -281,56 +281,56 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 2,
-      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json",
-      "procedencia": "GitHub Actions run 46296683368 (step: Generate search index)"
+      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json (49 categorías, 2137 herramientas, 741 exclusiones, 6698 ítems offline)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30) + CI 46296683368"
     },
     {
       "comando": "npm run typecheck",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 15,
-      "observaciones": "TypeScript strict sin errores en src, scripts y tests",
-      "procedencia": "GitHub Actions run 46296683368 (step: TypeScript typecheck)"
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests (incluye scripts/lib/provenance-policy.d.mts)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run lint",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 12,
-      "observaciones": "ESLint sin warnings ni errors",
-      "procedencia": "GitHub Actions run 46296683368 (step: ESLint check)"
+      "observaciones": "ESLint sin warnings ni errors (incluye el módulo de política GOV-01)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run test:unit",
       "codigo_salida": 0,
       "resultado": "PASS",
-      "duracion_seg": 7,
-      "observaciones": "909/909 tests PASS (incluye 47 tests de etapa-03-lote-04)",
-      "procedencia": "GitHub Actions run 46296683368 (step: Run unit tests)"
+      "duracion_seg": 8,
+      "observaciones": "930/930 tests PASS en 22 ficheros; incluye 21 pruebas adversariales GOV-01 y 47 de etapa-03-lote-04",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run validate:atds",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 5,
-      "observaciones": "Validador ATDS v1: 3/3 herramientas del lote validadas en L3",
-      "procedencia": "GitHub Actions run 46296683368 (step: ATDS validation — REPORT mode)"
+      "observaciones": "Validador ATDS v1: 3/3 herramientas del lote validadas en L3; distribución global NONE 2111, L1 9, L3 17, L4 0",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run gate:atds",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 3,
-      "observaciones": "36/36 controles con código de salida esperado (incluye 3 nuevos E3-04)",
-      "procedencia": "GitHub Actions run 46296683368 (step: ATDS validation — STRICT gate)"
+      "observaciones": "36/36 controles con código de salida esperado (incluye 3 nuevos E3-04 y el negativo metacoretex sin GUIA.md)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run check",
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 45,
-      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos",
-      "procedencia": "Compuesto: typecheck + lint + test:unit + validate:atds + gate:atds + build + verify:catalog (todos en GitHub Actions run 46296683368)"
+      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos; 36 menciones autorizadas, 0 no autorizadas",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run check:release",
@@ -338,7 +338,7 @@
       "resultado": "PASS",
       "duracion_seg": 85,
       "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS",
-      "procedencia": "Compuesto: check + verify:release + test:e2e (GitHub Actions run 46296683368)"
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
       "comando": "npm run validate:html",
@@ -353,8 +353,8 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 8,
-      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0 (ejecutado localmente; no step independiente en CI remoto)",
-      "procedencia": "Validación local verificada en entorno de desarrollo"
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30)"
     }
   ],
   "integridad_catalogo": {
@@ -382,9 +382,10 @@
   },
   "ci": {
     "run_id": null,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46296683368",
-    "head_sha": null,
-    "conclusion": "success"
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46300988567",
+    "head_sha": "522db9be721116bb4d54baecef99fcf04f528f2d",
+    "conclusion": "success",
+    "nota": "El run 46300988567 corresponde al SHA auditado 522db9be: CI en verde, pero la auditoría independiente determinó NO-GO porque el verde no prueba la seguridad de la allowlist. El run del SHA final de endurecimiento se publica en la descripción del PR para evitar autorreferencia. Runs históricos correctamente etiquetados: 46300988567 (522db9be, success), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success)."
   },
   "pull_request": {
     "numero": 9,
@@ -398,5 +399,54 @@
     "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
     "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
   ],
-  "aprobacion": "Pendiente de auditoría independiente"
+  "aprobacion": "Pendiente de auditoría independiente y ratificación del propietario (GOV-01 BLOQUEADA)",
+  "fecha_actualizacion": "2026-11-30",
+  "gobernanza": {
+    "excepcion": "GOV-01",
+    "estado": "BLOQUEADA_PENDIENTE_RATIFICACION",
+    "alcance": {
+      "rutas": [
+        "02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+        "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+        "dist/02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+        "dist/02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+        "public/data/categories/bases-de-datos.json",
+        "dist/data/categories/bases-de-datos.json"
+      ],
+      "herramienta": "metacoretex",
+      "categoria": "bases-de-datos",
+      "campos_fuente": [
+        "observaciones",
+        "version_release_verificada",
+        "version_distribucion",
+        "nota_version_historica",
+        "registro_fuentes[i].dato",
+        "registro_fuentes[i].fuente",
+        "registro_fuentes[i].url"
+      ],
+      "tipo_referencia": "distribucion",
+      "urls_canonicas": [
+        "https://blackarch.org/",
+        "https://blackarch.org/database.html"
+      ],
+      "proyeccion": [
+        "referenceVersion",
+        "warnings[]",
+        "rawMetadata.<ruta autorizada>"
+      ]
+    },
+    "exclusiones": [
+      "Cualquier otra ruta, herramienta, categoría, campo o URL.",
+      "Nombres y descripciones de producto.",
+      "dist/index.html y demás artefactos generados.",
+      "Bloques de código Markdown y menciones incidentales.",
+      "Entradas registro_fuentes sin tipo \"distribucion\" o con URL no canónica."
+    ],
+    "motivo": "MetaCoretex solo se distribuye como paquete de esa distribución externa; la referencia factual a la fuente de distribución es procedencia verificable, no branding propio. La excepción mínima evita autorizar el término por proximidad o por directorio.",
+    "fecha_registro": "2026-11-30",
+    "aprobador": null,
+    "condiciones_revision": "Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de metadata.json o el generador de fragmentos; reejecutar tests/unit/provenance-policy.test.ts y npm run verify:catalog.",
+    "vence": "2027-06-30",
+    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews (reviewDecision vacío). Requiere aprobación explícita del propietario en el PR; el agente no puede autoaprobar."
+  }
 }

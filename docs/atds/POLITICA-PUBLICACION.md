@@ -57,6 +57,14 @@ paso de CI neutraliza un fallo con `|| true`.
 - **Cualquier otra excepción** a una política STRICT la aprueba el propietario del repositorio
   en el PR del lote, con motivo y fecha de vencimiento registrados en el informe del lote. El
   agente que implementa un lote no puede aprobar sus propias excepciones.
+- **Procedencia documental (GOV-01, E3-04):** la única excepción al control de neutralidad de
+  marca es la referencia factual a la distribución externa que empaqueta MetaCoretex. La decide
+  `scripts/lib/provenance-policy.mjs` con autorización mínima y fail-closed (ruta exacta,
+  herramienta `metacoretex`, campo estructurado, `tipo: "distribucion"`, URL canónica y
+  correspondencia fuente↔proyección); no autoriza directorios completos ni proximidad textual.
+  **Estado: BLOQUEADA / pendiente de ratificación del propietario** (PR #9 sin reviews). Hasta la
+  ratificación, el lote no puede declararse listo para fusionar. Detalle y vencimiento
+  (2027-06-30) en `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` §11 y en el manifiesto del lote.
 
 ## 6. Qué significa NO VERIFICADO
 
