@@ -263,8 +263,12 @@
       "mensaje": "fix(atlas): GOV-01 resolve BlackArch provenance exception in verify-atlas (auditado; NO-GO por alcance excesivo)"
     },
     {
+      "sha": "53194f3c245bf488c2014941ccdec3c700e0d4cb",
+      "mensaje": "fix(atlas): GOV-01 harden provenance allowlist with fail-closed policy module"
+    },
+    {
       "sha": "En la descripción del PR (sin autorreferencia)",
-      "mensaje": "fix(atlas): GOV-01 endurecer política de procedencia (módulo puro, pruebas adversariales, gobernanza)"
+      "mensaje": "fix(atlas): GOV-01 deterministic ratification/expiry control and governance procedure"
     }
   ],
   "validaciones": [
@@ -305,7 +309,7 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 8,
-      "observaciones": "930/930 tests PASS en 22 ficheros; incluye 21 pruebas adversariales GOV-01 y 47 de etapa-03-lote-04",
+      "observaciones": "961/961 tests PASS en 23 ficheros; incluye 21 pruebas adversariales de procedencia (GOV-01), 31 de gobernanza/caducidad (GOV-01) y 47 de etapa-03-lote-04",
       "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
@@ -355,6 +359,14 @@
       "duracion_seg": 8,
       "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0",
       "procedencia": "Ejecución local en worktree E3-04 (2026-11-30)"
+    },
+    {
+      "comando": "npm run governance:check",
+      "codigo_salida": 1,
+      "resultado": "BLOCKED",
+      "duracion_seg": 1,
+      "observaciones": "GOV-01 sin ratificación humana: NOT_RATIFIED (esperado). El control determinista de caducidad está implementado y probado; no autoriza sin comentario autenticado del propietario y revisión independiente APPROVED sobre el SHA final.",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30)"
     }
   ],
   "integridad_catalogo": {
@@ -382,10 +394,10 @@
   },
   "ci": {
     "run_id": null,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46300988567",
-    "head_sha": "522db9be721116bb4d54baecef99fcf04f528f2d",
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46506662737",
+    "head_sha": null,
     "conclusion": "success",
-    "nota": "El run 46300988567 corresponde al SHA auditado 522db9be: CI en verde, pero la auditoría independiente determinó NO-GO porque el verde no prueba la seguridad de la allowlist. El run del SHA final de endurecimiento se publica en la descripción del PR para evitar autorreferencia. Runs históricos correctamente etiquetados: 46300988567 (522db9be, success), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success)."
+    "nota": "El run 46506662737 corresponde al SHA 53194f3c (última línea base técnica antes del control de gobernanza). El run del SHA final se publica en la descripción del PR para evitar autorreferencia. Runs históricos correctamente etiquetados: 46506662737 (53194f3c, success), 46300988567 (522db9be, success pero NO-GO de auditoría), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success)."
   },
   "pull_request": {
     "numero": 9,
@@ -399,7 +411,7 @@
     "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
     "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
   ],
-  "aprobacion": "Pendiente de auditoría independiente y ratificación del propietario (GOV-01 BLOQUEADA)",
+  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos completos; GOV-01 pendiente de ratificación humana y revisión independiente.",
   "fecha_actualizacion": "2026-11-30",
   "gobernanza": {
     "excepcion": "GOV-01",
@@ -447,6 +459,28 @@
     "aprobador": null,
     "condiciones_revision": "Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de metadata.json o el generador de fragmentos; reejecutar tests/unit/provenance-policy.test.ts y npm run verify:catalog.",
     "vence": "2027-06-30",
-    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews (reviewDecision vacío). Requiere aprobación explícita del propietario en el PR; el agente no puede autoaprobar."
+    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews (reviewDecision vacío). Requiere aprobación explícita del propietario en el PR; el agente no puede autoaprobar.",
+    "ratificacion": null,
+    "sha_requerido": "En la descripción del PR (sin autorreferencia); cualquier ratificación debe indicar el SHA final",
+    "revision_independiente": "Obligatoria: revisor distinto del autor del PR y del aprobador, con revisión APPROVED sobre el SHA ratificado",
+    "procedimiento": "docs/atds/GOV-01-RATIFICACION.md",
+    "registro": "scripts/governance-exceptions.json",
+    "control_caducidad": {
+      "modulo": "scripts/lib/governance-policy.mjs",
+      "cli": "scripts/check-governance.mjs",
+      "comando": "npm run governance:check",
+      "comando_publicacion": "npm run release:gate",
+      "evalua_fecha_controlada": true,
+      "reconoce_exactamente": "GOV-01",
+      "exige_ratificacion": true,
+      "exige_evidencia_github": true,
+      "exige_revision_independiente": true,
+      "rechaza_vencidas": true,
+      "rechaza_registros_malformados": true,
+      "renovacion_automatica": false,
+      "vence": "2027-06-30",
+      "sha_vinculante": true
+    },
+    "nota_control": "El control determinista no autoaprueba: sin comentario humano autenticado del propietario y revisión independiente APPROVED sobre el SHA final, devuelve BLOCKED. Un campo estado o un JSON local no autorizan."
   }
 }

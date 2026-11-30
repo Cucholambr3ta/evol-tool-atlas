@@ -65,6 +65,8 @@ Control focalizado del lote: política `scripts/atds-lote-e3-04-policy.json` (la
 
 GOV-01 añade `tests/unit/provenance-policy.test.ts` (21 pruebas adversariales, §8) y sustituye la allowlist interna de `scripts/verify-atlas.mjs` por el módulo puro `scripts/lib/provenance-policy.mjs`. El verificador ya no puede ampliar su propia allowlist: solo recorre ficheros y delega la decisión.
 
+GOV-01 incorpora además `tests/unit/governance-policy.test.ts` (31 pruebas de ratificación y caducidad, §12) y `npm run governance:check`. En el estado actual, sin ratificación humana, el control devuelve `BLOCKED: NOT_RATIFIED` (esperado); no se declara PASS de gobernanza.
+
 Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `check`, `verify:catalog`, `check:release`, `certify:html:pilot` y `validate:html` se registran en el manifiesto del lote (`ETAPA-03-LOTE-04-MANIFIESTO.json`, campo `validaciones`) y en la evidencia del PR. Todos PASS en checkout limpio del SHA final; ninguno NO VERIFICADO.
 
 ## 5. Integridad del catálogo
@@ -161,12 +163,67 @@ Todo contexto desconocido (otra ruta, otra herramienta, otro campo, otra URL, ot
 | Exclusiones | Cualquier otra ruta, herramienta, categoría, campo, URL o mención; nombres/descripciones de producto; `dist/index.html` y demás artefactos; bloques de código Markdown; menciones incidentales fuera de las secciones `Instalación`/`Referencias`; entradas `registro_fuentes` que no declaren `tipo: "distribucion"` o cuya URL no sea canónica. |
 | Motivo | MetaCoretex solo se distribuye como paquete de esa distribución externa; la referencia factual a la fuente de distribución es procedencia verificable, no branding propio. La excepción mínima evita autorizar el término por proximidad o por directorio. |
 | Fecha de registro | 2026-11-30 |
-| Aprobador | **PENDIENTE** — propietario del repositorio |
-| Condiciones de revisión | Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de `metadata.json` o el generador de fragmentos; reejecutar `tests/unit/provenance-policy.test.ts` y `npm run verify:catalog`. |
-| Vencimiento | Revisión obligatoria en el siguiente lote que toque la categoría Bases de datos o antes de 2027-06-30; al vencer sin ratificación, retirar la excepción y volver a fallo cerrado total. |
-| Evidencia de aprobación | No verificable en GitHub (PR #9 sin reviews). Requiere comentario/aprobación explícita del propietario en el PR. |
+| Aprobador | **PENDIENTE** — propietario `Cucholambr3ta` (identificado como admin y único colaborador; falta ratificación explícita). |
+| Revisión independiente | **OBLIGATORIA** — revisor distinto del autor del PR y del aprobador, con revisión `APPROVED` sobre el SHA ratificado. GitHub impide que el autor apruebe su propio PR, por lo que la ratificación del propietario es un comentario y la aprobación formal la aporta el revisor independiente. |
+| Vinculación al SHA | La ratificación debe indicar el SHA final. Si el SHA cambia, la ratificación previa deja de ser válida y se exige una nueva. |
+| Control de caducidad | `scripts/lib/governance-policy.mjs` + `scripts/check-governance.mjs` (`npm run governance:check`). Evalúa una fecha controlada, reconoce exactamente `GOV-01`, exige ratificación + revisión independiente, rechaza registros malformados y vencidos, y no permite renovación automática. |
+| Condiciones de revisión | Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de `metadata.json` o el generador de fragmentos; reejecutar `tests/unit/provenance-policy.test.ts`, `tests/unit/governance-policy.test.ts` y `npm run verify:catalog`. |
+| Vencimiento | 2027-06-30 (inclusive); sin renovación automática. Al vencer sin ratificación, retirar la excepción y volver a fallo cerrado total. |
+| Evidencia de aprobación | No verificable en GitHub (PR #9 sin reviews). Requiere comentario explícito del propietario en el PR y revisión `APPROVED` independiente sobre el SHA final. |
 
 ### 11.1 Correcciones documentales asociadas
 
 - **LWN URL corregida:** `https://lwn.net/Articles/52297/` unificado en metadatos y guía (antes `55297` en guía).
 - **URL de distribución unificada:** `https://blackarch.org/database.html` en metadatos y guía (antes `security-distro.org` ficticio).
+
+## 12. Procedimiento de ratificación y control de caducidad
+
+**Registro declarativo:** `scripts/governance-exceptions.json` (solo alcance y vencimiento; no
+almacena la ratificación). **Control:** `scripts/check-governance.mjs` (`npm run governance:check`).
+**Procedimiento completo:** `docs/atds/GOV-01-RATIFICACION.md`.
+
+### 12.1 Condiciones de autorización
+
+El control solo devuelve `ALLOWED` si se cumplen simultáneamente:
+
+1. Ratificación con `decision: APPROVED` emitida por un aprobador autorizado (propietario).
+2. SHA de la ratificación idéntico al SHA evaluado (cambio material ⇒ nueva ratificación).
+3. Fecha de ratificación válida y no futura.
+4. Evidencia GitHub del PR (comentario/revisión) verificable.
+5. Revisión independiente `APPROVED` de un revisor distinto del autor y del aprobador, sobre el
+   mismo SHA.
+6. Fecha de evaluación ≤ 2027-06-30.
+
+Cualquier registro ausente, incompleto o malformado devuelve `BLOCKED`; el campo `estado` del JSON
+y cualquier archivo local no autorizan. No hay renovación automática.
+
+**Pruebas:** `tests/unit/governance-policy.test.ts` (31 pruebas) cubre excepción no ratificada,
+aprobador incorrecto, ratificación falsificada en archivos, SHA distinto, cambios materiales
+posteriores, fechas anterior/igual/posterior al vencimiento, registro malformado, renovación
+automática, autoaprobación y falta de revisión independiente. La prueba del CLI usa copias
+temporales y no realiza escrituras en GitHub.
+
+### 12.2 Instrucciones para el propietario
+
+1. Revisar §11 y este §12.
+2. Comentar en el PR #9 con la plantilla de `docs/atds/GOV-01-RATIFICACION.md` §3, indicando
+   `GOV-01`, `APROBAR` (o `RECHAZAR`/`SOLICITAR CAMBIOS`), SHA final, alcance, vencimiento y
+   condiciones. Debe ser una intervención humana auténtica, no una credencial automatizada.
+3. Invitar a un revisor real y obtener una revisión `APPROVED` sobre el SHA ratificado. GitHub
+   impide que el autor apruebe su propio PR, de ahí la separación entre ratificación (comentario)
+   y revisión independiente (aprobación formal).
+4. Ejecutar `node scripts/check-governance.mjs --github`. Resultado esperado tras ratificar:
+   `ALLOWED: RATIFIED_AND_VALID`. Antes: `BLOCKED: NOT_RATIFIED`. Después de 2027-06-30:
+   `BLOCKED: EXCEPTION_EXPIRED`.
+5. Solo entonces, con autorización, registrar `RATIFIED` en informe y manifiesto preservando el
+   historial `BLOCKED`, e incluir aprobador, fecha, SHA, URL de evidencia y revisor.
+6. Decidir sobre la protección de `main` (§12.3) antes de fusionar. La fusión es una acción
+   separada.
+
+### 12.3 Protección de rama (propuesta, no activada)
+
+`main` no tiene protección (la API devuelve `404 Branch not protected`). Se propone: PR
+obligatorio, check requerido `Validate, Test & Build PWA`, una revisión `APPROVE` de un revisor
+distinto del autor, bloqueo de force-push/borrado y bypass solo explícito y auditado. **Impacto:**
+impedirá fusiones directas y exigirá revisor; es una decisión del propietario y no se activa en
+este trabajo.

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "actualizado": "2026-11-30",
+  "nota": "Registro declarativo de excepciones. La ratificación NO se almacena aquí: debe aportarse como evidencia externa autenticada (comentario/revisión de GitHub del propietario y revisión independiente). El campo 'estado' es informativo y nunca autoriza por sí mismo.",
+  "excepciones": [
+    {
+      "id": "GOV-01",
+      "titulo": "Referencia documental de procedencia a la distribución externa que empaqueta MetaCoretex",
+      "estado": "PENDIENTE_RATIFICACION",
+      "vence": "2027-06-30",
+      "renovacion_automatica": false,
+      "alcance": {
+        "herramienta": "metacoretex",
+        "categoria": "bases-de-datos",
+        "rutas": [
+          "02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+          "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+          "dist/02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+          "dist/02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+          "public/data/categories/bases-de-datos.json",
+          "dist/data/categories/bases-de-datos.json"
+        ],
+        "campos_fuente": [
+          "observaciones",
+          "version_release_verificada",
+          "version_distribucion",
+          "nota_version_historica",
+          "registro_fuentes[i].dato",
+          "registro_fuentes[i].fuente",
+          "registro_fuentes[i].url"
+        ],
+        "tipo_referencia": "distribucion",
+        "urls_canonicas_ref": "scripts/lib/provenance-policy.mjs"
+      },
+      "exclusiones": [
+        "Cualquier otra ruta, herramienta, categoría, campo o URL.",
+        "Nombres y descripciones de producto.",
+        "dist/index.html y demás artefactos generados.",
+        "Bloques de código Markdown y menciones incidentales.",
+        "Entradas registro_fuentes sin tipo 'distribucion' o con URL no canónica."
+      ],
+      "referencias": {
+        "informe": "reports/etapas/ETAPA-03-LOTE-04-INFORME.md",
+        "manifiesto": "reports/etapas/ETAPA-03-LOTE-04-MANIFIESTO.json",
+        "politica": "docs/atds/POLITICA-PUBLICACION.md",
+        "procedimiento": "docs/atds/GOV-01-RATIFICACION.md"
+      },
+      "ratificacion": null
+    }
+  ]
+}

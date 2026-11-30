@@ -65,6 +65,14 @@ paso de CI neutraliza un fallo con `|| true`.
   **Estado: BLOQUEADA / pendiente de ratificación del propietario** (PR #9 sin reviews). Hasta la
   ratificación, el lote no puede declararse listo para fusionar. Detalle y vencimiento
   (2027-06-30) en `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` §11 y en el manifiesto del lote.
+- **Ratificación y caducidad (GOV-01):** `scripts/lib/governance-policy.mjs` y
+  `scripts/check-governance.mjs` (`npm run governance:check`) son el control determinista de
+  publicación. La excepción solo está vigente si existe una ratificación humana autenticada en
+  GitHub (comentario del propietario con `GOV-01`, SHA y decisión), una revisión independiente
+  `APPROVED` del mismo SHA y la fecha evaluada no supera `2027-06-30`. Un campo `estado` o un
+  JSON local no autorizan; no hay renovación automática. `npm run release:gate` encadena
+  `check:release` con `governance:check`. Procedimiento exacto:
+  `docs/atds/GOV-01-RATIFICACION.md`.
 
 ## 6. Qué significa NO VERIFICADO
 
