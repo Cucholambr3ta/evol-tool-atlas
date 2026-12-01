@@ -65,17 +65,34 @@ paso de CI neutraliza un fallo con `|| true`.
   **Estado: BLOQUEADA / pendiente de ratificación del propietario** (PR #9 sin reviews). Hasta la
   ratificación, el lote no puede declararse listo para fusionar. Detalle y vencimiento
   (2027-06-30) en `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` §11 y en el manifiesto del lote.
-- **Ratificación y caducidad (GOV-01):** `scripts/lib/governance-policy.mjs` y
-  `scripts/check-governance.mjs` (`npm run governance:check`) son el control determinista de
-  publicación. La excepción solo está vigente si existe una ratificación humana autenticada en
-  GitHub (comentario del propietario con `GOV-01`, SHA y decisión), una revisión independiente
-  `APPROVED` del mismo SHA y la fecha evaluada no supera `2027-06-30`. Un campo `estado` o un
-  JSON local no autorizan; no hay renovación automática. `npm run release:gate` encadena
-  `check:release` con `governance:check`. Procedimiento exacto:
-  `docs/atds/GOV-01-RATIFICACION.md`.
+- **Ratificación y caducidad (GOV-01):** `scripts/lib/governance-policy.mjs`,
+  `scripts/lib/github-evidence.mjs` y `scripts/check-governance.mjs` (`npm run governance:check`)
+  forman el control determinista y fail-closed. La excepción solo está vigente si existe una
+  **decisión estructurada** publicada en el PR por el aprobador autorizado
+  (`GOV-01` / `DECISION: APROBAR` / SHA completo de 40 hex / `ALCANCE` con el SHA-256 del alcance /
+  `VENCE: 2027-06-30`), una **revisión independiente** `APPROVED` sobre el mismo SHA con permiso
+  `admin` o `write` verificado, y la fecha de confianza de GitHub no supera `2027-06-30`. Un campo
+  `estado`, un JSON local, un fixture, una URL declarada o un flag (`--ratification`, `--sha`,
+  `--date`, `--approvers`, `--pr`, `--no-independent-review`) **no autorizan**. No hay renovación
+  automática. `npm run release:gate` ejecuta **primero** `governance:check` y solo después
+  `check:release`; es la vía única de verificación previa a publicación. Procedimiento exacto:
+  `docs/atds/GOV-01-RATIFICACION.md`. La protección de `main` propuesta, no activada, está en
+  `docs/atds/PROTECCION-MAIN-PROPUESTA.md`.
 
 ## 6. Qué significa NO VERIFICADO
 
 Un control que no se ejecutó (falta un navegador, un servicio o una dependencia) se informa como
 **NO VERIFICADO**, con el motivo. Nunca cuenta como PASS ni se excluye en silencio. Un lote con
 controles obligatorios NO VERIFICADOS no puede declararse listo para fusionar.
+
+## 7. Separación de gates
+
+| Gate | Comando / workflow | Qué decide | Qué no decide |
+|---|---|---|---|
+| Técnico | `npm run check`, `npm run check:release`, `ci.yml` | Tests, typecheck, lint, ATDS, procedencia, integridad, build, E2E y artefactos | No autoriza gobernanza ni publicación |
+| Gobernanza | `npm run governance:check`, `governance.yml` | Excepción aplicable, decisión estructurada, alcance, identidad, revisión independiente, SHA, caducidad y estado real del PR | No ejecuta pruebas técnicas ni publica |
+| Release | `npm run release:gate`, `release-gate.yml` | Exige gobernanza y controles técnicos antes de cualquier publicación | No publica, no despliega y no fusiona por sí mismo |
+
+La ausencia de ratificación de GOV-01 se reporta como bloqueo de gobernanza, nunca como fallo de
+las pruebas unitarias. El gate de gobernanza se reevalúa con los eventos humanos
+(`issue_comment`, `pull_request_review`) o con `workflow_dispatch`, sin cambiar el SHA.

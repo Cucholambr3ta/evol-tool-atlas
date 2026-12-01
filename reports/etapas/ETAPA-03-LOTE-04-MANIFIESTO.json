@@ -293,7 +293,7 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 15,
-      "observaciones": "TypeScript strict sin errores en src, scripts y tests (incluye scripts/lib/provenance-policy.d.mts)",
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests (incluye scripts/lib/provenance-policy.d.mts, governance-policy.d.mts y github-evidence.d.mts)",
       "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
@@ -309,7 +309,7 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 8,
-      "observaciones": "961/961 tests PASS en 23 ficheros; incluye 21 pruebas adversariales de procedencia (GOV-01), 31 de gobernanza/caducidad (GOV-01) y 47 de etapa-03-lote-04",
+      "observaciones": "1024/1024 tests PASS en 23 ficheros; incluye 29 pruebas adversariales de procedencia (GOV-01), 86 de gobernanza/caducidad (GOV-01) y 47 de etapa-03-lote-04",
       "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
@@ -365,8 +365,8 @@
       "codigo_salida": 1,
       "resultado": "BLOCKED",
       "duracion_seg": 1,
-      "observaciones": "GOV-01 sin ratificación humana: NOT_RATIFIED (esperado). El control determinista de caducidad está implementado y probado; no autoriza sin comentario autenticado del propietario y revisión independiente APPROVED sobre el SHA final.",
-      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30)"
+      "observaciones": "GOV-01 sin decisión humana: BLOCKED/NOT_RATIFIED (esperado). El CLI productivo consultó GitHub real con hora de confianza, SHA completo, alcance y revisión independiente; no autoriza sin decisión estructurada del propietario y revisión APPROVED con permiso verificado.",
+      "procedencia": "Ejecución local contra la API real de GitHub (2026-12-01), token de solo lectura no registrado"
     }
   ],
   "integridad_catalogo": {
@@ -394,10 +394,16 @@
   },
   "ci": {
     "run_id": null,
-    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/46506662737",
+    "url": null,
     "head_sha": null,
-    "conclusion": "success",
-    "nota": "El run 46506662737 corresponde al SHA 53194f3c (última línea base técnica antes del control de gobernanza). El run del SHA final se publica en la descripción del PR para evitar autorreferencia. Runs históricos correctamente etiquetados: 46506662737 (53194f3c, success), 46300988567 (522db9be, success pero NO-GO de auditoría), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success)."
+    "conclusion": null,
+    "nota": "El run de CI del SHA de remediación se publica en la descripción del PR para evitar autorreferencia. La baseline auditada cc71934a tiene el run 46531671768 (success). Runs históricos etiquetados: 46531671768 (cc71934a, success), 46506662737 (53194f3c, success), 46300988567 (522db9be, success pero NO-GO de auditoría), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success).",
+    "remediacion": {
+      "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
+      "run_id_base_auditada": 46531671768,
+      "sha_final": null,
+      "nota": "El SHA del commit de remediación y su ejecución de CI se registran en la descripción del PR. No se incrusta el SHA del propio commit para evitar autorreferencia imposible."
+    }
   },
   "pull_request": {
     "numero": 9,
@@ -411,11 +417,11 @@
     "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
     "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
   ],
-  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos completos; GOV-01 pendiente de ratificación humana y revisión independiente.",
-  "fecha_actualizacion": "2026-11-30",
+  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos remediados; GOV-01 pendiente de ratificación humana y revisión independiente.",
+  "fecha_actualizacion": "2026-12-01",
   "gobernanza": {
     "excepcion": "GOV-01",
-    "estado": "BLOQUEADA_PENDIENTE_RATIFICACION",
+    "estado": "PENDIENTE_RATIFICACION",
     "alcance": {
       "rutas": [
         "02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
@@ -459,28 +465,66 @@
     "aprobador": null,
     "condiciones_revision": "Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de metadata.json o el generador de fragmentos; reejecutar tests/unit/provenance-policy.test.ts y npm run verify:catalog.",
     "vence": "2027-06-30",
-    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews (reviewDecision vacío). Requiere aprobación explícita del propietario en el PR; el agente no puede autoaprobar.",
+    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews. Requiere decisión estructurada del propietario y revisión APPROVED independiente sobre el SHA final.",
     "ratificacion": null,
-    "sha_requerido": "En la descripción del PR (sin autorreferencia); cualquier ratificación debe indicar el SHA final",
-    "revision_independiente": "Obligatoria: revisor distinto del autor del PR y del aprobador, con revisión APPROVED sobre el SHA ratificado",
+    "sha_requerido": "SHA completo de 40 hex del head.sha real del PR; un SHA parcial o anterior bloquea y exige nueva decisión.",
+    "revision_independiente": "Obligatoria: revisor distinto del autor y del aprobador, APPROVED sobre el SHA del HEAD, permiso admin/write verificado por API y sin CHANGES_REQUESTED vigente.",
     "procedimiento": "docs/atds/GOV-01-RATIFICACION.md",
     "registro": "scripts/governance-exceptions.json",
     "control_caducidad": {
       "modulo": "scripts/lib/governance-policy.mjs",
+      "evidencia_github": "scripts/lib/github-evidence.mjs",
       "cli": "scripts/check-governance.mjs",
       "comando": "npm run governance:check",
       "comando_publicacion": "npm run release:gate",
-      "evalua_fecha_controlada": true,
+      "modo_productivo_github": true,
+      "acepta_overrides": false,
+      "flags_prohibidos": [
+        "--ratification",
+        "--sha",
+        "--date",
+        "--approvers",
+        "--pr",
+        "--no-independent-review",
+        "--github"
+      ],
+      "hora_confianza": "github-api-date-header",
       "reconoce_exactamente": "GOV-01",
-      "exige_ratificacion": true,
+      "exige_ratificacion_estructurada": true,
       "exige_evidencia_github": true,
       "exige_revision_independiente": true,
+      "permisos_revision": [
+        "admin",
+        "write"
+      ],
+      "paginacion_completa": true,
       "rechaza_vencidas": true,
       "rechaza_registros_malformados": true,
       "renovacion_automatica": false,
       "vence": "2027-06-30",
       "sha_vinculante": true
     },
-    "nota_control": "El control determinista no autoaprueba: sin comentario humano autenticado del propietario y revisión independiente APPROVED sobre el SHA final, devuelve BLOCKED. Un campo estado o un JSON local no autorizan."
-  }
+    "nota_control": "El control no autoaprueba: sin decisión estructurada del propietario y revisión independiente verificada sobre el SHA del HEAD, devuelve BLOCKED. Un campo estado, un JSON local, un fixture o una URL declarada no autorizan.",
+    "pull_request": 9,
+    "alcance_sha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+    "protocolo": {
+      "marker": "GOV-01",
+      "decision": "APROBAR",
+      "campos": [
+        "DECISION",
+        "SHA",
+        "ALCANCE",
+        "VENCE"
+      ],
+      "sha": "40 hex del head.sha real del PR",
+      "alcance": "SHA-256 canónico del objeto alcance",
+      "evidencia": "comentario del PR consultado por API, no una URL declarada"
+    },
+    "propuesta_proteccion": "docs/atds/PROTECCION-MAIN-PROPUESTA.md",
+    "hora_confianza": "Cabecera Date de la primera respuesta de la API de GitHub; el reloj local no se usa en producción.",
+    "bootstrap": "El workflow governance.yml y esta política solo son autoritativos al estar presentes en la rama base (cuya protección sigue pendiente); antes de su incorporación a main el resultado es prospectivo para PR #9.",
+    "riesgo_residual_h04": "GitHub demuestra identidad de cuenta, no presencia humana. Se mitiga con revisión humana real, mínimo privilegio, protección de rama y auditoría; no se declara eliminado por código."
+  },
+  "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
+  "sha_remediacion": "En la descripción del PR (el commit de remediación no puede contener su propio SHA)"
 }

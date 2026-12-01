@@ -1,58 +1,122 @@
 /**
- * GOV-01 — Pruebas adversariales del control de gobernanza, ratificación y
- * caducidad.
+ * GOV-01 — Pruebas adversariales del control de gobernanza.
  *
- * Cubren los escenarios exigidos: excepción no ratificada, aprobador
- * incorrecto, ratificación falsificada en archivos, SHA distinto, cambios
- * materiales posteriores, fechas antes/igual/después del vencimiento, registro
- * malformado, renovación automática, autoaprobación y falta de revisión
- * independiente. No se realizan llamadas de escritura a GitHub.
+ * El núcleo puro se prueba con evidencia cruda de GitHub. El CLI productivo se
+ * prueba solo para demostrar que rechaza cualquier override y que nunca devuelve
+ * ALLOWED sin token ni evidencia real. No se realizan llamadas de escritura a
+ * GitHub ni se emiten ratificaciones.
  */
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
 
 import {
+  computeScopeSha256,
+  evaluateApplicability,
   evaluateGovernanceException,
+  loadExceptionRecord,
+  loadGovernancePolicy,
+  parseDecisionComment,
   parseIsoDate,
   compareIsoDates,
-  loadExceptionRecord,
+  selectIndependentReview,
   GOV_EXCEPTION_ID,
 } from '../../scripts/lib/governance-policy.mjs';
+import {
+  createGithubClient,
+  collectGovernanceEvidence,
+  resolveReadToken,
+} from '../../scripts/lib/github-evidence.mjs';
 
-const SHA = '53194f3c245bf488c2014941ccdec3c700e0d4cb';
+const HEAD = 'cc71934a5aeb200e8c1b503c351760b3e6930e93';
 const OTHER_SHA = 'aaaaaaaabbbbbbbbccccccccddddddddeeeeeeee';
 const OWNER = 'Cucholambr3ta';
 const REVIEWER = 'independent-reviewer';
-const PR_AUTHOR = 'Cucholambr3ta';
+const REPO = `${OWNER}/evol-tool-atlas`;
+const EXPIRY = '2027-06-30';
+const SCOPE = { herramienta: 'metacoretex', categoria: 'bases-de-datos' };
+const SCOPE_HASH = computeScopeSha256(SCOPE);
 const ROOT = process.cwd();
 
 type Dict = Record<string, unknown>;
 
-function makeException(overrides: Dict = {}): Dict {
+function makePolicy(overrides: Dict = {}): Dict {
   return {
-    id: GOV_EXCEPTION_ID,
-    vence: '2027-06-30',
-    renovacion_automatica: false,
+    repository: { owner: OWNER, name: 'evol-tool-atlas' },
+    pullRequest: 9,
+    baseRef: 'main',
+    expiry: EXPIRY,
+    authorizedApprovers: [OWNER],
+    reviewPermissions: ['admin', 'write'],
+    scopeSha256: SCOPE_HASH,
+    decisionProtocol: {
+      marker: GOV_EXCEPTION_ID,
+      approval: 'APROBAR',
+      fields: ['DECISION', 'SHA', 'ALCANCE', 'VENCE'],
+    },
     ...overrides,
   };
 }
 
-function makeRatification(overrides: Dict = {}): Dict {
+function makeException(overrides: Dict = {}): Dict {
   return {
-    decision: 'APPROVED',
-    approver: OWNER,
-    sha: SHA,
-    decidedAt: '2026-12-01',
-    evidenceUrl: 'https://github.com/Cucholambr3ta/evol-tool-atlas/pull/9#issuecomment-123',
-    independentReview: {
-      reviewer: REVIEWER,
-      state: 'APPROVED',
-      sha: SHA,
-      submittedAt: '2026-12-02',
-    },
+    id: GOV_EXCEPTION_ID,
+    pull_request: 9,
+    vence: EXPIRY,
+    renovacion_automatica: false,
+    alcance: SCOPE,
+    ratificacion: null,
+    ...overrides,
+  };
+}
+
+function decisionBody(overrides: Dict = {}): string {
+  const values = {
+    decision: 'APROBAR',
+    sha: HEAD,
+    scope: SCOPE_HASH,
+    expires: EXPIRY,
+    ...overrides,
+  };
+  return [
+    GOV_EXCEPTION_ID,
+    `DECISION: ${values.decision}`,
+    `SHA: ${values.sha}`,
+    `ALCANCE: ${values.scope}`,
+    `VENCE: ${values.expires}`,
+  ].join('\n');
+}
+
+function makeComment(overrides: Dict = {}): Dict {
+  return {
+    id: 1,
+    user: { login: OWNER, type: 'User' },
+    body: decisionBody(),
+    created_at: '2026-12-01T10:00:00Z',
+    ...overrides,
+  };
+}
+
+function makeReview(overrides: Dict = {}): Dict {
+  return {
+    id: 1,
+    user: { login: REVIEWER, type: 'User' },
+    state: 'APPROVED',
+    commit_id: HEAD,
+    submitted_at: '2026-12-02T10:00:00Z',
+    ...overrides,
+  };
+}
+
+function makePr(overrides: Dict = {}): Dict {
+  return {
+    number: 9,
+    state: 'open',
+    baseRef: 'main',
+    baseRepo: REPO,
+    headRepo: REPO,
+    headSha: HEAD,
+    author: OWNER,
+    reviewDecision: null,
     ...overrides,
   };
 }
@@ -60,39 +124,56 @@ function makeRatification(overrides: Dict = {}): Dict {
 function evaluate(overrides: Dict = {}) {
   return evaluateGovernanceException({
     exception: makeException(),
+    policy: makePolicy(),
     evaluationDate: '2026-12-03',
-    currentSha: SHA,
-    ratification: makeRatification(),
-    authorizedApprovers: [OWNER],
-    prAuthor: PR_AUTHOR,
+    currentSha: HEAD,
+    pullRequest: makePr(),
+    comments: [makeComment()],
+    reviews: [makeReview()],
+    collaboratorPermissions: { [REVIEWER]: 'write' },
+    paginationComplete: { comments: true, reviews: true },
     ...overrides,
   } as unknown as Parameters<typeof evaluateGovernanceException>[0]);
 }
 
-function runCli(args: string[]): { status: number; stdout: string } {
+function runCli(
+  args: string[],
+  env: Record<string, string> = {},
+): { status: number; stdout: string; stderr: string } {
+  const cleanEnv: Record<string, string> = {
+    PATH: process.env.PATH ?? '',
+    HOME: process.env.HOME ?? '',
+    ...env,
+  };
   try {
     const stdout = execFileSync(process.execPath, ['scripts/check-governance.mjs', ...args], {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      env: cleanEnv,
     });
-    return { status: 0, stdout };
+    return { status: 0, stdout, stderr: '' };
   } catch (error) {
-    const failure = error as { status?: number; stdout?: string };
-    return { status: failure.status ?? 1, stdout: failure.stdout ?? '' };
+    const failure = error as { status?: number; stdout?: string; stderr?: string };
+    return {
+      status: failure.status ?? 1,
+      stdout: failure.stdout ?? '',
+      stderr: failure.stderr ?? '',
+    };
   }
 }
 
-describe('GOV-01 · caducidad', () => {
-  it('permite una excepción vigente antes del vencimiento', () => {
-    const result = evaluate({ evaluationDate: '2026-12-03' });
+describe('GOV-01 · camino válido y caducidad', () => {
+  it('permite una excepción vigente con decisión y revisión válidas', () => {
+    const result = evaluate();
     expect(result.allowed).toBe(true);
     expect(result.code).toBe('RATIFIED_AND_VALID');
+    expect(result.approver).toBe(OWNER);
+    expect(result.reviewer).toBe(REVIEWER);
   });
 
   it('permite el mismo día de vencimiento (inclusive)', () => {
-    const result = evaluate({ evaluationDate: '2027-06-30' });
-    expect(result.allowed).toBe(true);
+    expect(evaluate({ evaluationDate: EXPIRY }).allowed).toBe(true);
   });
 
   it('rechaza el día posterior al vencimiento', () => {
@@ -107,164 +188,529 @@ describe('GOV-01 · caducidad', () => {
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('MALFORMED_EVALUATION_DATE');
   });
-});
 
-describe('GOV-01 · ratificación humana', () => {
-  it('rechaza una excepción sin ratificación', () => {
-    const result = evaluate({ ratification: null });
+  it('rechaza una fecha de evaluación ausente', () => {
+    const result = evaluate({ evaluationDate: null });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('NOT_RATIFIED');
-  });
-
-  it('no confía en un campo estado=RATIFIED sin evidencia externa', () => {
-    const result = evaluate({
-      exception: makeException({ estado: 'RATIFIED' }),
-      ratification: null,
-    });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('NOT_RATIFIED');
-  });
-
-  it('rechaza una decisión distinta de APPROVED', () => {
-    const result = evaluate({ ratification: makeRatification({ decision: 'PENDING' }) });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('NOT_RATIFIED');
-  });
-
-  it('rechaza un aprobador no autorizado', () => {
-    const result = evaluate({ ratification: makeRatification({ approver: 'intruso' }) });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('UNAUTHORIZED_APPROVER');
-  });
-
-  it('rechaza una ratificación sin evidencia GitHub verificable', () => {
-    const result = evaluate({
-      ratification: makeRatification({ evidenceUrl: 'https://example.invalid/aprobacion' }),
-    });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('MISSING_EVIDENCE');
-  });
-
-  it('rechaza una ratificación con fecha futura', () => {
-    const result = evaluate({
-      ratification: makeRatification({ decidedAt: '2026-12-31' }),
-    });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('RATIFICATION_IN_FUTURE');
+    expect(result.code).toBe('MALFORMED_EVALUATION_DATE');
   });
 });
 
-describe('GOV-01 · vinculación al SHA', () => {
-  it('rechaza una ratificación de otro SHA', () => {
+describe('GOV-01 · protocolo estructurado de decisión (H-02)', () => {
+  it('rechaza la ausencia de decisión', () => {
+    const result = evaluate({ comments: [] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('NOT_RATIFIED');
+  });
+
+  it('no interpreta «NO APRUEBO GOV-01» como aprobación', () => {
     const result = evaluate({
-      ratification: makeRatification({ sha: OTHER_SHA }),
+      comments: [makeComment({ body: 'NO APRUEBO GOV-01' })],
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('SHA_MISMATCH');
+    expect(['NOT_RATIFIED', 'REVOKED']).toContain(result.code);
   });
 
-  it('rechaza cambios materiales posteriores a la aprobación', () => {
-    const result = evaluate({ currentSha: OTHER_SHA });
+  it('no interpreta «NO APROBADO» como aprobación', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: 'NO APROBADO GOV-01' })],
+    });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('SHA_MISMATCH');
+    expect(['NOT_RATIFIED', 'REVOKED']).toContain(result.code);
   });
 
-  it('rechaza un SHA actual malformado', () => {
-    const result = evaluate({ currentSha: 'no-es-un-sha' });
+  it('rechaza DECISION: RECHAZAR', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ decision: 'RECHAZAR' }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_NOT_APPROVAL');
+  });
+
+  it('rechaza DECISION: NO APROBAR', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ decision: 'NO APROBAR' }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_NOT_APPROVAL');
+  });
+
+  it('rechaza DECISION: SOLICITAR CAMBIOS', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ decision: 'SOLICITAR CAMBIOS' }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_NOT_APPROVAL');
+  });
+
+  it('rechaza una decisión dentro de un bloque de código', () => {
+    const body = ['```text', decisionBody(), '```'].join('\n');
+    const result = evaluate({ comments: [makeComment({ body })] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_IN_UNTRUSTED_CONTEXT');
+  });
+
+  it('rechaza una decisión dentro de una cita', () => {
+    const body = decisionBody()
+      .split('\n')
+      .map((line) => `> ${line}`)
+      .join('\n');
+    const result = evaluate({ comments: [makeComment({ body })] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_IN_UNTRUSTED_CONTEXT');
+  });
+
+  it('rechaza una decisión sin SHA', () => {
+    const body = [GOV_EXCEPTION_ID, 'DECISION: APROBAR', `ALCANCE: ${SCOPE_HASH}`, `VENCE: ${EXPIRY}`].join('\n');
+    const result = evaluate({ comments: [makeComment({ body })] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_DECISION');
+  });
+
+  it('rechaza un SHA parcial', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ sha: HEAD.slice(0, 12) }) })],
+    });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('MALFORMED_SHA');
   });
+
+  it('rechaza una decisión de un tercero no autorizado', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          user: { login: 'intruso', type: 'User' },
+          body: decisionBody(),
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('UNAUTHORIZED_DECISION');
+  });
+
+  it('rechaza una decisión de un bot', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          user: { login: OWNER, type: 'Bot' },
+          body: decisionBody(),
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('UNAUTHORIZED_DECISION');
+  });
+
+  it('rechaza una ratificación de un SHA anterior', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ sha: OTHER_SHA }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SHA_MISMATCH');
+  });
+
+  it('rechaza un alcance distinto del vigente', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ scope: 'b'.repeat(64) }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SCOPE_MISMATCH');
+  });
+
+  it('rechaza un vencimiento distinto del fijado por la política', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ expires: '2027-12-31' }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('EXPIRY_MISMATCH');
+  });
+
+  it('rechaza una aprobación revocada después', () => {
+    const result = evaluate({
+      comments: [
+        makeComment(),
+        makeComment({
+          id: 2,
+          body: 'REVOCAR GOV-01',
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVOKED');
+  });
+
+  it('rechaza una aprobación seguida de un rechazo estructurado', () => {
+    const result = evaluate({
+      comments: [
+        makeComment(),
+        makeComment({
+          id: 2,
+          body: decisionBody({ decision: 'RECHAZAR' }),
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DECISION_NOT_APPROVAL');
+  });
+
+  it('rechaza campos duplicados', () => {
+    const body = `${decisionBody()}\nSHA: ${HEAD}`;
+    const result = evaluate({ comments: [makeComment({ body })] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('DUPLICATE_DECISION_FIELD');
+  });
+
+  it('rechaza texto incidental después de los campos', () => {
+    const body = `${decisionBody()}\nGracias.`;
+    const result = evaluate({ comments: [makeComment({ body })] });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_DECISION');
+  });
+
+  it('parseDecisionComment es determinista', () => {
+    const parsed = parseDecisionComment(decisionBody());
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.decision).toBe('APROBAR');
+      expect(parsed.sha).toBe(HEAD);
+    }
+  });
 });
 
-describe('GOV-01 · revisión independiente', () => {
-  it('rechaza la ausencia de revisión independiente', () => {
+describe('GOV-01 · vinculación al PR, repositorio y SHA (M-02/M-06)', () => {
+  it('rechaza otro repositorio base', () => {
     const result = evaluate({
-      ratification: makeRatification({ independentReview: null }),
+      pullRequest: makePr({ baseRepo: 'atacante/otro-repo' }),
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('MISSING_INDEPENDENT_REVIEW');
+    expect(result.code).toBe('WRONG_REPOSITORY');
   });
 
-  it('rechaza una revisión independiente no aprobada', () => {
+  it('rechaza un HEAD de otro repositorio (fork)', () => {
     const result = evaluate({
-      ratification: makeRatification({
-        independentReview: { reviewer: REVIEWER, state: 'CHANGES_REQUESTED', sha: SHA, submittedAt: '2026-12-02' },
-      }),
+      pullRequest: makePr({ headRepo: 'atacante/evol-tool-atlas' }),
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('INDEPENDENT_REVIEW_NOT_APPROVED');
+    expect(result.code).toBe('FOREIGN_HEAD_REPOSITORY');
   });
 
-  it('rechaza que el revisor sea el autor del PR', () => {
+  it('rechaza otro número de PR', () => {
+    const result = evaluate({ pullRequest: makePr({ number: 10 }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('WRONG_PULL_REQUEST');
+  });
+
+  it('rechaza una base distinta de main', () => {
+    const result = evaluate({ pullRequest: makePr({ baseRef: 'develop' }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('WRONG_BASE');
+  });
+
+  it('rechaza un SHA que no es el HEAD real del PR', () => {
+    const result = evaluate({ pullRequest: makePr({ headSha: OTHER_SHA }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('HEAD_SHA_MISMATCH');
+  });
+
+  it('rechaza un SHA esperado por el evento distinto del HEAD', () => {
+    const result = evaluate({ expectedSha: OTHER_SHA });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SHA_MISMATCH');
+  });
+
+  it('rechaza un SHA parcial', () => {
+    const result = evaluate({ currentSha: HEAD.slice(0, 12) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_SHA');
+  });
+
+  it('rechaza un PR cerrado', () => {
+    const result = evaluate({ pullRequest: makePr({ state: 'closed' }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PULL_REQUEST_NOT_OPEN');
+  });
+
+  it('rechaza un PR de la excepción distinto del de la política', () => {
+    const result = evaluate({ exception: makeException({ pull_request: 8 }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('CONFIG_MISMATCH');
+  });
+});
+
+describe('GOV-01 · revisión independiente y permisos (H-03/M-01)', () => {
+  it('rechaza un revisor externo sin permisos', () => {
     const result = evaluate({
-      ratification: makeRatification({
-        independentReview: { reviewer: PR_AUTHOR, state: 'APPROVED', sha: SHA, submittedAt: '2026-12-02' },
-      }),
+      collaboratorPermissions: { [REVIEWER]: 'none' },
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVIEWER_PERMISSION_INSUFFICIENT');
+  });
+
+  it.each(['read', 'triage', 'none'])('rechaza el permiso %s', (permission) => {
+    const result = evaluate({
+      collaboratorPermissions: { [REVIEWER]: permission },
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVIEWER_PERMISSION_INSUFFICIENT');
+  });
+
+  it('rechaza al autor del PR como revisor', () => {
+    const result = evaluate({
+      reviews: [makeReview({ user: { login: OWNER, type: 'User' } })],
+      collaboratorPermissions: { [OWNER]: 'admin' },
     });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('REVIEWER_NOT_INDEPENDENT');
   });
 
-  it('rechaza que el revisor coincida con el aprobador', () => {
+  it('rechaza al aprobador como revisor independiente', () => {
     const result = evaluate({
-      ratification: makeRatification({
-        independentReview: { reviewer: OWNER, state: 'APPROVED', sha: SHA, submittedAt: '2026-12-02' },
-      }),
+      exception: makeException(),
+      comments: [makeComment({ user: { login: 'otro-aprobador', type: 'User' } })],
+      policy: makePolicy({ authorizedApprovers: ['otro-aprobador'] }),
+      reviews: [makeReview({ user: { login: 'otro-aprobador', type: 'User' } })],
+      collaboratorPermissions: { 'otro-aprobador': 'admin' },
     });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('REVIEWER_NOT_INDEPENDENT');
   });
 
-  it('rechaza una revisión de otro SHA', () => {
+  it('rechaza APPROVED seguido de CHANGES_REQUESTED', () => {
     const result = evaluate({
-      ratification: makeRatification({
-        independentReview: { reviewer: REVIEWER, state: 'APPROVED', sha: OTHER_SHA, submittedAt: '2026-12-02' },
-      }),
+      reviews: [
+        makeReview(),
+        makeReview({
+          id: 2,
+          state: 'CHANGES_REQUESTED',
+          submitted_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+  });
+
+  it('rechaza una revisión DISMISSED', () => {
+    const result = evaluate({
+      reviews: [makeReview({ state: 'DISMISSED' })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVIEW_DISMISSED');
+  });
+
+  it('rechaza una aprobación anterior al último commit', () => {
+    const result = evaluate({
+      reviews: [makeReview({ commit_id: OTHER_SHA })],
     });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('REVIEW_SHA_MISMATCH');
   });
+
+  it('rechaza aprobaciones contradictorias aunque una sea válida', () => {
+    const result = evaluate({
+      reviews: [
+        makeReview(),
+        makeReview({
+          id: 2,
+          user: { login: 'otro-revisor', type: 'User' },
+          state: 'CHANGES_REQUESTED',
+          submitted_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+      collaboratorPermissions: { [REVIEWER]: 'write', 'otro-revisor': 'write' },
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+  });
+
+  it('rechaza reviewDecision=CHANGES_REQUESTED de GitHub', () => {
+    const result = evaluate({
+      pullRequest: makePr({ reviewDecision: 'CHANGES_REQUESTED' }),
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+  });
+
+  it('acepta una aprobación válida entre más de 100 revisiones', () => {
+    const reviews = Array.from({ length: 150 }, (_, index) =>
+      makeReview({
+        id: index + 1,
+        user: { login: `comentarista-${index}`, type: 'User' },
+        state: 'COMMENTED',
+        submitted_at: '2026-12-01T10:00:00Z',
+      }),
+    );
+    reviews.push(makeReview({ id: 151 }));
+    const result = evaluate({
+      reviews,
+      collaboratorPermissions: { [REVIEWER]: 'write' },
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('detecta una solicitud de cambios posterior en un historial largo', () => {
+    const reviews = [
+      makeReview({ id: 1 }),
+      ...Array.from({ length: 120 }, (_, index) =>
+        makeReview({
+          id: index + 2,
+          user: { login: `comentarista-${index}`, type: 'User' },
+          state: 'COMMENTED',
+          submitted_at: '2026-12-01T10:00:00Z',
+        }),
+      ),
+      makeReview({
+        id: 200,
+        state: 'CHANGES_REQUESTED',
+        submitted_at: '2026-12-03T10:00:00Z',
+      }),
+    ];
+    const result = evaluate({
+      reviews,
+      collaboratorPermissions: { [REVIEWER]: 'write' },
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+  });
+
+  it('acepta una aprobación válida aunque otra tenga permiso insuficiente', () => {
+    const result = evaluate({
+      reviews: [
+        makeReview({ id: 1, user: { login: 'sin-permiso', type: 'User' } }),
+        makeReview({ id: 2 }),
+      ],
+      collaboratorPermissions: { 'sin-permiso': 'read', [REVIEWER]: 'admin' },
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('selectIndependentReview exige paginación completa fuera del núcleo', () => {
+    const result = selectIndependentReview({
+      reviews: [makeReview()],
+      collaboratorPermissions: { [REVIEWER]: 'write' },
+      prAuthor: OWNER,
+      approver: OWNER,
+      currentSha: HEAD,
+      allowedPermissions: ['admin', 'write'],
+    });
+    expect(result.ok).toBe(true);
+  });
 });
 
-describe('GOV-01 · registros malformados y renovación', () => {
+describe('GOV-01 · registros, política y evidencia incompleta', () => {
   it('rechaza una excepción desconocida', () => {
     const result = evaluate({ exception: makeException({ id: 'GOV-99' }) });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('UNKNOWN_EXCEPTION');
   });
 
-  it('rechaza un registro sin fecha de vencimiento', () => {
+  it('rechaza un registro sin vencimiento', () => {
     const result = evaluate({ exception: makeException({ vence: undefined }) });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('MALFORMED_RECORD');
   });
 
-  it('rechaza una fecha de vencimiento imposible', () => {
+  it('rechaza un vencimiento imposible', () => {
     const result = evaluate({ exception: makeException({ vence: '2027-13-40' }) });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('MALFORMED_RECORD');
   });
 
   it('rechaza la renovación automática', () => {
-    const result = evaluate({ exception: makeException({ renovacion_automatica: true }) });
+    const result = evaluate({
+      exception: makeException({ renovacion_automatica: true }),
+    });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('AUTOMATIC_RENEWAL_FORBIDDEN');
   });
 
-  it('rechaza la ausencia de aprobadores autorizados', () => {
-    const result = evaluate({ authorizedApprovers: [] });
+  it('rechaza un registro que almacena autorización', () => {
+    const result = evaluate({
+      exception: makeException({ ratificacion: { decision: 'APPROVED' } }),
+    });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('MISSING_APPROVERS');
+    expect(result.code).toBe('RECORD_CONTAINS_AUTHORIZATION');
   });
 
-  it('rechaza un registro de excepción nulo', () => {
-    const result = evaluate({ exception: null });
+  it('no confía en estado=RATIFIED sin evidencia', () => {
+    const result = evaluate({
+      exception: makeException({ estado: 'RATIFIED' }),
+      comments: [],
+    });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('MALFORMED_RECORD');
+    expect(result.code).toBe('NOT_RATIFIED');
+  });
+
+  it('rechaza un vencimiento del registro distinto del anclado', () => {
+    const result = evaluate({
+      exception: makeException({ vence: '2027-12-31' }),
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('EXPIRY_POLICY_MISMATCH');
+  });
+
+  it('rechaza una política con otro hash de alcance', () => {
+    const result = evaluate({ policy: makePolicy({ scopeSha256: 'c'.repeat(64) }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SCOPE_MISMATCH');
+  });
+
+  it('rechaza una política con vencimiento distinto', () => {
+    const result = evaluate({ policy: makePolicy({ expiry: '2028-01-01' }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_POLICY');
+  });
+
+  it('rechaza una política sin aprobadores', () => {
+    const result = evaluate({ policy: makePolicy({ authorizedApprovers: [] }) });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_POLICY');
+  });
+
+  it('rechaza evidencia sin paginación completa', () => {
+    const result = evaluate({
+      paginationComplete: { comments: true, reviews: false },
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('INCOMPLETE_PAGINATION');
+  });
+
+  it('rechaza un PR ausente', () => {
+    const result = evaluate({ pullRequest: null });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('MALFORMED_PULL_REQUEST');
+  });
+
+  it('rechaza una fuente de tiempo no confiable en modo productivo', () => {
+    const result = evaluate({
+      mode: 'PRODUCTION_GITHUB',
+      trustedTimeSource: 'local-clock',
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('UNTRUSTED_TIME_SOURCE');
   });
 });
 
-describe('GOV-01 · utilidades de fecha y registro', () => {
+describe('GOV-01 · aplicabilidad y utilidades', () => {
+  it('no aplica a otro PR sin excepción propia', () => {
+    const result = evaluateApplicability({
+      exception: makeException() as never,
+      eventPullRequest: 10,
+    });
+    expect(result.applicable).toBe(false);
+    expect(result.code).toBe('NOT_APPLICABLE');
+  });
+
+  it('aplica al PR de la excepción', () => {
+    const result = evaluateApplicability({
+      exception: makeException() as never,
+      eventPullRequest: 9,
+    });
+    expect(result.applicable).toBe(true);
+  });
+
   it('parseIsoDate valida fechas reales', () => {
     expect(parseIsoDate('2027-06-30')).toBeInstanceOf(Date);
     expect(parseIsoDate('2026-02-30')).toBeNull();
@@ -279,72 +725,189 @@ describe('GOV-01 · utilidades de fecha y registro', () => {
     expect(compareIsoDates('invalida', '2027-06-30')).toBeNull();
   });
 
-  it('carga el registro real y no lo trata como aprobado', () => {
+  it('el hash del alcance es estable ante el orden de claves', () => {
+    const a = { b: 2, a: 1 };
+    const b = { a: 1, b: 2 };
+    expect(computeScopeSha256(a)).toBe(computeScopeSha256(b));
+  });
+
+  it('carga la política real y el registro real sin autorización almacenada', () => {
+    const policy = loadGovernancePolicy(ROOT);
+    expect(policy.ok).toBe(true);
     const loaded = loadExceptionRecord(ROOT);
     expect(loaded.ok).toBe(true);
     expect(loaded.record?.id).toBe(GOV_EXCEPTION_ID);
     expect(loaded.record?.ratificacion).toBeNull();
+    expect(loaded.record?.alcance_sha256).toBe(computeScopeSha256(loaded.record?.alcance));
+    expect(policy.policy?.scopeSha256).toBe(loaded.record?.alcance_sha256);
   });
 });
 
-describe('GOV-01 · CLI de publicación', () => {
-  it('bloquea sin ratificación', () => {
-    const result = runCli([`--sha=${SHA}`, '--date=2026-12-03', `--approvers=${OWNER}`]);
-    expect(result.status).toBe(1);
-    expect(result.stdout).toContain('NOT_RATIFIED');
+describe('GOV-01 · CLI productivo sin overrides (H-01)', () => {
+  const forbidden = [
+    '--ratification=/tmp/fake.json',
+    `--sha=${HEAD}`,
+    '--date=2026-12-03',
+    `--approvers=${OWNER}`,
+    '--pr=9',
+    '--no-independent-review',
+    '--github',
+  ];
+
+  it.each(forbidden)('rechaza el flag prohibido %s', (flag) => {
+    const result = runCli([flag]);
+    expect(result.status).toBe(2);
+    expect(`${result.stdout}${result.stderr}`).toContain('no permitida');
   });
 
-  it('permite con ratificación válida y revisión independiente', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gov01-'));
+  it('rechaza argumentos posicionales', () => {
+    const result = runCli(['ratificacion.json']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('argumento posicional no permitido');
+  });
+
+  it('--help no autoriza nada y devuelve 0', () => {
+    const result = runCli(['--help']);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('No acepta');
+    expect(result.stdout).not.toContain('[GOVERNANCE] ALLOWED');
+    expect(result.stdout).not.toContain('"allowed": true');
+  });
+
+  it('sin token de solo lectura bloquea con error operacional', () => {
+    const result = runCli(['--json']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('GOVERNANCE_READ_TOKEN');
+    expect(result.stdout).not.toContain('"allowed": true');
+  });
+
+  it('no acepta un JSON local como autorización', () => {
+    const result = runCli([
+      '--ratification=/tmp/opencode/gov-evidence/fake-ratification.json',
+    ]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('no permitida');
+    expect(result.stdout).not.toContain('ALLOWED');
+  });
+});
+
+function response(
+  body: unknown,
+  {
+    status = 200,
+    date = 'Wed, 02 Dec 2026 10:00:00 GMT',
+    link = null,
+  }: { status?: number; date?: string | null; link?: string | null } = {},
+) {
+  const headers = new Map<string, string>();
+  if (date) headers.set('date', date);
+  if (link) headers.set('link', link);
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    headers: {
+      get(name: string) {
+        return headers.get(name.toLowerCase()) ?? null;
+      },
+    },
+    json: async () => body,
+  };
+}
+
+describe('GOV-01 · cliente de evidencia GitHub', () => {
+  it('solo acepta el token dedicado y no reutiliza GITHUB_TOKEN', () => {
+    expect(() => resolveReadToken({ GITHUB_TOKEN: 'workflow-token' })).toThrow(
+      /GOVERNANCE_READ_TOKEN/,
+    );
+    expect(resolveReadToken({ GOVERNANCE_READ_TOKEN: ' read-token ' })).toBe('read-token');
+  });
+
+  it('pagina más de 100 revisiones siguiendo Link', async () => {
+    const calls: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      calls.push(url);
+      if (calls.length === 1) {
+        return response(Array.from({ length: 100 }, (_, i) => ({ id: i })), {
+          link: '<https://api.github.com/next-page>; rel="next"',
+        });
+      }
+      return response([{ id: 100 }, { id: 101 }]);
+    }) as unknown as typeof fetch;
+
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    const reviews = await client.paginate('/repos/o/r/pulls/9/reviews');
+    expect(reviews).toHaveLength(102);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('rechaza una cabecera Date ausente', async () => {
+    const fetchImpl = (async () => response([], { date: null })) as unknown as typeof fetch;
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    await expect(client.paginate('/repos/o/r/pulls/9/reviews')).rejects.toThrow(
+      /Date válida/,
+    );
+  });
+
+  it('rechaza errores de API sin exponer el token', async () => {
+    const fetchImpl = (async () => response({ message: 'boom' }, { status: 500 })) as unknown as typeof fetch;
+    const client = createGithubClient({ token: 'super-secret-token', fetchImpl });
+    await expect(client.request('/repos/o/r/pulls/9')).rejects.toThrow(/500/);
     try {
-      const file = path.join(tmp, 'ratification.json');
-      fs.writeFileSync(file, JSON.stringify(makeRatification()), 'utf8');
-      const result = runCli([
-        `--sha=${SHA}`,
-        '--date=2026-12-03',
-        `--approvers=${OWNER}`,
-        `--ratification=${file}`,
-      ]);
-      expect(result.status).toBe(0);
-      expect(result.stdout).toContain('ALLOWED');
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      await client.request('/repos/o/r/pulls/9');
+    } catch (error) {
+      expect((error as Error).message).not.toContain('super-secret-token');
     }
   });
 
-  it('bloquea una ratificación vencida', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gov01-'));
-    try {
-      const file = path.join(tmp, 'ratification.json');
-      fs.writeFileSync(file, JSON.stringify(makeRatification()), 'utf8');
-      const result = runCli([
-        `--sha=${SHA}`,
-        '--date=2027-07-01',
-        `--approvers=${OWNER}`,
-        `--ratification=${file}`,
-      ]);
-      expect(result.status).toBe(1);
-      expect(result.stdout).toContain('EXCEPTION_EXPIRED');
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+  it('trata un colaborador inexistente como permiso none', async () => {
+    const fetchImpl = (async () => response(null, { status: 404 })) as unknown as typeof fetch;
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    await expect(client.collaboratorPermission('o', 'r', 'externo')).resolves.toBe('none');
   });
 
-  it('bloquea una ratificación de otro SHA', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gov01-'));
-    try {
-      const file = path.join(tmp, 'ratification.json');
-      fs.writeFileSync(file, JSON.stringify(makeRatification({ sha: OTHER_SHA })), 'utf8');
-      const result = runCli([
-        `--sha=${SHA}`,
-        '--date=2026-12-03',
-        `--approvers=${OWNER}`,
-        `--ratification=${file}`,
-      ]);
-      expect(result.status).toBe(1);
-      expect(result.stdout).toContain('SHA_MISMATCH');
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+  it('rechaza una paginación hacia otro origen', async () => {
+    const fetchImpl = (async () =>
+      response([], {
+        link: '<https://evil.example/steal>; rel="next"',
+      })) as unknown as typeof fetch;
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    await expect(client.paginate('/repos/o/r/pulls/9/reviews')).rejects.toThrow(
+      /origen no autorizado/,
+    );
+  });
+
+  it('reúne PR, comentarios, revisiones, permisos y hora de confianza', async () => {
+    const fetchImpl = (async (url: string) => {
+      if (url.endsWith('/pulls/9')) {
+        return response({
+          number: 9,
+          state: 'open',
+          base: { ref: 'main', repo: { full_name: REPO } },
+          head: { sha: HEAD, repo: { full_name: REPO } },
+          user: { login: OWNER },
+          review_decision: null,
+        });
+      }
+      if (url.includes('/comments')) return response([makeComment()]);
+      if (url.includes('/reviews')) return response([makeReview()]);
+      if (url.includes('/collaborators/')) {
+        return response({ permission: 'write' });
+      }
+      return response(null, { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    const evidence = await collectGovernanceEvidence({
+      client,
+      owner: OWNER,
+      repo: 'evol-tool-atlas',
+      prNumber: 9,
+    });
+    expect(evidence.pullRequest.number).toBe(9);
+    expect(evidence.comments).toHaveLength(1);
+    expect(evidence.reviews).toHaveLength(1);
+    expect(evidence.collaboratorPermissions[REVIEWER]).toBe('write');
+    expect(evidence.trustedTime.date).toBe('2026-12-02');
+    expect(evidence.paginationComplete).toEqual({ comments: true, reviews: true });
   });
 });

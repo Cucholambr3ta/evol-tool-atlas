@@ -1,127 +1,187 @@
-# GOV-01 — Procedimiento de ratificación y caducidad
+# GOV-01 — Procedimiento de ratificación, revisión independiente y caducidad
 
 **Excepción:** `GOV-01` — referencia documental de procedencia a la distribución externa que
 empaqueta MetaCoretex.
-**Estado actual:** `BLOCKED_PENDING_OWNER` (sin ratificación humana).
-**Vencimiento:** `2027-06-30` (no se renueva automáticamente).
-**Control:** `scripts/lib/governance-policy.mjs` + `scripts/check-governance.mjs`
-(`npm run governance:check`).
+**Estado actual:** `PENDIENTE_RATIFICACION` (no existe decisión humana ni revisión independiente
+verificable en GitHub).
+**PR vinculado:** `#9`.
+**Vencimiento:** `2027-06-30` (inclusive; no se renueva automáticamente).
+**Control:** `scripts/lib/governance-policy.mjs` + `scripts/lib/github-evidence.mjs` +
+`scripts/check-governance.mjs` (`npm run governance:check`).
 
 > Este documento no aprueba nada. Describe cómo el propietario autorizado puede emitir una
-> decisión auténtica y cómo se verifica. Un agente no puede ratificar su propia excepción.
+> decisión y cómo un verificador confiable la comprueba. Ningún agente, fixture, archivo local,
+> URL declarada ni credencial automatizada puede sustituir esa decisión.
 
-## 1. Autoridad
+## 1. Autoridad y separación de identidades
 
-- **Aprobador:** el propietario del repositorio, `Cucholambr3ta` (admin y único colaborador
-  verificado en GitHub). Si delega, debe designar explícitamente a otro login en el PR.
-- **Revisor independiente:** una persona distinta del autor del PR y del aprobador. No se
-  admiten cuentas artificiales, bots ni suplantaciones.
-- **Limitación de GitHub:** el autor de un PR no puede emitir una revisión `APPROVE` sobre su
-  propio PR. Por eso la ratificación del propietario se registra como **comentario explícito** y
-  la aprobación formal la aporta el **revisor independiente**.
+- **Aprobador:** el propietario del repositorio, `Cucholambr3ta`, fijado en
+  `scripts/governance-policy.json`. La política no se amplía en tiempo de ejecución.
+- **Revisor independiente:** una cuenta real, distinta del autor del PR y distinta del aprobador,
+  con permiso `admin` o `write` verificado en la API de GitHub. No se admiten bots, cuentas
+  artificiales ni cuentas controladas por el mismo agente.
+- **Limitación de GitHub:** el autor de un PR no puede aprobar su propio PR. Por eso la
+  ratificación del propietario es un **comentario estructurado** y la aprobación formal la aporta
+  el **revisor independiente**.
+- **Límite que GitHub no elimina:** una acción autenticada por GitHub demuestra la identidad de
+  una cuenta, no la presencia física de una persona. Esa distinción es el riesgo residual H-04 y
+  debe cubrirse con controles operativos, no con código.
 
-## 2. Requisitos para que el control autorice
+## 2. Protocolo de decisión estructurado
 
-El control `npm run governance:check` solo devuelve `ALLOWED` si se cumplen **todos**:
+La decisión debe publicarse como **comentario de issue del PR #9** con este contenido exacto,
+sin texto adicional, citas, bloques de código ni comentarios HTML:
 
-1. Existe una ratificación con `decision: APPROVED`.
-2. El `approver` está entre los aprobadores autorizados (propietario del repo).
-3. El `sha` de la ratificación coincide **exactamente** con el SHA evaluado.
-4. La fecha de ratificación es válida y no futura.
-5. La evidencia es una URL de GitHub del PR (comentario o revisión).
-6. Existe una revisión independiente `APPROVED`, de un revisor distinto del autor y del
-   aprobador, sobre el **mismo SHA**.
-7. La fecha de evaluación no supera `2027-06-30`.
-
-Cualquier registro incompleto, malformado, vencido o no ratificado devuelve `BLOCKED`.
-El campo `estado` del JSON y cualquier archivo local **no** autorizan por sí mismos.
-
-## 3. Instrucciones exactas para el propietario
-
-### Paso 1 — Revisar el expediente
-
-Leer `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` §11 y §12, y el manifiesto del lote
-(`gobernanza`). Confirmar alcance, exclusiones, motivo, riesgo residual y vencimiento.
-
-### Paso 2 — Publicar la decisión como comentario en el PR
-
-En <https://github.com/Cucholambr3ta/evol-tool-atlas/pull/9>, comentar **con tu cuenta** el
-texto de la plantilla, sustituyendo `<SHA>` por el SHA final del PR (el que muestra la cabecera
-del PR). No publiques este comentario mediante credenciales automatizadas: debe ser una
-intervención humana auténtica.
-
-```
-GOV-01 — DECISIÓN DEL PROPIETARIO
-
-Decisión: APROBAR
-SHA ratificado: <SHA>
-Alcance: referencia documental a la distribución externa que empaqueta MetaCoretex,
-  limitada a las rutas, herramienta, campos, tipo "distribucion", URL canónicas y
-  correspondencia fuente↔proyección descritas en el expediente (§11).
-Exclusiones: aceptadas tal cual.
-Vencimiento: 2027-06-30, sin renovación automática.
-Condiciones: revisión si cambia URL canónica, herramienta/categoría, esquema de
-  metadata.json o generador; reejecutar pruebas y verify:catalog.
-Riesgo residual: aceptado con las mitigaciones documentadas.
+```text
+GOV-01
+DECISION: APROBAR
+SHA: <SHA completo de 40 hex del HEAD real del PR>
+ALCANCE: <SHA-256 de 64 hex del objeto alcance>
+VENCE: 2027-06-30
 ```
 
-Para rechazar o pedir cambios, usar `Decisión: RECHAZAR` o `Decisión: SOLICITAR CAMBIOS` y
-detallar el motivo. En esos casos el estado pasa a `REJECTED` o `CHANGES_REQUESTED` y no se
-fusiona.
+Reglas deterministas:
 
-### Paso 3 — Invitar y obtener la revisión independiente
+1. La primera línea no vacía debe ser exactamente `GOV-01`.
+2. Cada campo aparece exactamente una vez y con la etiqueta en mayúsculas.
+3. `DECISION` debe ser exactamente `APROBAR`. `RECHAZAR`, `NO APROBAR`, `NO APROBADO`,
+   `SOLICITAR CAMBIOS` o cualquier otro valor bloquean.
+4. `SHA` debe ser el SHA Git completo de 40 caracteres del HEAD real del PR; un SHA parcial
+   bloquea.
+5. `ALCANCE` debe ser el SHA-256 canónico del objeto `alcance` del registro. Su valor actual es
+   `7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b`.
+6. `VENCE` debe ser exactamente `2027-06-30`, el mismo valor de la política y del registro.
+7. Una decisión dentro de una cita o de un bloque de código se rechaza; no se “extrae” del
+   contenido citado.
+8. Dos decisiones contradictorias, una revocación posterior o una decisión de un tercero
+   bloquean. Una frase incidental como `NO APRUEBO GOV-01` no se interpreta como aprobación.
+9. El comentario se localiza consultando la API real del PR. Una URL de GitHub incluida en un
+   texto no es prueba de autenticidad por sí misma.
 
-1. Invitar a un colaborador real (Settings → Collaborators) o a un revisor externo con acceso.
-2. Pedirle que revise el PR y emita una revisión **Approve** sobre el SHA ratificado.
-3. Verificar que la revisión figura como `APPROVED` y que su `commit_id` es el SHA final.
+## 3. Requisitos para que el control autorice
 
-Sin revisor independiente, el control devuelve `MISSING_INDEPENDENT_REVIEW` y el PR no puede
-declararse listo para fusión.
+El control solo devuelve `ALLOWED: RATIFIED_AND_VALID` si se cumplen **todos**:
 
-### Paso 4 — Verificar con el control determinista
+1. La política fija repositorio, PR, rama base `main`, aprobadores, permisos de revisión,
+   vencimiento y hash del alcance.
+2. El PR consultado por API es el PR #9 del repositorio autorizado, está abierto, su base es
+   `main` y su HEAD pertenece al mismo repositorio (no un fork).
+3. El SHA evaluado es el SHA completo del `head.sha` real del PR. Si el SHA cambia, la decisión
+   anterior deja de ser válida.
+4. Existe una decisión estructurada válida del aprobador autorizado para ese SHA, ese alcance y
+   ese vencimiento, sin contradicciones ni revocaciones posteriores.
+5. Existe una revisión vigente `APPROVED` de un revisor distinto del autor y del aprobador, sobre
+   el mismo SHA, con permiso `admin` o `write` verificado.
+6. No existe una revisión `CHANGES_REQUESTED` vigente ni `reviewDecision: CHANGES_REQUESTED`.
+7. La evidencia de comentarios y revisiones está paginada por completo.
+8. La fecha de confianza de GitHub no supera `2027-06-30`.
+
+Cualquier registro ausente, incompleto, malformado, contradictorio o vencido devuelve `BLOCKED`.
+El campo `estado` del JSON, un archivo local, un fixture o una URL declarada **no autorizan**.
+
+## 4. Hora de confianza y caducidad
+
+- El CLI productivo usa la cabecera `Date` de la primera respuesta de la API de GitHub como
+  fuente de tiempo externa. Si la cabecera falta o es inválida, bloquea con error operacional.
+- El reloj local no se presenta como prueba criptográfica. La cabecera `Date` depende de la
+  infraestructura de GitHub y de la conexión TLS; no es una prueba independiente de presencia
+  humana.
+- La excepción está vigente hasta el **30 de junio de 2027** inclusive. A partir del **1 de julio
+  de 2027** el control bloquea.
+- No hay renovación automática. Cualquier extensión exige una nueva política y una nueva decisión
+  explícita; no se acepta `--date` ni ningún otro override.
+
+## 5. Revisión independiente y permisos
+
+Para cada revisor candidato, el control:
+
+1. Consulta todas las revisiones del PR con paginación completa.
+2. Calcula la revisión vigente por revisor (la última revisión no `COMMENTED`/`PENDING`).
+3. Rechaza cualquier `CHANGES_REQUESTED` vigente, aunque otro revisor haya aprobado.
+4. Exige `APPROVED`, `commit_id` igual al HEAD actual, identidad distinta del autor y del
+   aprobador, y permiso `admin` o `write` consultado en
+   `GET /repos/{owner}/{repo}/collaborators/{login}/permission`.
+5. No usa `author_association` como única prueba de autorización.
+6. La API REST empleada no expone `reviewDecision`; el control calcula el estado efectivo por
+   revisor (última revisión no `COMMENTED`/`PENDING`), que es al menos tan estricto. Si en el
+   futuro se consulta GraphQL, se aplicará el mismo criterio. La limitación queda documentada: el
+   control no inventa revisiones ni permisos.
+
+## 6. Ejecución del control
 
 ```bash
-# Lectura de la evidencia real desde GitHub (requiere gh autenticado)
-node scripts/check-governance.mjs --github
+# Token fine-grained de solo lectura; nunca la credencial administrativa del propietario.
+export GOVERNANCE_READ_TOKEN="<token-de-solo-lectura>"
 
-# O con una fecha concreta para auditar caducidad
-node scripts/check-governance.mjs --github --date=2027-07-01
+npm run governance:check          # texto
+node scripts/check-governance.mjs --json
+node scripts/check-governance.mjs --help
 ```
 
-Resultado esperado tras la ratificación válida: `ALLOWED: RATIFIED_AND_VALID` (exit 0).
-Antes de la ratificación: `BLOCKED: NOT_RATIFIED` (exit 1). Después del vencimiento:
-`BLOCKED: EXCEPTION_EXPIRED` (exit 1).
+Flags prohibidos (error operacional, exit 2): `--ratification`, `--sha`, `--date`, `--approvers`,
+`--pr`, `--no-independent-review`, `--github` y cualquier argumento posicional. El SHA, la fecha,
+el PR, los aprobadores y la revisión independiente se obtienen exclusivamente de GitHub y de la
+política.
 
-### Paso 5 — Registrar la ratificación (solo tras verificar `ALLOWED`)
+Códigos de salida:
 
-Con autorización del propietario, actualizar el informe y el manifiesto para reflejar
-`RATIFIED`, **preservando el historial `BLOCKED`**, e incluir: aprobador, fecha, SHA ratificado,
-URL de evidencia, revisor independiente y vencimiento. No borrar el estado anterior.
+| Código | Significado |
+|---|---|
+| `0` | `ALLOWED: RATIFIED_AND_VALID`, o `NOT_APPLICABLE` si el evento es de otro PR sin excepción |
+| `1` | `BLOCKED: <código>` (sin ratificación, SHA distinto, revisor sin permiso, vencida, etc.) |
+| `2` | Error operacional: falta token, API inaccesible, respuesta incompleta, flag prohibido |
 
-### Paso 6 — Protección de rama y fusión
+Resultado esperado hoy: `BLOCKED: NOT_RATIFIED` (exit 1). No es un fallo de las pruebas unitarias;
+es el estado correcto de una excepción no ratificada.
 
-Antes de fusionar, el propietario debe decidir sobre la propuesta de protección de `main`
-(§4). La fusión es una acción separada y requiere todos los checks y revisiones.
+## 7. Confianza del verificador y dependencia de bootstrap
 
-## 4. Propuesta de protección de rama (no activada)
+El código de un PR no debe poder modificar su propio mecanismo de autorización. Por eso:
 
-Configuración proporcional propuesta para `main`:
+- `.github/workflows/governance.yml` se ejecuta con `pull_request_target` y
+  `pull_request_review`, y hace checkout explícito de `pull_request.base.sha` o de la rama por
+  defecto. Nunca hace checkout del HEAD del PR.
+- El workflow no ejecuta `npm ci`, scripts del PR ni dependencias controladas por el PR. Solo
+  ejecuta `node scripts/check-governance.mjs` del checkout base.
+- `scripts/governance-policy.json` y la política de excepción se leen desde ese checkout base.
+- **Bootstrap:** mientras este workflow y la política no estén incorporados a `main`, el
+  verificador no es autoritativo para PR #9. El resultado del PR es prospectivo. La protección de
+  `main` y la incorporación a la rama base son decisiones del propietario y quedan pendientes.
+- La reevaluación tras un comentario, una revisión o un descarte se produce por los eventos
+  `issue_comment`, `pull_request_review` o `workflow_dispatch`, sin cambiar el SHA.
 
-- Pull request obligatorio antes de fusionar.
-- Check requerido: `Validate, Test & Build PWA`.
-- Al menos una revisión `APPROVE` de un revisor distinto del autor.
-- Bloquear force-push y borrado de la rama.
-- No permitir bypass salvo al propietario, de forma explícita y auditada.
+## 8. Credenciales y riesgo H-04
 
-**Impacto:** al no existir hoy protección (la API devuelve `404 Branch not protected`), activar
-estas reglas impedirá fusiones directas y exigirá un revisor. Es un cambio de gobernanza que
-debe aprobar el propietario; no se activa en este trabajo.
+- Usar un token fine-grained `GOVERNANCE_READ_TOKEN` con permisos de solo lectura: Contents,
+  Pull requests, Administration (para consultar permisos de colaborador cuando aplique) y
+  Metadata. No usar el token administrativo del propietario en CI.
+- No almacenar secretos en el repositorio, no imprimirlos en logs y no reproducirlos en
+  mensajes de error. El cliente no incluye el token en las rutas ni en los errores.
+- Separar la identidad administrativa del propietario de la automatización.
+- **H-04 sigue siendo un riesgo residual documentado.** El código puede verificar identidad de
+  cuenta, permisos y estado del PR; no puede demostrar presencia humana ni impedir que una cuenta
+  comprometida actúe. La mitigación es operativa: revisión humana real, protección de rama,
+  mínimo privilegio y auditoría.
 
-## 5. Caducidad
+## 9. Pasos para el propietario (intervención humana)
 
-- Vigente hasta el **30 de junio de 2027** (inclusive).
-- El control rechaza cualquier evaluación posterior a esa fecha.
-- No hay renovación automática. Cualquier uso posterior requiere nueva ratificación explícita o
-  la retirada de la excepción y el retorno a fallo cerrado total.
-- Revisión obligatoria si cambia la URL canónica, la herramienta/categoría, el esquema de
-  `metadata.json` o el generador de fragmentos.
+1. Revisar el expediente: `reports/etapas/ETAPA-03-LOTE-04-INFORME.md` §11 y §12, y el manifiesto
+   del lote.
+2. Confirmar el SHA actual del HEAD del PR #9. No ratificar un SHA anterior.
+3. Publicar el comentario estructurado de §2 con la cuenta del propietario. No usar credenciales
+   automatizadas para simular la decisión.
+4. Invitar a un revisor real con permiso `write` o `admin`, distinto del autor y del aprobador, y
+   obtener una revisión `APPROVE` sobre el mismo SHA.
+5. Ejecutar `npm run governance:check` con `GOVERNANCE_READ_TOKEN`. Esperado tras la ratificación:
+   `ALLOWED: RATIFIED_AND_VALID`.
+6. Solo entonces, y como acto separado, decidir sobre la propuesta de protección de `main`
+   (`docs/atds/PROTECCION-MAIN-PROPUESTA.md`) y sobre la fusión. Este procedimiento no fusiona.
+7. Registrar la decisión y la evidencia en el informe y el manifiesto preservando el historial
+   `BLOCKED`; no borrar estados anteriores.
+
+## 10. Rechazo o solicitud de cambios
+
+Para rechazar o pedir cambios, el propietario puede publicar `DECISION: RECHAZAR` o
+`DECISION: SOLICITAR CAMBIOS` con el mismo protocolo. El control devolverá bloqueo
+(`DECISION_NOT_APPROVAL`) y no se considerará ratificada. Una revocación posterior a una
+aprobación también bloquea.

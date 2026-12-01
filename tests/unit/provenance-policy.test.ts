@@ -256,6 +256,54 @@ describe('GOV-01 · casos negativos obligatorios', () => {
     expect(unauthorizedOf(r)).toBeGreaterThan(0);
   });
 
+  it('rechaza texto añadido después de la etiqueta de instalación', () => {
+    const guide = ['## Instalación', '', `**${TERM} Linux** (paquete precompilado) y además ${TERM}:`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('rechaza texto añadido antes de la etiqueta de instalación', () => {
+    const guide = ['## Instalación', '', `Instalar ${TERM} Linux: **${TERM} Linux**`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBeGreaterThan(0);
+  });
+
+  it('rechaza una etiqueta de instalación dentro de una cita', () => {
+    const guide = ['## Instalación', '', `> **${TERM} Linux** (paquete precompilado) [Upstream]:`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('rechaza una mención en código indentado', () => {
+    const guide = ['## Instalación', '', `    ${TERM} Linux`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('rechaza una mención dentro de un bloque con tildes', () => {
+    const guide = ['## Instalación', '', '~~~', `${TERM} Linux`, '~~~', ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('no crea sección autorizada desde un encabezado dentro de un bloque de código', () => {
+    const guide = ['```', '## Referencias', `- ${TERM} Package: ${CANONICAL_DB_URL}`, '```', ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('rechaza texto añadido después de una referencia canónica', () => {
+    const guide = ['## Referencias', '', `- ${TERM} Package: ${CANONICAL_DB_URL} (recomendado)`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
+  it('rechaza una referencia con URL canónica más query arbitraria', () => {
+    const guide = ['## Referencias', '', `- ${TERM} Package: ${CANONICAL_DB_URL}?x=1`, ''].join('\n');
+    const r = evaluateMarkdownFile({ content: guide, filePath: SOURCE_GUIDE_PATH, sourceMetadata: source });
+    expect(unauthorizedOf(r)).toBe(1);
+  });
+
   it('rechaza una fuente de distribución sin URL canónica', () => {
     const fake = makeSource();
     fake.registro_fuentes[1] = {

@@ -53,8 +53,25 @@ const ALLOWED_REGISTRO_URL_PROP = 'url';
 
 // Etiqueta exacta de la guía para la referencia de paquete de la distribución.
 const GUIDE_REFERENCE_LABEL = `${TERM_DISPLAY} Package`;
-// Etiqueta exacta de la guía para la instalación vía distribución.
-const GUIDE_INSTALL_LABEL = `**${TERM_DISPLAY} Linux**`;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// La etiqueta de instalación solo admite una nota parentética acotada y el
+// sufijo `[Upstream]`; cualquier otro texto deja la línea fuera de la política.
+const GUIDE_INSTALL_RE = new RegExp(
+  `^\\*\\*${escapeRegExp(TERM_DISPLAY)} Linux\\*\\*(?: \\([^()\\n]{1,60}\\))?(?: \\[Upstream\\])?:$`,
+);
+// La referencia exige etiqueta exacta y una URL canónica completa.
+const GUIDE_REFERENCE_RE = new RegExp(
+  `^[-*] ${escapeRegExp(GUIDE_REFERENCE_LABEL)}: (${[...CANONICAL_URLS]
+    .map(escapeRegExp)
+    .join('|')})$`,
+);
+const MARKDOWN_FENCE_RE = /^\s*(?:```|~~~)/;
+const MARKDOWN_BLOCKQUOTE_RE = /^\s*>/;
+const INDENTED_CODE_RE = /^(?: {4}|\t)/;
 
 const TEXT_EXT_RE = /\.(html|json|md|txt|csv|ts|mjs|js|css|svg|webmanifest|yml|yaml)$/i;
 const SHARD_PATH_RE = /^(?:public|dist)\/data\/categories\/[^/]+\.json$/;
@@ -251,35 +268,42 @@ export function evaluateShard(content, filePath, sourceMetadata) {
 
 /**
  * Divide una guía Markdown en secciones `## ...` conservando los índices de
- * línea, para delimitar referencias sin autorizar toda la sección.
+ * línea. Los encabezados dentro de bloques de código no crean secciones y las
+ * líneas de esos bloques se marcan para que ninguna mención quede autorizada.
  */
 function markdownLinesWithSections(content) {
   const lines = content.split('\n');
   const out = [];
   let section = null;
+  let inFence = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const heading = line.match(/^##\s+(.+?)\s*$/);
-    if (heading) {
-      section = heading[1].toLowerCase();
-      out.push({ index: i, line, section });
+    if (MARKDOWN_FENCE_RE.test(line)) {
+      out.push({ index: i, line, section, inFence: true, fenceMarker: true });
+      inFence = !inFence;
       continue;
     }
-    out.push({ index: i, line, section });
+    if (!inFence) {
+      const heading = line.match(/^##\s+(.+?)\s*$/);
+      if (heading) section = heading[1].toLowerCase();
+    }
+    out.push({ index: i, line, section, inFence, fenceMarker: false });
   }
   return out;
 }
 
 /**
  * Evalúa la guía del proyecto. Solo autoriza dos formas exactas:
- *   1. Etiqueta de instalación `**<Marca> Linux**` dentro de `## Instalación`.
+ *   1. Etiqueta de instalación `**<Marca> Linux**` dentro de `## Instalación`,
+ *      con una nota parentética acotada y `[Upstream]` opcionales.
  *   2. Entrada de referencia `- <Marca> Package: <URL canónica>` dentro de
  *      `## Referencias`.
- * Ninguna otra línea de esas secciones queda autorizada por proximidad.
+ * Ninguna otra línea de esas secciones queda autorizada por proximidad. Las
+ * menciones en bloques de código, citas o código indentado se rechazan.
  */
 export function evaluateGuide(content, filePath = SOURCE_GUIDE_PATH) {
   const mentions = [];
-  for (const { index, line, section } of markdownLinesWithSections(content)) {
+  for (const { index, line, section, inFence } of markdownLinesWithSections(content)) {
     if (!FORBIDDEN_TERM_RE.test(line)) continue;
     const trimmed = line.trim();
     const fail = (reason) => ({
@@ -292,8 +316,17 @@ export function evaluateGuide(content, filePath = SOURCE_GUIDE_PATH) {
       reason,
     });
 
+    if (inFence || INDENTED_CODE_RE.test(line)) {
+      mentions.push(fail('mención dentro de un bloque de código'));
+      continue;
+    }
+    if (MARKDOWN_BLOCKQUOTE_RE.test(trimmed)) {
+      mentions.push(fail('mención dentro de una cita Markdown'));
+      continue;
+    }
+
     if (section === 'instalación' || section === 'instalacion') {
-      if (trimmed.startsWith(GUIDE_INSTALL_LABEL)) {
+      if (GUIDE_INSTALL_RE.test(trimmed)) {
         mentions.push({ filePath, kind: 'guide', line: index + 1, section, value: trimmed, allowed: true, reason: 'etiqueta de instalación por distribución' });
         continue;
       }
@@ -302,8 +335,7 @@ export function evaluateGuide(content, filePath = SOURCE_GUIDE_PATH) {
     }
 
     if (section === 'referencias') {
-      const ref = trimmed.match(/^[-*]\s+(.+?):\s*(\S+)\s*$/);
-      if (ref && ref[1] === GUIDE_REFERENCE_LABEL && CANONICAL_URLS.has(ref[2])) {
+      if (GUIDE_REFERENCE_RE.test(trimmed)) {
         mentions.push({ filePath, kind: 'guide', line: index + 1, section, value: trimmed, allowed: true, reason: 'entrada de referencia con URL canónica' });
         continue;
       }

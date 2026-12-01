@@ -1,0 +1,55 @@
+name: Release gate (verification only)
+
+# Vía única de verificación previa a una publicación. NO publica, NO crea
+# releases, NO despliega y NO fusiona. Ejecuta `npm run release:gate`, que
+# exige gobernanza (GOV-01) y controles técnicos antes de considerar cualquier
+# publicación.
+#
+# Solo se ejecuta desde `main`, con el workflow y la política de la rama base.
+# La publicación real sigue siendo una decisión humana separada.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-gate
+  cancel-in-progress: false
+
+jobs:
+  release-gate:
+    name: Verify governance and technical controls
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce trusted base
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Release gate must be dispatched from main; got $GITHUB_REF" >&2
+            exit 1
+          fi
+
+      - name: Checkout trusted main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies (pinned lockfile)
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Release gate (governance + technical)
+        env:
+          GOVERNANCE_READ_TOKEN: ${{ secrets.GOVERNANCE_READ_TOKEN }}
+          VITE_BASE_PATH: /evol-tool-atlas/
+        run: npm run release:gate

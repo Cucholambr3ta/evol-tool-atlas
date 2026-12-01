@@ -1,224 +1,225 @@
 #!/usr/bin/env node
 /**
- * GOV-01 — Control determinista de ratificación y caducidad.
+ * GOV-01 — Control productivo de ratificación y caducidad.
  *
  * Uso:
- *   node scripts/check-governance.mjs [opciones]
+ *   node scripts/check-governance.mjs [--json]
  *
- * Opciones:
- *   --date=AAAA-MM-DD       Fecha de evaluación (por defecto, hoy UTC).
- *   --sha=<sha>             SHA evaluado (por defecto, git rev-parse HEAD).
- *   --ratification=<file>   Evidencia de ratificación en JSON (para pruebas o
- *                           para evidencia previamente capturada de GitHub).
- *   --approvers=a,b         Logins autorizados (por defecto, propietario del remoto).
- *   --pr=<n>                Número de PR para --github (por defecto 9).
- *   --github                Obtiene la evidencia desde la API de GitHub con `gh`.
- *   --no-independent-review No exige revisión independiente (solo si la política lo permite).
- *   --json                  Salida JSON.
+ * No existen flags de autorización. El SHA, la fecha, el PR, los aprobadores y
+ * la exigencia de revisión independiente se obtienen exclusivamente de GitHub y
+ * de `scripts/governance-policy.json`. Cualquier intento de sustituirlos por
+ * `--ratification`, `--sha`, `--date`, `--approvers`, `--pr` o
+ * `--no-independent-review` se rechaza con error operacional.
  *
- * Códigos de salida: 0 = excepción vigente y ratificada; 1 = bloqueada/vencida/
- * malformada; 2 = error operacional (no se pudo evaluar).
+ * Requiere `GOVERNANCE_READ_TOKEN` (fine-grained, solo lectura). No usa `gh` ni
+ * la credencial administrativa del propietario.
  *
- * IMPORTANTE: este control no aprueba nada por sí mismo. Sin una decisión humana
- * autenticada en GitHub y una revisión independiente, el resultado es BLOCKED.
+ * Códigos de salida: 0 = excepción vigente y ratificada o no aplicable;
+ * 1 = bloqueada/vencida/malformada; 2 = error operacional.
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  evaluateApplicability,
   evaluateGovernanceException,
-  loadExceptionRecord,
+  loadExceptionRecords,
+  loadGovernancePolicy,
   GOV_EXCEPTION_ID,
 } from './lib/governance-policy.mjs';
+import {
+  collectGovernanceEvidence,
+  createGithubClient,
+  resolveReadToken,
+} from './lib/github-evidence.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+const ALLOWED_FLAGS = new Set(['--json', '--help']);
 
-function arg(name, fallback = null) {
-  const prefix = `--${name}=`;
-  const found = process.argv.find((value) => value.startsWith(prefix));
-  return found ? found.slice(prefix.length) : fallback;
+function fail(message) {
+  console.error(`[GOVERNANCE] ERROR: ${message}`);
+  process.exit(2);
 }
 
-function flag(name) {
-  return process.argv.includes(`--${name}`);
+function parseArgs(argv) {
+  const flags = new Set();
+  for (const value of argv) {
+    if (!value.startsWith('--')) {
+      return { ok: false, reason: `argumento posicional no permitido: ${value}` };
+    }
+    if (!ALLOWED_FLAGS.has(value)) {
+      return { ok: false, reason: `opción no permitida: ${value}` };
+    }
+    if (flags.has(value)) {
+      return { ok: false, reason: `opción duplicada: ${value}` };
+    }
+    flags.add(value);
+  }
+  return { ok: true, flags };
 }
 
-function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+function printHelp() {
+  console.log(`GOV-01 — control productivo de gobernanza
+
+Uso:
+  node scripts/check-governance.mjs [--json] [--help]
+
+El control consulta la API real de GitHub con GOVERNANCE_READ_TOKEN. No acepta
+overrides de SHA, fecha, PR, aprobadores ni revisión independiente. Un archivo
+local, una URL o un fixture nunca autorizan una publicación.
+
+Salidas:
+  ALLOWED: RATIFIED_AND_VALID   excepción vigente, ratificada y revisada
+  BLOCKED: <código>             falta evidencia, hay contradicción o venció
+  NOT_APPLICABLE                la excepción no aplica al PR del evento
+  ERROR                         no se pudo obtener evidencia de confianza`);
 }
 
-function git(args) {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
-}
-
-function remoteRepo() {
+function readGithubEvent() {
+  if (process.env.GITHUB_ACTIONS !== 'true') return null;
+  const eventPath = process.env.GITHUB_EVENT_PATH;
+  if (!eventPath) return null;
+  if (!fs.existsSync(eventPath)) {
+    throw new Error('GITHUB_EVENT_PATH no existe');
+  }
   try {
-    const remote = git(['remote', 'get-url', 'origin']);
-    const match = remote.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?$/);
-    if (!match) return null;
-    return { owner: match[1], repo: match[2] };
+    return JSON.parse(fs.readFileSync(eventPath, 'utf8'));
   } catch {
-    return null;
+    throw new Error('GITHUB_EVENT_PATH no contiene JSON válido');
   }
 }
 
-function ghJson(args) {
-  const out = execFileSync('gh', args, {
-    cwd: ROOT,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  return JSON.parse(out);
-}
-
-function isUser(actor) {
-  return Boolean(actor && actor.type !== 'Bot' && typeof actor.login === 'string');
-}
-
-function includesSha(body, sha) {
-  if (typeof body !== 'string') return false;
-  const short = sha.slice(0, 12);
-  return body.includes(sha) || body.includes(short);
-}
-
-function mentionsApproval(body) {
-  return /\b(APRUEBO|APROBAR|APROBADO|APPROVED|RATIFICO|RATIFICADO)\b/i.test(body ?? '');
-}
-
-function fetchGithubEvidence({ owner, repo, pr, sha }) {
-  const base = `repos/${owner}/${repo}`;
-  const prData = ghJson(['api', `${base}/pulls/${pr}`]);
-  const reviews = ghJson(['api', `${base}/pulls/${pr}/reviews`]);
-  const comments = ghJson(['api', `${base}/issues/${pr}/comments`]);
-  const prAuthor = prData?.user?.login ?? null;
-
-  const ratificationComment = [...comments]
-    .reverse()
-    .find(
-      (comment) =>
-        isUser(comment.user) &&
-        comment.user.login === owner &&
-        typeof comment.body === 'string' &&
-        comment.body.includes(GOV_EXCEPTION_ID) &&
-        includesSha(comment.body, sha) &&
-        mentionsApproval(comment.body),
-    );
-
-  const independentReview = [...reviews]
-    .reverse()
-    .find(
-      (review) =>
-        review.state === 'APPROVED' &&
-        isUser(review.user) &&
-        review.user.login !== prAuthor &&
-        review.user.login !== owner &&
-        review.commit_id === sha,
-    );
-
-  if (!ratificationComment) return { ratification: null, prAuthor };
-
-  return {
-    prAuthor,
-    ratification: {
-      decision: 'APPROVED',
-      approver: ratificationComment.user.login,
-      sha,
-      decidedAt: String(ratificationComment.created_at).slice(0, 10),
-      evidenceUrl: ratificationComment.html_url,
-      independentReview: independentReview
-        ? {
-            reviewer: independentReview.user.login,
-            state: 'APPROVED',
-            sha: independentReview.commit_id,
-            submittedAt: String(independentReview.submitted_at).slice(0, 10),
-          }
-        : null,
-    },
-  };
-}
-
-function main() {
-  const id = GOV_EXCEPTION_ID;
-  const loaded = loadExceptionRecord(ROOT, id);
-  if (!loaded.ok) {
-    console.error(`[GOVERNANCE] ERROR: ${loaded.reason}`);
-    process.exit(2);
+function eventPullRequestNumber(event) {
+  if (!event) return null;
+  if (Number.isInteger(event.pull_request?.number)) return event.pull_request.number;
+  if (event.issue?.pull_request && Number.isInteger(event.issue.number)) {
+    return event.issue.number;
   }
+  return null;
+}
 
-  const evaluationDate = arg('date', todayIso());
-  let currentSha = arg('sha', null);
-  if (!currentSha) {
-    try {
-      currentSha = git(['rev-parse', 'HEAD']);
-    } catch {
-      console.error('[GOVERNANCE] ERROR: no se pudo determinar el SHA actual');
-      process.exit(2);
-    }
+function expectedHeadSha() {
+  if (process.env.GITHUB_ACTIONS !== 'true') return null;
+  const value = String(process.env.EXPECTED_HEAD_SHA ?? '').trim();
+  return value === '' ? null : value;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.ok) fail(args.reason);
+  if (args.flags.has('--help')) {
+    printHelp();
+    process.exit(0);
   }
+  const json = args.flags.has('--json');
 
-  const remote = remoteRepo();
-  const approversArg = arg('approvers', null);
-  const authorizedApprovers = approversArg
-    ? approversArg.split(',').map((value) => value.trim()).filter(Boolean)
-    : remote
-      ? [remote.owner]
-      : [];
+  const records = loadExceptionRecords(ROOT);
+  if (!records.ok) fail(records.reason);
+  const exception = records.records.find((entry) => entry?.id === GOV_EXCEPTION_ID);
+  if (!exception) fail(`no existe la excepción ${GOV_EXCEPTION_ID}`);
 
-  let ratification = null;
-  let prAuthor = null;
+  const policyLoaded = loadGovernancePolicy(ROOT);
+  if (!policyLoaded.ok) fail(policyLoaded.reason);
+  const policy = policyLoaded.policy;
 
+  let event = null;
   try {
-    if (flag('github')) {
-      if (!remote) {
-        console.error('[GOVERNANCE] ERROR: no se pudo derivar owner/repo del remoto');
-        process.exit(2);
-      }
-      const evidence = fetchGithubEvidence({
-        owner: remote.owner,
-        repo: remote.repo,
-        pr: arg('pr', '9'),
-        sha: currentSha,
-      });
-      ratification = evidence.ratification;
-      prAuthor = evidence.prAuthor;
-    } else if (arg('ratification', null)) {
-      const file = path.resolve(ROOT, arg('ratification'));
-      if (!fs.existsSync(file)) {
-        console.error(`[GOVERNANCE] ERROR: no existe ${file}`);
-        process.exit(2);
-      }
-      ratification = JSON.parse(fs.readFileSync(file, 'utf8'));
-      prAuthor = arg('pr-author', null);
-    }
+    event = readGithubEvent();
   } catch (error) {
-    console.error(`[GOVERNANCE] ERROR operacional: ${error.message}`);
-    process.exit(2);
+    fail(error.message);
   }
+  const applicability = evaluateApplicability({
+    exception,
+    eventPullRequest: eventPullRequestNumber(event),
+  });
+  if (!applicability.applicable) {
+    if (json) {
+      console.log(
+        JSON.stringify(
+          {
+            allowed: true,
+            code: applicability.code,
+            reason: applicability.reason,
+            exceptionId: GOV_EXCEPTION_ID,
+            mode: 'PRODUCTION_GITHUB',
+          },
+          null,
+          2,
+        ),
+      );
+    } else {
+      console.log(`[GOVERNANCE] ${applicability.code}: ${applicability.reason}`);
+    }
+    process.exit(0);
+  }
+
+  let token;
+  try {
+    token = resolveReadToken(process.env);
+  } catch (error) {
+    fail(error.message);
+  }
+
+  let evidence;
+  try {
+    const client = createGithubClient({ token });
+    evidence = await collectGovernanceEvidence({
+      client,
+      owner: policy.repository.owner,
+      repo: policy.repository.name,
+      prNumber: policy.pullRequest,
+    });
+  } catch (error) {
+    fail(`no se pudo obtener evidencia de GitHub: ${error.message}`);
+  }
+
+  const pullRequest = {
+    number: evidence.pullRequest?.number,
+    state: evidence.pullRequest?.state,
+    baseRef: evidence.pullRequest?.base?.ref,
+    baseRepo: evidence.pullRequest?.base?.repo?.full_name,
+    headRepo: evidence.pullRequest?.head?.repo?.full_name ?? null,
+    headSha: evidence.pullRequest?.head?.sha,
+    author: evidence.pullRequest?.user?.login ?? null,
+    reviewDecision: evidence.pullRequest?.review_decision ?? null,
+  };
 
   const result = evaluateGovernanceException({
-    exception: loaded.record,
-    evaluationDate,
-    currentSha,
-    ratification,
-    authorizedApprovers,
-    requireIndependentReview: !flag('no-independent-review'),
-    prAuthor,
+    exception,
+    policy,
+    evaluationDate: evidence.trustedTime.date,
+    currentSha: pullRequest.headSha,
+    expectedSha: expectedHeadSha(),
+    pullRequest,
+    comments: evidence.comments,
+    reviews: evidence.reviews,
+    collaboratorPermissions: evidence.collaboratorPermissions,
+    paginationComplete: evidence.paginationComplete,
+    mode: 'PRODUCTION_GITHUB',
+    trustedTimeSource: evidence.trustedTime.source,
   });
 
-  if (flag('json')) {
+  if (json) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     console.log(
-      `[GOVERNANCE] ${id} — evaluación=${evaluationDate} sha=${currentSha} vence=${result.expires ?? '?'}`,
+      `[GOVERNANCE] ${GOV_EXCEPTION_ID} — evaluación=${result.evaluationDate} ` +
+        `sha=${result.currentSha} vence=${result.expires ?? '?'} ` +
+        `hora=${result.trustedTimeSource} modo=${result.mode}`,
     );
     console.log(`[GOVERNANCE] ${result.allowed ? 'ALLOWED' : 'BLOCKED'}: ${result.code} — ${result.reason}`);
-    if (!result.allowed && result.code === 'NOT_RATIFIED') {
+    if (result.approver || result.reviewer) {
       console.log(
-        '[GOVERNANCE] La ratificación debe ser un comentario autenticado del propietario en el PR; ' +
-          'este control no la genera ni la sustituye.',
+        `[GOVERNANCE] aprobador=${result.approver ?? '?'} revisor=${result.reviewer ?? '?'}`,
+      );
+    }
+    if (!result.allowed) {
+      console.log(
+        '[GOVERNANCE] La autorización solo puede provenir de una decisión estructurada ' +
+          'del propietario y una revisión independiente verificadas en GitHub; ' +
+          'este control no las genera ni las sustituye.',
       );
     }
   }
@@ -226,4 +227,6 @@ function main() {
   process.exit(result.allowed ? 0 : 1);
 }
 
-main();
+main().catch((error) => {
+  fail(`fallo no controlado: ${error.message}`);
+});

@@ -1,14 +1,24 @@
 {
-  "version": 1,
-  "actualizado": "2026-11-30",
-  "nota": "Registro declarativo de excepciones. La ratificación NO se almacena aquí: debe aportarse como evidencia externa autenticada (comentario/revisión de GitHub del propietario y revisión independiente). El campo 'estado' es informativo y nunca autoriza por sí mismo.",
+  "version": 2,
+  "actualizado": "2026-12-01",
+  "nota": "Registro declarativo de excepciones. La ratificación NO se almacena aquí: debe aportarse como decisión estructurada publicada en GitHub por una identidad autorizada y una revisión independiente con permisos verificados. El campo 'estado' es informativo y nunca autoriza por sí mismo. El hash del alcance vincula la decisión al contenido exacto de 'alcance'.",
   "excepciones": [
     {
       "id": "GOV-01",
       "titulo": "Referencia documental de procedencia a la distribución externa que empaqueta MetaCoretex",
+      "pull_request": 9,
       "estado": "PENDIENTE_RATIFICACION",
       "vence": "2027-06-30",
       "renovacion_automatica": false,
+      "alcance_sha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+      "protocolo": {
+        "marker": "GOV-01",
+        "decision": "APROBAR",
+        "campos": ["DECISION", "SHA", "ALCANCE", "VENCE"],
+        "sha": "40 hex del HEAD real del PR",
+        "alcance": "SHA-256 canónico del objeto 'alcance'",
+        "evidencia": "comentario de issue del PR consultado por API, no una URL declarada"
+      },
       "alcance": {
         "herramienta": "metacoretex",
         "categoria": "bases-de-datos",
@@ -43,7 +53,8 @@
         "informe": "reports/etapas/ETAPA-03-LOTE-04-INFORME.md",
         "manifiesto": "reports/etapas/ETAPA-03-LOTE-04-MANIFIESTO.json",
         "politica": "docs/atds/POLITICA-PUBLICACION.md",
-        "procedimiento": "docs/atds/GOV-01-RATIFICACION.md"
+        "procedimiento": "docs/atds/GOV-01-RATIFICACION.md",
+        "propuesta_proteccion": "docs/atds/PROTECCION-MAIN-PROPUESTA.md"
       },
       "ratificacion": null
     }

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "descripcion": "Política de confianza de GOV-01. Fija el repositorio, el PR, la rama base, los aprobadores, el vencimiento, el hash del alcance y el protocolo de decisión. El verificador productivo la lee desde el checkout confiable de la rama base, nunca desde el código del PR.",
+  "repository": {
+    "owner": "Cucholambr3ta",
+    "name": "evol-tool-atlas"
+  },
+  "pullRequest": 9,
+  "baseRef": "main",
+  "expiry": "2027-06-30",
+  "authorizedApprovers": ["Cucholambr3ta"],
+  "reviewPermissions": ["admin", "write"],
+  "scopeSha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+  "decisionProtocol": {
+    "marker": "GOV-01",
+    "approval": "APROBAR",
+    "fields": ["DECISION", "SHA", "ALCANCE", "VENCE"]
+  },
+  "trustedTimeSource": "github-api-date-header",
+  "trustedVerifier": {
+    "workflow": ".github/workflows/governance.yml",
+    "checkout": "base",
+    "credentials": "GOVERNANCE_READ_TOKEN (fine-grained, read-only)",
+    "bootstrap": "El workflow y esta política solo son autoritativos cuando están presentes en la rama base (cuya protección sigue pendiente). Antes de esa incorporación, el resultado es prospectivo y no sustituye la decisión del propietario."
+  }
+}

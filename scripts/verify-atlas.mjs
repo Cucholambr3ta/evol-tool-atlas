@@ -306,4 +306,3 @@ verifyBrandingCompliance();
 verifyZeroForbiddenMentions();
 verifyDistBuild();
 console.log('ALL VERIFICATIONS PASSED: 49 categories, 2137 tools, 741 excluded, 0 broken links, 0 unauthorized forbidden mentions, official Evol branding verified.');
-
