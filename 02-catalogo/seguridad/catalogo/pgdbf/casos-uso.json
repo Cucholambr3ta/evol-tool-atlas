@@ -1,0 +1,62 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "PgDBF",
+  "id_herramienta": "pgdbf",
+  "fecha_actualizacion": "2026-11-29",
+  "nota": "Casos propuestos para migración XBase/FoxPro→PostgreSQL en laboratorio a partir de fuentes pgdbf. Ninguno se ejecutó en el Atlas. Validar integridad y encoding antes de usar en producción.",
+  "casos": [
+    {
+      "id": "CU-PGDBF-01",
+      "titulo": "Migración de tabla FoxPro Visual con memo a PostgreSQL staging",
+      "escenario": "Una organización necesita migrar tabla `facturas.dbf` (con `facturas.fpt` memo) de aplicación legacy FoxPro 2.6 a PostgreSQL 15 para integración en data warehouse.",
+      "objetivo": "Convertir facturas.dbf + facturas.fpt a PostgreSQL usando pgdbf, validar integridad de memo fields, tipos numéricos/fecha, y crear índices en columnas clave para data warehouse.",
+      "prerequisitos": [
+        "Archivos facturas.dbf y facturas.fpt accesibles (copia de respaldo)",
+        "pgdbf instalado (Homebrew/apt/build from source)",
+        "PostgreSQL 15 accesible con schema staging y permisos CREATE/DROP/COPY/INDEX",
+        "iconv compilado en pgdbf (para CP1252→UTF-8)",
+        "Espacio en disco para salida SQL (~tamaño DBF)"
+      ],
+      "pasos": [
+        "Verificar encoding origen: file facturas.dbf; revisar código página FoxPro (probablemente CP1252).",
+        "Ejecutar conversión con encoding y progreso: pgdbf -p -q -s CP1252 -m facturas.fpt facturas.dbf > facturas.sql.",
+        "Revisar facturas.sql: verificar CREATE TABLE (tipos mapeados), DROP TABLE IF EXISTS, COPY bloc, CREATE INDEX.",
+        "Cargar en staging: psql -h pg-host -U etl -d staging -f facturas.sql.",
+        "Validar: SELECT count(*) FROM staging.facturas; comparar con conteo filas DBF (dbview o dbfdump); spot-check memo fields (notas largas), fechas, numéricos con decimales."
+      ],
+      "resultado_esperado": "Tabla staging.facturas poblada con mismas filas que DBF origen; memo fields (notas) completos en TEXT; fechas en DATE/TIMESTAMP correctas; numéricos en NUMERIC preservando precisión; índices creados en columnas clave; reporte de validación con conteos y spot-checks.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/kstrauser/pgdbf",
+        "https://github.com/kstrauser/pgdbf/blob/master/README.md",
+        "https://manpages.debian.org/unstable/pgdbf/pgdbf.1.en.html"
+      ]
+    },
+    {
+      "id": "CU-PGDBF-02",
+      "titulo": "Validación de integridad tipológica y detección de tipos ambiguos en DBF legacy",
+      "escenario": "Un analista recibe DBF legacy de sistema dBASE IV / FoxPro 2.6 sin documentación y necesita auditar tipos de campos, detectar ambigüedades (tipo B, G) y validar precisión numérica antes de migración.",
+      "objetivo": "Usar pgdbf con opciones de diagnóstico (-C -D para solo esquema, -N para NUMERIC→TEXT) para auditar estructura DBF, detectar tipos ambiguos (B, G, +), y generar reporte de mapeo tipos con advertencias.",
+      "prerequisitos": [
+        "DBF legacy sin documentación (copia de respaldo)",
+        "pgdbf instalado con iconv",
+        "PostgreSQL temporal para carga esquema (opcional)",
+        "Herramientas dbfdump/dbfview para inspección raw (opcional)"
+      ],
+      "pasos": [
+        "Inspección raw: dbfdump -s legacy.dbf | head -50; anotar tipos de campo (C, N, F, D, B, G, L, M, @, +, I, Y, V).",
+        "Generar solo esquema con NUMERIC→TEXT para auditar precisión: pgdbf -C -D -N legacy.dbf > esquema_auditoria.sql.",
+        "Analizar esquema_auditoria.sql: mapear cada campo DBF→PostgreSQL; flaggear campos tipo B (ambiguo), G (OLE→vacío), + (autoincrement), Y (currency).",
+        "Generar con NUMERIC normal para comparar precisión: pgdbf -C -D legacy.dbf > esquema_normal.sql; diff esquema_auditoria.sql esquema_normal.sql en campos NUMERIC.",
+        "Generar reporte: tabla con columnas [Campo DBF, Tipo DBF, Tipo PG (-N), Tipo PG (normal), Advertencia]; incluir recomendaciones (revisar B, ignorar G, validar +, revisar Y precisión)."
+      ],
+      "resultado_esperado": "Reporte de auditoría tipológica con mapeo completo campo-a-campo; lista de campos ambiguos (B→double FoxPro, G→vacío, +→autoincrement, Y→currency); diff de precisión NUMERIC vs TEXT; recomendaciones por campo para migración segura.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/kstrauser/pgdbf",
+        "https://manpages.debian.org/unstable/pgdbf/pgdbf.1.en.html",
+        "https://github.com/kstrauser/pgdbf/blob/master/README.md"
+      ]
+    }
+  ]
+}

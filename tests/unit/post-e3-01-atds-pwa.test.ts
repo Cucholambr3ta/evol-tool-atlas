@@ -43,7 +43,7 @@ describe('ATDS-UI-01: niveles oficiales en el índice y los fragmentos', () => {
       expect(d?.atds.candidateLevel, t.id).toBe(r.candidateLevel);
       counts[r.validatedLevel] = (counts[r.validatedLevel] ?? 0) + 1;
     }
-    expect(counts).toEqual({ NONE: 2114, L1: 9, L3: 14 });
+    expect(counts).toEqual({ NONE: 2111, L1: 9, L3: 17 });
   }, 120_000);
 
   it('el índice ligero lleva el mismo nivel validado que el fragmento', () => {
@@ -122,7 +122,7 @@ describe('ATDS-UI-02/04: presencia, validez y acreditación', () => {
 describe('ATDS-UI-03: estado individual de los casos', () => {
   it('los casos conservan el estado registrado y la ausencia no se infiere', () => {
     const cases = [...details.values()].flatMap((d) => d.useCases);
-    expect(cases.length).toBe(64);
+    expect(cases.length).toBe(70);
     expect(cases.every((c) => c.estado === 'propuesto_no_ejecutado')).toBe(true);
     expect(useCaseStateLabel(null)).toMatch(/no verificado/);
     expect(useCaseStateLabel('propuesto_no_ejecutado')).toBe('Propuesto · no ejecutado');

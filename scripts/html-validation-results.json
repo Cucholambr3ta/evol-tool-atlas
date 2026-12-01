@@ -169,15 +169,15 @@
     "warnings": []
   },
   "summary": {
-    "total": 28155,
+    "total": 28161,
     "byPriority": {
       "P1": 6148,
-      "P2": 19379,
+      "P2": 19385,
       "P3": 2628
     },
     "byCategory": {
       "wcag-candidate": 2175,
-      "recommendation": 17204,
+      "recommendation": 17210,
       "visual-contract": 2628,
       "normative-html": 6148
     },
@@ -187,7 +187,7 @@
       "main-id": 2175,
       "header-footer-landmarks": 3583,
       "category-link": 596,
-      "resource-links": 6395,
+      "resource-links": 6401,
       "section-heading": 753,
       "focus-visible": 220,
       "internal-link": 588,
@@ -1307,7 +1307,7 @@
       "02-catalogo/seguridad/catalogo/mercury/index.html": 9,
       "02-catalogo/seguridad/catalogo/merlin-server/index.html": 11,
       "02-catalogo/seguridad/catalogo/metabigor/index.html": 18,
-      "02-catalogo/seguridad/catalogo/metacoretex/index.html": 14,
+      "02-catalogo/seguridad/catalogo/metacoretex/index.html": 16,
       "02-catalogo/seguridad/catalogo/metafinder/index.html": 18,
       "02-catalogo/seguridad/catalogo/metaforge/index.html": 9,
       "02-catalogo/seguridad/catalogo/metame/index.html": 11,
@@ -1370,7 +1370,7 @@
       "02-catalogo/seguridad/catalogo/mybff/index.html": 9,
       "02-catalogo/seguridad/catalogo/myjwt/index.html": 9,
       "02-catalogo/seguridad/catalogo/mylg/index.html": 9,
-      "02-catalogo/seguridad/catalogo/mysql2sqlite/index.html": 14,
+      "02-catalogo/seguridad/catalogo/mysql2sqlite/index.html": 16,
       "02-catalogo/seguridad/catalogo/n1qlmap/index.html": 9,
       "02-catalogo/seguridad/catalogo/naabu/index.html": 18,
       "02-catalogo/seguridad/catalogo/nacker/index.html": 9,
@@ -1547,7 +1547,7 @@
       "02-catalogo/seguridad/catalogo/persistencesniper/index.html": 11,
       "02-catalogo/seguridad/catalogo/petools/index.html": 9,
       "02-catalogo/seguridad/catalogo/pftriage/index.html": 9,
-      "02-catalogo/seguridad/catalogo/pgdbf/index.html": 14,
+      "02-catalogo/seguridad/catalogo/pgdbf/index.html": 16,
       "02-catalogo/seguridad/catalogo/phantap/index.html": 9,
       "02-catalogo/seguridad/catalogo/phantom-evasion/index.html": 9,
       "02-catalogo/seguridad/catalogo/phantomcollect/index.html": 18,

@@ -1,26 +1,132 @@
 {
-  "advertencia": "Página de proyecto identificada en SourceForge, pero sin prueba de descarga ni ejecución. No tratarlo como una opción de seguridad vigente para producción.",
-  "registro_origen": {
-    "categoria": "grupo-database",
-    "fuente_historica": "http://metacoretex.sourceforge.net/",
-    "name": "metacoretex",
-    "sha256_registro_fuente": "1cba6b56e9ddbac6cec64b05fea764b8a4731803744383f31e6ed48ca862a43e",
-    "version_historica": "0.8.0"
-  },
-  "categoria_atlas": "bases-de-datos",
-  "detalle_verificacion": "FICHA_DE_DISTRIBUCION_HISTORICA_IDENTIFICADA",
-  "estado": "DISTRIBUCION_HISTORICA_VERIFICADA",
-  "estado_mantenimiento": "Proyecto histórico; última actividad conocida antigua; descarga binaria concreta no ensayada",
-  "fuente_distribucion_comprobada": "https://sourceforge.net/projects/metacoretex/",
-  "fuente_proyecto": "https://sourceforge.net/projects/metacoretex/",
-  "fuentes_consultadas": [
-    "https://sourceforge.net/projects/metacoretex/"
-  ],
   "id": "metacoretex",
-  "instalado_en_host": null,
   "nombre": "MetaCoretex",
-  "probado_en_cachyos": false,
-  "schema": "evol-tool-atlas/tool/1",
-  "sin_instrucciones_de_instalacion": true,
-  "verificacion_fecha": "2026-11-22"
+  "categoria_origen": "grupo-database",
+  "categoria_evol": "Seguridad / Bases de datos",
+  "ubicacion": "02-catalogo/seguridad/catalogo/metacoretex",
+  "fecha_verificacion": "2026-11-29",
+  "fecha_verificacion_anterior": "2026-11-22",
+  "fuente_origen": "auditoria-documental-v2.3.2.zip",
+  "categoria_del_dataset": "grupo-database",
+  "version_dataset": "0.8.0",
+  "estado_fuente": "REPOSITORIO_HISTORICO_ACCESIBLE",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA",
+  "version_publicacion_verificada": "0.8.0",
+  "fuente_repositorio": "https://sourceforge.net/projects/metacoretex/",
+  "fuente_distribucion": "https://sourceforge.net/projects/metacoretex/files/",
+  "fuentes_consultadas": [
+    "https://sourceforge.net/projects/metacoretex/",
+    "https://sourceforge.net/projects/metacoretex/files/",
+    "https://sourceforge.net/p/metacoretex/code/",
+    "http://metacoretex-ng.sourceforge.net/",
+    "https://lwn.net/Articles/52297/"
+  ],
+  "descripcion": "Framework de escaneo de vulnerabilidades para bases de datos escrito en Java, basado en probes extensibles y drivers JDBC Type 4, que permite auditar configuración, versiones y debilidades en motores de bases de datos múltiples.",
+  "categoria": "Bases de datos",
+  "tipo": "CLI (escáner Java de bases de datos)",
+  "problema_que_resuelve": "Permitir la auditoría de seguridad de bases de datos (MySQL, Oracle, PostgreSQL, SQL Server, etc.) mediante un framework extensible de probes que usan JDBC Type 4, sin depender de herramientas propietarias por motor.",
+  "funciones_principales": "Escaneo de vulnerabilidades y configuración insegura en bases de datos; arquitectura de probes extensibles en Java; knowledge base por objetivo para compartir conexiones e información entre probes; generación de reportes XML; probe generator wizard; configuración y reportes en XML; soporte JDBC Type 4 para múltiples motores.",
+  "sistema_operativo": "Cualquier plataforma con JVM moderna (Java 1.4+ según README original; MetaCoretex-NG requiere Java 8+); multiplataforma (Windows, Linux, macOS, BSD, Solaris).",
+  "dependencias": "JRE/JDK compatible (Java 1.4+ para versión original; Java 8+ para MetaCoretex-NG); drivers JDBC Type 4 de los motores a auditar (incluidos en classpath); sin dependencias nativas.",
+  "requisitos": "JVM instalada; drivers JDBC Type 4 de los motores objetivo accesibles; permisos de red para conectar a las bases de datos objetivo; conocimiento de credenciales de acceso autorizadas.",
+  "licencia": "BSD License (según SourceForge y README original); MetaCoretex-NG fork mantiene licencia compatible.",
+  "aplicacion_evol": "Auditoría documental de vulnerabilidades de bases de datos en laboratorio aislado; análisis de configuración y versión sin ejecutar exploits; no se usa en producción ni contra sistemas ajenos.",
+  "mantenimiento": "Proyecto histórico; última actualización SourceForge 2013-03-22 (versión 0.8.0); MetaCoretex-NG fork activo hasta ~2013; CVS de solo lectura en SourceForge; sin commits recientes; proyecto en estado beta sin releases formales recientes.",
+  "riesgos": "Escaneo de bases de datos ajenas sin autorización es ilegal; uso de probes puede afectar rendimiento o disponibilidad; no ejecutar contra sistemas de producción; credenciales usadas en escaneo deben ser de cuentas de solo lectura/ auditoría.",
+  "observaciones": "Proyecto original 2003-2004 (visigoth@securitycentric.com); MetaCoretex-NG fork 2013; versión 0.8.0 declarada en BlackArch y SourceForge; CVS de solo lectura en SourceForge; sin releases formales tipo GitHub; versión 0.8.0 registrada en BlackArch.",
+  "limites": [
+    "Proyecto en estado beta sin mantenimiento activo desde 2013.",
+    "No se instaló ni ejecutó en el host; análisis documental únicamente.",
+    "Drivers JDBC específicos de cada motor deben obtenerse por separado.",
+    "Interfaz y documentación limitadas; probes requieren conocimiento Java para extender.",
+    "No soporta motores NoSQL ni bases de datos modernas sin probes específicos."
+  ],
+  "fuentes_oficiales": {
+    "repositorio": "https://sourceforge.net/projects/metacoretex/",
+    "archivos": "https://sourceforge.net/projects/metacoretex/files/",
+    "cvs": "https://sourceforge.net/p/metacoretex/code/",
+    "metacoretex_ng": "http://metacoretex-ng.sourceforge.net/",
+    "documentacion": "http://metacoretex-ng.sourceforge.net/docs.html"
+  },
+  "version_historica": "0.8.0",
+  "version_declarada": "0.8.0",
+  "version_release_verificada": "0.8.0 (SourceForge / BlackArch 2013)",
+  "version_distribucion": "SourceForge (archivos ZIP/JAR); BlackArch Linux (paquete metacoretex 0.8.0)",
+  "nota_version_historica": "El registro documental 0.8.0 coincide con la versión en SourceForge y BlackArch; sin esquema semántico formal ni tags Git.",
+  "registro_fuentes": [
+    {
+      "dato": "Proyecto MetaCoretex en SourceForge; creado 2003-05-17; última actualización 2013-03-22; estado Beta; licencia BSD; lenguaje Java; categoría Database/Security",
+      "fuente": "SourceForge (página del proyecto)",
+      "url": "https://sourceforge.net/projects/metacoretex/",
+      "tipo": "oficial_repositorio",
+      "version": "0.8.0",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "MetaCoretex-NG fork en SourceForge; documentación, probes listados, descargas; última actividad 2013; requiere Java 8+",
+      "fuente": "MetaCoretex-NG site",
+      "url": "http://metacoretex-ng.sourceforge.net/",
+      "tipo": "oficial_documentacion",
+      "version": "NG",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": "El fork NG parece inactivo desde 2013; no hay releases formales."
+    },
+    {
+      "dato": "Anuncio original en Bugtraq 2003-10-02 por visigoth@securitycentric.com; describe framework Java, probes, KB, JDBC Type 4, XML configs/reports, probe generator",
+      "fuente": "LWN.net / Bugtraq archive",
+      "url": "https://lwn.net/Articles/52297/",
+      "tipo": "oficial_documentacion",
+      "version": "inicial (2003)",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "BlackArch Linux incluye paquete metacoretex 0.8.0 en categoría database; descripción: 'MetaCoretex is an entirely JAVA vulnerability scanning framework for databases'",
+      "fuente": "BlackArch Linux packages list",
+      "url": "https://blackarch.org/database.html",
+      "tipo": "distribucion",
+      "version": "0.8.0",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "CVS de solo lectura en SourceForge; última actividad de código 2004; proyecto original visigoth@securitycentric.com (2003); MetaCoretex-NG fork por comunidad 2013",
+      "fuente": "SourceForge CVS / code snapshots",
+      "url": "https://sourceforge.net/p/metacoretex/code/",
+      "tipo": "oficial_codigo",
+      "version": "0.8.0 / CVS",
+      "fecha_consulta": "2026-11-29",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "CVS de solo lectura; sin commits recientes; migración a Git no realizada."
+    }
+  ],
+  "recursos_tecnicos": {
+    "guia": "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+    "casos_uso": "02-catalogo/seguridad/catalogo/metacoretex/casos-uso.json"
+  },
+  "nivel_atds_e3_04": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "L4 no aplica: no se instaló ni ejecutó la herramienta y no existen evidencias experimentales."
+  },
+  "sin_instrucciones_de_instalacion": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "nota_instalacion_e3_04": "Desde E3-04 la ficha incluye GUIA.md con instalación y uso documentados (no ejecutados en el Atlas).",
+  "advertencia": "Escaneo de vulnerabilidades en bases de datos ajenas sin autorización expresa es ilegal y puede causar denegación de servicio; usar solo en laboratorio propio con credenciales de solo lectura; no ejecutar exploits ni probes destructivos.",
+  "advertencia_historica": "Página de proyecto identificada en SourceForge, pero sin prueba de descarga ni ejecución. No tratarlo como una opción de seguridad vigente para producción.",
+  "estado_historico": "DISTRIBUCION_HISTORICA_VERIFICADA",
+  "estado_mantenimiento_historico": "Proyecto histórico; última actividad conocida antigua; descarga binaria concreta no ensayada",
+  "detalle_verificacion_historico": "FICHA_DE_DISTRIBUCION_HISTORICA_IDENTIFICADA",
+  "fuente_distribucion_comprobada_historica": "https://sourceforge.net/projects/metacoretex/",
+  "fuente_proyecto_historica": "https://sourceforge.net/projects/metacoretex/",
+  "instalado_en_host_historico": null,
+  "probado_en_cachyos_historico": false,
+  "sin_instrucciones_de_instalacion_anterior": true,
+  "verificacion_fecha_anterior": "2026-11-22"
 }

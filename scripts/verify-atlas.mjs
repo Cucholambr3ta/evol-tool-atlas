@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { compareCatalogIndexShards, verifyManifestAgainstDist } from './lib/atlas-consistency.mjs';
 import { resolveBasePath } from './lib/base-path.mjs';
 import { scanStaticTree } from './lib/html-scan.mjs';
+import { scanForbiddenMentions } from './lib/provenance-policy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -11,9 +12,6 @@ const DIST = path.join(ROOT, 'dist');
 // QA-04: --release makes dist/ mandatory (publication certification).
 const RELEASE = process.argv.includes('--release');
 const BASE_PATH = resolveBasePath();
-
-// Dynamically constructed so this script itself never embeds forbidden wording.
-const FORBIDDEN_TERM_RE = new RegExp(['bl', 'ack', '\\s*', 'ar', 'ch'].join(''), 'i');
 
 const OFFICIAL_HEX_COLORS = new Set([
   '#f6f3ed',
@@ -243,16 +241,17 @@ function verifyZeroForbiddenMentions() {
     walkFiles(d, files);
   }
 
-  const textExtRe = /\.(html|json|md|txt|csv|ts|mjs|js|css|svg|webmanifest|yml|yaml)$/i;
-
-  for (const file of files) {
-    const rel = path.relative(ROOT, file);
-    assert(!FORBIDDEN_TERM_RE.test(rel), `Forbidden term found in file path: ${rel}`);
-    if (textExtRe.test(file)) {
-      const content = fs.readFileSync(file, 'utf8');
-      assert(!FORBIDDEN_TERM_RE.test(content), `Forbidden term found in file contents: ${rel}`);
-    }
+  // GOV-01: la política de procedencia vive en scripts/lib/provenance-policy.mjs.
+  // Distingue entre "cero menciones totales" y "cero menciones no autorizadas".
+  const result = scanForbiddenMentions({ root: ROOT, files });
+  for (const u of result.unauthorized.slice(0, 20)) {
+    const where = u.kind === 'guide' ? `${u.filePath}:${u.line}` : u.filePath;
+    assert(false, `Forbidden term found (context not allowed) at ${where}: ${u.reason}`);
   }
+  assert(result.unauthorized.length === 0, `Forbidden term found in ${result.unauthorized.length} unauthorized context(s)`);
+  console.log(
+    `Forbidden-term scan: ${result.total} occurrence(s), ${result.allowed} authorized documentary reference(s), 0 unauthorized.`,
+  );
 }
 
 function verifyDistBuild() {
@@ -306,4 +305,4 @@ verifyStaticHtmlStructure();
 verifyBrandingCompliance();
 verifyZeroForbiddenMentions();
 verifyDistBuild();
-console.log('ALL VERIFICATIONS PASSED: 49 categories, 2137 tools, 741 excluded, 0 broken links, 0 forbidden mentions, official Evol branding verified.');
+console.log('ALL VERIFICATIONS PASSED: 49 categories, 2137 tools, 741 excluded, 0 broken links, 0 unauthorized forbidden mentions, official Evol branding verified.');

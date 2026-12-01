@@ -1,0 +1,530 @@
+{
+  "lote": "E3-04",
+  "etapa": 3,
+  "fecha_consulta": "2026-11-29",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "atlas/etapa-03-lote-04-bases-de-datos",
+  "baseline_main": "1f22491dc1b36a295142dcf6fb4fdec0b459dfcf",
+  "sha_implementacion": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+  "sha_final": "En la descripción del PR (sin autorreferencia)",
+  "criterio_orden": "herramientas efectivas ascendente; empate por numero; progreso por ID; lote <= 6 herramientas (planificador oficial)",
+  "categorias": [
+    {
+      "numero": 10,
+      "nombre": "Bases de datos",
+      "admitidas": 3
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "metacoretex",
+      "ruta": "02-catalogo/seguridad/catalogo/metacoretex",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "5fb5442987a2ea6c899a26c834b307ec75859c831089f797cacd4b1035dcc397"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "a9faecc715ed9c5972db6e1e9e8745ab234c978783bbe913e0e2a6ba80583fc1"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "82f8cab5c3c28c139cdd66dffcabc18ab225bd1f39474341f20db97ca54a81b4"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "30de713d15c58ab8a64b20a25f0156e718fc8576c03324e43b96e5b3bf22a7c5"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "649776daefd7afd0a66f54cfe915d3267fc59207da4d919a6e9e5a53153d775a"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://sourceforge.net/projects/metacoretex/",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "http://metacoretex-ng.sourceforge.net/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://lwn.net/Articles/52297/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://blackarch.org/database.html",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://sourceforge.net/p/metacoretex/code/",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [
+        "Proyecto histórico (2003-2013), sin mantenimiento activo; CVS solo lectura.",
+        "Drivers JDBC específicos requeridos por motor.",
+        "Probes limitados; sin autenticación moderna (Kerberos, LDAP, OAuth)."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (Java/JDBC, probes, KB, XML, probe generator) y dos casos sustantivos. No alcanza L4: no se instaló ni ejecutó."
+    },
+    {
+      "id": "mysql2sqlite",
+      "ruta": "02-catalogo/seguridad/catalogo/mysql2sqlite",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "830b67fce04e10c3ffc44d679057bbf7ee3af85361c770ce8e81aa9fdf14b5e6"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "0023eed98a2f3cb2f671cbfb51b891f3e9295cc64eaa76e62ae7c876e6fbbf46"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "046055f433fa1fe5829c87b01f3d1353caf68ea78d0ef630f4d6fd98e0c5ed45"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "30ae2d46735ebe944cbf9818a5b8222a21865ec5357ee00fa85f38381de6b7dd"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "eff0b42e33c6b896e2ef5a8ea136ef0686f7f7589d0549e99a17ce61e2dcf474"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/mysql2sqlite/mysql2sqlite",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/dumblob/mysql2sqlite",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://gist.github.com/esperlu/943776",
+          "tipo": "oficial_licencia",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [
+        "FOREIGN KEY no recreadas en gist original (sí en repo canónico).",
+        "ENUM/SET→TEXT sin validación; UNSIGNED removido; hex >16 chars truncado.",
+        "Triggers/vistas pueden fallar por sintaxis MySQL-specific."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (awk/Shell POSIX, mysqldump, KEY/INDEX, transacción) y dos casos sustantivos. No alcanza L4: no se ejecutó."
+    },
+    {
+      "id": "pgdbf",
+      "ruta": "02-catalogo/seguridad/catalogo/pgdbf",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "6388bb12d87ae66c0e7e48a605c83c3e2bb6f8d192a886b09afcf521c41afb99"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "creado",
+          "sha256": "93dc966f77c2c76be0791d3cff7b3990376b31dc46f00e29a2b9a1e6ff2e12c7"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "creado",
+          "sha256": "6fff1c903a62dfe56decf15541f83e942eae687d201fbb83d363403b8ea5a856"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "6f2e0dfd22776878bdf4e5aede55ce4d0550f721754859635fb57c783c86652e"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "e473b9c34a14862ecd07d074baf9b030e7741e3e49ca46d8ae87787ae6dc6d52"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/kstrauser/pgdbf",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kstrauser/pgdbf/blob/master/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://manpages.debian.org/unstable/pgdbf/pgdbf.1.en.html",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://formulae.brew.sh/formula/pgdbf",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/kstrauser/pgdbf/blob/master/src/pgdbf.c",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        }
+      ],
+      "bloqueos": [
+        "Tipo B ambiguo (FoxPro double); tipo G (OLE) → vacío.",
+        "DROP TABLE por defecto borra tabla destino.",
+        "Encoding requiere iconv; memo fragmentados degradan rendimiento."
+      ],
+      "defectos_doc_pendientes": [
+        "DOC-10 (sin evidencias L4)",
+        "DOC-09 informativo (sin skill)",
+        "DOC-12 (enlaces no comprobados por validador)"
+      ],
+      "justificacion_nivel": "L3 por guía completa (C, DBF/FPT→PostgreSQL COPY, memo, encoding, tipos) y dos casos sustantivos. No alcanza L4: no se instaló ni ejecutó."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "b059278a255ef7bc8860ccf0b13a1bd99626f667",
+      "mensaje": "feat(atlas): E3-04 Bases de datos (metacoretex, mysql2sqlite, pgdbf) a ATDS L3"
+    },
+    {
+      "sha": "ad0b3e344f2b1e2217602b63838bf4762e9a26fc",
+      "mensaje": "fix(atlas): E3-04 restore authentic BlackArch references and fix LWN URL"
+    },
+    {
+      "sha": "a9cea986e536aa504f52a0fc02cfb21c9423a656",
+      "mensaje": "fix(atlas): E3-04 restore BlackArch references in generated catalog data"
+    },
+    {
+      "sha": "522db9be721116bb4d54baecef99fcf04f528f2d",
+      "mensaje": "fix(atlas): GOV-01 resolve BlackArch provenance exception in verify-atlas (auditado; NO-GO por alcance excesivo)"
+    },
+    {
+      "sha": "53194f3c245bf488c2014941ccdec3c700e0d4cb",
+      "mensaje": "fix(atlas): GOV-01 harden provenance allowlist with fail-closed policy module"
+    },
+    {
+      "sha": "En la descripción del PR (sin autorreferencia)",
+      "mensaje": "fix(atlas): GOV-01 deterministic ratification/expiry control and governance procedure"
+    }
+  ],
+  "validaciones": [
+    {
+      "comando": "npm ci",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 4,
+      "observaciones": "463 paquetes instalados, 4 vulnerabilidades moderadas preexistentes",
+      "procedencia": "GitHub Actions run 46296683368 (step: Install dependencies)"
+    },
+    {
+      "comando": "npm run generate:data",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 2,
+      "observaciones": "Índices de catálogo regenerados sin cambios en catalogo.json (49 categorías, 2137 herramientas, 741 exclusiones, 6698 ítems offline)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30) + CI 46296683368"
+    },
+    {
+      "comando": "npm run typecheck",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 15,
+      "observaciones": "TypeScript strict sin errores en src, scripts y tests (incluye scripts/lib/provenance-policy.d.mts, governance-policy.d.mts y github-evidence.d.mts)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run lint",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "ESLint sin warnings ni errors (incluye el módulo de política GOV-01)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run test:unit",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 8,
+      "observaciones": "1024/1024 tests PASS en 23 ficheros; incluye 29 pruebas adversariales de procedencia (GOV-01), 86 de gobernanza/caducidad (GOV-01) y 47 de etapa-03-lote-04",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run validate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 5,
+      "observaciones": "Validador ATDS v1: 3/3 herramientas del lote validadas en L3; distribución global NONE 2111, L1 9, L3 17, L4 0",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run gate:atds",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 3,
+      "observaciones": "36/36 controles con código de salida esperado (incluye 3 nuevos E3-04 y el negativo metacoretex sin GUIA.md)",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run check",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 45,
+      "observaciones": "Build + verify:catalog completados; 49 categorías, 2137 herramientas, 741 exclusiones, 0 enlaces rotos; 36 menciones autorizadas, 0 no autorizadas",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run check:release",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 85,
+      "observaciones": "E2E Playwright 12/12 PASS; verify:release PASS; build PASS",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
+    },
+    {
+      "comando": "npm run validate:html",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 12,
+      "observaciones": "Advisory: 2186 páginas, P1=6148, security blocking=0, expired allowlist=0",
+      "procedencia": "GitHub Actions run 46296683368 (step: HTML structure validation — ADVISORY)"
+    },
+    {
+      "comando": "npm run certify:html:pilot",
+      "codigo_salida": 0,
+      "resultado": "PASS",
+      "duracion_seg": 8,
+      "observaciones": "Certificación piloto HTML: 11/11 páginas PASS, security blocking=0",
+      "procedencia": "Ejecución local en worktree E3-04 (2026-11-30)"
+    },
+    {
+      "comando": "npm run governance:check",
+      "codigo_salida": 1,
+      "resultado": "BLOCKED",
+      "duracion_seg": 1,
+      "observaciones": "GOV-01 sin decisión humana: BLOCKED/NOT_RATIFIED (esperado). El CLI productivo consultó GitHub real con hora de confianza, SHA completo, alcance y revisión independiente; no autoriza sin decisión estructurada del propietario y revisión APPROVED con permiso verificado.",
+      "procedencia": "Ejecución local contra la API real de GitHub (2026-12-01), token de solo lectura no registrado"
+    }
+  ],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2114,
+      "L1": 9,
+      "L2": 0,
+      "L3": 14,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2111,
+      "L1": 9,
+      "L2": 0,
+      "L3": 17,
+      "L4": 0
+    },
+    "cambios": "Solo las tres fichas del lote pasan de NONE a L3; ninguna otra cambia."
+  },
+  "ci": {
+    "run_id": null,
+    "url": null,
+    "head_sha": null,
+    "conclusion": null,
+    "nota": "El run de CI del SHA de remediación se publica en la descripción del PR para evitar autorreferencia. La baseline auditada cc71934a tiene el run 46531671768 (success). Runs históricos etiquetados: 46531671768 (cc71934a, success), 46506662737 (53194f3c, success), 46300988567 (522db9be, success pero NO-GO de auditoría), 46299322012 (a9cea986, failure), 46298965020 (ad0b3e34, failure), 46296683368 (b059278a, success).",
+    "remediacion": {
+      "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
+      "run_id_base_auditada": 46531671768,
+      "sha_final": null,
+      "nota": "El SHA del commit de remediación y su ejecución de CI se registran en la descripción del PR. No se incrusta el SHA del propio commit para evitar autorreferencia imposible."
+    }
+  },
+  "pull_request": {
+    "numero": 9,
+    "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/pull/9",
+    "estado": "OPEN"
+  },
+  "limitaciones": [
+    "Guías documentales; ningún comando se compiló, instaló ni ejecutó, sin pruebas de hardware ni de ejecución.",
+    "MetaCoretex: proyecto histórico (2003-2013), sin mantenimiento; drivers JDBC por motor requeridos.",
+    "mysql2sqlite: FOREIGN KEY no recreadas (gist), ENUM/SET→TEXT, hex truncado.",
+    "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
+    "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
+  ],
+  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos remediados; GOV-01 pendiente de ratificación humana y revisión independiente.",
+  "fecha_actualizacion": "2026-12-01",
+  "gobernanza": {
+    "excepcion": "GOV-01",
+    "estado": "PENDIENTE_RATIFICACION",
+    "alcance": {
+      "rutas": [
+        "02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+        "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+        "dist/02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+        "dist/02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+        "public/data/categories/bases-de-datos.json",
+        "dist/data/categories/bases-de-datos.json"
+      ],
+      "herramienta": "metacoretex",
+      "categoria": "bases-de-datos",
+      "campos_fuente": [
+        "observaciones",
+        "version_release_verificada",
+        "version_distribucion",
+        "nota_version_historica",
+        "registro_fuentes[i].dato",
+        "registro_fuentes[i].fuente",
+        "registro_fuentes[i].url"
+      ],
+      "tipo_referencia": "distribucion",
+      "urls_canonicas": [
+        "https://blackarch.org/",
+        "https://blackarch.org/database.html"
+      ],
+      "proyeccion": [
+        "referenceVersion",
+        "warnings[]",
+        "rawMetadata.<ruta autorizada>"
+      ]
+    },
+    "exclusiones": [
+      "Cualquier otra ruta, herramienta, categoría, campo o URL.",
+      "Nombres y descripciones de producto.",
+      "dist/index.html y demás artefactos generados.",
+      "Bloques de código Markdown y menciones incidentales.",
+      "Entradas registro_fuentes sin tipo \"distribucion\" o con URL no canónica."
+    ],
+    "motivo": "MetaCoretex solo se distribuye como paquete de esa distribución externa; la referencia factual a la fuente de distribución es procedencia verificable, no branding propio. La excepción mínima evita autorizar el término por proximidad o por directorio.",
+    "fecha_registro": "2026-11-30",
+    "aprobador": null,
+    "condiciones_revision": "Revisar si cambia la URL canónica, la herramienta/categoría, el esquema de metadata.json o el generador de fragmentos; reejecutar tests/unit/provenance-policy.test.ts y npm run verify:catalog.",
+    "vence": "2027-06-30",
+    "evidencia_aprobacion": "No verificable en GitHub: PR #9 sin reviews. Requiere decisión estructurada del propietario y revisión APPROVED independiente sobre el SHA final.",
+    "ratificacion": null,
+    "sha_requerido": "SHA completo de 40 hex del head.sha real del PR; un SHA parcial o anterior bloquea y exige nueva decisión.",
+    "revision_independiente": "Obligatoria: revisor distinto del autor y del aprobador, APPROVED sobre el SHA del HEAD, permiso admin/write verificado por API y sin CHANGES_REQUESTED vigente.",
+    "procedimiento": "docs/atds/GOV-01-RATIFICACION.md",
+    "registro": "scripts/governance-exceptions.json",
+    "control_caducidad": {
+      "modulo": "scripts/lib/governance-policy.mjs",
+      "evidencia_github": "scripts/lib/github-evidence.mjs",
+      "cli": "scripts/check-governance.mjs",
+      "comando": "npm run governance:check",
+      "comando_publicacion": "npm run release:gate",
+      "modo_productivo_github": true,
+      "acepta_overrides": false,
+      "flags_prohibidos": [
+        "--ratification",
+        "--sha",
+        "--date",
+        "--approvers",
+        "--pr",
+        "--no-independent-review",
+        "--github"
+      ],
+      "hora_confianza": "github-api-date-header",
+      "reconoce_exactamente": "GOV-01",
+      "exige_ratificacion_estructurada": true,
+      "exige_evidencia_github": true,
+      "exige_revision_independiente": true,
+      "permisos_revision": [
+        "admin",
+        "write"
+      ],
+      "paginacion_completa": true,
+      "rechaza_vencidas": true,
+      "rechaza_registros_malformados": true,
+      "renovacion_automatica": false,
+      "vence": "2027-06-30",
+      "sha_vinculante": true
+    },
+    "nota_control": "El control no autoaprueba: sin decisión estructurada del propietario y revisión independiente verificada sobre el SHA del HEAD, devuelve BLOCKED. Un campo estado, un JSON local, un fixture o una URL declarada no autorizan.",
+    "pull_request": 9,
+    "alcance_sha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+    "protocolo": {
+      "marker": "GOV-01",
+      "decision": "APROBAR",
+      "campos": [
+        "DECISION",
+        "SHA",
+        "ALCANCE",
+        "VENCE"
+      ],
+      "sha": "40 hex del head.sha real del PR",
+      "alcance": "SHA-256 canónico del objeto alcance",
+      "evidencia": "comentario del PR consultado por API, no una URL declarada"
+    },
+    "propuesta_proteccion": "docs/atds/PROTECCION-MAIN-PROPUESTA.md",
+    "hora_confianza": "Cabecera Date de la primera respuesta de la API de GitHub; el reloj local no se usa en producción.",
+    "bootstrap": "El workflow governance.yml y esta política solo son autoritativos al estar presentes en la rama base (cuya protección sigue pendiente); antes de su incorporación a main el resultado es prospectivo para PR #9.",
+    "riesgo_residual_h04": "GitHub demuestra identidad de cuenta, no presencia humana. Se mitiga con revisión humana real, mínimo privilegio, protección de rama y auditoría; no se declara eliminado por código."
+  },
+  "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
+  "sha_remediacion": "En la descripción del PR (el commit de remediación no puede contener su propio SHA)"
+}

@@ -23,6 +23,8 @@
     "test:e2e": "playwright test",
     "check": "npm run generate:data && npm run typecheck && npm run lint && npm run test:unit && npm run validate:atds && npm run gate:atds && npm run build && npm run verify:catalog",
     "check:release": "npm run check && npm run verify:release && npm run test:e2e",
+    "governance:check": "node scripts/check-governance.mjs",
+    "release:gate": "npm run governance:check && npm run check:release",
     "atlas:report": "node scripts/atlas-report.mjs",
     "atlas:report:full": "node scripts/atlas-report.mjs --e2e"
   },

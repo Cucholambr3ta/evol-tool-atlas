@@ -1,0 +1,61 @@
+{
+  "schema": "evol-tool-atlas/casos-uso/1",
+  "herramienta": "mysql2sqlite",
+  "id_herramienta": "mysql2sqlite",
+  "fecha_actualizacion": "2026-11-29",
+  "nota": "Casos propuestos para migración MySQL→SQLite en laboratorio a partir de fuentes mysql2sqlite. Ninguno se ejecutó en el Atlas. Validar siempre salida antes de usar en producción.",
+  "casos": [
+    {
+      "id": "CU-M2S-01",
+      "titulo": "Migración de esquema Drupal WordPress a SQLite para pruebas unitarias",
+      "escenario": "Un equipo de desarrollo quiere replicar esquema de base de datos Drupal/MySQL en SQLite para ejecutar pruebas unitarias rápidas en CI/CD sin instalar MySQL.",
+      "objetivo": "Convertir volcado MySQL (estructura + datos de prueba) a SQLite3 usando mysql2sqlite (repo canónico), cargar en SQLite y validar que esquema y datos de prueba son compatibles con suite de pruebas.",
+      "prerequisitos": [
+        "Volcado MySQL de Drupal generado con --compatible=ansi --skip-extended-insert --compact",
+        "mysql2sqlite (repo canónico mysql2sqlite/mysql2sqlite) instalado",
+        "sqlite3 instalado",
+        "Copia de volcado original para validación",
+        "Suite de pruebas que usa SQLite en lugar de MySQL"
+      ],
+      "pasos": [
+        "Generar volcado MySQL: mysqldump --compatible=ansi --skip-extended-insert --compact -u user -p drupal_db > drupal_dump.sql.",
+        "Convertir a SQLite: ./mysql2sqlite drupal_dump.sql > drupal_sqlite.sql.",
+        "Cargar en SQLite: sqlite3 test.db < drupal_sqlite.sql.",
+        "Ejecutar suite de pruebas contra test.db; registrar tests que fallen por incompatibilidad (triggers, vistas, FOREIGN KEY, ENUM/SET).",
+        "Documentar incompatibilidades: triggers con DEFINER, vistas con SQL SECURITY, FK no recreadas (gist), ENUM→TEXT sin validación."
+      ],
+      "resultado_esperado": "Base SQLite funcional para mayoría de tests; lista documentada de incompatibilidades (triggers, vistas, FK, ENUM/SET) que requieren adaptación manual; base SQLite usable para tests que no dependen de features MySQL-specific.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/mysql2sqlite/mysql2sqlite",
+        "https://github.com/mysql2sqlite/mysql2sqlite/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "CU-M2S-02",
+      "titulo": "Validación de integridad de migración MySQL→SQLite con datos sintéticos",
+      "escenario": "Un analista quiere validar que mysql2sqlite preserva integridad de datos (PK, índices, tipos, NULL/NOT NULL) antes de usarlo en migración real.",
+      "objetivo": "Crear base MySQL de prueba con tabla que ejercite todos los casos límite (PK compuesta, ENUM, SET, UNSIGNED, AUTO_INCREMENT, NULL/NOT NULL, DEFAULT, KEY/INDEX, triggers); convertir con mysql2sqlite; comparar esquema y datos en SQLite contra original.",
+      "prerequisitos": [
+        "MySQL/MariaDB instalado con base de prueba",
+        "mysql2sqlite (repo canónico) y sqlite3",
+        "Script SQL para crear tabla de prueba con todos los casos límite",
+        "Script de validación (comparar CREATE TABLE, índices, conteo filas, valores muestra)"
+      ],
+      "pasos": [
+        "Crear tabla MySQL de prueba con: PK simple, PK compuesta, ENUM, SET, UNSIGNED INT, AUTO_INCREMENT, NULL/NOT NULL, DEFAULT CURRENT_TIMESTAMP, KEY/INDEX, UNIQUE KEY, trigger BEFORE INSERT.",
+        "Insertar 100 filas datos sintéticos cubriendo valores límite (NULL, vacío, max INT, enum values).",
+        "Volcar: mysqldump --compatible=ansi --skip-extended-insert --compact test_db > test_dump.sql.",
+        "Convertir: ./mysql2sqlite test_dump.sql > test_sqlite.sql.",
+        "Cargar SQLite: sqlite3 test.sqlite < test_sqlite.sql.",
+        "Validar: comparar CREATE TABLE (tipos, PK, NOT NULL, DEFAULT), índices (CREATE INDEX), conteo filas, 10 filas muestra valores."
+      ],
+      "resultado_esperado": "Matriz de validación: PK preservada, AUTO_INCREMENT→ROWID, ENUM/SET→TEXT (valores preservados), UNSIGNED removido, KEY/INDEX recreados, triggers pasados tal cual (revisar), FK no recreadas (gist) / parciales (repo canónico). Documentar cada desviación.",
+      "estado": "propuesto_no_ejecutado",
+      "referencias": [
+        "https://github.com/mysql2sqlite/mysql2sqlite",
+        "https://github.com/mysql2sqlite/mysql2sqlite/blob/master/README.md"
+      ]
+    }
+  ]
+}
