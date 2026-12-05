@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * GOV-01 — Control productivo de ratificación y caducidad.
+ * GOV-01 — Control productivo de ratificación y caducidad (gate previo al merge).
  *
  * Uso:
  *   node scripts/check-governance.mjs [--json]
@@ -17,22 +17,14 @@
  * Códigos de salida: 0 = excepción vigente y ratificada o no aplicable;
  * 1 = bloqueada/vencida/malformada; 2 = error operacional.
  */
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { GOV_EXCEPTION_ID } from './lib/governance-policy.mjs';
 import {
-  evaluateApplicability,
-  evaluateGovernanceException,
-  loadExceptionRecords,
-  loadGovernancePolicy,
-  GOV_EXCEPTION_ID,
-} from './lib/governance-policy.mjs';
-import {
-  collectGovernanceEvidence,
-  createGithubClient,
-  resolveReadToken,
-} from './lib/github-evidence.mjs';
+  evaluateFromGitHub,
+  readGithubEvent,
+} from './lib/governance-evaluation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -61,7 +53,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`GOV-01 — control productivo de gobernanza
+  console.log(`GOV-01 — control productivo de gobernanza (pre-merge)
 
 Uso:
   node scripts/check-governance.mjs [--json] [--help]
@@ -77,35 +69,6 @@ Salidas:
   ERROR                         no se pudo obtener evidencia de confianza`);
 }
 
-function readGithubEvent() {
-  if (process.env.GITHUB_ACTIONS !== 'true') return null;
-  const eventPath = process.env.GITHUB_EVENT_PATH;
-  if (!eventPath) return null;
-  if (!fs.existsSync(eventPath)) {
-    throw new Error('GITHUB_EVENT_PATH no existe');
-  }
-  try {
-    return JSON.parse(fs.readFileSync(eventPath, 'utf8'));
-  } catch {
-    throw new Error('GITHUB_EVENT_PATH no contiene JSON válido');
-  }
-}
-
-function eventPullRequestNumber(event) {
-  if (!event) return null;
-  if (Number.isInteger(event.pull_request?.number)) return event.pull_request.number;
-  if (event.issue?.pull_request && Number.isInteger(event.issue.number)) {
-    return event.issue.number;
-  }
-  return null;
-}
-
-function expectedHeadSha() {
-  if (process.env.GITHUB_ACTIONS !== 'true') return null;
-  const value = String(process.env.EXPECTED_HEAD_SHA ?? '').trim();
-  return value === '' ? null : value;
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.ok) fail(args.reason);
@@ -115,33 +78,24 @@ async function main() {
   }
   const json = args.flags.has('--json');
 
-  const records = loadExceptionRecords(ROOT);
-  if (!records.ok) fail(records.reason);
-  const exception = records.records.find((entry) => entry?.id === GOV_EXCEPTION_ID);
-  if (!exception) fail(`no existe la excepción ${GOV_EXCEPTION_ID}`);
-
-  const policyLoaded = loadGovernancePolicy(ROOT);
-  if (!policyLoaded.ok) fail(policyLoaded.reason);
-  const policy = policyLoaded.policy;
-
   let event = null;
   try {
-    event = readGithubEvent();
+    event = readGithubEvent(process.env);
   } catch (error) {
     fail(error.message);
   }
-  const applicability = evaluateApplicability({
-    exception,
-    eventPullRequest: eventPullRequestNumber(event),
-  });
-  if (!applicability.applicable) {
+
+  const outcome = await evaluateFromGitHub({ root: ROOT, env: process.env, event });
+  if (!outcome.ok) fail(outcome.reason);
+
+  if (outcome.result === null) {
     if (json) {
       console.log(
         JSON.stringify(
           {
             allowed: true,
-            code: applicability.code,
-            reason: applicability.reason,
+            code: outcome.applicability.code,
+            reason: outcome.applicability.reason,
             exceptionId: GOV_EXCEPTION_ID,
             mode: 'PRODUCTION_GITHUB',
           },
@@ -150,57 +104,12 @@ async function main() {
         ),
       );
     } else {
-      console.log(`[GOVERNANCE] ${applicability.code}: ${applicability.reason}`);
+      console.log(`[GOVERNANCE] ${outcome.applicability.code}: ${outcome.applicability.reason}`);
     }
     process.exit(0);
   }
 
-  let token;
-  try {
-    token = resolveReadToken(process.env);
-  } catch (error) {
-    fail(error.message);
-  }
-
-  let evidence;
-  try {
-    const client = createGithubClient({ token });
-    evidence = await collectGovernanceEvidence({
-      client,
-      owner: policy.repository.owner,
-      repo: policy.repository.name,
-      prNumber: policy.pullRequest,
-    });
-  } catch (error) {
-    fail(`no se pudo obtener evidencia de GitHub: ${error.message}`);
-  }
-
-  const pullRequest = {
-    number: evidence.pullRequest?.number,
-    state: evidence.pullRequest?.state,
-    baseRef: evidence.pullRequest?.base?.ref,
-    baseRepo: evidence.pullRequest?.base?.repo?.full_name,
-    headRepo: evidence.pullRequest?.head?.repo?.full_name ?? null,
-    headSha: evidence.pullRequest?.head?.sha,
-    author: evidence.pullRequest?.user?.login ?? null,
-    reviewDecision: evidence.pullRequest?.review_decision ?? null,
-  };
-
-  const result = evaluateGovernanceException({
-    exception,
-    policy,
-    evaluationDate: evidence.trustedTime.date,
-    currentSha: pullRequest.headSha,
-    expectedSha: expectedHeadSha(),
-    pullRequest,
-    comments: evidence.comments,
-    reviews: evidence.reviews,
-    collaboratorPermissions: evidence.collaboratorPermissions,
-    paginationComplete: evidence.paginationComplete,
-    mode: 'PRODUCTION_GITHUB',
-    trustedTimeSource: evidence.trustedTime.source,
-  });
-
+  const result = outcome.result;
   if (json) {
     console.log(JSON.stringify(result, null, 2));
   } else {

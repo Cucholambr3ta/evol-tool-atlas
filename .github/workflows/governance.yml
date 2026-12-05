@@ -1,40 +1,60 @@
 name: GOV-01 governance gate (trusted base)
 
-# Este workflow es el verificador confiable de GOV-01.
+# Verificador confiable de GOV-01 y publicador del commit status requerido.
 #
-# - `pull_request_target` y `pull_request_review` ejecutan el workflow de la
-#   rama base, no el del PR.
-# - El checkout es explícitamente la base (`pull_request.base.sha`) o la rama
-#   por defecto; nunca el HEAD del PR.
-# - No se ejecuta `npm ci` ni código, scripts o dependencias del PR.
-# - El token es de solo lectura (`GOVERNANCE_READ_TOKEN`); no se usa la
-#   credencial administrativa del propietario.
+# Modelo de confianza (ver docs/atds/GOV-01-ENFORCEMENT.md):
+#   - `pull_request_target`, `issue_comment`, `workflow_dispatch` y
+#     `workflow_run` ejecutan el workflow de la rama base/por defecto, nunca el
+#     del PR.
+#   - El checkout es explícitamente la base (`pull_request.base.sha`) o la rama
+#     por defecto. Nunca el HEAD del PR.
+#   - No se ejecuta `npm ci` ni código, scripts o dependencias del PR.
+#   - El resultado se publica como commit status (`statuses: write`) sobre el
+#     HEAD real y el test merge commit, no como check run del job (que quedaría
+#     asociado al SHA de la base).
+#   - `GOVERNANCE_READ_TOKEN` (solo lectura) se usa para leer evidencia;
+#     `GITHUB_TOKEN` con `statuses: write` solo publica el estado. Nunca se
+#     pasan credenciales a código del PR.
 #
-# Dependencia de bootstrap: mientras este workflow y `scripts/governance-policy.json`
-# no estén incorporados a `main`, el resultado es prospectivo y no sustituye la
-# decisión del propietario.
+# `pull_request_review` NO se usa aquí: ejecuta el workflow del merge commit del
+# PR (código no confiable). La re-evaluación tras una revisión se hace mediante
+# el workflow sin privilegios `governance-review-signal.yml` y el evento
+# `workflow_run`, que sí ejecuta el código de la rama por defecto.
+#
+# Dependencia externa: en repositorios públicos, GitHub bloquea
+# `pull_request_target` desde el 2 de diciembre de 2026 salvo que una política
+# de eventos lo permita explícitamente. La activación es administrativa y queda
+# pendiente; ver docs/atds/GOV-01-ENFORCEMENT.md.
 
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review, edited]
-  pull_request_review:
-    types: [submitted, dismissed, edited]
   issue_comment:
     types: [created, edited, deleted]
   workflow_dispatch:
+  workflow_run:
+    workflows: ['GOV-01 review signal (unprivileged)']
+    types: [completed]
 
 permissions:
   contents: read
+  statuses: write
 
 concurrency:
-  group: governance-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+  group: >-
+    governance-${{ github.event.pull_request.number ||
+    github.event.issue.number ||
+    github.event.workflow_run.pull_requests[0].number ||
+    github.run_id }}
   cancel-in-progress: false
 
 jobs:
   governance:
     name: Evaluate GOV-01 from live GitHub evidence
     runs-on: ubuntu-latest
-    if: github.event_name != 'issue_comment' || github.event.issue.pull_request != null
+    if: >-
+      github.event_name != 'issue_comment' ||
+      github.event.issue.pull_request != null
     steps:
       - name: Checkout trusted base (never PR head)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -47,8 +67,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Evaluate governance from live GitHub evidence
+      - name: Evaluate governance and publish commit status
         env:
           GOVERNANCE_READ_TOKEN: ${{ secrets.GOVERNANCE_READ_TOKEN }}
+          GOVERNANCE_STATUS_TOKEN: ${{ secrets.GOVERNANCE_STATUS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-        run: node scripts/check-governance.mjs --json
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: node scripts/publish-governance-status.mjs

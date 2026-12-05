@@ -45,12 +45,20 @@ export interface PullRequestReviewEvidence {
 export interface PullRequestEvidence {
   number?: number;
   state?: string;
+  merged?: boolean;
+  mergeCommitSha?: string | null;
   baseRef?: string;
   baseRepo?: string;
   headRepo?: string | null;
   headSha?: string;
   author?: string | null;
   reviewDecision?: string | null;
+}
+
+export interface ScopeFileDigest {
+  path: string;
+  sha256?: string;
+  missing?: boolean;
 }
 
 export interface ReviewPermissionMap {
@@ -77,6 +85,11 @@ export interface GovernanceDecision {
   expired: boolean;
   mode: string;
   trustedTimeSource: string | null;
+  releaseSha?: string | null;
+  approvedHeadSha?: string | null;
+  mergeCommitSha?: string | null;
+  approvedScopeDigest?: string | null;
+  releaseScopeDigest?: string | null;
 }
 
 export interface DecisionParseError {
@@ -121,6 +134,7 @@ export function parseIsoDate(value: unknown): Date | null;
 export function compareIsoDates(a: unknown, b: unknown): number | null;
 export function canonicalize(value: unknown): string;
 export function computeScopeSha256(scope: unknown): string;
+export function computeScopeFilesDigest(files?: ScopeFileDigest[]): string | null;
 
 export function parseDecisionComment(body: unknown): DecisionParseResult;
 
@@ -160,6 +174,23 @@ export function evaluateApplicability(args?: {
   exception?: GovernanceException | null;
   eventPullRequest?: number | null;
 }): { applicable: boolean; code: string; reason: string };
+
+export function evaluateReleaseAuthorization(args?: {
+  exception?: GovernanceException | null;
+  policy?: GovernancePolicy | null;
+  evaluationDate?: string | null;
+  releaseSha?: string | null;
+  pullRequest?: PullRequestEvidence | null;
+  scopeFilesAtApproved?: ScopeFileDigest[];
+  scopeFilesAtRelease?: ScopeFileDigest[];
+  releaseIsDescendantOfMerge?: boolean | null;
+  comments?: IssueCommentEvidence[];
+  reviews?: PullRequestReviewEvidence[];
+  collaboratorPermissions?: ReviewPermissionMap;
+  paginationComplete?: PaginationComplete;
+  mode?: string;
+  trustedTimeSource?: string | null;
+}): GovernanceDecision;
 
 export function loadGovernancePolicy(
   root: string,

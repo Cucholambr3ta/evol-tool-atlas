@@ -9,6 +9,8 @@
  * El token debe ser de solo lectura y de privilegio mínimo. Nunca se registra
  * en logs ni se incluye en mensajes de error.
  */
+import { createHash } from 'node:crypto';
+
 import { TRUSTED_TIME_SOURCE } from './governance-policy.mjs';
 
 const DEFAULT_API_BASE = 'https://api.github.com';
@@ -244,6 +246,159 @@ export async function collectGovernanceEvidence({ client, owner, repo, prNumber 
     comments,
     reviews,
     collaboratorPermissions,
+    paginationComplete: { comments: true, reviews: true },
+    trustedTime,
+  };
+}
+
+/**
+ * Obtiene el SHA-256 del contenido de cada archivo del alcance en un ref.
+ *
+ * Los archivos ausentes se representan como `{ path, missing: true }` en lugar
+ * de omitirse: así una desaparición cambia el digest y bloquea la publicación.
+ * Se usa la API de contenidos (solo lectura) y nunca se ejecuta el contenido.
+ */
+export async function collectScopeFiles({ client, owner, repo, ref, paths }) {
+  if (!client || typeof client.request !== 'function') {
+    throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
+  }
+  if (!Array.isArray(paths) || paths.length === 0) {
+    throw new GitHubEvidenceError('el alcance no declara rutas verificables', {
+      code: 'INVALID_SCOPE',
+    });
+  }
+  const files = [];
+  for (const scopePath of paths) {
+    if (typeof scopePath !== 'string' || scopePath === '') {
+      throw new GitHubEvidenceError('ruta de alcance inválida', { code: 'INVALID_SCOPE' });
+    }
+    const encodedPath = scopePath
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/');
+    const response = await client.request(
+      `/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+      { allow404: true },
+    );
+    if (response.status === 404 || !response.data) {
+      files.push({ path: scopePath, missing: true });
+      continue;
+    }
+    const data = response.data;
+    if (data.type !== 'file' || typeof data.content !== 'string') {
+      throw new GitHubEvidenceError(`el alcance ${scopePath} no es un archivo legible`, {
+        code: 'INVALID_SCOPE_FILE',
+      });
+    }
+    const encoding = data.encoding === 'base64' ? 'base64' : 'utf8';
+    const bytes =
+      encoding === 'base64' ? Buffer.from(data.content, 'base64') : Buffer.from(data.content);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    files.push({ path: scopePath, sha256 });
+  }
+  return files;
+}
+
+/**
+ * Comprueba si `releaseSha` es igual o descendiente de `mergeCommitSha`.
+ *
+ * Usa la API de comparación de GitHub. Un estado `ahead` o `identical` indica
+ * que el ref de publicación contiene el merge commit aprobado; `behind` o
+ * `diverged` lo rechazan.
+ */
+export async function isDescendantOfMerge({ client, owner, repo, mergeCommitSha, releaseSha }) {
+  if (!client || typeof client.request !== 'function') {
+    throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
+  }
+  const response = await client.request(
+    `/repos/${owner}/${repo}/compare/${mergeCommitSha}...${releaseSha}`,
+  );
+  const status = response.data?.status;
+  return status === 'ahead' || status === 'identical';
+}
+
+/**
+ * Reúne la evidencia necesaria para la autorización de publicación posterior
+ * al merge: PR fusionado, comentarios, revisiones, permisos, digests del
+ * alcance en el HEAD aprobado y en el ref de publicación, y ascendencia del
+ * merge commit.
+ */
+export async function collectReleaseEvidence({
+  client,
+  owner,
+  repo,
+  prNumber,
+  scopePaths,
+  releaseSha,
+}) {
+  if (!client || typeof client.request !== 'function' || typeof client.paginate !== 'function') {
+    throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
+  }
+  if (!Number.isInteger(prNumber) || prNumber <= 0) {
+    throw new GitHubEvidenceError('número de PR inválido', { code: 'INVALID_PR' });
+  }
+  if (typeof releaseSha !== 'string' || !/^[0-9a-f]{40}$/.test(releaseSha)) {
+    throw new GitHubEvidenceError('SHA de publicación inválido', { code: 'INVALID_RELEASE_SHA' });
+  }
+
+  const pullRequest = (
+    await client.request(`/repos/${owner}/${repo}/pulls/${prNumber}`)
+  ).data;
+
+  const [comments, reviews] = await Promise.all([
+    client.paginate(`/repos/${owner}/${repo}/issues/${prNumber}/comments`),
+    client.paginate(`/repos/${owner}/${repo}/pulls/${prNumber}/reviews`),
+  ]);
+
+  const reviewerLogins = [
+    ...new Set(
+      reviews
+        .map((review) => review?.user?.login)
+        .filter((login) => typeof login === 'string' && login !== ''),
+    ),
+  ];
+  const collaboratorPermissions = {};
+  for (const login of reviewerLogins) {
+    collaboratorPermissions[login] = await client.collaboratorPermission(owner, repo, login);
+  }
+
+  const approvedHeadSha = pullRequest?.head?.sha;
+  const mergeCommitSha = pullRequest?.merge_commit_sha ?? null;
+
+  let scopeFilesAtApproved = [];
+  let scopeFilesAtRelease = [];
+  let releaseIsDescendantOfMerge = false;
+  if (typeof approvedHeadSha === 'string') {
+    [scopeFilesAtApproved, scopeFilesAtRelease] = await Promise.all([
+      collectScopeFiles({ client, owner, repo, ref: approvedHeadSha, paths: scopePaths }),
+      collectScopeFiles({ client, owner, repo, ref: releaseSha, paths: scopePaths }),
+    ]);
+  }
+  if (typeof mergeCommitSha === 'string' && /^[0-9a-f]{40}$/.test(mergeCommitSha)) {
+    releaseIsDescendantOfMerge = await isDescendantOfMerge({
+      client,
+      owner,
+      repo,
+      mergeCommitSha,
+      releaseSha,
+    });
+  }
+
+  const trustedTime = client.getTrustedTime?.();
+  if (!trustedTime || !trustedTime.date || trustedTime.source !== TRUSTED_TIME_SOURCE) {
+    throw new GitHubEvidenceError('no hay hora de confianza de GitHub', {
+      code: 'MISSING_TRUSTED_TIME',
+    });
+  }
+
+  return {
+    pullRequest,
+    comments,
+    reviews,
+    collaboratorPermissions,
+    scopeFilesAtApproved,
+    scopeFilesAtRelease,
+    releaseIsDescendantOfMerge,
     paginationComplete: { comments: true, reviews: true },
     trustedTime,
   };

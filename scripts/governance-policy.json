@@ -19,8 +19,13 @@
   "trustedTimeSource": "github-api-date-header",
   "trustedVerifier": {
     "workflow": ".github/workflows/governance.yml",
-    "checkout": "base",
-    "credentials": "GOVERNANCE_READ_TOKEN (fine-grained, read-only)",
+    "reviewSignalWorkflow": ".github/workflows/governance-review-signal.yml",
+    "checkout": "base-or-default-branch",
+    "statusContext": "gov-01/governance",
+    "publishCredential": "GOVERNANCE_STATUS_TOKEN o GITHUB_TOKEN con statuses: write (solo publica el estado)",
+    "readCredential": "GOVERNANCE_READ_TOKEN (fine-grained, solo lectura)",
+    "requiredCheckSource": "GitHub Actions (o una GitHub App dedicada para vincular el origen con más fuerza)",
+    "eventPolicy": "En repositorios públicos, pull_request_target está bloqueado por defecto desde 2026-12-02 salvo que una política de eventos lo permita explícitamente para este workflow. Activación administrativa pendiente.",
     "bootstrap": "El workflow y esta política solo son autoritativos cuando están presentes en la rama base (cuya protección sigue pendiente). Antes de esa incorporación, el resultado es prospectivo y no sustituye la decisión del propietario."
   }
 }

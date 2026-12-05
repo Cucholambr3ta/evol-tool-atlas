@@ -1,0 +1,28 @@
+name: GOV-01 review signal (unprivileged)
+
+# Señal de re-evaluación tras una revisión.
+#
+# `pull_request_review` ejecuta el workflow del merge commit del PR, que puede
+# ser controlado por el autor. Por eso este workflow es deliberadamente inerte:
+#   - `permissions: {}` (sin token de escritura).
+#   - No hace checkout, no usa secretos y no ejecuta código del PR.
+#   - Solo emite una señal para que el workflow confiable `governance.yml` se
+#     ejecute mediante `workflow_run` desde la rama por defecto.
+#
+# Un autor podría modificar este archivo en su PR, pero sin permisos ni secretos
+# no puede publicar estados ni leer evidencia privilegiada. El verificador real
+# siempre corre desde la rama base.
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+permissions: {}
+
+jobs:
+  signal:
+    name: Emit review signal
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signal only
+        run: echo "GOV-01 review signal emitted for trusted re-evaluation"

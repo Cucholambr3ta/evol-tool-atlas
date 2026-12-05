@@ -39,10 +39,30 @@ export interface GithubClient {
 export interface GithubPullRequestResponse {
   number?: number;
   state?: string;
+  merged?: boolean;
+  merge_commit_sha?: string | null;
   base?: { ref?: string; repo?: { full_name?: string } };
   head?: { sha?: string; repo?: { full_name?: string } | null };
   user?: { login?: string };
   review_decision?: string | null;
+}
+
+export interface ScopeFileEvidence {
+  path: string;
+  sha256?: string;
+  missing?: boolean;
+}
+
+export interface ReleaseEvidence {
+  pullRequest: GithubPullRequestResponse;
+  comments: IssueCommentEvidence[];
+  reviews: PullRequestReviewEvidence[];
+  collaboratorPermissions: ReviewPermissionMap;
+  scopeFilesAtApproved: ScopeFileEvidence[];
+  scopeFilesAtRelease: ScopeFileEvidence[];
+  releaseIsDescendantOfMerge: boolean;
+  paginationComplete: { comments: boolean; reviews: boolean };
+  trustedTime: TrustedTime;
 }
 
 export interface GovernanceEvidence {
@@ -69,3 +89,28 @@ export function collectGovernanceEvidence(args: {
   repo: string;
   prNumber: number;
 }): Promise<GovernanceEvidence>;
+
+export function collectScopeFiles(args: {
+  client: GithubClient;
+  owner: string;
+  repo: string;
+  ref: string;
+  paths: string[];
+}): Promise<ScopeFileEvidence[]>;
+
+export function isDescendantOfMerge(args: {
+  client: GithubClient;
+  owner: string;
+  repo: string;
+  mergeCommitSha: string;
+  releaseSha: string;
+}): Promise<boolean>;
+
+export function collectReleaseEvidence(args: {
+  client: GithubClient;
+  owner: string;
+  repo: string;
+  prNumber: number;
+  scopePaths: string[];
+  releaseSha: string;
+}): Promise<ReleaseEvidence>;

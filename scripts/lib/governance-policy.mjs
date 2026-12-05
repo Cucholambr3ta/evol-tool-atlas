@@ -226,8 +226,13 @@ export function parseDecisionComment(body) {
 
 /**
  * Localiza la decisión de ratificación vigente y rechaza ambigüedades.
- * Solo cuentan comentarios de identidades autorizadas; una decisión de un
- * tercero bloquea en lugar de ignorarse.
+ *
+ * Solo cuentan comentarios de identidades autorizadas. Un comentario de un
+ * tercero o de un bot que imite la sintaxis del propietario es **datos no
+ * confiables**: se ignora, no se interpreta como aprobación, revocación ni
+ * bloqueo. Esto evita que cualquier cuenta pública pueda denegar la
+ * ratificación (R3-03). Una decisión malformada del propio aprobador sí
+ * bloquea, porque expresa su intención y debe resolverse explícitamente.
  */
 export function selectRatification({
   comments = [],
@@ -246,11 +251,9 @@ export function selectRatification({
     const login = comment?.user?.login;
     const isBot = comment?.user?.type === 'Bot';
     if (isBot || !authorizedApprovers.includes(login)) {
-      return {
-        ok: false,
-        code: 'UNAUTHORIZED_DECISION',
-        reason: `decisión emitida por una identidad no autorizada: ${String(login)}`,
-      };
+      // Identidad no autorizada: se ignora por completo. No puede aprobar,
+      // revocar ni bloquear una decisión legítima.
+      continue;
     }
 
     const parsed = parseDecisionComment(body);
@@ -282,6 +285,7 @@ export function selectRatification({
   if (decisions.length === 0) {
     const revocation = ordered.some(
       (comment) =>
+        comment?.user?.type !== 'Bot' &&
         authorizedApprovers.includes(comment?.user?.login) &&
         REVOCATION_RE.test(typeof comment?.body === 'string' ? comment.body : ''),
     );
@@ -319,6 +323,7 @@ export function selectRatification({
   const revokedAfter = ordered.some(
     (comment) =>
       compareComments(comment, chosen.comment) > 0 &&
+      comment?.user?.type !== 'Bot' &&
       authorizedApprovers.includes(comment?.user?.login) &&
       REVOCATION_RE.test(typeof comment?.body === 'string' ? comment.body : ''),
   );
@@ -380,7 +385,20 @@ export function selectIndependentReview({
   }
 
   const latest = [...latestByUser.values()];
-  const pendingChanges = latest.find((review) => review.state === 'CHANGES_REQUESTED');
+
+  // Una solicitud de cambios solo bloquea si su autor tiene permiso verificado
+  // (`admin`/`write`). Una revisión de un tercero o de un bot se ignora: en un
+  // repositorio público cualquiera puede pedir cambios y no debe poder denegar
+  // la gobernanza (R3-03). Si el permiso no se pudo determinar, se falla cerrado
+  // y se bloquea, para no convertir un error de API en una vía de elusión.
+  const pendingChanges = latest.find((review) => {
+    if (review.state !== 'CHANGES_REQUESTED') return false;
+    if (review.user.type === 'Bot') return false;
+    if (review.user.login === prAuthor) return false;
+    const permission = collaboratorPermissions[review.user.login];
+    if (permission === undefined || permission === null) return true;
+    return allowedPermissions.includes(permission);
+  });
   if (pendingChanges) {
     return {
       ok: false,
@@ -676,12 +694,10 @@ export function evaluateGovernanceException({
   if (typeof pullRequest.author !== 'string' || pullRequest.author === '') {
     return block('MALFORMED_PULL_REQUEST', 'el PR no declara un autor verificable');
   }
-  if (pullRequest.reviewDecision === 'CHANGES_REQUESTED') {
-    return block(
-      'PENDING_CHANGES_REQUESTED',
-      'GitHub mantiene una solicitud de cambios vigente en el PR',
-    );
-  }
+  // `reviewDecision` es un agregado de GitHub que no puede atribuirse a una
+  // identidad con permiso verificado. No se usa como fuente de bloqueo: la
+  // solicitud de cambios solo cuenta si `selectIndependentReview` verifica el
+  // permiso del revisor (R3-03). Así un tercero no puede denegar la ratificación.
   if (
     !paginationComplete ||
     paginationComplete.comments !== true ||
@@ -729,6 +745,250 @@ export function evaluateGovernanceException({
     reviewer: review.reviewer,
     ratified: true,
     expired: false,
+  });
+}
+
+/**
+ * Digest canónico del contenido de los archivos del alcance en un ref.
+ *
+ * `files` es una lista de `{ path, sha256 }` o `{ path, missing: true }`. Un
+ * archivo ausente se representa explícitamente para que su aparición o
+ * desaparición cambie el digest. El digest permite demostrar que el contenido
+ * publicado es exactamente el contenido aprobado, incluso si el merge fue
+ * squash o rebase y el SHA del commit cambió (R3-04).
+ */
+export function computeScopeFilesDigest(files = []) {
+  if (!Array.isArray(files)) return null;
+  const normalized = files
+    .map((entry) => {
+      if (!entry || typeof entry.path !== 'string' || entry.path === '') return null;
+      if (entry.missing === true) return { path: entry.path, missing: true };
+      if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
+        return null;
+      }
+      return { path: entry.path, sha256: entry.sha256 };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.path.localeCompare(b.path));
+  if (normalized.length === 0) return null;
+  return createHash('sha256').update(canonicalize(normalized), 'utf8').digest('hex');
+}
+
+/**
+ * Autorización de publicación posterior al merge (R3-04).
+ *
+ * A diferencia de `evaluateGovernanceException`, que exige un PR abierto, esta
+ * función exige que el PR haya sido fusionado y que el contenido del alcance en
+ * el ref de publicación sea idéntico al contenido aprobado. Así el cierre del
+ * PR no se usa como prueba de autorización y una autorización no puede
+ * reutilizarse para otro contenido o release.
+ *
+ * El núcleo es puro: recibe los digests ya calculados por la capa de evidencia.
+ */
+export function evaluateReleaseAuthorization({
+  exception = null,
+  policy = null,
+  evaluationDate = null,
+  releaseSha = null,
+  pullRequest = null,
+  scopeFilesAtApproved = [],
+  scopeFilesAtRelease = [],
+  releaseIsDescendantOfMerge = null,
+  comments = [],
+  reviews = [],
+  collaboratorPermissions = {},
+  paginationComplete = { comments: false, reviews: false },
+  mode = 'CORE',
+  trustedTimeSource = null,
+} = {}) {
+  const base = {
+    exceptionId:
+      exception && typeof exception === 'object' ? (exception.id ?? null) : null,
+    evaluationDate: typeof evaluationDate === 'string' ? evaluationDate : null,
+    expires:
+      exception && typeof exception === 'object' ? (exception.vence ?? null) : null,
+    releaseSha: typeof releaseSha === 'string' ? releaseSha : null,
+    approvedHeadSha:
+      pullRequest && typeof pullRequest === 'object'
+        ? (pullRequest.headSha ?? null)
+        : null,
+    mergeCommitSha:
+      pullRequest && typeof pullRequest === 'object'
+        ? (pullRequest.mergeCommitSha ?? null)
+        : null,
+    mode,
+    trustedTimeSource,
+  };
+  const block = (code, reason, extra = {}) =>
+    decision({ ...base, allowed: false, code, reason, ...extra });
+
+  if (!exception || typeof exception !== 'object' || Array.isArray(exception)) {
+    return block('MALFORMED_RECORD', 'registro de excepción ausente o inválido');
+  }
+  if (exception.id !== GOV_EXCEPTION_ID) {
+    return block('UNKNOWN_EXCEPTION', `excepción no reconocida: ${String(exception.id)}`);
+  }
+  if (exception.renovacion_automatica === true) {
+    return block(
+      'AUTOMATIC_RENEWAL_FORBIDDEN',
+      'la excepción no puede renovarse automáticamente',
+    );
+  }
+  if (exception.ratificacion !== null && exception.ratificacion !== undefined) {
+    return block(
+      'RECORD_CONTAINS_AUTHORIZATION',
+      'el registro de la excepción no puede almacenar una ratificación',
+    );
+  }
+  if (!exception.alcance || typeof exception.alcance !== 'object') {
+    return block('MALFORMED_RECORD', 'la excepción no declara un alcance');
+  }
+  if (!parseIsoDate(exception.vence)) {
+    return block('MALFORMED_RECORD', 'fecha de vencimiento ausente o inválida');
+  }
+
+  const policyProblem = validatePolicy(policy);
+  if (policyProblem) return block('MALFORMED_POLICY', policyProblem);
+
+  if (exception.vence !== DEFAULT_EXPIRY) {
+    return block('EXPIRY_POLICY_MISMATCH', `el registro debe vencer en ${DEFAULT_EXPIRY}`);
+  }
+
+  const scopeSha256 = computeScopeSha256(exception.alcance);
+  if (policy.scopeSha256 !== scopeSha256) {
+    return block(
+      'SCOPE_MISMATCH',
+      'el hash del alcance de la política no coincide con el registro',
+      { scopeSha256 },
+    );
+  }
+
+  const evalDate = parseIsoDate(evaluationDate);
+  if (!evalDate) {
+    return block('MALFORMED_EVALUATION_DATE', 'fecha de evaluación ausente o inválida');
+  }
+  if (mode === 'PRODUCTION_GITHUB' && trustedTimeSource !== TRUSTED_TIME_SOURCE) {
+    return block(
+      'UNTRUSTED_TIME_SOURCE',
+      'la evaluación productiva exige la cabecera Date de GitHub',
+    );
+  }
+
+  const expiry = parseIsoDate(exception.vence);
+  if (expiry && evalDate.getTime() > expiry.getTime()) {
+    return block('EXCEPTION_EXPIRED', `excepción vencida el ${exception.vence}`, {
+      expired: true,
+      scopeSha256,
+    });
+  }
+
+  if (!pullRequest || typeof pullRequest !== 'object') {
+    return block('MALFORMED_PULL_REQUEST', 'no se pudo verificar el PR real');
+  }
+  const expectedRepo = `${policy.repository.owner}/${policy.repository.name}`;
+  if (pullRequest.number !== policy.pullRequest) {
+    return block('WRONG_PULL_REQUEST', 'el PR evaluado no es el fijado por la política');
+  }
+  if (pullRequest.baseRepo !== expectedRepo) {
+    return block('WRONG_REPOSITORY', 'el repositorio base no es el autorizado');
+  }
+  if (pullRequest.headRepo !== expectedRepo) {
+    return block('FOREIGN_HEAD_REPOSITORY', 'el HEAD del PR no pertenece al repositorio autorizado');
+  }
+  if (pullRequest.state !== 'closed' || pullRequest.merged !== true) {
+    return block(
+      'PULL_REQUEST_NOT_MERGED',
+      'la publicación posterior al merge exige un PR realmente fusionado',
+    );
+  }
+  if (typeof pullRequest.headSha !== 'string' || !FULL_SHA_RE.test(pullRequest.headSha)) {
+    return block('MALFORMED_SHA', 'el SHA aprobado del PR no es válido');
+  }
+  if (
+    typeof pullRequest.mergeCommitSha !== 'string' ||
+    !FULL_SHA_RE.test(pullRequest.mergeCommitSha)
+  ) {
+    return block('MALFORMED_MERGE_COMMIT', 'el merge commit del PR no es un SHA válido');
+  }
+  if (typeof releaseSha !== 'string' || !FULL_SHA_RE.test(releaseSha)) {
+    return block('MALFORMED_SHA', 'el SHA de publicación debe ser completo (40 hex)');
+  }
+  if (releaseIsDescendantOfMerge !== true) {
+    return block(
+      'RELEASE_NOT_DESCENDANT',
+      'el SHA de publicación no desciende del merge commit aprobado',
+    );
+  }
+  if (typeof pullRequest.author !== 'string' || pullRequest.author === '') {
+    return block('MALFORMED_PULL_REQUEST', 'el PR no declara un autor verificable');
+  }
+  if (
+    !paginationComplete ||
+    paginationComplete.comments !== true ||
+    paginationComplete.reviews !== true
+  ) {
+    return block(
+      'INCOMPLETE_PAGINATION',
+      'la evidencia de comentarios o revisiones no está paginada por completo',
+    );
+  }
+
+  const ratification = selectRatification({
+    comments,
+    authorizedApprovers: policy.authorizedApprovers,
+    currentSha: pullRequest.headSha,
+    scopeSha256,
+    expiry: exception.vence,
+  });
+  if (!ratification.ok) {
+    return block(ratification.code, ratification.reason, { scopeSha256 });
+  }
+
+  const review = selectIndependentReview({
+    reviews,
+    collaboratorPermissions,
+    prAuthor: pullRequest.author,
+    approver: ratification.approver,
+    currentSha: pullRequest.headSha,
+    allowedPermissions: policy.reviewPermissions,
+  });
+  if (!review.ok) {
+    return block(review.code, review.reason, {
+      scopeSha256,
+      approver: ratification.approver,
+    });
+  }
+
+  const approvedDigest = computeScopeFilesDigest(scopeFilesAtApproved);
+  const releaseDigest = computeScopeFilesDigest(scopeFilesAtRelease);
+  if (!approvedDigest || !releaseDigest) {
+    return block(
+      'RELEASE_CONTENT_UNVERIFIABLE',
+      'no se pudo calcular el digest del alcance aprobado o publicado',
+      { scopeSha256 },
+    );
+  }
+  if (approvedDigest !== releaseDigest) {
+    return block(
+      'RELEASE_CONTENT_MISMATCH',
+      'el contenido del alcance en el ref de publicación no coincide con el aprobado',
+      { scopeSha256, approvedScopeDigest: approvedDigest, releaseScopeDigest: releaseDigest },
+    );
+  }
+
+  return decision({
+    ...base,
+    allowed: true,
+    code: 'RELEASE_AUTHORIZED',
+    reason:
+      'PR fusionado, ratificación y revisión vigentes, y contenido publicado idéntico al aprobado',
+    scopeSha256,
+    approver: ratification.approver,
+    reviewer: review.reviewer,
+    ratified: true,
+    expired: false,
+    approvedScopeDigest: approvedDigest,
+    releaseScopeDigest: releaseDigest,
   });
 }
 

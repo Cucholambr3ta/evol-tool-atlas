@@ -2,8 +2,8 @@ name: Release gate (verification only)
 
 # Vía única de verificación previa a una publicación. NO publica, NO crea
 # releases, NO despliega y NO fusiona. Ejecuta `npm run release:gate`, que
-# exige gobernanza (GOV-01) y controles técnicos antes de considerar cualquier
-# publicación.
+# exige autorización de publicación posterior al merge (GOV-01) y controles
+# técnicos antes de considerar cualquier publicación.
 #
 # Solo se ejecuta desde `main`, con el workflow y la política de la rama base.
 # La publicación real sigue siendo una decisión humana separada.
@@ -48,8 +48,9 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Release gate (governance + technical)
+      - name: Release gate (post-merge authorization + technical)
         env:
           GOVERNANCE_READ_TOKEN: ${{ secrets.GOVERNANCE_READ_TOKEN }}
+          RELEASE_SHA: ${{ github.sha }}
           VITE_BASE_PATH: /evol-tool-atlas/
         run: npm run release:gate

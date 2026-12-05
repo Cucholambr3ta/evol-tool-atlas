@@ -11,8 +11,10 @@ import { execFileSync } from 'node:child_process';
 
 import {
   computeScopeSha256,
+  computeScopeFilesDigest,
   evaluateApplicability,
   evaluateGovernanceException,
+  evaluateReleaseAuthorization,
   loadExceptionRecord,
   loadGovernancePolicy,
   parseDecisionComment,
@@ -24,6 +26,9 @@ import {
 import {
   createGithubClient,
   collectGovernanceEvidence,
+  collectReleaseEvidence,
+  collectScopeFiles,
+  isDescendantOfMerge,
   resolveReadToken,
 } from '../../scripts/lib/github-evidence.mjs';
 
@@ -275,7 +280,7 @@ describe('GOV-01 · protocolo estructurado de decisión (H-02)', () => {
     expect(result.code).toBe('MALFORMED_SHA');
   });
 
-  it('rechaza una decisión de un tercero no autorizado', () => {
+  it('ignora una decisión de un tercero no autorizado', () => {
     const result = evaluate({
       comments: [
         makeComment({
@@ -285,10 +290,10 @@ describe('GOV-01 · protocolo estructurado de decisión (H-02)', () => {
       ],
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('UNAUTHORIZED_DECISION');
+    expect(result.code).toBe('NOT_RATIFIED');
   });
 
-  it('rechaza una decisión de un bot', () => {
+  it('ignora una decisión de un bot', () => {
     const result = evaluate({
       comments: [
         makeComment({
@@ -298,7 +303,7 @@ describe('GOV-01 · protocolo estructurado de decisión (H-02)', () => {
       ],
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('UNAUTHORIZED_DECISION');
+    expect(result.code).toBe('NOT_RATIFIED');
   });
 
   it('rechaza una ratificación de un SHA anterior', () => {
@@ -525,12 +530,12 @@ describe('GOV-01 · revisión independiente y permisos (H-03/M-01)', () => {
     expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
   });
 
-  it('rechaza reviewDecision=CHANGES_REQUESTED de GitHub', () => {
+  it('no bloquea solo por reviewDecision sin una revisión verificada', () => {
     const result = evaluate({
       pullRequest: makePr({ reviewDecision: 'CHANGES_REQUESTED' }),
     });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+    expect(result.allowed).toBe(true);
+    expect(result.code).toBe('RATIFIED_AND_VALID');
   });
 
   it('acepta una aprobación válida entre más de 100 revisiones', () => {
@@ -596,6 +601,294 @@ describe('GOV-01 · revisión independiente y permisos (H-03/M-01)', () => {
       allowedPermissions: ['admin', 'write'],
     });
     expect(result.ok).toBe(true);
+  });
+});
+
+describe('GOV-01 · denegación de ratificación (R3-03)', () => {
+  it('1. un tercero comenta antes de la aprobación y no la bloquea', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          id: 1,
+          user: { login: 'intruso', type: 'User' },
+          body: decisionBody(),
+          created_at: '2026-12-01T09:00:00Z',
+        }),
+        makeComment({ id: 2, created_at: '2026-12-01T10:00:00Z' }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('2. un tercero comenta después de la aprobación y no la revoca', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({ id: 1, created_at: '2026-12-01T10:00:00Z' }),
+        makeComment({
+          id: 2,
+          user: { login: 'intruso', type: 'User' },
+          body: 'REVOCAR GOV-01',
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('3. un tercero usa la sintaxis idéntica del propietario y se ignora', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          id: 1,
+          user: { login: 'intruso', type: 'User' },
+          body: decisionBody(),
+        }),
+        makeComment({ id: 2, created_at: '2026-12-01T11:00:00Z' }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+    expect(result.approver).toBe(OWNER);
+  });
+
+  it('4. un bot emite una supuesta aprobación y no autoriza', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          id: 1,
+          user: { login: 'bot-aprobador', type: 'Bot' },
+          body: decisionBody(),
+        }),
+        makeComment({ id: 2, created_at: '2026-12-01T11:00:00Z' }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+    expect(result.approver).toBe(OWNER);
+  });
+
+  it('5. un tercero solicita cambios y no bloquea', () => {
+    const result = evaluate({
+      reviews: [
+        makeReview(),
+        makeReview({
+          id: 2,
+          user: { login: 'intruso', type: 'User' },
+          state: 'CHANGES_REQUESTED',
+          submitted_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+      collaboratorPermissions: { [REVIEWER]: 'write', intruso: 'none' },
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('6. un revisor autorizado solicita cambios y bloquea', () => {
+    const result = evaluate({
+      reviews: [
+        makeReview({
+          state: 'CHANGES_REQUESTED',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PENDING_CHANGES_REQUESTED');
+  });
+
+  it('7. un revisor autorizado aprueba después de solicitar cambios', () => {
+    const result = evaluate({
+      reviews: [
+        makeReview({
+          id: 1,
+          state: 'CHANGES_REQUESTED',
+          submitted_at: '2026-12-02T10:00:00Z',
+        }),
+        makeReview({
+          id: 2,
+          state: 'APPROVED',
+          submitted_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('8. el propietario revoca la decisión', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({ id: 1 }),
+        makeComment({
+          id: 2,
+          body: 'REVOCAR GOV-01',
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVOKED');
+  });
+
+  it('9. el propietario modifica una decisión previa de forma conservadora', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({ id: 1 }),
+        makeComment({
+          id: 2,
+          body: decisionBody({ sha: OTHER_SHA }),
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SHA_MISMATCH');
+  });
+
+  it('10. comentarios y revisiones paginados no pierden la decisión válida', () => {
+    const comments = Array.from({ length: 120 }, (_, index) =>
+      makeComment({
+        id: index + 1,
+        user: { login: `comentarista-${index}`, type: 'User' },
+        body: 'comentario sin decisión',
+        created_at: '2026-12-01T08:00:00Z',
+      }),
+    );
+    comments.push(makeComment({ id: 500, created_at: '2026-12-01T10:00:00Z' }));
+    const reviews = Array.from({ length: 120 }, (_, index) =>
+      makeReview({
+        id: index + 1,
+        user: { login: `comentarista-${index}`, type: 'User' },
+        state: 'COMMENTED',
+        submitted_at: '2026-12-01T08:00:00Z',
+      }),
+    );
+    reviews.push(makeReview({ id: 500 }));
+    const result = evaluate({ comments, reviews });
+    expect(result.allowed).toBe(true);
+  });
+});
+
+describe('GOV-01 · autorización de publicación posterior al merge (R3-04)', () => {
+  const RELEASE_SHA = 'b'.repeat(40);
+  const SCOPE_FILES = [{ path: '02-catalogo/seguridad/catalogo/metacoretex/metadata.json', sha256: 'a'.repeat(64) }];
+
+  function releasePullRequest(overrides: Dict = {}): Dict {
+    return {
+      ...makePr({ state: 'closed' }),
+      merged: true,
+      mergeCommitSha: OTHER_SHA,
+      ...overrides,
+    };
+  }
+
+  function evaluateRelease(overrides: Dict = {}) {
+    return evaluateReleaseAuthorization({
+      exception: makeException(),
+      policy: makePolicy(),
+      evaluationDate: '2026-12-03',
+      releaseSha: RELEASE_SHA,
+      pullRequest: releasePullRequest(),
+      scopeFilesAtApproved: SCOPE_FILES,
+      scopeFilesAtRelease: SCOPE_FILES,
+      releaseIsDescendantOfMerge: true,
+      comments: [makeComment()],
+      reviews: [makeReview()],
+      collaboratorPermissions: { [REVIEWER]: 'write' },
+      paginationComplete: { comments: true, reviews: true },
+      ...overrides,
+    } as unknown as Parameters<typeof evaluateReleaseAuthorization>[0]);
+  }
+
+  it('autoriza un PR fusionado con contenido idéntico al aprobado', () => {
+    const result = evaluateRelease();
+    expect(result.allowed).toBe(true);
+    expect(result.code).toBe('RELEASE_AUTHORIZED');
+    expect(result.approvedHeadSha).toBe(HEAD);
+    expect(result.releaseSha).toBe(RELEASE_SHA);
+  });
+
+  it('rechaza un PR que sigue abierto', () => {
+    const result = evaluateRelease({
+      pullRequest: releasePullRequest({ state: 'open', merged: false }),
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PULL_REQUEST_NOT_MERGED');
+  });
+
+  it('rechaza un PR cerrado sin fusión', () => {
+    const result = evaluateRelease({
+      pullRequest: releasePullRequest({ merged: false }),
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('PULL_REQUEST_NOT_MERGED');
+  });
+
+  it('rechaza contenido distinto del aprobado', () => {
+    const result = evaluateRelease({
+      scopeFilesAtRelease: [{ ...SCOPE_FILES[0], sha256: 'c'.repeat(64) }],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('RELEASE_CONTENT_MISMATCH');
+  });
+
+  it('rechaza un archivo ausente en el release', () => {
+    const result = evaluateRelease({
+      scopeFilesAtRelease: [{ path: SCOPE_FILES[0]!.path, missing: true }],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('RELEASE_CONTENT_MISMATCH');
+  });
+
+  it('rechaza un release que no desciende del merge commit', () => {
+    const result = evaluateRelease({ releaseIsDescendantOfMerge: false });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('RELEASE_NOT_DESCENDANT');
+  });
+
+  it('rechaza una ratificación de otro SHA', () => {
+    const result = evaluateRelease({
+      comments: [makeComment({ body: decisionBody({ sha: OTHER_SHA }) })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SHA_MISMATCH');
+  });
+
+  it('rechaza después del vencimiento', () => {
+    const result = evaluateRelease({ evaluationDate: '2027-07-01' });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('EXCEPTION_EXPIRED');
+  });
+
+  it('rechaza una revocación posterior', () => {
+    const result = evaluateRelease({
+      comments: [
+        makeComment({ id: 1 }),
+        makeComment({
+          id: 2,
+          body: 'REVOCAR GOV-01',
+          created_at: '2026-12-02T12:00:00Z',
+        }),
+      ],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVOKED');
+  });
+
+  it('rechaza una revisión independiente de otro SHA', () => {
+    const result = evaluateRelease({
+      reviews: [makeReview({ commit_id: OTHER_SHA })],
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('REVIEW_SHA_MISMATCH');
+  });
+
+  it('el digest es estable ante el orden de archivos', () => {
+    const a = computeScopeFilesDigest([
+      { path: 'b.json', sha256: 'b'.repeat(64) },
+      { path: 'a.json', sha256: 'a'.repeat(64) },
+    ]);
+    const b = computeScopeFilesDigest([
+      { path: 'a.json', sha256: 'a'.repeat(64) },
+      { path: 'b.json', sha256: 'b'.repeat(64) },
+    ]);
+    expect(a).toBe(b);
   });
 });
 
@@ -909,5 +1202,98 @@ describe('GOV-01 · cliente de evidencia GitHub', () => {
     expect(evidence.collaboratorPermissions[REVIEWER]).toBe('write');
     expect(evidence.trustedTime.date).toBe('2026-12-02');
     expect(evidence.paginationComplete).toEqual({ comments: true, reviews: true });
+  });
+
+  it('calcula el SHA-256 del contenido y marca archivos ausentes', async () => {
+    const fetchImpl = (async (url: string) => {
+      if (url.includes('missing.json')) {
+        return response(null, { status: 404 });
+      }
+      return response({
+        type: 'file',
+        encoding: 'base64',
+        content: Buffer.from('contenido aprobado', 'utf8').toString('base64'),
+      });
+    }) as unknown as typeof fetch;
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    const files = await collectScopeFiles({
+      client,
+      owner: OWNER,
+      repo: 'evol-tool-atlas',
+      ref: HEAD,
+      paths: ['a.json', 'missing.json'],
+    });
+    expect(files).toHaveLength(2);
+    expect(files[0]!.path).toBe('a.json');
+    expect(files[0]!.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(files[1]).toEqual({ path: 'missing.json', missing: true });
+  });
+
+  it('detecta ascendencia del merge commit', async () => {
+    const ahead = (async () => response({ status: 'ahead' })) as unknown as typeof fetch;
+    const diverged = (async () => response({ status: 'diverged' })) as unknown as typeof fetch;
+    await expect(
+      isDescendantOfMerge({
+        client: createGithubClient({ token: 'read-token', fetchImpl: ahead }),
+        owner: OWNER,
+        repo: 'evol-tool-atlas',
+        mergeCommitSha: OTHER_SHA,
+        releaseSha: HEAD,
+      }),
+    ).resolves.toBe(true);
+    await expect(
+      isDescendantOfMerge({
+        client: createGithubClient({ token: 'read-token', fetchImpl: diverged }),
+        owner: OWNER,
+        repo: 'evol-tool-atlas',
+        mergeCommitSha: OTHER_SHA,
+        releaseSha: HEAD,
+      }),
+    ).resolves.toBe(false);
+  });
+
+  it('reúne evidencia de publicación con PR fusionado y digests', async () => {
+    const fetchImpl = (async (url: string) => {
+      if (url.endsWith('/pulls/9')) {
+        return response({
+          number: 9,
+          state: 'closed',
+          merged: true,
+          merge_commit_sha: OTHER_SHA,
+          base: { ref: 'main', repo: { full_name: REPO } },
+          head: { sha: HEAD, repo: { full_name: REPO } },
+          user: { login: OWNER },
+        });
+      }
+      if (url.includes('/comments')) return response([makeComment()]);
+      if (url.includes('/reviews')) return response([makeReview()]);
+      if (url.includes('/collaborators/')) return response({ permission: 'write' });
+      if (url.includes('/compare/')) return response({ status: 'ahead' });
+      if (url.includes('/contents/')) {
+        return response({
+          type: 'file',
+          encoding: 'base64',
+          content: Buffer.from('x', 'utf8').toString('base64'),
+        });
+      }
+      return response(null, { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    const evidence = await collectReleaseEvidence({
+      client,
+      owner: OWNER,
+      repo: 'evol-tool-atlas',
+      prNumber: 9,
+      scopePaths: ['02-catalogo/seguridad/catalogo/metacoretex/metadata.json'],
+      releaseSha: HEAD,
+    });
+    expect(evidence.pullRequest.merged).toBe(true);
+    expect(evidence.releaseIsDescendantOfMerge).toBe(true);
+    expect(evidence.scopeFilesAtApproved).toHaveLength(1);
+    expect(evidence.scopeFilesAtRelease).toHaveLength(1);
+    expect(evidence.scopeFilesAtApproved[0]!.sha256).toBe(
+      evidence.scopeFilesAtRelease[0]!.sha256,
+    );
   });
 });
