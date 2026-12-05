@@ -274,5 +274,7 @@ acciones administrativas y una fusión que R4 no autoriza. No se declara `RATIFI
   `main` con solo los archivos de gobernanza remediados y la simulación de fusión que demuestra que
   PR #9 no reintroduce las versiones vulnerables. La incorporación a `main` queda pendiente.
 - **Trazabilidad:** el SHA auditado `067b973c` y su CI se conservan como línea base; la remediación
-  se registra en commits normales y en PR #9, sin force-push ni reescritura de historial. El SHA
-  final y su CI se anotan en la descripción del PR y en el informe R4.
+  se registra en commits normales y en PR #9, sin force-push ni reescritura de historial. El código
+  remediado quedó en `4a0347a9`, la documentación en `7259d6e6` y su CI (run `47563976470`,
+  `Validate, Test & Build PWA`) terminó en `success`. El commit que registra esta evidencia es
+  posterior; su SHA y CI se anotan en la descripción del PR y en el informe R4.

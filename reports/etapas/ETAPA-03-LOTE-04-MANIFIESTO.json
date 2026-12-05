@@ -526,11 +526,20 @@
     "riesgo_residual_h04": "GitHub demuestra identidad de cuenta, no presencia humana. Se mitiga con revisión humana real, mínimo privilegio, protección de rama y auditoría; no se declara eliminado por código."
   },
   "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
-  "sha_remediacion": "En la descripción del PR (el commit de remediación no puede contener su propio SHA)",
+  "sha_remediacion": "4a0347a9d5c1ef9afcad00509b21f686719e807e (código) + 7259d6e650e355fd6ad3b7f71804d5132dfa15f0 (documentación); el SHA de este commit de registro es posterior y se anota en la descripción del PR",
   "remediacion_r4": {
     "veredicto": "R4_BLOCKED_EXTERNAL_ENFORCEMENT",
     "fecha": "2026-12-05",
     "sha_auditado_r3": "067b973c8e6ec7ef963b8e022503b427f252264b",
+    "sha_codigo_r4": "4a0347a9d5c1ef9afcad00509b21f686719e807e",
+    "sha_docs_r4": "7259d6e650e355fd6ad3b7f71804d5132dfa15f0",
+    "ci_r4": {
+      "run_id": 47563976470,
+      "head_sha": "7259d6e650e355fd6ad3b7f71804d5132dfa15f0",
+      "conclusion": "success",
+      "check_run": "Validate, Test & Build PWA",
+      "url": "https://github.com/Cucholambr3ta/evol-tool-atlas/actions/runs/47563976470"
+    },
     "hallazgos": {
       "R3-01": "Commit status gov-01/governance sobre HEAD y test merge commit; success solo con RATIFIED_AND_VALID; verificación real pendiente",
       "R3-02": "Matriz de eventos y bloqueo de pull_request_target del 2026-12-02 documentados; activación administrativa pendiente",
