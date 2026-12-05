@@ -15,7 +15,8 @@
 | Revisor distinto del autor | Sí | GitHub ya impide autoaprobar; la regla lo hace explícito |
 | Descartar aprobaciones obsoletas | Sí, al nuevo commit | Una aprobación no cubre código posterior |
 | Resolución de conversaciones | Obligatoria | Evita fusionar con objeciones abiertas |
-| Checks requeridos | `Validate, Test & Build PWA` y `Evaluate GOV-01 from live GitHub evidence` | Gate técnico y gate de gobernanza |
+| Checks requeridos | `Validate, Test & Build PWA` y el commit status `gov-01/governance` | Gate técnico y gate de gobernanza |
+| Origen del check de gobernanza | Restringido a la app de GitHub Actions (o a la GitHub App dedicada si se adopta la opción B) | Evita que un token ajeno publique un `success` falso |
 | Force-push | Bloqueado | Preserva trazabilidad del SHA |
 | Borrado de rama | Bloqueado | Preserva historial de `main` |
 | Aplicar a administradores | Sí, si la configuración lo permite | Evita bypass implícito |
@@ -27,13 +28,23 @@
 1. **Técnico:** job `Validate, Test & Build PWA` de `.github/workflows/ci.yml`. Debe ejecutarse
    sobre el SHA del PR e incluir typecheck, lint, tests unitarios, ATDS, build, verificación de
    catálogo, release artifact y E2E.
-2. **Gobernanza:** job `Evaluate GOV-01 from live GitHub evidence` de
-   `.github/workflows/governance.yml`. Se ejecuta desde la base confiable con
-   `pull_request_target`/`pull_request_review`; para PR distintos de #9 devuelve
-   `NOT_APPLICABLE` y no bloquea innecesariamente.
+2. **Gobernanza:** **commit status** con contexto exacto `gov-01/governance`, publicado por
+   `.github/workflows/governance.yml` sobre el HEAD del PR y el test merge commit. No se debe exigir
+   el nombre del job `Evaluate GOV-01 from live GitHub evidence`: los jobs de `pull_request_target`
+   se asocian a la base y los check runs creados con `GITHUB_TOKEN` pueden quedar en `Expected`.
+   Para PR distintos de #9 el publicador emite `success` con «GOV-01 no aplica» y no bloquea
+   innecesariamente.
+3. **Origen:** la protección debe restringir el origen del status a la app de GitHub Actions (o a la
+   GitHub App dedicada si se adopta la opción B). Si la interfaz no permite restringir el origen, se
+   documenta como limitación y se usa la App dedicada para el control fuerte.
 
 El check de gobernanza **no** debe formar parte de `npm run check` ni de las pruebas unitarias:
 la ausencia de ratificación es un estado de gobernanza, no un fallo técnico.
+
+**Dependencia del 2 de diciembre de 2026:** `pull_request_target` está bloqueado por defecto en
+repositorios públicos sin una política de eventos. Antes de exigir el status, el propietario debe
+crear la política que permita `governance.yml` o adoptar la GitHub App (opción B). Mientras no
+exista, el workflow no se declara operativo y el required check no se activa.
 
 ## 3. Dependencia de revisión humana
 
@@ -57,12 +68,19 @@ la propuesta mínima es:
 # Solo tras incorporar un revisor real distinto del autor.
 /scripts/lib/governance-policy.mjs        @<revisor-elegible>
 /scripts/lib/github-evidence.mjs          @<revisor-elegible>
+/scripts/lib/governance-evaluation.mjs    @<revisor-elegible>
+/scripts/lib/governance-status.mjs        @<revisor-elegible>
 /scripts/check-governance.mjs             @<revisor-elegible>
+/scripts/check-release-authorization.mjs  @<revisor-elegible>
+/scripts/publish-governance-status.mjs    @<revisor-elegible>
 /scripts/governance-policy.json           @<revisor-elegible>
 /scripts/governance-exceptions.json       @<revisor-elegible>
 /.github/workflows/governance.yml         @<revisor-elegible>
+/.github/workflows/governance-review-signal.yml @<revisor-elegible>
 /.github/workflows/release-gate.yml       @<revisor-elegible>
 /docs/atds/GOV-01-RATIFICACION.md         @<revisor-elegible>
+/docs/atds/GOV-01-ENFORCEMENT.md          @<revisor-elegible>
+/docs/audits/GOV-01-HISTORICAL-MATRIX.md  @<revisor-elegible>
 ```
 
 Mientras no exista ese revisor, la revisión independiente sigue siendo un requisito del gate de
@@ -78,13 +96,18 @@ gobernanza, no una regla de `CODEOWNERS` ficticia.
 
 ## 6. Orden de activación (cuando el propietario lo decida)
 
-1. Incorporar `main` el workflow `governance.yml`, la política y el verificador (bootstrap).
-2. Confirmar que el check de gobernanza aparece en un PR de prueba y que devuelve
-   `NOT_APPLICABLE` para PR distintos de #9.
-3. Incorporar un revisor real con permiso `write`/`admin`.
-4. Activar las reglas de §1.
-5. Verificar que un push directo y un force-push son rechazados.
-6. Verificar que PR #9 sigue bloqueado hasta la ratificación y la revisión independiente.
+1. Incorporar a `main` el bootstrap de gobernanza (`docs/atds/GOV-01-BOOTSTRAP.md`).
+2. Crear la política de eventos que permita `pull_request_target` para `governance.yml`, o instalar
+   la GitHub App de la opción B.
+3. Crear `GOVERNANCE_READ_TOKEN` (fine-grained, solo lectura) como secreto del repositorio.
+4. Confirmar que el commit status `gov-01/governance` aparece sobre el HEAD de un PR de prueba y
+   que un cambio de HEAD lo invalida; para PR distintos de #9 debe ser `success` con «no aplica».
+5. Incorporar un revisor real con permiso `write`/`admin`.
+6. Activar las reglas de §1, exigiendo el status `gov-01/governance` y el check técnico.
+7. Verificar que un push directo y un force-push son rechazados.
+8. Verificar que PR #9 sigue bloqueado hasta la ratificación y la revisión independiente.
+9. Verificar que una autorización válida desbloquea la fusión sin ejecutar código del PR.
+10. Registrar la evidencia y no borrar los estados anteriores.
 
 ## 7. Lo que esta propuesta no hace
 

@@ -309,7 +309,7 @@
       "codigo_salida": 0,
       "resultado": "PASS",
       "duracion_seg": 8,
-      "observaciones": "1024/1024 tests PASS en 23 ficheros; incluye 29 pruebas adversariales de procedencia (GOV-01), 86 de gobernanza/caducidad (GOV-01) y 47 de etapa-03-lote-04",
+      "observaciones": "1074/1074 tests PASS en 25 ficheros; incluye 29 pruebas adversariales de procedencia (GOV-01), 136 de gobernanza/enforcement (GOV-01: política, publicador de estado y orquestador) y 47 de etapa-03-lote-04",
       "procedencia": "Ejecución local en worktree E3-04 (2026-11-30); CI del SHA final en la descripción del PR"
     },
     {
@@ -417,8 +417,8 @@
     "pgdbf: tipo B ambiguo, tipo G vacío, DROP TABLE por defecto, memo fragmentados.",
     "Ninguna herramienta se instaló ni ejecutó; guías documentales requieren revisión humana."
   ],
-  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos remediados; GOV-01 pendiente de ratificación humana y revisión independiente.",
-  "fecha_actualizacion": "2026-12-01",
+  "aprobacion": "PASS_TECNICO_BLOCKED_GOVERNANCE: controles técnicos remediados; GOV-01 pendiente de ratificación humana y revisión independiente. Enforcement real de required check y autorización post-merge NO VERIFICADOS (requieren acciones administrativas y fusión no autorizadas en R4).",
+  "fecha_actualizacion": "2026-12-05",
   "gobernanza": {
     "excepcion": "GOV-01",
     "estado": "PENDIENTE_RATIFICACION",
@@ -526,5 +526,43 @@
     "riesgo_residual_h04": "GitHub demuestra identidad de cuenta, no presencia humana. Se mitiga con revisión humana real, mínimo privilegio, protección de rama y auditoría; no se declara eliminado por código."
   },
   "sha_base_auditada": "cc71934a5aeb200e8c1b503c351760b3e6930e93",
-  "sha_remediacion": "En la descripción del PR (el commit de remediación no puede contener su propio SHA)"
+  "sha_remediacion": "En la descripción del PR (el commit de remediación no puede contener su propio SHA)",
+  "remediacion_r4": {
+    "veredicto": "R4_BLOCKED_EXTERNAL_ENFORCEMENT",
+    "fecha": "2026-12-05",
+    "sha_auditado_r3": "067b973c8e6ec7ef963b8e022503b427f252264b",
+    "hallazgos": {
+      "R3-01": "Commit status gov-01/governance sobre HEAD y test merge commit; success solo con RATIFIED_AND_VALID; verificación real pendiente",
+      "R3-02": "Matriz de eventos y bloqueo de pull_request_target del 2026-12-02 documentados; activación administrativa pendiente",
+      "R3-03": "Decisiones de terceros/bots ignoradas; CHANGES_REQUESTED solo bloquea con permiso verificado; 10 pruebas obligatorias",
+      "R3-04": "evaluateReleaseAuthorization + release:check + digest del alcance; PR cerrado sin fusión rechazado; prueba real pendiente",
+      "R3-05": "Matriz histórica H/M/L recuperada en docs/audits/GOV-01-HISTORICAL-MATRIX.md",
+      "R3-06": "Corregida la afirmación sobre pull_request_review; señal no privilegiada + workflow_run"
+    },
+    "artefactos": {
+      "expediente_historico": "docs/audits/GOV-01-HISTORICAL-MATRIX.md",
+      "arquitectura_enforcement": "docs/atds/GOV-01-ENFORCEMENT.md",
+      "bootstrap": "docs/atds/GOV-01-BOOTSTRAP.md",
+      "publicador_estado": "scripts/publish-governance-status.mjs",
+      "autorizacion_release": "scripts/check-release-authorization.mjs",
+      "senal_revision": ".github/workflows/governance-review-signal.yml"
+    },
+    "pruebas_gobernanza": 136,
+    "pruebas_totales": 1074,
+    "verificado": [
+      "typecheck",
+      "lint",
+      "test:unit (1074)",
+      "CLI sin token (exit 2)",
+      "CLI flag prohibido (exit 2)",
+      "release:check sin entorno (exit 2)",
+      "publish status sin token (exit 2)"
+    ],
+    "no_verificado": [
+      "Status satisface required check real (requiere política de eventos, token y branch protection)",
+      "El fallo de gobernanza bloquea la fusión (requiere branch protection)",
+      "Una autorización válida desbloquea la fusión (requiere ratificación y revisor reales)",
+      "Autorización post-merge real (requiere fusión autorizada)"
+    ]
+  }
 }

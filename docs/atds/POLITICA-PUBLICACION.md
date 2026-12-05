@@ -74,10 +74,18 @@ paso de CI neutraliza un fallo con `|| true`.
   `admin` o `write` verificado, y la fecha de confianza de GitHub no supera `2027-06-30`. Un campo
   `estado`, un JSON local, un fixture, una URL declarada o un flag (`--ratification`, `--sha`,
   `--date`, `--approvers`, `--pr`, `--no-independent-review`) **no autorizan**. No hay renovación
-  automática. `npm run release:gate` ejecuta **primero** `governance:check` y solo después
-  `check:release`; es la vía única de verificación previa a publicación. Procedimiento exacto:
-  `docs/atds/GOV-01-RATIFICACION.md`. La protección de `main` propuesta, no activada, está en
-  `docs/atds/PROTECCION-MAIN-PROPUESTA.md`.
+  automática. Una solicitud de cambios de un tercero o de un bot no bloquea; solo bloquea la de un
+  revisor con permiso verificado (R3-03).
+- **Publicación posterior al merge (R3-04):** `npm run release:check` exige que PR #9 esté
+  realmente fusionado (`merged: true`), que el SHA de publicación descienda del merge commit, que la
+  ratificación y la revisión sigan vigentes sobre el HEAD aprobado, y que el digest SHA-256 por
+  archivo del alcance sea idéntico entre el HEAD aprobado y el ref de publicación. Un PR cerrado sin
+  fusión se rechaza; una autorización no se reutiliza para otro contenido o release.
+- **Gate completo:** `npm run release:gate` ejecuta **primero** `release:check` y solo después
+  `check:release`; es la vía única de verificación previa a publicación. No publica, no despliega y
+  no fusiona. Procedimiento exacto: `docs/atds/GOV-01-RATIFICACION.md`. La protección de `main`
+  propuesta, no activada, está en `docs/atds/PROTECCION-MAIN-PROPUESTA.md`. El diseño de
+  enforcement y la matriz de eventos están en `docs/atds/GOV-01-ENFORCEMENT.md`.
 
 ## 6. Qué significa NO VERIFICADO
 
@@ -90,9 +98,13 @@ controles obligatorios NO VERIFICADOS no puede declararse listo para fusionar.
 | Gate | Comando / workflow | Qué decide | Qué no decide |
 |---|---|---|---|
 | Técnico | `npm run check`, `npm run check:release`, `ci.yml` | Tests, typecheck, lint, ATDS, procedencia, integridad, build, E2E y artefactos | No autoriza gobernanza ni publicación |
-| Gobernanza | `npm run governance:check`, `governance.yml` | Excepción aplicable, decisión estructurada, alcance, identidad, revisión independiente, SHA, caducidad y estado real del PR | No ejecuta pruebas técnicas ni publica |
-| Release | `npm run release:gate`, `release-gate.yml` | Exige gobernanza y controles técnicos antes de cualquier publicación | No publica, no despliega y no fusiona por sí mismo |
+| Gobernanza pre-merge | `npm run governance:check`, `governance.yml` | Excepción aplicable, decisión estructurada, alcance, identidad, revisión independiente, SHA, caducidad y estado real del PR abierto | No ejecuta pruebas técnicas ni publica |
+| Publicación post-merge | `npm run release:check`, `release-gate.yml` | PR fusionado, ascendencia del merge commit, ratificación y revisión vigentes, digest del alcance aprobado vs. publicado | No publica, no despliega y no fusiona por sí mismo |
+| Release completo | `npm run release:gate` | Autorización post-merge y controles técnicos antes de cualquier publicación | No publica, no despliega y no fusiona por sí mismo |
 
 La ausencia de ratificación de GOV-01 se reporta como bloqueo de gobernanza, nunca como fallo de
 las pruebas unitarias. El gate de gobernanza se reevalúa con los eventos humanos
-(`issue_comment`, `pull_request_review`) o con `workflow_dispatch`, sin cambiar el SHA.
+(`issue_comment`, `pull_request_review` como señal no privilegiada) o con `workflow_dispatch`, sin
+cambiar el SHA. El resultado que branch protection debe exigir es el commit status
+`gov-01/governance`, no el nombre del job: `pull_request_target` asocia sus jobs a la base y
+`pull_request_review` ejecuta el workflow del merge commit, no el de la base.

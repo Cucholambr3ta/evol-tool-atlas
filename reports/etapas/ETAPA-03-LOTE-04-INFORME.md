@@ -65,9 +65,9 @@ Control focalizado del lote: política `scripts/atds-lote-e3-04-policy.json` (la
 
 GOV-01 añade `tests/unit/provenance-policy.test.ts` (29 pruebas adversariales, §8) y sustituye la allowlist interna de `scripts/verify-atlas.mjs` por el módulo puro `scripts/lib/provenance-policy.mjs`. El verificador ya no puede ampliar su propia allowlist: solo recorre ficheros y delega la decisión.
 
-GOV-01 incorpora además `tests/unit/governance-policy.test.ts` (86 pruebas adversariales de gobernanza, §12) y `npm run governance:check`. En el estado actual, sin ratificación humana, el control devuelve `BLOCKED: NOT_RATIFIED` (esperado); no se declara PASS de gobernanza.
+GOV-01 incorpora además `tests/unit/governance-policy.test.ts`, `tests/unit/governance-status.test.ts` y `tests/unit/governance-evaluation.test.ts` (136 pruebas adversariales de gobernanza y enforcement, §12 y §13) y `npm run governance:check`. En el estado actual, sin ratificación humana, el control devuelve `BLOCKED: NOT_RATIFIED` (esperado); no se declara PASS de gobernanza.
 
-Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `check`, `verify:catalog`, `check:release`, `certify:html:pilot`, `validate:html` y `governance:check` se registran en el manifiesto del lote (`ETAPA-03-LOTE-04-MANIFIESTO.json`, campo `validaciones`) y en la evidencia del PR. Todos los controles técnicos PASS en checkout limpio del SHA final; `governance:check` devuelve `BLOCKED: NOT_RATIFIED` (estado de gobernanza esperado, no un fallo técnico). Ningún control ejecutado queda NO VERIFICADO.
+Los códigos de salida exactos de `npm ci`, `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `check`, `verify:catalog`, `check:release`, `certify:html:pilot`, `validate:html`, `governance:check` y `release:check` se registran en el manifiesto del lote (`ETAPA-03-LOTE-04-MANIFIESTO.json`, campo `validaciones`) y en la evidencia del PR. Todos los controles técnicos PASS en checkout limpio del SHA final; `governance:check` devuelve `BLOCKED: NOT_RATIFIED` (estado de gobernanza esperado, no un fallo técnico). El enforcement real de required check y la autorización post-merge quedan **NO VERIFICADOS** porque requieren acciones administrativas y una fusión no autorizadas en R4; se declaran como pendientes, no como PASS.
 
 ## 5. Integridad del catálogo
 
@@ -188,7 +188,7 @@ Todo contexto desconocido (otra ruta, otra herramienta, otro campo, otra URL, ot
 | Flags prohibidos | `--ratification`, `--sha`, `--date`, `--approvers`, `--pr`, `--no-independent-review`, `--github` y argumentos posicionales. Cualquiera devuelve error operacional (exit 2). |
 | Hora de confianza | Cabecera `Date` de la primera respuesta de la API de GitHub. El reloj local no se usa en producción y no se presenta como prueba criptográfica. |
 | Vencimiento | 2027-06-30 (inclusive); sin renovación automática. Desde 2027-07-01 el control bloquea. |
-| Bootstrap | `.github/workflows/governance.yml` verifica desde el checkout de la base (`pull_request_target`/`pull_request_review`, checkout de `base.sha` o rama por defecto; la protección de `main` sigue pendiente). Mientras el workflow no esté incorporado a `main`, el resultado es prospectivo y no autoritativo para PR #9. |
+| Bootstrap | `.github/workflows/governance.yml` verifica desde el checkout de la base (`pull_request_target`, `issue_comment`, `workflow_dispatch` y `workflow_run`; checkout de `base.sha` o rama por defecto; la protección de `main` sigue pendiente). **`pull_request_review` no ejecuta el workflow confiable**: ejecuta el del merge commit, por lo que la reevaluación por revisión usa una señal no privilegiada (`governance-review-signal.yml`) y `workflow_run` (R3-06). Mientras el workflow no esté incorporado a `main`, el resultado es prospectivo y no autoritativo para PR #9. |
 | Riesgo residual H-04 | GitHub demuestra identidad de cuenta, no presencia humana. Una cuenta comprometida podría actuar. Se mitiga con revisión humana real, mínimo privilegio, protección de rama y auditoría; no se declara eliminado por código. |
 | Evidencia de aprobación | No verificable en GitHub (PR #9 sin reviews). Requiere decisión estructurada del propietario y revisión `APPROVED` independiente sobre el SHA final. |
 
@@ -210,7 +210,7 @@ El control solo devuelve `ALLOWED: RATIFIED_AND_VALID` si se cumplen simultánea
 3. El SHA evaluado es el SHA completo del `head.sha` real del PR y coincide con el SHA esperado por el evento cuando este se conoce.
 4. Existe una decisión estructurada válida del aprobador autorizado para ese SHA, alcance y vencimiento, sin contradicciones ni revocaciones posteriores.
 5. Existe una revisión vigente `APPROVED` de un revisor distinto del autor y del aprobador, sobre el mismo SHA, con permiso `admin` o `write` verificado.
-6. No existe `CHANGES_REQUESTED` vigente ni `reviewDecision: CHANGES_REQUESTED`.
+6. No existe `CHANGES_REQUESTED` vigente de un revisor con permiso `admin`/`write` verificado. Una solicitud de cambios de un tercero o de un bot se ignora; si el permiso no se puede determinar, se falla cerrado. El agregado `reviewDecision` no se usa como fuente de bloqueo ni de aprobación (R3-03).
 7. Comentarios y revisiones están paginados por completo.
 8. La fecha de confianza de GitHub no supera 2027-06-30.
 
@@ -229,15 +229,16 @@ Cualquier registro ausente, incompleto, malformado, contradictorio o vencido dev
 
 ### 12.3 Protección de rama (propuesta, no activada)
 
-`main` no tiene protección (`protected: false`), no hay rulesets ni `CODEOWNERS`, y el único colaborador es admin. La propuesta completa está en `docs/atds/PROTECCION-MAIN-PROPUESTA.md`: PR obligatorio, checks `Validate, Test & Build PWA` y `Evaluate GOV-01 from live GitHub evidence`, una revisión `APPROVE` de un revisor distinto del autor, invalidación de aprobaciones obsoletas, resolución de conversaciones, bloqueo de force-push/borrado, aplicación a administradores cuando sea compatible y bypass nulo por defecto. **No se activa nada.** Activar “1 aprobación” sin incorporar antes un revisor real distinto del autor bloquearía todas las fusiones; el propietario debe resolver esa dependencia humana.
+`main` no tiene protección (`protected: false`), no hay rulesets ni `CODEOWNERS`, y el único colaborador es admin. La propuesta completa está en `docs/atds/PROTECCION-MAIN-PROPUESTA.md`: PR obligatorio, checks `Validate, Test & Build PWA` y el **commit status** `gov-01/governance` (no el nombre del job), una revisión `APPROVE` de un revisor distinto del autor, invalidación de aprobaciones obsoletas, resolución de conversaciones, bloqueo de force-push/borrado, aplicación a administradores cuando sea compatible y bypass nulo por defecto. **No se activa nada.** Activar “1 aprobación” sin incorporar antes un revisor real distinto del autor bloquearía todas las fusiones; el propietario debe resolver esa dependencia humana.
 
 ### 12.4 Separación de gates y confianza
 
 - **Técnico:** `npm run check`, `npm run check:release` y `ci.yml`. No autoriza gobernanza.
-- **Gobernanza:** `npm run governance:check` y `governance.yml`. Consulta GitHub real y no ejecuta código del PR.
-- **Release:** `npm run release:gate` y `release-gate.yml`. Ejecuta primero gobernanza y después controles técnicos; no publica, no despliega y no fusiona.
+- **Gobernanza pre-merge:** `npm run governance:check` y `governance.yml`. Exige PR #9 abierto, ratificación y revisión vigentes; consulta GitHub real y no ejecuta código del PR. Publica el commit status `gov-01/governance` sobre el HEAD y el test merge commit.
+- **Publicación post-merge:** `npm run release:check` y `release-gate.yml`. Exige PR `merged: true`, release descendiente del merge commit, ratificación y revisión vigentes sobre el HEAD aprobado, y digest SHA-256 por archivo del alcance idéntico entre el HEAD aprobado y el ref de publicación. Rechaza PR cerrado sin fusión y no reutiliza una autorización para otro contenido o release.
+- **Release completo:** `npm run release:gate` ejecuta `release:check` y después `check:release`; no publica, no despliega y no fusiona.
 
-El verificador confiable se ejecuta desde la base (`pull_request_target`/`pull_request_review`, checkout de `base.sha` o rama por defecto, `persist-credentials: false`) y no ejecuta `npm ci` ni scripts del PR. El token es `GOVERNANCE_READ_TOKEN`, fine-grained y de solo lectura; no se usa el token administrativo del propietario en CI. La dependencia de bootstrap queda documentada: hasta que el workflow y la política estén en `main`, el enforcement es prospectivo.
+El verificador confiable se ejecuta desde la base (`pull_request_target`, `issue_comment`, `workflow_dispatch` y `workflow_run`; checkout de `base.sha` o rama por defecto, `persist-credentials: false`) y no ejecuta `npm ci` ni scripts del PR. La reevaluación por revisión usa `governance-review-signal.yml` (`permissions: {}`) y `workflow_run`, no `pull_request_review` en el contexto privilegiado (R3-06). El token de lectura es `GOVERNANCE_READ_TOKEN`, fine-grained y de solo lectura; el estado se publica con `GITHUB_TOKEN` (`statuses: write`) o un `GOVERNANCE_STATUS_TOKEN` dedicado, nunca con el token de lectura. La dependencia de bootstrap queda documentada: hasta que el workflow y la política estén en `main`, el enforcement es prospectivo.
 
 ### 12.5 Riesgos residuales
 
@@ -245,3 +246,33 @@ El verificador confiable se ejecuta desde la base (`pull_request_target`/`pull_r
 - **Bootstrap:** la protección de `main` y el workflow confiable no son autoritativos para PR #9 hasta su incorporación a la rama base.
 - **Revisor ausente:** no existe hoy un revisor independiente real; el PR debe permanecer bloqueado.
 - **Permisos de API:** el endpoint de permisos de colaborador puede requerir permisos de lectura adicionales en el token fine-grained; un error de permisos bloquea, no autoriza.
+- **Enforcement real:** el commit status `gov-01/governance` está implementado y probado, pero no se ha verificado contra branch protection real; requiere política de eventos, token y activación administrativa.
+
+## 13. Remediación R4 (R3-01…R3-06) y bootstrap
+
+**Veredicto R4:** `R4_BLOCKED_EXTERNAL_ENFORCEMENT`. La remediación técnica está implementada y
+probada localmente; el enforcement real y la autorización post-merge no pueden verificarse sin
+acciones administrativas y una fusión que R4 no autoriza. No se declara `RATIFIED`,
+`READY_FOR_MERGE` ni `RELEASE_AUTHORIZED`.
+
+| Hallazgo R3 | Remediación | Estado |
+|---|---|---|
+| R3-01 | Commit status `gov-01/governance` sobre HEAD y test merge commit; `statuses: write`; `success` solo con `RATIFIED_AND_VALID` | Implementado; verificación real pendiente |
+| R3-02 | Matriz de eventos y dependencia del bloqueo de `pull_request_target` del 2026-12-02 documentadas; activación administrativa pendiente | Documentado; activación pendiente |
+| R3-03 | Decisiones de terceros/bots ignoradas; `CHANGES_REQUESTED` solo bloquea con permiso verificado; 10 pruebas obligatorias | Cerrado con pruebas |
+| R3-04 | `evaluateReleaseAuthorization` + `release:check` + digest del alcance; PR cerrado sin fusión rechazado | Implementado; prueba real pendiente |
+| R3-05 | Matriz histórica H/M/L recuperada en `docs/audits/GOV-01-HISTORICAL-MATRIX.md` con descripciones del propietario | Cerrado documentalmente |
+| R3-06 | Corregida la afirmación falsa sobre `pull_request_review`; señal no privilegiada + `workflow_run` | Cerrado documentalmente |
+
+- **Expediente histórico:** `docs/audits/GOV-01-HISTORICAL-MATRIX.md` contiene H-01…H-04, M-01…M-07 y
+  L-01…L-05 con descripción original, evidencia, remediación, pruebas, estado, riesgo residual y
+  procedencia. M-01 se clasifica como «aprobación obsoleta/superada», distinto de H-03.
+- **Arquitectura de enforcement:** `docs/atds/GOV-01-ENFORCEMENT.md` compara las opciones A
+  (`pull_request_target` + commit status), B (GitHub App) y C (base confiable + señal no
+  privilegiada), y documenta la matriz de eventos, los tokens y el procedimiento de activación.
+- **Bootstrap:** `docs/atds/GOV-01-BOOTSTRAP.md` describe la rama local de bootstrap creada desde
+  `main` con solo los archivos de gobernanza remediados y la simulación de fusión que demuestra que
+  PR #9 no reintroduce las versiones vulnerables. La incorporación a `main` queda pendiente.
+- **Trazabilidad:** el SHA auditado `067b973c` y su CI se conservan como línea base; la remediación
+  se registra en commits normales y en PR #9, sin force-push ni reescritura de historial. El SHA
+  final y su CI se anotan en la descripción del PR y en el informe R4.
