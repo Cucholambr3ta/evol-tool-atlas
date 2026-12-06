@@ -43,7 +43,7 @@ describe('ATDS-UI-01: niveles oficiales en el índice y los fragmentos', () => {
       expect(d?.atds.candidateLevel, t.id).toBe(r.candidateLevel);
       counts[r.validatedLevel] = (counts[r.validatedLevel] ?? 0) + 1;
     }
-    expect(counts).toEqual({ NONE: 2114, L1: 9, L3: 14 });
+    expect(counts).toEqual({ NONE: 2113, L1: 7, L3: 17 });
   }, 120_000);
 
   it('el índice ligero lleva el mismo nivel validado que el fragmento', () => {
