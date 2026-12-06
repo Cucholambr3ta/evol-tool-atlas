@@ -18,7 +18,7 @@
 - **Generación de índices desde las fuentes:** `scripts/build-catalog-index.mjs` construye en tiempo de compilación:
   - `public/data/catalog-index.json` (índice compacto de búsqueda para 49 categorías y 2.137 fichas).
   - `public/data/categories/<slug>.json` (49 fragmentos por categoría con metadatos normalizados y exclusiones).
-  - `public/data/offline-manifest.json` (lista ordenada de 2.284 recursos descargables bajo demanda, incluidos guías, skills, casos de uso y evidencias de las 12 fichas ampliadas).
+  - `public/data/offline-manifest.json` (lista ordenada de 6.692 recursos descargables bajo demanda, incluidos guías, skills, casos de uso y evidencias).
 - **Enrutamiento:** Hash routing (`#/`, `#/categorias`, `#/categoria/<slug>`, `#/buscar`, `#/herramienta/<id>`, `#/favoritos`, `#/offline`, `#/acerca`) compatible con publicación en subrutas de GitHub Pages (`/evol-tool-atlas/`) sin errores 404 al recargar.
 
 ---
@@ -45,7 +45,7 @@
 
 ## Instalar la PWA en un equipo (recomendado)
 
-Requisitos: Linux con systemd, Git, Node.js 22+ y npm (`sudo pacman -S git nodejs npm`), y un navegador Chromium (Chrome, Chromium, Brave o Edge). El repositorio es privado: inicia sesión antes con `gh auth login` y `gh auth setup-git`.
+Requisitos: Linux con systemd, Git, Node.js 22+ y npm (`sudo pacman -S git nodejs npm`), y un navegador Chromium (Chrome, Chromium, Brave o Edge). El repositorio es público; para operaciones de escritura (`push`/PR) o consultas autenticadas con `gh`, inicia sesión antes con `gh auth login` y `gh auth setup-git`.
 
 ```bash
 git clone https://github.com/Cucholambr3ta/evol-tool-atlas.git
@@ -110,8 +110,28 @@ npm run test:e2e
 # del manifiesto offline en dist/ con su SHA-256) + E2E.
 npm run check:release
 
+# Controles ATDS STRICT selectivos por lote (sin endurecer el catálogo heredado)
+node scripts/validate-atds.mjs --strict --targets <id,...> --min-level <NONE|L1|L2|L3|L4>
+
+# Validación estructural HTML (advisory sobre 2.186 páginas) y certificación del piloto (11/11)
+npm run validate:html
+npm run certify:html:pilot
+
+# Planificador de solo lectura del siguiente lote incremental
+node scripts/atlas-next-batch.mjs
+
 # Medición reproducible de rendimiento de un build (no modifica archivos).
 node scripts/measure-performance.mjs --root . --runs 5
+```
+
+Para reproducir la validación completa desde un árbol limpio sin afectar trabajo en curso:
+
+```bash
+git worktree add --detach /tmp/evol-tool-atlas-verify HEAD
+cd /tmp/evol-tool-atlas-verify
+npm ci && npm run check
+VITE_BASE_PATH=/evol-tool-atlas/ npm run verify:release
+VITE_BASE_PATH=/evol-tool-atlas/ PLAYWRIGHT_CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e
 ```
 
 Política de publicación ATDS (REPORT/STRICT, excepciones, NO VERIFICADO):
@@ -119,6 +139,20 @@ Política de publicación ATDS (REPORT/STRICT, excepciones, NO VERIFICADO):
 
 ---
 
-## Integración continua
+## Integración continua y gobernanza
 
-El workflow `.github/workflows/ci.yml` se ejecuta en cada push y pull request a `main`: `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds`, `gate:atds`, `build`, `verify:catalog`, `verify:release` y, como paso bloqueante, el E2E con el Chromium de Playwright contra el mismo `dist/`. No publica la app en ningún sitio: la distribución es local mediante `scripts/install-local.sh`.
+- **Archivo y workflow:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`CI Evol Tool Atlas PWA`).
+- **Job / check exacto:** job `build` → contexto `Validate, Test & Build PWA` (app `github-actions`, `integration_id: 15368`).
+- **Disparadores:** `push` a `main`, `pull_request` hacia `main` y `workflow_dispatch`, sin filtros de rutas.
+- **Pasos:** `npm ci` (lockfile fijado), `generate:data`, `typecheck`, `lint`, `test:unit`, `validate:atds` (REPORT), `gate:atds` (STRICT), `validate:html` (advisory), `build`, `verify:catalog`, `verify:release`, instalación de Chromium de Playwright y `test:e2e` bloqueante contra `dist/`. No publica ni despliega la app; la distribución local se realiza mediante [`scripts/install-local.sh`](scripts/install-local.sh).
+
+### Niveles de control de `main`
+
+1. **Nivel A — Preparación técnica:** el workflow y los scripts existen y pasan en código.
+2. **Nivel B — Obligatoriedad remota:** protección de rama o *ruleset* en GitHub exigiendo el check `Validate, Test & Build PWA` sobre `main`. Mientras el repositorio tenga un único colaborador `admin`, no activar revisión obligatoria de otro revisor sin incorporar antes un segundo colaborador elegible.
+3. **Nivel C — Bloqueo efectivo:** comprobación empírica mediante un PR de prueba cuyo fallo controlado en `Validate, Test & Build PWA` impida el merge.
+
+Comprobación remota en solo lectura y reversión:
+
+- **Verificar obligatoriedad:** `gh api repos/Cucholambr3ta/evol-tool-atlas/branches/main` y `gh api repos/Cucholambr3ta/evol-tool-atlas/rulesets`.
+- **Reversión:** desactivar la regla de check requerido o eliminar el *ruleset* correspondiente desde la configuración del repositorio o la API de GitHub por el propietario autorizado.

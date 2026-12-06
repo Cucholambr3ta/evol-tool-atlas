@@ -36,7 +36,7 @@ un Chromium.
 | `docs/atds/POLITICA-PUBLICACION.md` | qué bloquea (STRICT) y qué solo informa (REPORT); excepciones; NO VERIFICADO |
 | `scripts/lib/atds/` + `scripts/validate-atds.mjs` | validador oficial; **no se modifica para favorecer una ficha** |
 | `scripts/atds-strict-policy.json` | política E2 (12 prioritarias); no se modifica |
-| `scripts/atds-lote-*-policy.json` | una política por lote aprobado (hoy: E3-01) |
+| `scripts/atds-lote-*-policy.json` | una política por lote aprobado (hoy: E3-01, E3-02, E3-03) |
 | `scripts/atds-provenance-exceptions.json` | excepciones de procedencia de artefactos (vacía; solo el propietario añade entradas) |
 | `reports/etapas/` | informes y manifiestos de lotes anteriores (líneas base) |
 | `docs/audits/POST-E3-01-*.md` | contratos y controles vigentes tras la estabilización |
