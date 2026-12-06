@@ -103,7 +103,8 @@ verificación real queda claramente pendiente.
 | `pull_request_review` | El del **merge commit** del PR | Código del PR + base | `GITHUB_SHA` = merge commit | Sí (salvo forks) | Sí, para checks de workflow en eventos elegibles |
 | `issue_comment` | El de la **base/por defecto** | Código confiable | No hay SHA de PR implícito; se resuelve por API | Sí | Los jobs de `issue_comment` no son elegibles como required check; el commit status sí puede satisfacerlo |
 | `workflow_dispatch` | El de la rama seleccionada (aquí `main`) | Código confiable | `GITHUB_SHA` = SHA de la rama | Sí | Los jobs de `workflow_dispatch` no son elegibles como required check; el commit status sí |
-| `workflow_run` | El de la **rama por defecto** | Código confiable | `GITHUB_SHA` = SHA de la rama por defecto; el PR se obtiene de `workflow_run.pull_requests` | Sí | Los jobs de `workflow_run` no son elegibles como required check; el commit status sí |
+| `workflow_run` | El de la **rama por defecto** | Código confiable | `GITHUB_SHA` = SHA de la rama por defecto; el PR se obtiene de `workflow_run.pull_requests` o, si viene vacío, del PR fijado por la política | Sí | Los jobs de `workflow_run` no son elegibles como required check; el commit status sí |
+| `schedule` | El de la **rama por defecto** | Código confiable | `GITHUB_SHA` = HEAD de la rama por defecto; el PR fijado se resuelve por la política | Sí | Los jobs de `schedule` no son elegibles como required check; el commit status sí. Solo se ejecuta desde la rama por defecto, por lo que depende del bootstrap |
 
 **Conclusión:** el resultado que branch protection debe exigir es el **commit status**
 `gov-01/governance`, no el job de un workflow. Los jobs de `pull_request_target`,
@@ -113,7 +114,7 @@ PR; el status publicado explícitamente sí.
 ## 6. Compatibilidad con el cambio de GitHub del 2 de diciembre de 2026
 
 - GitHub bloquea `pull_request_target` por defecto en repositorios públicos desde el **2 de
-  diciembre de 2026** salvo que una política de eventos lo permita. Hoy es **5 de diciembre de
+  diciembre de 2026** salvo que una política de eventos lo permita. Hoy es **6 de diciembre de
   2026**; la fecha ya pasó.
 - Verificación de solo lectura del repositorio: las políticas de Actions devuelven
   `total_count: 0`. No hay una política que habilite `pull_request_target`.
@@ -147,14 +148,52 @@ PR; el status publicado explícitamente sí.
 | `success` solo con `RATIFIED_AND_VALID` | Verificado por prueba unitaria | `tests/unit/governance-status.test.ts` |
 | El status se publica sobre `head.sha` y `merge_commit_sha` | Verificado por diseño y pruebas de deduplicación | `scripts/publish-governance-status.mjs` |
 | Un PR ajeno recibe «no aplica» y no queda bloqueado | Verificado por prueba del orquestador | `tests/unit/governance-evaluation.test.ts` |
-| El status satisface un required check real | **NO VERIFICADO** | Requiere política de eventos, token y branch protection; no autorizado en R4 |
-| El fallo de gobernanza bloquea la fusión | **NO VERIFICADO** | Requiere branch protection real; no autorizado en R4 |
-| Una autorización válida desbloquea la fusión | **NO VERIFICADO** | Requiere ratificación y revisor reales; no autorizado en R4 |
+| El status satisface un required check real | **NO VERIFICADO** | Requiere política de eventos, token y branch protection; no autorizado en R5 |
+| El fallo de gobernanza bloquea la fusión | **NO VERIFICADO** | Requiere branch protection real; no autorizado en R5 |
+| Una autorización válida desbloquea la fusión | **NO VERIFICADO** | Requiere ratificación y revisor reales; no autorizado en R5 |
+| Una ejecución antigua no pisa un resultado más nuevo | Verificado por contrato unitario (`shouldPublishStatus`) | `tests/unit/governance-status.test.ts`; no prueba la atomicidad de GitHub |
+| El required check está restringido a una app | **NO VERIFICADO** | `npm run governance:origin` devuelve bloqueo si no hay protección; activación no autorizada |
+| La caducidad se reevalúa sin evento de PR | Diseñado con `schedule`; **NO VERIFICADO en producción** | Solo se ejecuta desde la rama por defecto después del bootstrap |
 
 No se presenta ninguna simulación como PASS productivo. Las pruebas unitarias demuestran el
 contrato del publicador, no la garantía de branch protection.
 
-## 9. Referencias oficiales
+## 9. Re-evaluación, caducidad y carreras (R5-04)
+
+- **Disparadores:** además de `pull_request_target`, `issue_comment` y `workflow_run`, el workflow
+  tiene un `schedule` diario. La caducidad y la retirada de permisos no generan un evento de PR; la
+  reevaluación programada vuelve a consultar la evidencia viva y sustituye un `success` obsoleto por
+  `failure`.
+- **Grupo de concurrencia estable:** `concurrency.group = governance-gov-01` para todos los eventos
+  de la política. Antes, si `workflow_run.pull_requests` llegaba vacío, el grupo caía a `run_id` y
+  permitía ejecuciones paralelas que se pisaban.
+- **Guarda de orden:** antes de publicar, el publicador lee los estados del contexto y compara el id
+  de ejecución de `target_url`. Una ejecución antigua no sobrescribe el resultado de una ejecución
+  más nueva. Si no puede leer el orden, no publica `success` a ciegas.
+- **`workflow_run` sin `pull_requests`:** ya no se abandona la ejecución. Se evalúa el PR fijado por
+  la política consultando la API, de modo que una revisión no vinculada no deja el estado anterior
+  congelado.
+- **Límite:** la guarda reduce la ventana de carrera, pero no sustituye una garantía atómica de
+  GitHub. La verificación real de que un `failure` posterior bloquea la fusión sigue requiriendo
+  branch protection y un PR real; se mantiene como dependencia externa.
+
+## 10. Procedencia del required status (R5-05)
+
+- El contexto `gov-01/governance` lo publica, por defecto, la app `github-actions` con el
+  `GITHUB_TOKEN` efímero del job. Cualquier workflow del repositorio con `statuses: write` podría
+  publicar el mismo contexto; por eso la protección debe restringir el required check a una app.
+- `GOVERNANCE_ALLOW_ACTIONS_IDENTITY=true` hace explícita la decisión de usar esa identidad. Si se
+  configura `GOVERNANCE_STATUS_TOKEN`, el publicador usa un token dedicado y no necesita esa
+  declaración.
+- `npm run governance:origin` audita, en solo lectura, si el contexto es required y si su
+  `integration_id` coincide con `15368` (GitHub Actions) o con la app dedicada, y si el estado
+  publicado tiene creador bot esperado. Una protección ausente o sin `integration_id` devuelve
+  bloqueo; no se declara verificado.
+- **Dependencia externa:** crear una GitHub App dedicada y activar la protección/ruleset con el
+  `integration_id` correcto no está autorizado en R5. La opción B sigue siendo la recomendación a
+  largo plazo.
+
+## 11. Referencias oficiales
 
 - Eventos y contexto de ejecución: <https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows>
 - `pull_request_target`: <https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#pull_request_target>

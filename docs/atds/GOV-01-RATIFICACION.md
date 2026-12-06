@@ -49,12 +49,15 @@ Reglas deterministas:
 4. `SHA` debe ser el SHA Git completo de 40 caracteres del HEAD real del PR; un SHA parcial
    bloquea.
 5. `ALCANCE` debe ser el SHA-256 canónico del objeto `alcance` del registro. Su valor actual es
-   `7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b`.
+   `628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895`.
 6. `VENCE` debe ser exactamente `2027-06-30`, el mismo valor de la política y del registro.
 7. Una decisión dentro de una cita o de un bloque de código se rechaza; no se “extrae” del
    contenido citado.
-8. Dos decisiones contradictorias, una revocación posterior o una decisión de un tercero
-   bloquean. Una frase incidental como `NO APRUEBO GOV-01` no se interpreta como aprobación.
+8. Dos decisiones contradictorias **para el mismo SHA**, una revocación posterior a la aprobación
+   vigente o una decisión de un tercero bloquean. Una decisión de un SHA anterior es histórica: no
+   autoriza el SHA nuevo y **no bloquea** una aprobación posterior del SHA vigente (R5-03). Una
+   revocación anterior a la aprobación vigente tampoco la invalida. Una aprobación histórica sola
+   nunca autoriza. Una frase incidental como `NO APRUEBO GOV-01` no se interpreta como aprobación.
 9. El comentario se localiza consultando la API real del PR. Una URL de GitHub incluida en un
    texto no es prueba de autenticidad por sí misma.
 
@@ -201,14 +204,22 @@ El gate pre-merge y el gate post-merge son contextos distintos:
 | Contexto | Comando | Exige |
 |---|---|---|
 | Pre-merge | `npm run governance:check` | PR #9 abierto, ratificación y revisión vigentes, SHA y alcance |
-| Post-merge | `npm run release:check` | PR #9 `merged: true`, release descendiente del merge commit, ratificación y revisión vigentes sobre el HEAD aprobado, y digest del alcance idéntico |
+| Post-merge | `npm run release:check` | PR #9 `merged: true`, release descendiente del merge commit, ratificación y revisión vigentes sobre el HEAD aprobado, digest de las rutas fuente idéntico y artefactos generados verificados contra el manifiesto y la compilación |
 
-`npm run release:gate` ejecuta `release:check` y después `check:release`. No publica, no despliega y
-no fusiona. Un PR cerrado sin fusión se rechaza; una autorización no se reutiliza para otro
-contenido o release. El digest se calcula por archivo (SHA-256) en el HEAD aprobado y en el ref de
-publicación, de modo que un cambio de contenido no autorizado bloquea aunque el merge sea squash o
-rebase. La prueba real post-merge queda pendiente porque fusionar PR #9 no está autorizado; la vía
-está cubierta por fixtures.
+`npm run release:gate` ejecuta **primero** `check:release` (que incluye build, `artifact:verify`,
+`verify:release` y E2E) y **después** `release:check`, porque la autorización necesita los artefactos
+compilados. No publica, no despliega y no fusiona. Un PR cerrado sin fusión se rechaza; una
+autorización no se reutiliza para otro contenido o release.
+
+R5-01 exige `RELEASE_SHA` explícito en Actions y rechaza un conflicto con `GITHUB_SHA`; además
+verifica que `git rev-parse HEAD` sea exactamente ese SHA antes de consultar GitHub. R5-02 separa
+`rutas_fuente` (versionadas, leídas por la API de contenidos) de `rutas_generadas` (no versionadas).
+Las generadas se comparan con el manifiesto versionado `reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json`
+y con los bytes reales de la compilación (`GENERATED_ARTIFACTS_SOURCE=release-build`). Una ausencia,
+duplicado o ruta insegura bloquea; dos ausencias nunca equivalen al mismo contenido. El digest de las
+rutas fuente se calcula por archivo (SHA-256) en el HEAD aprobado y en el ref de publicación, de modo
+que un cambio no autorizado bloquea aunque el merge sea squash o rebase. La prueba real post-merge
+queda pendiente porque fusionar PR #9 no está autorizado; la vía está cubierta por fixtures.
 
 ## 9. Pasos para el propietario (intervención humana)
 
@@ -221,10 +232,13 @@ está cubierta por fixtures.
    obtener una revisión `APPROVE` sobre el mismo SHA.
 5. Ejecutar `npm run governance:check` con `GOVERNANCE_READ_TOKEN`. Esperado tras la ratificación:
    `ALLOWED: RATIFIED_AND_VALID`. El verificador confiable publica el commit status
-   `gov-01/governance` sobre el HEAD y el test merge commit.
+   `gov-01/governance` sobre el HEAD y el test merge commit. Ejecutar también
+   `npm run governance:origin` y comprobar que el contexto es required y su origen está restringido
+   a una app (`integration_id` 15368 o la App dedicada).
 6. Solo entonces, y como acto separado, decidir sobre la propuesta de protección de `main`
    (`docs/atds/PROTECCION-MAIN-PROPUESTA.md`) y sobre la fusión. Este procedimiento no fusiona.
-7. Tras una fusión autorizada, ejecutar `npm run release:check` con `RELEASE_SHA` para la
+7. Tras una fusión autorizada, ejecutar `npm run release:gate` con `RELEASE_SHA` y
+   `GENERATED_ARTIFACTS_SOURCE=release-build` (el workflow `release-gate.yml` ya los fija) para la
    autorización post-merge; no reutilizar la autorización pre-merge para otro contenido o release.
 8. Registrar la decisión y la evidencia en el informe y el manifiesto preservando el historial
    `BLOCKED`; no borrar estados anteriores.

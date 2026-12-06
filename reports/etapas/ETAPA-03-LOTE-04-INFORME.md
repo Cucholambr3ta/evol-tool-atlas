@@ -176,7 +176,7 @@ Todo contexto desconocido (otra ruta, otra herramienta, otro campo, otra URL, ot
 | Identificador | `GOV-01` |
 | PR vinculado | `#9` (fijado en `scripts/governance-policy.json`) |
 | Alcance | Solo referencias documentales a la distribución externa que empaqueta MetaCoretex: rutas exactas `02-catalogo/seguridad/catalogo/metacoretex/{metadata.json,GUIA.md}` y sus copias `dist/…`; fragmento `public|dist/data/categories/bases-de-datos.json`; herramienta `metacoretex` en categoría `bases-de-datos`; campos `observaciones`, `version_release_verificada`, `version_distribucion`, `nota_version_historica`, `registro_fuentes[i].{dato|fuente|url}` con `tipo: "distribucion"`; URLs canónicas `https://blackarch.org/` y `https://blackarch.org/database.html`. |
-| Hash del alcance | `7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b` (SHA-256 canónico del objeto `alcance`; una decisión con otro hash se rechaza). |
+| Hash del alcance | `628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895` (SHA-256 canónico del objeto `alcance`; una decisión con otro hash se rechaza). |
 | Protocolo de decisión | Comentario de issue del PR con líneas exactas: `GOV-01`, `DECISION: APROBAR`, `SHA: <40 hex>`, `ALCANCE: <64 hex>`, `VENCE: 2027-06-30`. Sin texto adicional, citas, bloques de código ni HTML. |
 | Exclusiones | Cualquier otra ruta, herramienta, categoría, campo, URL o mención; nombres/descripciones de producto; `dist/index.html` y demás artefactos; bloques de código Markdown; menciones incidentales fuera de las secciones `Instalación`/`Referencias`; entradas `registro_fuentes` que no declaren `tipo: "distribucion"` o cuya URL no sea canónica. |
 | Motivo | MetaCoretex solo se distribuye como paquete de esa distribución externa; la referencia factual a la fuente de distribución es procedencia verificable, no branding propio. La excepción mínima evita autorizar el término por proximidad o por directorio. |
@@ -236,9 +236,9 @@ Cualquier registro ausente, incompleto, malformado, contradictorio o vencido dev
 - **Técnico:** `npm run check`, `npm run check:release` y `ci.yml`. No autoriza gobernanza.
 - **Gobernanza pre-merge:** `npm run governance:check` y `governance.yml`. Exige PR #9 abierto, ratificación y revisión vigentes; consulta GitHub real y no ejecuta código del PR. Publica el commit status `gov-01/governance` sobre el HEAD y el test merge commit.
 - **Publicación post-merge:** `npm run release:check` y `release-gate.yml`. Exige PR `merged: true`, release descendiente del merge commit, ratificación y revisión vigentes sobre el HEAD aprobado, y digest SHA-256 por archivo del alcance idéntico entre el HEAD aprobado y el ref de publicación. Rechaza PR cerrado sin fusión y no reutiliza una autorización para otro contenido o release.
-- **Release completo:** `npm run release:gate` ejecuta `release:check` y después `check:release`; no publica, no despliega y no fusiona.
+- **Release completo:** `npm run release:gate` ejecuta primero `check:release` (build, `artifact:verify`, `verify:release` y E2E) y después `release:check`, porque la autorización necesita los artefactos compilados; no publica, no despliega y no fusiona.
 
-El verificador confiable se ejecuta desde la base (`pull_request_target`, `issue_comment`, `workflow_dispatch` y `workflow_run`; checkout de `base.sha` o rama por defecto, `persist-credentials: false`) y no ejecuta `npm ci` ni scripts del PR. La reevaluación por revisión usa `governance-review-signal.yml` (`permissions: {}`) y `workflow_run`, no `pull_request_review` en el contexto privilegiado (R3-06). El token de lectura es `GOVERNANCE_READ_TOKEN`, fine-grained y de solo lectura; el estado se publica con `GITHUB_TOKEN` (`statuses: write`) o un `GOVERNANCE_STATUS_TOKEN` dedicado, nunca con el token de lectura. La dependencia de bootstrap queda documentada: hasta que el workflow y la política estén en `main`, el enforcement es prospectivo.
+El verificador confiable se ejecuta desde la base (`pull_request_target`, `issue_comment`, `workflow_dispatch` y `workflow_run`; checkout de `base.sha` o rama por defecto, `persist-credentials: false`) y no ejecuta `npm ci` ni scripts del PR. La reevaluación por revisión usa `governance-review-signal.yml` (`permissions: {}`) y `workflow_run`, no `pull_request_review` en el contexto privilegiado (R3-06). El token de lectura es `GOVERNANCE_READ_TOKEN`, fine-grained y de solo lectura; el estado se publica con `GOVERNANCE_STATUS_TOKEN` dedicado o, mientras no exista, con `GITHUB_TOKEN` (`statuses: write`) declarando explícitamente `GOVERNANCE_ALLOW_ACTIONS_IDENTITY=true`, nunca con el token de lectura. La dependencia de bootstrap queda documentada: hasta que el workflow y la política estén en `main`, el enforcement es prospectivo.
 
 ### 12.5 Riesgos residuales
 
@@ -278,3 +278,29 @@ acciones administrativas y una fusión que R4 no autoriza. No se declara `RATIFI
   remediado quedó en `4a0347a9`, la documentación en `7259d6e6` y su CI (run `47563976470`,
   `Validate, Test & Build PWA`) terminó en `success`. El commit que registra esta evidencia es
   posterior; su SHA y CI se anotan en la descripción del PR y en el informe R4.
+
+## 14. Remediación R5 (R5-01…R5-06)
+
+**Veredicto R5:** el informe completo, con las etiquetas de evidencia y las 22 secciones exigidas,
+está en `docs/audits/GOV-01-R5-REMEDIATION.md`. R5 no ratifica, no fusiona y no declara
+`RELEASE_AUTHORIZED`; el enforcement real sigue dependiendo de acciones externas no autorizadas.
+
+| Hallazgo | Remediación R5 | Estado técnico | Límite |
+|---|---|---|---|
+| R5-01 | `RELEASE_SHA` explícito en Actions, rechazo de conflicto con `GITHUB_SHA` y verificación de `git rev-parse HEAD` antes de consultar GitHub | `CLOSED_VERIFIED` | La ejecución real del workflow queda `PENDING_EXTERNAL` |
+| R5-02 | `rutas_fuente` versionadas + `rutas_generadas` con manifiesto versionado y bytes reales de la compilación; ausencia/duplicado/ruta insegura bloquean | `CLOSED_VERIFIED` | Requiere que la compilación de publicación sea reproducible; se verifica con `artifact:verify` |
+| R5-03 | Máquina de estados cronológica: una decisión de otro SHA es histórica y no bloquea una aprobación nueva; una aprobación histórica sola no autoriza | `CLOSED_VERIFIED` | La intención humana sigue siendo externa |
+| R5-04 | `schedule` diario, grupo de concurrencia estable, guarda de orden por id de ejecución y re-evaluación de `workflow_run` sin `pull_requests` | `PARTIALLY_REMEDIATED` | La garantía de bloqueo real requiere branch protection |
+| R5-05 | Identidad de publicación explícita (`GOVERNANCE_ALLOW_ACTIONS_IDENTITY`), auditoría `governance:origin` y propuesta de `integration_id` | `PARTIALLY_REMEDIATED` | No se creó una GitHub App ni se activó la protección |
+| R5-06 | Documentos sincronizados y descripción propuesta de PR #9 en `docs/audits/GOV-01-PR9-DESCRIPTION.md` | `PARTIALLY_REMEDIATED` | La edición del PR #9 no se ejecutó sin autorización |
+
+- **Artefactos generados:** `reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json` fija el SHA-256 y el
+  tamaño de las cuatro rutas generadas. `npm run artifact:verify` falla si el manifiesto no coincide
+  con la compilación; `npm run check` lo ejecuta después de `build`.
+- **Hash del alcance:** el split de `rutas_fuente`/`rutas_generadas` cambia el objeto `alcance`; el
+  hash canónico vigente es `628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895`.
+  Cualquier decisión con el hash anterior deja de ser válida.
+- **Pruebas nuevas:** `tests/unit/governance-r5-integrity.test.ts` cubre SHA/checkout, artefactos,
+  manifiesto y procedencia; se añadieron casos R5-02/R5-03/R5-04 a las pruebas de gobernanza.
+- **No verificado:** required check real, bloqueo de fusión, origen restringido a una app, caducidad
+  programada en producción y autorización post-merge real. No se presentan como resueltos.

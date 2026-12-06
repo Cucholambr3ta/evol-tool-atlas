@@ -1,6 +1,6 @@
-# GOV-01 — Expediente histórico de hallazgos (H/M/L) y estado R4
+# GOV-01 — Expediente histórico de hallazgos (H/M/L) y estado R4/R5
 
-**Fecha del expediente:** 2026-12-05
+**Fecha del expediente:** 2026-12-05. **Actualización R5:** 2026-12-06.
 **Ámbito:** excepción de procedencia `GOV-01` (PR #9, rama `atlas/etapa-03-lote-04-bases-de-datos`).
 **Origen de las descripciones:** tabla aportada por el propietario en el encargo R4. **No consta en
 Git**: la auditoría original anterior a R3 no se conservó en el repositorio. Las descripciones de la
@@ -317,7 +317,21 @@ prueba reproducible o una verificación de solo lectura. Los estados posibles so
 | R3-05 | Matriz histórica no recuperable desde Git | Afecta a L-02/M-07 | Recuperada desde la tabla del propietario |
 | R3-06 | Afirmación falsa sobre `pull_request_review` | Afecta a M-07 | Corregida |
 
-## 4. Procedencia y límites
+## 4. Hallazgos R5 (2026-12-06)
+
+R5 no reabre los IDs H/M/L. Añade hallazgos sobre el baseline R4 y su estado tras la remediación.
+La evidencia detallada y el veredicto están en `docs/audits/GOV-01-R5-REMEDIATION.md`.
+
+| ID | Hallazgo R5 | Estado R5 | Evidencia principal |
+|---|---|---|---|
+| R5-01 | El gate de publicación confiaba en un SHA mutable y no verificaba el checkout real | `CLOSED_VERIFIED` (código/pruebas); ejecución real `PENDING_EXTERNAL` | `checkout-integrity.mjs`; `verifyCheckoutSha`; `release-gate.yml` fija `github.sha` |
+| R5-02 | Artefactos generados ausentes en ambos refs producían el mismo digest y autorizaban | `CLOSED_VERIFIED` | `normalizeScopeFiles`, `rutas_fuente`/`rutas_generadas`, manifiesto de artefactos, pruebas adversariales |
+| R5-03 | Una aprobación histórica de otro SHA bloqueaba una aprobación nueva | `CLOSED_VERIFIED` | máquina de estados cronológica en `selectRatification`; pruebas 9/9b/9c/9d |
+| R5-04 | Un `success` podía sobrevivir a revocación, caducidad o retirada de permisos; carreras entre ejecuciones | `PARTIALLY_REMEDIATED`; verificación real `PENDING_EXTERNAL` | `schedule`, grupo de concurrencia estable, `shouldPublishStatus`; falta branch protection |
+| R5-05 | Origen de `gov-01/governance` no estaba restringido ni auditado | `PARTIALLY_REMEDIATED`; activación `PENDING_EXTERNAL` | `resolvePublishIdentity`, `governance:origin`, ruleset `integration_id`; no se creó App |
+| R5-06 | Descripción de PR #9 y documentos R4 desactualizados | `PARTIALLY_REMEDIATED`; edición de PR `PENDING_EXTERNAL` | documento propuesto en `docs/audits/GOV-01-PR9-DESCRIPTION.md`; no se editó el PR |
+
+## 5. Procedencia y límites
 
 - Las descripciones H/M/L son **literales de la tabla aportada por el propietario** en el encargo
   R4. No se afirma que provengan de Git; la auditoría original no está en el historial del

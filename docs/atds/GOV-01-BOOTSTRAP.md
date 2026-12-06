@@ -1,13 +1,15 @@
 # GOV-01 — Bootstrap de la rama base (preparado, no incorporado)
 
 **Estado:** bootstrap **preparado y verificado por simulación local**; **no incorporado a `main`**.
-**Fecha:** 2026-12-05.
+**Fecha R4:** 2026-12-05. **Actualización R5:** 2026-12-06.
 **Rama local de bootstrap:** `gov-01/bootstrap-seed` (creada desde `main`, commit `1f22491d`).
-**Commit de bootstrap:** `14b157d8d55d161c830eb89cd3b9c5d304c7b3a0`.
+**Commit de bootstrap R4:** `14b157d8d55d161c830eb89cd3b9c5d304c7b3a0` (reconstruido después como
+`d4ec4e87`). R5 vuelve a sembrar la rama con el contenido R5; el SHA vigente se registra en
+`docs/audits/GOV-01-R5-REMEDIATION.md`.
 
 > Este documento describe cómo preparar la rama base confiable que contiene el verificador y la
 > política remediados, y por qué **no se conserva artificialmente** el SHA auditado `067b973c`. La
-> incorporación a `main` es una decisión del propietario y **no se ejecuta** en R4.
+> incorporación a `main` es una decisión del propietario y **no se ejecuta** en R4 ni en R5.
 
 ## 1. Problema: bootstrap circular y regresión de controles
 
@@ -33,7 +35,7 @@ Así, incorporarla a `main` no publica fichas ni cambia el catálogo.
 
 ## 3. Contenido exacto de la rama de bootstrap
 
-Archivos añadidos o actualizados (todos idénticos byte a byte a los del commit de remediación R4):
+Archivos añadidos o actualizados (todos idénticos byte a byte a los del commit de remediación R5):
 
 ```text
 .github/workflows/governance.yml
@@ -47,19 +49,32 @@ scripts/lib/governance-status.mjs
 scripts/lib/governance-status.d.mts
 scripts/lib/governance-evaluation.mjs
 scripts/lib/governance-evaluation.d.mts
+scripts/lib/checkout-integrity.mjs
+scripts/lib/checkout-integrity.d.mts
+scripts/lib/generated-artifacts.mjs
+scripts/lib/generated-artifacts.d.mts
+scripts/lib/status-origin.mjs
+scripts/lib/status-origin.d.mts
 scripts/check-governance.mjs
 scripts/publish-governance-status.mjs
 scripts/check-release-authorization.mjs
+scripts/verify-governance-status-origin.mjs
+scripts/generate-artifact-manifest.mjs
 scripts/governance-policy.json
 scripts/governance-exceptions.json
+reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json
 tests/unit/governance-policy.test.ts
 tests/unit/governance-status.test.ts
 tests/unit/governance-evaluation.test.ts
+tests/unit/governance-r5-integrity.test.ts
 docs/atds/GOV-01-RATIFICACION.md
 docs/atds/GOV-01-ENFORCEMENT.md
+docs/atds/POLITICA-PUBLICACION.md
 docs/atds/PROTECCION-MAIN-PROPUESTA.md
+docs/atds/GOV-01-BOOTSTRAP.md
 docs/audits/GOV-01-HISTORICAL-MATRIX.md
-package.json  (solo añade governance:check, governance:status, release:check, release:gate)
+docs/audits/GOV-01-R5-REMEDIATION.md
+package.json  (scripts de gobernanza, artefactos y release)
 ```
 
 No incluye fichas del catálogo, `dist/`, datos del lote ni cambios de contenido editorial.
@@ -70,11 +85,11 @@ Procedimiento ejecutado:
 
 1. Partir de `main` (`1f22491d`) en un worktree temporal.
 2. Fusionar `gov-01/bootstrap-seed` (simula incorporar el bootstrap a `main`).
-3. Fusionar la rama de PR #9 con la remediación R4 (simula fusionar PR #9 después).
+3. Fusionar la rama de PR #9 con la remediación R5 (simula fusionar PR #9 después).
 4. Comprobar que cada archivo de gobernanza del resultado coincide byte a byte con el commit de
-   remediación R4 y que no reaparece ninguna versión anterior.
+   remediación R5 y que no reaparece ninguna versión anterior.
 
-**Resultado:** fusión limpia; los 12 archivos de gobernanza críticos coinciden con el commit R4. La
+**Resultado:** fusión limpia; los archivos de gobernanza críticos coinciden con el commit R5. La
 simulación puso de manifiesto que, si PR #9 conservara las versiones anteriores de la documentación,
 la fusión produciría conflictos add/add; por eso la remediación documental también se incorpora a
 PR #9 antes de cualquier fusión.
@@ -88,9 +103,12 @@ PR #9 antes de cualquier fusión.
 2. Crear un PR desde `gov-01/bootstrap-seed` hacia `main` (o aplicar el commit con revisión humana).
 3. Obtener revisión humana real y fusionar el bootstrap **antes** que PR #9.
 4. Crear la política de eventos para `pull_request_target` o adoptar la GitHub App (opción B).
-5. Crear `GOVERNANCE_READ_TOKEN` (solo lectura) y, si se usa, `GOVERNANCE_STATUS_TOKEN`.
-6. Activar la protección de `main` exigiendo el commit status `gov-01/governance`.
-7. Verificar el status sobre un PR de prueba y registrar la evidencia.
+5. Crear `GOVERNANCE_READ_TOKEN` (solo lectura) y, si se usa, `GOVERNANCE_STATUS_TOKEN`. Mientras se
+   use `GITHUB_TOKEN`, el workflow declara `GOVERNANCE_ALLOW_ACTIONS_IDENTITY=true`.
+6. Activar la protección de `main` exigiendo el commit status `gov-01/governance` restringido a la
+   app `github-actions` (`integration_id` 15368) o a la App dedicada.
+7. Verificar el status sobre un PR de prueba, incluida la reevaluación programada, y ejecutar
+   `npm run governance:origin`; registrar la evidencia.
 8. Solo entonces evaluar la fusión de PR #9 con su ratificación y revisión independiente.
 
 ## 6. Estado y límites

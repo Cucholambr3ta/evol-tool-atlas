@@ -34,9 +34,13 @@
    se asocian a la base y los check runs creados con `GITHUB_TOKEN` pueden quedar en `Expected`.
    Para PR distintos de #9 el publicador emite `success` con «GOV-01 no aplica» y no bloquea
    innecesariamente.
-3. **Origen:** la protección debe restringir el origen del status a la app de GitHub Actions (o a la
-   GitHub App dedicada si se adopta la opción B). Si la interfaz no permite restringir el origen, se
-   documenta como limitación y se usa la App dedicada para el control fuerte.
+3. **Origen (R5-05):** la protección debe restringir el origen del status a la app de GitHub
+   Actions (`integration_id` 15368) o a la GitHub App dedicada si se adopta la opción B. En un
+   ruleset, el required check debe declarar ese `integration_id`; en branch protection clásica, si
+   la interfaz no permite restringir el origen, se documenta como limitación y se usa la App
+   dedicada para el control fuerte. `npm run governance:origin` audita en solo lectura si el
+   contexto es required y si el origen coincide; devuelve bloqueo si no hay protección o si el
+   `integration_id` falta o no coincide.
 
 El check de gobernanza **no** debe formar parte de `npm run check` ni de las pruebas unitarias:
 la ausencia de ratificación es un estado de gobernanza, no un fallo técnico.
@@ -99,9 +103,14 @@ gobernanza, no una regla de `CODEOWNERS` ficticia.
 1. Incorporar a `main` el bootstrap de gobernanza (`docs/atds/GOV-01-BOOTSTRAP.md`).
 2. Crear la política de eventos que permita `pull_request_target` para `governance.yml`, o instalar
    la GitHub App de la opción B.
-3. Crear `GOVERNANCE_READ_TOKEN` (fine-grained, solo lectura) como secreto del repositorio.
+3. Crear `GOVERNANCE_READ_TOKEN` (fine-grained, solo lectura) como secreto del repositorio. Si se
+   usa una GitHub App dedicada, crear también `GOVERNANCE_STATUS_TOKEN`; mientras se use
+   `GITHUB_TOKEN`, el workflow declara `GOVERNANCE_ALLOW_ACTIONS_IDENTITY=true` y la protección debe
+   restringir el required check a la app `github-actions` (`integration_id` 15368).
 4. Confirmar que el commit status `gov-01/governance` aparece sobre el HEAD de un PR de prueba y
    que un cambio de HEAD lo invalida; para PR distintos de #9 debe ser `success` con «no aplica».
+   Ejecutar `npm run governance:origin` y comprobar que no devuelve `STATUS_NOT_REQUIRED`,
+   `REQUIRED_STATUS_UNATTRIBUTED` ni `REQUIRED_STATUS_WRONG_APP`.
 5. Incorporar un revisor real con permiso `write`/`admin`.
 6. Activar las reglas de §1, exigiendo el status `gov-01/governance` y el check técnico.
 7. Verificar que un push directo y un force-push son rechazados.

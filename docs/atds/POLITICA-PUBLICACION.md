@@ -76,16 +76,23 @@ paso de CI neutraliza un fallo con `|| true`.
   `--date`, `--approvers`, `--pr`, `--no-independent-review`) **no autorizan**. No hay renovación
   automática. Una solicitud de cambios de un tercero o de un bot no bloquea; solo bloquea la de un
   revisor con permiso verificado (R3-03).
-- **Publicación posterior al merge (R3-04):** `npm run release:check` exige que PR #9 esté
-  realmente fusionado (`merged: true`), que el SHA de publicación descienda del merge commit, que la
-  ratificación y la revisión sigan vigentes sobre el HEAD aprobado, y que el digest SHA-256 por
-  archivo del alcance sea idéntico entre el HEAD aprobado y el ref de publicación. Un PR cerrado sin
-  fusión se rechaza; una autorización no se reutiliza para otro contenido o release.
-- **Gate completo:** `npm run release:gate` ejecuta **primero** `release:check` y solo después
-  `check:release`; es la vía única de verificación previa a publicación. No publica, no despliega y
-  no fusiona. Procedimiento exacto: `docs/atds/GOV-01-RATIFICACION.md`. La protección de `main`
+- **Publicación posterior al merge (R3-04/R5-01/R5-02):** `npm run release:check` exige que PR #9
+  esté realmente fusionado (`merged: true`), que el SHA de publicación descienda del merge commit,
+  que la ratificación y la revisión sigan vigentes sobre el HEAD aprobado, y que el contenido
+  fuente del alcance sea idéntico entre el HEAD aprobado y el ref de publicación. R5-01 exige
+  `RELEASE_SHA` explícito en Actions y verifica que `git rev-parse HEAD` sea exactamente ese SHA.
+  R5-02 separa archivos fuente versionados de artefactos generados: estos se comparan con el
+  manifiesto versionado `reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json` y con los bytes reales de
+  la compilación; una ausencia en cualquiera de los tres lados bloquea. Un PR cerrado sin fusión se
+  rechaza; una autorización no se reutiliza para otro contenido, otro SHA o otro release.
+- **Gate completo:** `npm run release:gate` ejecuta **primero** los controles técnicos
+  (`check:release`, que incluye build, verificación del manifiesto, `verify:release` y E2E) y
+  **después** `release:check`, porque la autorización de publicación necesita los artefactos
+  compilados. Es la vía única de verificación previa a publicación. No publica, no despliega y no
+  fusiona. Procedimiento exacto: `docs/atds/GOV-01-RATIFICACION.md`. La protección de `main`
   propuesta, no activada, está en `docs/atds/PROTECCION-MAIN-PROPUESTA.md`. El diseño de
-  enforcement y la matriz de eventos están en `docs/atds/GOV-01-ENFORCEMENT.md`.
+  enforcement, la re-evaluación periódica, el orden de estados y la procedencia del required check
+  están en `docs/atds/GOV-01-ENFORCEMENT.md`.
 
 ## 6. Qué significa NO VERIFICADO
 

@@ -506,7 +506,7 @@
     },
     "nota_control": "El control no autoaprueba: sin decisión estructurada del propietario y revisión independiente verificada sobre el SHA del HEAD, devuelve BLOCKED. Un campo estado, un JSON local, un fixture o una URL declarada no autorizan.",
     "pull_request": 9,
-    "alcance_sha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+    "alcance_sha256": "628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895",
     "protocolo": {
       "marker": "GOV-01",
       "decision": "APROBAR",
@@ -572,6 +572,40 @@
       "El fallo de gobernanza bloquea la fusión (requiere branch protection)",
       "Una autorización válida desbloquea la fusión (requiere ratificación y revisor reales)",
       "Autorización post-merge real (requiere fusión autorizada)"
+    ]
+  },
+  "remediacion_r5": {
+    "fecha": "2026-12-06",
+    "baseline_r4": "29dd7b804e1e2395dd662072da0bf44ac90ed54b",
+    "sha_codigo_r5": "5f7a485c7610f8283d1664ca0036d4636e0e18e5",
+    "informe": "docs/audits/GOV-01-R5-REMEDIATION.md",
+    "descripcion_pr_propuesta": "docs/audits/GOV-01-PR9-DESCRIPTION.md",
+    "alcance_sha256": "628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895",
+    "manifiesto_artefactos": "reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json",
+    "hallazgos": {
+      "R5-01": "RELEASE_SHA explícito, sin conflicto con GITHUB_SHA, y verificación de git rev-parse HEAD; ejecución real PENDING_EXTERNAL",
+      "R5-02": "rutas_fuente/rutas_generadas + manifiesto versionado + bytes reales; ausencia, duplicado o escape bloquean",
+      "R5-03": "máquina de estados cronológica; decisiones históricas no bloquean ni autorizan el SHA vigente",
+      "R5-04": "schedule, concurrencia estable, guarda de orden y re-evaluación de workflow_run sin pull_requests; bloqueo real PENDING_EXTERNAL",
+      "R5-05": "identidad explícita, governance:origin e integration_id; App/protección PENDING_EXTERNAL",
+      "R5-06": "documentos sincronizados y descripción propuesta; edición de PR #9 PENDING_EXTERNAL"
+    },
+    "verificado": [
+      "typecheck",
+      "lint",
+      "test:unit",
+      "artifact:verify",
+      "build reproducible",
+      "validación YAML de workflows",
+      "CLI de release sin SHA/checkout correcto (exit 2)",
+      "CLI de origen sin token (exit 2)"
+    ],
+    "no_verificado": [
+      "Required check real y bloqueo de fusión (requiere branch protection)",
+      "Origen del status restringido a una app (requiere ruleset/App)",
+      "Caducidad programada en producción (requiere bootstrap en main)",
+      "Autorización post-merge real (requiere fusión autorizada)",
+      "Edición efectiva de la descripción de PR #9 (requiere autorización)"
     ]
   }
 }
