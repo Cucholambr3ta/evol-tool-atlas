@@ -12,7 +12,12 @@ y de `npm run check:release`.
 | STRICT | `npm run gate:atds` | políticas explícitas por herramienta | cualquier código de salida inesperado |
 
 REPORT es un diagnóstico: describe el estado heredado y nunca falla por lagunas documentales
-históricas. STRICT solo se aplica a las fichas que una política nombra con su nivel mínimo.
+históricas. STRICT solo se aplica a las fichas que una política o selección explícita nombra con su
+nivel mínimo; para evaluar una tanda futura sin endurecer el legado puede invocarse directamente:
+
+- `node scripts/validate-atds.mjs --strict --targets <id1,id2,...> --min-level <NONE|L1|L2|L3|L4>`
+- `node scripts/validate-atds.mjs --strict --targets-file <archivo.json> --min-level <nivel>`
+- `node scripts/validate-atds.mjs --strict --policy <politica.json>` (opcionalmente `--root <dir>` sobre copias aisladas)
 
 ## 2. Políticas vigentes
 
@@ -20,6 +25,8 @@ históricas. STRICT solo se aplica a las fichas que una política nombra con su 
 |---|---|---|---|
 | E2 — 12 prioritarias | `scripts/atds-strict-policy.json` | semgrep, cargo-fuzz, mcp-inspector, cargo-audit, dm-flakey, dm-log-writes, gitleaks, miri, proptest (L1); promptfoo, loom, cargo-mutants (NONE) | el nivel validado medido en E2 |
 | E3-01 — categorías con una herramienta | `scripts/atds-lote-e3-01-policy.json` | threat-dragon, sagan, nfcutils, secure-delete | L3 |
+| E3-02 — Packer y Keylogger | `scripts/atds-lote-e3-02-policy.json` | sherlocked, vbsmin, logkeys, python-keylogger | L3 |
+| E3-03 — Firmware y Drones | `scripts/atds-lote-e3-03-policy.json` | firmware-mod-kit, meanalyzer, uefi-firmware-parser, missionplanner, skyjack, snoopy-ng | L3 |
 
 Cada lote nuevo añade **su propia** política con el nivel validado que alcanzó. No se modifica
 una política aprobada para que un lote posterior pase.
@@ -38,12 +45,12 @@ una política aprobada para que un lote posterior pase.
 
 ## 4. Controles del gate
 
-`scripts/atds-gate.mjs` ejecuta el CLI real como subproceso y exige el código exacto:
+`scripts/atds-gate.mjs` ejecuta el CLI real como subproceso y exige el código exacto (33 controles):
 
-- positivos (0): REPORT de fixtures, políticas E2 y E3-01, fixtures L1–L4, copias intactas;
+- positivos (0): REPORT de fixtures, políticas E2, E3-01, E3-02 y E3-03, fixtures L1–L4, copias intactas (`semgrep`, `threat-dragon`, `logkeys`, `firmware-mod-kit`);
 - negativos (1): niveles insuficientes, artefacto secundario corrupto, tipo de prueba
   desconocido, versión envuelta (`env … --version`), identidad ajena, artefacto de otra ficha,
-  copia degradada de semgrep sin fuentes, threat-dragon sin `GUIA.md`;
+  copia degradada de `semgrep` sin fuentes, y copias sin `GUIA.md` de `threat-dragon`, `logkeys` y `firmware-mod-kit`;
 - operacionales (2): nivel inválido, target inexistente, política inválida, argumento desconocido.
 
 Las degradaciones se hacen sobre copias temporales (`os.tmpdir`), nunca sobre el corpus. Ningún
