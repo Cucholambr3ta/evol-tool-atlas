@@ -1,72 +1,55 @@
 ---
 name: atlas-loom
-description: Guía operativa para usar Loom (AT-SEC-006) en revisiones técnicas de EVOL con evidencia trazable y sin ejecución automática desde el Atlas.
+description: Guía operativa para modelar y revisar pruebas de concurrencia en Rust con Loom (AT-SEC-006) bajo cfg(loom), límites de runtime explícitos y sin ejecución desde EVOL Tool Atlas.
 ---
 
-# Loom — skill reutilizable de pruebas y auditoría técnica · concurrencia
+# Loom — skill documental de model checking de concurrencia para Rust (AT-SEC-006)
 
 ## Cuándo usar esta skill
 
-- Se necesita aplicar Loom sobre un componente o repositorio autorizado de EVOL.
-- Existe un entorno aislado y un responsable que revisará los resultados.
-- Se requiere conservar evidencia reproducible con versión, comando y hash.
+- Cuando un agente o desarrollador necesite diseñar, instrumentar o auditar modelos deterministas de concurrencia para estructuras atómicas o lock-free escritas en Rust.
+- Cuando se requiera explorar intercalaciones bajo un modelo acotado (`cfg(loom)`), analizar ordenamientos de memoria `Acquire`/`Release`/`SeqCst` o diagnosticar carreras con `LOOM_LOCATION`.
+- No usar sobre sistemas completos de E/S real, ni como sustituto de Miri (Undefined Behavior), fuzzing ni pruebas de carga sobre hardware real.
 
 ## Entradas mínimas
 
-- Objetivo autorizado y alcance escrito.
-- Versión de la herramienta y método de instalación.
-- Datos de prueba ficticios o autorizados.
-- Criterio de aceptación y límites de recursos.
+- Identificación escrita del crate Rust autorizado, primitivas concurrentes abstraídas detrás de `cfg(loom)` y especificación de invariantes a comprobar.
+- Verificación de toolchain Rust (`MSRV 1.73+` para `Loom` `0.7.3`) en entorno Linux aislado autorizado (compatible con `generator 0.8.1`).
+- Presupuesto de exploración explícito: número de hilos (`<= 5`, `MAX_THREADS`), operaciones atómicas (`MAX_ATOMIC_HISTORY = 7`), `LOOM_MAX_PREEMPTIONS` y `LOOM_MAX_DURATION`.
 
 ## Procedimiento
 
-1. Confirmar autorización, alcance y ausencia de datos reales no autorizados.
-2. Verificar la instalación con `cargo tree -i loom` y registrar la versión.
-3. Ejecutar el primer caso acotado: `use loom::sync::Arc;
-use loom::sync::atomic::{AtomicUsize, Ordering};
-use loom::thread;
-
-#[test]
-fn contador_concurrente() {
-    loom::model(|| {
-        let n = Arc::new(AtomicUsize::new(0));
-        let a = n.clone();
-        let t = thread::spawn(move || { a.fetch_add(1, Ordering::SeqCst); });
-        n.fetch_add(1, Ordering::SeqCst);
-        t.join().unwrap();
-        assert_eq!(n.load(Ordering::SeqCst), 2);
-    });
-}`.
-4. Guardar salida, código de salida, fecha, entorno y hash del artefacto.
-5. Revisar los resultados manualmente y clasificarlos sin exagerar el alcance.
-6. Registrar el resultado como PASS, FAIL, BLOCKED o INCONCLUSIVE y actualizar `evidencias.json` si corresponde.
+1. Confirmar autorización del repositorio objetivo y aislar las primitivas de sincronización bajo un adaptador condicional que conmute entre `std::sync` y `loom::sync` según `cfg(loom)`.
+2. Declarar `loom = "0.7.3"` en `[target.'cfg(loom)'.dependencies]` (añadiendo features `checkpoint` o `futures` solo cuando se necesiten) y validar compilación sin ejecución mediante `RUSTFLAGS="--cfg loom" cargo test --no-run`.
+3. Redactar un modelo determinista acotado con `loom::model` o `Builder::check` limitando el número de hilos a `<= 5`, sin operaciones de red, reloj real ni disco dentro de la clausura.
+4. Ejecutar la prueba en modo `--release` fijando cotas explícitas de recursos (por ejemplo `LOOM_MAX_PREEMPTIONS=2 LOOM_MAX_DURATION=30 RUSTFLAGS="--cfg loom" cargo test --release`).
+5. Si el modelo produce pánico o deadlock, activar `LOOM_LOCATION=1` y `LOOM_LOG=trace` (o usar `LOOM_CHECKPOINT_FILE`) para capturar el entrelazado mínimo exacto y revisar si un aviso involucra lecturas `SeqCst` modeladas como `AcqRel`.
+6. Documentar versión, límites `LOOM_MAX_*`, resultado exacto y limitaciones C11 (`load buffering` no explorado) antes de emitir conclusiones de fiabilidad concurrente.
 
 ## Salidas esperadas
 
-- Registro de evidencia con procedencia y hash.
-- Lista de hallazgos o resultados con limitaciones explícitas.
-- Recomendación de adopción, rechazo o nueva prueba.
+- Modelo concurrente instrumentado bajo `cfg(loom)` con cotas explícitas de hilos, preemptions y tiempo máximo.
+- Registro reproducible con comando exacto, flags `RUSTFLAGS="--cfg loom"`, variables `LOOM_*`, código de salida y traza de ubicación si falló.
+- Análisis técnico explícito que separe el subespacio verificado de las semánticas C11 no cubiertas por `Loom` `0.7.3`.
 
 ## Guardrails obligatorios
 
-- Un resultado sin fallos no demuestra ausencia de carreras; Loom explora un subconjunto de ejecuciones.
-- No usar Loom como sustituto de Miri, pruebas de estrés o revisión de diseño.
-- Los modelos deben ser acotados; un modelo demasiado grande puede consumir memoria y tiempo.
-- Ejecutar en un entorno de CI aislado y con límites.
-- No ejecutar desde el Atlas ni desde la PWA.
-- No incluir credenciales, secretos, rutas privadas ni datos personales en la evidencia.
-- No declarar PASS sin una ejecución real y verificable.
+- Prohibido ejecutar `cargo test` con `cfg(loom)` o instalar `Loom` desde EVOL Tool Atlas ni desde su PWA; esta skill es estrictamente documental y no otorga permisos de ejecución.
+- Prohibido presentar un modelo en verde como prueba exhaustiva: `Loom` `0.7.3` no explora comportamientos de `load buffering` y trata `SeqCst` (salvo `fence(SeqCst)`) como `AcqRel`.
+- Prohibido lanzar modelos sin cotas (`LOOM_MAX_PREEMPTIONS` / `LOOM_MAX_DURATION`) ni intentar superar los límites internos (`MAX_THREADS = 5`, `MAX_ATOMIC_HISTORY = 7`), para evitar explosión combinatoria en CI.
+- Detener y reportar estado `BLOCKED` si las primitivas no están abstraídas bajo `cfg(loom)`, si el código emplea FFI bloqueante incompatible con corutinas o si falta autorización del proyecto.
+- Limitar cualquier ejemplo a código sintético o componentes propios aislados, sin secretos ni datos reales.
 
 ## Evidencia y trazabilidad
 
-- Registrar cada ejecución real en el formato `evol-tool-atlas/evidencias/1`.
-- Guardar comando, versión, entorno, fecha, salida relevante y hash del artefacto.
-- Estados permitidos: `PASS`, `FAIL`, `BLOCKED`, `INCONCLUSIVE`.
-- No convertir un resultado parcial en PASS. Si no se ejecutó, el estado correcto es `BLOCKED`.
-- No incluir credenciales, tokens, rutas privadas ni datos de clientes en la evidencia.
+- Mantener los casos propuestos etiquetados como `propuesto_no_ejecutado` mientras no exista ejecución externa verificada bajo un entorno autorizado.
+- Conservar intacto el registro histórico `EV-AT-SEC-006-BLOCKED-01` mientras no sea reemplazado por evidencia experimental válida en formato `evol-tool-atlas/evidencias/1` con artefactos dentro de la ficha y SHA-256 reales.
+- Nunca clasificar una compilación `--no-run` ni una ejecución interrumpida por `LOOM_MAX_DURATION` como `PASS`.
 
 ## Referencias
 
-- [Repositorio oficial](https://github.com/tokio-rs/loom)
-- [Documentación de la API](https://docs.rs/loom)
-- [Publicaciones oficiales](https://github.com/tokio-rs/loom/releases)
+- [Repositorio oficial (`tokio-rs/loom`)](https://github.com/tokio-rs/loom)
+- [Documentación de la API (`docs.rs`)](https://docs.rs/loom)
+- [Publicaciones oficiales (`Releases`)](https://github.com/tokio-rs/loom/releases)
+- [Ficha en crates.io (`loom`)](https://crates.io/crates/loom)
+- [Implementación del modelo (`src/model.rs`)](https://github.com/tokio-rs/loom/blob/master/src/model.rs)

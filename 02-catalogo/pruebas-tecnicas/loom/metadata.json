@@ -3,63 +3,162 @@
   "id": "loom",
   "id_catalogo": "AT-SEC-006",
   "nombre": "Loom",
-  "tipo": "Biblioteca de pruebas",
+  "tipo": "Biblioteca de pruebas de concurrencia (model checking para Rust)",
+  "tipo_anterior": "Biblioteca de pruebas",
   "categoria": "Pruebas y auditoría técnica · Concurrencia",
   "subtipo": "Pruebas y auditoría técnica · Concurrencia",
   "categoria_atlas": "pruebas-tecnicas",
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/tokio-rs/loom",
   "sitio_web": "https://docs.rs/loom",
-  "descripcion": "Herramienta de prueba de permutaciones de concurrencia para código Rust.",
-  "uso_evol_propuesto": "Explorar interleavings en estructuras concurrentes de EVOL Memory Engine y detectar carreras lógicas.",
-  "caso_uso_evol": "Explorar interleavings en estructuras concurrentes de EVOL Memory Engine y detectar carreras lógicas.",
+  "descripcion": "Biblioteca de model checking y verificación determinista de concurrencia para código Rust que explora permutaciones de ejecución bajo el modelo de memoria C11 con reducción dinámica de estado.",
+  "descripcion_anterior": "Herramienta de prueba de permutaciones de concurrencia para código Rust.",
+  "problema_que_resuelve": "Reproducir y detectar de manera determinista carreras lógicas, bloqueos y errores sutiles de ordenamiento de memoria (Acquire, Release, Relaxed, SeqCst) en primitivas atómicas y lock-free sin depender de estrés aleatorio.",
+  "funciones_principales": "Simulación controlada de planificación mediante loom::model y tipos instrumentados en loom::sync / loom::thread; reducción parcial de estado basada en técnicas CDSChecker; trazado y diagnóstico de ubicaciones mediante LOOM_LOCATION y LOOM_LOG; acotación por LOOM_MAX_BRANCHES, LOOM_MAX_PERMUTATIONS, LOOM_MAX_PREEMPTIONS y LOOM_MAX_DURATION; persistencia de puntos de control con feature checkpoint (LOOM_CHECKPOINT_FILE / LOOM_CHECKPOINT_INTERVAL) y soporte opcional de futuros mediante feature futures.",
+  "uso_previsto": "Verificación acotada de estructuras concurrentes, primitivas atómicas y máquinas de estado multihilo escritas en Rust bajo cfg(loom).",
+  "uso_evol_propuesto_anterior": "Explorar interleavings en estructuras concurrentes de EVOL Memory Engine y detectar carreras lógicas.",
+  "caso_uso_evol_anterior": "Explorar interleavings en estructuras concurrentes de EVOL Memory Engine y detectar carreras lógicas.",
   "estado_fuente": "FUENTE_Y_RELEASE_VERIFICADOS",
-  "estado_mantenimiento": "ACTIVO · última release 0.7.3 (2026-11-08)",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
+  "estado_mantenimiento": "ACTIVO · release v0.7.3 publicada el 2026-11-08; último push en repositorio el 2026-11-30",
+  "estado_mantenimiento_anterior": "ACTIVO · última release 0.7.3 (2026-11-08)",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · EVIDENCIA_HISTORICA_BLOCKED",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-06",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-06",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "0.7.3",
   "version_release_verificada": "0.7.3",
   "version_actual": "0.7.3",
   "version_evidencia": null,
-  "licencia": "MIT",
-  "sistema_operativo": "Linux, macOS y Windows con toolchain Rust",
-  "dependencias": "Rust estable; crate de desarrollo `loom` 0.7.",
-  "requisitos": "Modelo acotado de la estructura concurrente y tests deterministas.",
+  "licencia": "MIT (verificada en Cargo.toml, archivo LICENSE, API GitHub y crates.io)",
+  "sistema_operativo": "Linux (único entorno acreditado en el CI oficial .github/workflows/ci.yml sobre ubuntu-latest); el cambio de contexto depende de la crate generator 0.8.1, por lo que otras arquitecturas o sistemas operativos quedan condicionados al soporte efectivo de dicha dependencia y no se garantizan en esta ficha.",
+  "sistema_operativo_anterior": "Linux, macOS y Windows con toolchain Rust",
+  "dependencias": "Toolchain Rust estable con Cargo (MSRV 1.73, edition 2021); dependencias directas declaradas en Cargo.toml: cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1 y dependencias opcionales serde / serde_json bajo la feature checkpoint.",
+  "dependencias_anterior": "Rust estable; crate de desarrollo `loom` 0.7.",
+  "requisitos": "Abstraer las primitivas de sincronización bajo compilación condicional cfg(loom), definir modelos acotados (límite interno MAX_THREADS = 5 y MAX_ATOMIC_HISTORY = 7 en src/rt/mod.rs) y compilar con RUSTFLAGS=\"--cfg loom\".",
+  "requisitos_anterior": "Modelo acotado de la estructura concurrente y tests deterministas.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/tokio-rs/loom",
     "documentacion": "https://docs.rs/loom",
-    "releases": "https://github.com/tokio-rs/loom/releases"
+    "releases": "https://github.com/tokio-rs/loom/releases",
+    "crates_io": "https://crates.io/crates/loom",
+    "cargo_toml": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+    "model_codigo": "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
   },
   "fuentes_consultadas": [
     "https://github.com/tokio-rs/loom",
     "https://docs.rs/loom",
-    "https://github.com/tokio-rs/loom/releases"
+    "https://github.com/tokio-rs/loom/releases",
+    "https://crates.io/crates/loom",
+    "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+    "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
   ],
   "referencias_oficiales": [
     {
-      "label": "Repositorio oficial",
+      "label": "Repositorio oficial (tokio-rs/loom)",
       "url": "https://github.com/tokio-rs/loom"
     },
     {
-      "label": "Documentación de la API",
+      "label": "Documentación de la API (docs.rs)",
       "url": "https://docs.rs/loom"
     },
     {
-      "label": "Publicaciones oficiales",
+      "label": "Publicaciones oficiales (Releases)",
       "url": "https://github.com/tokio-rs/loom/releases"
+    },
+    {
+      "label": "Paquete en crates.io (loom)",
+      "url": "https://crates.io/crates/loom"
+    },
+    {
+      "label": "Manifiesto Cargo.toml",
+      "url": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml"
+    },
+    {
+      "label": "Código fuente del modelo (src/model.rs)",
+      "url": "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Repositorio tokio-rs/loom activo (pushed_at 2026-11-30), licencia MIT, release v0.7.3 (2026-11-08) y matriz de CI .github/workflows/ci.yml sobre ubuntu-latest",
+      "fuente": "API de GitHub y .github/workflows/ci.yml",
+      "url": "https://github.com/tokio-rs/loom",
+      "tipo": "oficial_repositorio",
+      "version": "v0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "La ficha previa indicaba Linux, macOS y Windows sin matices; el CI upstream solo valida ubuntu-latest y la librería depende de generator 0.8.1 para cambio de contexto."
+    },
+    {
+      "dato": "Release v0.7.3 publicada el 2026-11-08 tanto en GitHub Releases como en crates.io con rust_version 1.73",
+      "fuente": "GitHub Releases y API de crates.io",
+      "url": "https://github.com/tokio-rs/loom/releases",
+      "tipo": "oficial_release",
+      "version": "0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "crates.io confirma loom max_stable_version 0.7.3 (2026-11-08), licencia MIT y MSRV 1.73",
+      "fuente": "API de crates.io",
+      "url": "https://crates.io/crates/loom",
+      "tipo": "distribucion",
+      "version": "0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Cargo.toml declara dependencies cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1; features default=[] con checkpoint (serde/serde_json) y futures; edición 2021 y rust-version 1.73",
+      "fuente": "Cargo.toml de tokio-rs/loom",
+      "url": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+      "tipo": "oficial_codigo",
+      "version": "0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "src/model.rs implementa LOOM_MAX_PREEMPTIONS, LOOM_MAX_BRANCHES, LOOM_MAX_PERMUTATIONS, LOOM_MAX_DURATION, LOOM_CHECKPOINT_FILE, LOOM_CHECKPOINT_INTERVAL, LOOM_LOCATION y LOOM_LOG; src/rt/mod.rs define MAX_THREADS = 5 y MAX_ATOMIC_HISTORY = 7",
+      "fuente": "src/model.rs y src/rt/mod.rs",
+      "url": "https://github.com/tokio-rs/loom/blob/master/src/model.rs",
+      "tipo": "oficial_codigo",
+      "version": "0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Limitaciones C11 documentadas en README y docs.rs: SeqCst en cargas/almacenamientos se evalúa como AcqRel (falsas alarmas posibles; fence(SeqCst) sí soportado) y el comportamiento load buffering no se explora",
+      "fuente": "docs.rs y README.md de tokio-rs/loom",
+      "url": "https://docs.rs/loom",
+      "tipo": "oficial_documentacion",
+      "version": "0.7.3",
+      "fecha_consulta": "2026-12-06",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Un resultado sin fallos no demuestra ausencia de carreras; Loom explora un subconjunto de ejecuciones.",
-    "No usar Loom como sustituto de Miri, pruebas de estrés o revisión de diseño.",
-    "Los modelos deben ser acotados; un modelo demasiado grande puede consumir memoria y tiempo.",
-    "Ejecutar en un entorno de CI aislado y con límites."
+    "Un resultado sin fallos no demuestra ausencia completa de carreras: Loom no explora comportamientos de load buffering y trata accesos SeqCst como AcqRel.",
+    "Los accesos SeqCst en operaciones atómicas pueden producir falsas alarmas al recibir semántica más débil que en hardware real (solo fence(SeqCst) aplica ordenamiento completo).",
+    "Los modelos deben permanecer acotados dentro de los límites del runtime (MAX_THREADS = 5) y bajo presupuestos de permutaciones y duración para evitar agotamiento de memoria y tiempo.",
+    "Loom complementa, pero no sustituye, Miri, pruebas de estrés ni la revisión de diseño concurrente."
   ],
   "limites": [
+    "No se instaló, compiló ni ejecutó Loom en el entorno de trabajo de EVOL Tool Atlas; esta ficha es estrictamente documental.",
+    "Se conserva intacto el registro histórico BLOCKED (EV-AT-SEC-006-BLOCKED-01) en evidencias.json; no existen pruebas experimentales L4 acreditadas.",
+    "El modelo de memoria en tokio-rs/loom 0.7.3 no cubre load buffering y trata load/store SeqCst como AcqRel, y los modelos están limitados por MAX_THREADS = 5."
+  ],
+  "limites_anterior": [
     "No se localizó evidencia de ejecución de Loom en los espacios de trabajo revisados.",
     "La ficha documenta el uso previsto; no se ha creado ni ejecutado un modelo sobre EVOL Memory Engine."
   ],
@@ -70,14 +169,19 @@
     "Obtener aprobación del propietario del entorno antes de un uso operativo."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Instalación y compilación real con RUSTFLAGS=\"--cfg loom\" en entorno aislado.",
+    "Ejecución de modelo concurrente acotado con registro de permutaciones y tiempos.",
+    "Revisión del comportamiento con SeqCst frente a las limitaciones oficiales."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/loom/GUIA.md",
     "skill": "02-catalogo/pruebas-tecnicas/loom/SKILL.md",
     "casos_uso": "02-catalogo/pruebas-tecnicas/loom/casos-uso.json",
     "evidencias": "02-catalogo/pruebas-tecnicas/loom/evidencias.json"
+  },
+  "nivel_atds_e3_05a": {
+    "inicial": "NONE",
+    "objetivo_justificado": "L3",
+    "nota": "Tanda 1 (lote E3-05a): corrige L1_DESCRIPTION_GENERIC heredado, completa L2 y casos + skill validada L3. No fabrica L4 y conserva EV-AT-SEC-006-BLOCKED-01."
   }
 }

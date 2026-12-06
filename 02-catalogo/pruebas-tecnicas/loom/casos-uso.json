@@ -2,81 +2,104 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "Loom",
   "id_catalogo": "AT-SEC-006",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-06",
+  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; requieren entorno aislado autorizado, primitivas bajo cfg(loom) y registro trazable.",
   "casos": [
     {
       "id": "CU-AT-SEC-006-01",
-      "titulo": "Modelo de una cola concurrente",
-      "contexto": "Una estructura de EVOL Memory Engine usa atomics y necesita revisar interleavings.",
-      "objetivo": "Explorar ejecuciones acotadas y detectar violaciones de invariantes.",
+      "titulo": "Modelar intercalaciones de una cola o contador concurrente acotado bajo cfg(loom)",
+      "escenario": "Una estructura concurrente escrita en Rust emplea AtomicUsize o Atomics lock-free y requiere validar determinísticamente que no pierde actualizaciones ni genera condiciones de carrera bajo intercalaciones de dos o tres hilos.",
+      "objetivo": "Aislar las primitivas de sincronización mediante un módulo adaptador cfg(loom), escribir una prueba acotada con loom::model y detectar fallos de ordenamiento de memoria antes de integrar.",
       "prerequisitos": [
-        "Crate Rust",
-        "Abstracción de sincronización",
-        "Modelo acotado"
+        "Entorno Linux aislado con toolchain Rust 1.73+ y Cargo",
+        "Dependencia condicional loom = \"0.7.3\" declarada bajo [target.'cfg(loom)'.dependencies]",
+        "Estructura concurrente desacoplada de red y disco, acotada a <= 5 hilos (MAX_THREADS)"
       ],
       "pasos": [
-        "Aislar la primitiva bajo `cfg(loom)`.",
-        "Escribir un test con `loom::model`.",
-        "Ejecutar con `RUSTFLAGS`.",
-        "Documentar límites y resultados."
+        "Abstraer los tipos Arc, Atomic* y thread del componente detrás de un submódulo condicional que seleccione loom::sync bajo cfg(loom).",
+        "Crear un test unitario acotado dentro de loom::model(|| { ... }) con dos hilos productores/consumidores e invariante final verificada con assert_eq!.",
+        "Compilar y ejecutar con RUSTFLAGS=\"--cfg loom\" LOOM_MAX_PREEMPTIONS=3 cargo test --release modelo_cola_concurrente.",
+        "Si falla una intercalación, reejecutar con LOOM_LOCATION=1 LOOM_LOG=trace y guardar la traza completa junto con los límites aplicados."
       ],
-      "resultado_esperado": "Fallo reproducible o ausencia de fallos en el espacio explorado.",
+      "resultado_esperado": "Confirmación determinista de la invariante dentro del número de permutaciones exploradas o traza exacta de la secuencia que rompe la concurrencia.",
+      "interpretacion": "Un fallo en Loom reproduce de forma 100 % repetible el entrelazado problemático; una ejecución sin fallos acredita únicamente el subespacio acotado por preemption_bound.",
+      "limites_y_advertencias": "No exceder MAX_THREADS = 5 ni MAX_ATOMIC_HISTORY = 7 en modelos internos; comprobar además que ningún acceso dependa de load buffering.",
+      "referencias": [
+        "https://github.com/tokio-rs/loom",
+        "https://docs.rs/loom",
+        "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
+      ],
       "evidencia_requerida": [
-        "Modelo",
-        "Comando",
-        "Versión",
-        "Límites"
+        "Definición del modelo y límites aplicados (LOOM_MAX_*)",
+        "Comando literal ejecutado con --release",
+        "Salida de terminal o traza LOOM_LOCATION en caso de fallo",
+        "Versión de Loom y rustc"
       ],
-      "riesgo": "MEDIO · Consumo de recursos y falsa confianza si se ignora el alcance.",
+      "riesgo": "MEDIO · Explosión combinatoria de tiempo/RAM si el modelo no se acota o falsa alarma en lecturas SeqCst.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-006-02",
-      "titulo": "Revisión de un cambio en una ruta atómica",
-      "contexto": "Un cambio introduce un nuevo ordenamiento de operaciones.",
-      "objetivo": "Comparar el modelo antes y después del cambio.",
+      "titulo": "Evaluar regresiones tras optimizar un ordenamiento de memoria Acquire/Release",
+      "escenario": "Al sustituir operaciones Ordering::SeqCst por Acquire/Release/Relaxed en una ruta crítica, un equipo necesita comprobar si el relajamiento introduce reordenamientos inválidos.",
+      "objetivo": "Ejecutar comparativamente el mismo modelo acotado antes y después del ajuste de Ordering utilizando LOOM_MAX_PREEMPTIONS y Builder para contrastar invariantes y detectar carreras lógicas.",
       "prerequisitos": [
-        "Modelo estable",
-        "Límite de ejecución"
+        "Modelo base funcional ya instrumentado con loom::sync y Builder",
+        "Cota de tiempo LOOM_MAX_DURATION y LOOM_MAX_BRANCHES definida",
+        "Entorno Linux aislado con Rust 1.73+ y compilación --release"
       ],
       "pasos": [
-        "Ejecutar el modelo en la versión base.",
-        "Ejecutar en la versión modificada.",
-        "Comparar fallos.",
-        "Documentar la diferencia."
+        "Ejecutar el modelo sobre la implementación base registrando número de ramas exploradas, duración y parámetros LOOM_MAX_*.",
+        "Aplicar el cambio de ordenamiento Acquire/Release en una rama de prueba aislada sin alterar el modelo de carga de trabajo.",
+        "Reejecutar exactamente con LOOM_MAX_DURATION=60 LOOM_MAX_PREEMPTIONS=3 RUSTFLAGS=\"--cfg loom\" cargo test --release.",
+        "Comparar resultados: si surge una violación, inspeccionar la traza o verificar si obedece a la semántica AcqRel aplicada por Loom sobre SeqCst."
       ],
-      "resultado_esperado": "Evidencia de regresión o de estabilidad en el espacio explorado.",
+      "resultado_esperado": "Evidencia comparativa trazable del comportamiento bajo las intercalaciones exploradas tras relajar ordenamientos atómicos.",
+      "interpretacion": "Permite descubrir errores reales de sincronización antes de pruebas en hardware débil (ARM), distinguiendo fallos auténticos de limitaciones conocidas de SeqCst.",
+      "limites_y_advertencias": "Loom trata load/store SeqCst como AcqRel y no explora load buffering; cualquier cambio crítico debe complementarse con revisión formal o Miri cuando exista unsafe.",
+      "referencias": [
+        "https://docs.rs/loom",
+        "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+        "https://github.com/tokio-rs/loom/releases"
+      ],
       "evidencia_requerida": [
-        "Dos ejecuciones",
-        "Versiones",
-        "Hashes"
+        "Comparativa base vs modificada con hashes de commit",
+        "Parámetros de Builder / LOOM_MAX_* utilizados",
+        "Salida completa y análisis de limitaciones SeqCst"
       ],
-      "riesgo": "MEDIO · Un modelo incompleto puede no cubrir el cambio.",
+      "riesgo": "MEDIO · Falsa confianza si las cotas de preemption o duración recortan ramas relevantes.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-006-03",
-      "titulo": "Documentación de límites antes de adopción",
-      "contexto": "El equipo quiere saber si Loom es adecuado para un componente.",
-      "objetivo": "Evaluar el coste y las limitaciones sin ejecutar en producción.",
+      "titulo": "Exploración larga con checkpoints y diagnóstico trazable por ubicación",
+      "escenario": "Un modelo concurrente con múltiples puntos de sincronización requiere dividirse con presupuesto temporal controlado y guardar puntos de control reproducibles para diagnosticar una rama concreta.",
+      "objetivo": "Configurar la feature checkpoint junto con LOOM_CHECKPOINT_FILE, LOOM_CHECKPOINT_INTERVAL y LOOM_LOCATION para reanudar o inspeccionar iteraciones deterministas sin agotar memoria del runner.",
       "prerequisitos": [
-        "Revisión de la API",
-        "Componente candidato"
+        "Dependencia configurada con loom = { version = \"0.7.3\", features = [\"checkpoint\"] }",
+        "Directorio temporal local aislado para almacenar el archivo JSON de checkpoint",
+        "Entorno aislado con límite explícito LOOM_MAX_DURATION"
       ],
       "pasos": [
-        "Leer las limitaciones oficiales.",
-        "Identificar primitivas no soportadas.",
-        "Estimar el tamaño del modelo.",
-        "Documentar la decisión."
+        "Habilitar la feature checkpoint en Cargo.toml (que activa serde y serde_json opcionales).",
+        "Ejecutar el modelo fijando LOOM_CHECKPOINT_FILE=/tmp/loom-cp.json LOOM_CHECKPOINT_INTERVAL=100 LOOM_MAX_DURATION=45 RUSTFLAGS=\"--cfg loom\" cargo test --release.",
+        "En caso de fallo localizado, repetir la sesión con LOOM_CHECKPOINT_FILE y LOOM_LOCATION=1 para extraer la ubicación fuente exacta del error.",
+        "Eliminar los archivos temporales tras registrar el hash y resumen de diagnóstico sin incluir rutas privadas."
       ],
-      "resultado_esperado": "Decisión de adopción con limitaciones explícitas.",
+      "resultado_esperado": "Exploración controlada dentro de presupuesto temporal con diagnóstico por archivo y línea ante un fallo sin agotar recursos.",
+      "interpretacion": "Los checkpoints permiten reproducir directamente la iteración problemática con LOOM_LOCATION=1 sin recorrer desde el inicio miles de permutaciones.",
+      "limites_y_advertencias": "Los archivos checkpoint reflejan versiones concretas de modelo y código; deben descartarse cuando cambie el grafo de sincronización.",
+      "referencias": [
+        "https://github.com/tokio-rs/loom/blob/master/src/model.rs",
+        "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+        "https://crates.io/crates/loom"
+      ],
       "evidencia_requerida": [
-        "Nota técnica",
-        "Referencias",
-        "Revisión"
+        "Configuración de features y variables LOOM_CHECKPOINT_*",
+        "Duración observada y límites alcanzados",
+        "Traza diagnóstica si se detectó error"
       ],
-      "riesgo": "BAJO · No se ejecuta código.",
+      "riesgo": "BAJO · Uso temporal de disco para checkpoints y coste de serialización durante la exploración.",
       "estado": "propuesto_no_ejecutado"
     }
   ]

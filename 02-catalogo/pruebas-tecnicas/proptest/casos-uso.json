@@ -2,81 +2,104 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "proptest",
   "id_catalogo": "AT-SEC-012",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-06",
+  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; requieren entorno aislado autorizado, datos sintéticos y registro trazable.",
   "casos": [
     {
       "id": "CU-AT-SEC-012-01",
-      "titulo": "Probar una invariante de un parser",
-      "contexto": "Un parser debe rechazar entradas inválidas sin entrar en pánico.",
-      "objetivo": "Comprobar que ninguna entrada genera un panic.",
+      "titulo": "Verificar ausencia de pánicos en un parser Rust ante entradas Unicode y binarias acotadas",
+      "escenario": "Un módulo parser en Rust debe devolver errores tipados ante entradas arbitrarias o malformadas sin provocar panic! ni desbordamientos de índices UTF-8.",
+      "objetivo": "Definir una prueba con proptest! sobre secuencias Unicode y bytes sintéticos con tamaño máximo acotado para detectar cortes inválidos de cadena y generar un caso mínimo reproducible.",
       "prerequisitos": [
-        "Parser aislado",
-        "Estrategia de entrada",
-        "Límite de casos"
+        "Crate Rust aislado con toolchain 1.88+ y dev-dependency proptest 1.12.0",
+        "Función parser aislada libre de efectos secundarios sobre disco o red",
+        "Límite explícito de longitud en la estrategia y variable PROPTEST_CASES definida"
       ],
       "pasos": [
-        "Definir la propiedad.",
-        "Escribir el test con `proptest!`.",
-        "Ejecutar con un límite.",
-        "Guardar el caso reducido si falla."
+        "Añadir proptest = \"1.12.0\" bajo [dev-dependencies] en el Cargo.toml del entorno aislado y validar compilación con cargo test --no-run.",
+        "Definir la estrategia acotada de cadenas Unicode (por ejemplo, regex de longitud máxima limitada) junto con una llamada al parser que acepte tanto Ok como Err sin pánico.",
+        "Ejecutar PROPTEST_CASES=512 cargo test nombre_del_test -- --nocapture en el entorno aislado.",
+        "Si proptest reduce un contraejemplo mínimo, registrar semilla RNG y conservar el archivo proptest-regressions/ correspondiente tras verificar ausencia de secretos."
       ],
-      "resultado_esperado": "Fallo reproducible o evidencia acotada de ausencia de panics.",
+      "resultado_esperado": "Evidencia acotada de estabilidad sin pánicos sobre las iteraciones ejecutadas, o bien un contraejemplo mínimo reproducible persistido en proptest-regressions/.",
+      "interpretacion": "Superar 512 o 1000 casos demuestra resiliencia dentro del subespacio muestreado, no inmunidad total frente a entradas mayores fuera del rango de la estrategia.",
+      "limites_y_advertencias": "Las expresiones regulares no acotadas o estrategias sin límite superior pueden degradar tiempos de prueba y memoria; evitar datos reales o tokens en generadores.",
+      "referencias": [
+        "https://github.com/proptest-rs/proptest",
+        "https://proptest-rs.github.io/proptest/intro.html",
+        "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs"
+      ],
       "evidencia_requerida": [
-        "Código del test",
-        "Semilla",
-        "Salida",
-        "Versión"
+        "Definición del test y estrategia utilizada",
+        "Valor de PROPTEST_CASES y semilla RNG",
+        "Archivo proptest-regressions o resumen de salida",
+        "Versión verificada de proptest y rustc"
       ],
-      "riesgo": "MEDIO · Entradas grandes y consumo de recursos.",
+      "riesgo": "MEDIO · Consumo elevado de CPU/RAM si se omite el límite superior en estrategias recursivas o colecciones.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-012-02",
-      "titulo": "Comprobar round-trip de un codec",
-      "contexto": "Codificar y decodificar debería devolver el valor original.",
-      "objetivo": "Validar la propiedad con entradas generadas.",
+      "titulo": "Comprobar propiedad round-trip de serialización y deserialización en un codec",
+      "escenario": "Un componente de serialización codifica y decodifica mensajes estructurados y debe preservar equivalencia exacta entre entrada original y salida decodificada.",
+      "objetivo": "Construir una estrategia compuesta con prop_compose! que genere mensajes sintéticos válidos y compruebe decode(encode(msg)) == Ok(msg) para detectar pérdidas de precisión o escapes defectuosos.",
       "prerequisitos": [
-        "Codec determinista",
-        "Estrategia de valores válidos"
+        "Codec determinista con funciones públicas encode y decode aisladas",
+        "Estrategia compuesta prop_compose! validada que evite filtrado excesivo (.prop_filter)",
+        "Cargo y toolchain Rust 1.88+ disponibles en entorno aislado"
       ],
       "pasos": [
-        "Definir la estrategia.",
-        "Escribir la propiedad de round-trip.",
-        "Ejecutar.",
-        "Registrar fallos reducidos."
+        "Modelar la estructura de entrada mediante prop_compose! acotando profundidades de anidación y cardinalidad de vectores.",
+        "Escribir la propiedad con proptest! afirmando prop_assert_eq!(decode(&encode(&valor)), Ok(valor)).",
+        "Ejecutar PROPTEST_CASES=256 PROPTEST_MAX_SHRINK_ITERS=10000 cargo test roundtrip_codec.",
+        "Analizar cualquier contraejemplo reducido para identificar diferencias entre tipos frontera, codificación de enteros o caracteres especiales."
       ],
-      "resultado_esperado": "Evidencia de round-trip o contraejemplo mínimo.",
+      "resultado_esperado": "Confirmación de invariante round-trip en el espacio muestreado o contraejemplo mínimo que identifique discrepancias exactas de serialización.",
+      "interpretacion": "Un fallo en round-trip señala incoherencia entre serializador y parser o normalización no documentada del formato.",
+      "limites_y_advertencias": "Una estrategia demasiado restrictiva puede dejar sin explorar variantes críticas del esquema; un exceso de .prop_filter() dispara TooManyRejects.",
+      "referencias": [
+        "https://docs.rs/proptest/latest/proptest/",
+        "https://proptest-rs.github.io/proptest/intro.html",
+        "https://crates.io/crates/proptest"
+      ],
       "evidencia_requerida": [
-        "Test",
-        "Contraejemplo",
-        "Versión"
+        "Código de prop_compose! y aserción round-trip",
+        "Comando exacto y variables PROPTEST_* aplicadas",
+        "Contraejemplo mínimo reducido si existiera fallo"
       ],
-      "riesgo": "MEDIO · Una estrategia demasiado estrecha puede no cubrir el espacio.",
+      "riesgo": "MEDIO · Cobertura sesgada si los rangos generados no cubren casos límite del protocolo.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-012-03",
-      "titulo": "Documentar propiedades antes de implementar",
-      "contexto": "El equipo quiere acordar invariantes antes de escribir el código.",
-      "objetivo": "Convertir supuestos en propiedades verificables.",
+      "titulo": "Ejecución reproducible en CI fijando semilla RNG y desactivando escritura de regresiones",
+      "escenario": "Un pipeline de integración continua necesita ejecutar pruebas de propiedad deterministas sobre sistemas de archivos de solo lectura sin fallos por permisos de escritura.",
+      "objetivo": "Configurar variables PROPTEST_RNG_SEED, PROPTEST_CASES y PROPTEST_DISABLE_FAILURE_PERSISTENCE para asegurar reproducibilidad determinista entre entornos local y CI.",
       "prerequisitos": [
-        "Diseño del componente",
-        "Revisión del equipo"
+        "Suite con pruebas proptest! ya integrada y proptest-regressions/ versionado",
+        "Configuración de CI en entorno aislado Linux con Rust 1.88+",
+        "Conocimiento de los límites de tiempo disponibles en el job"
       ],
       "pasos": [
-        "Listar invariantes.",
-        "Definir estrategias.",
-        "Escribir tests que fallen inicialmente.",
-        "Marcar la ejecución como pendiente hasta implementar."
+        "Revisar en el código las constantes configurables en Config::default() para acordar un presupuesto de casos y tiempo acorde al runner.",
+        "Invocar en el job de CI PROPTEST_DISABLE_FAILURE_PERSISTENCE=1 PROPTEST_CASES=256 cargo test --locked --offline si el sistema de origen no es escribible.",
+        "Cuando ocurra un fallo con semilla registrada en CI, reproducir localmente fijando PROPTEST_RNG_SEED con esa misma semilla antes de corregir el defecto.",
+        "Una vez reparado el fallo en entorno escribible, ejecutar de nuevo sin desactivar persistencia y versionar proptest-regressions/."
       ],
-      "resultado_esperado": "Conjunto de propiedades versionado.",
+      "resultado_esperado": "Ejecución estable en CI sin errores de permisos en proptest-regressions/ y reproducción exacta de fallos mediante semilla fija.",
+      "interpretacion": "Mantener un presupuesto fijo en CI combinado con semillas reproducibles evita pruebas inestables y permite escalar casos en pruebas nocturnas separadas.",
+      "limites_y_advertencias": "No usar PROPTEST_DISABLE_FAILURE_PERSISTENCE en desarrollo local cuando se investigan nuevos fallos, porque impediría guardar la línea de regresión.",
+      "referencias": [
+        "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs",
+        "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
+        "https://github.com/proptest-rs/proptest"
+      ],
       "evidencia_requerida": [
-        "Documento",
-        "Tests",
-        "Revisión"
+        "Configuración de variables PROPTEST_* en el flujo autorizado",
+        "Log de salida de cargo test y semilla registrada",
+        "Versión de toolchain Rust y proptest"
       ],
-      "riesgo": "BAJO · No se ejecuta sobre producción.",
+      "riesgo": "BAJO · Fallos no deterministas si cambia la versión del crate o el algoritmo RNG sin fijar algoritmo y semilla.",
       "estado": "propuesto_no_ejecutado"
     }
   ]
