@@ -9,8 +9,11 @@ import { describe, it, expect } from 'vitest';
 
 import {
   GOVERNANCE_STATUS_CONTEXT,
+  latestStatusForContext,
   postCommitStatus,
+  resolvePublishIdentity,
   resolvePublishToken,
+  shouldPublishStatus,
   statusForDecision,
   uniqueTargetShas,
 } from '../../scripts/lib/governance-status.mjs';
@@ -45,6 +48,73 @@ describe('GOV-01 · credencial de publicación (R3-01)', () => {
     expect(() => resolvePublishToken({ GOVERNANCE_READ_TOKEN: 'read-token' })).toThrow(
       /GOVERNANCE_STATUS_TOKEN/,
     );
+  });
+});
+
+describe('GOV-01 · identidad de publicación explícita (R5-05)', () => {
+  it('acepta un token dedicado', () => {
+    expect(resolvePublishIdentity({ GOVERNANCE_STATUS_TOKEN: 'dedicated' })).toMatchObject({
+      ok: true,
+      identity: 'dedicated-token',
+      dedicated: true,
+    });
+  });
+
+  it('exige declarar el uso de la identidad de GitHub Actions', () => {
+    expect(resolvePublishIdentity({ GITHUB_TOKEN: 'workflow' })).toMatchObject({
+      ok: false,
+      code: 'STATUS_IDENTITY_NOT_AUTHORIZED',
+    });
+    expect(
+      resolvePublishIdentity({
+        GITHUB_TOKEN: 'workflow',
+        GOVERNANCE_ALLOW_ACTIONS_IDENTITY: 'true',
+      }),
+    ).toMatchObject({ ok: true, identity: 'github-actions', dedicated: false });
+  });
+});
+
+describe('GOV-01 · orden de estados y carreras (R5-04)', () => {
+  function status(id: number, runId: number, createdAt: string, state = 'success') {
+    return {
+      id,
+      context: GOVERNANCE_STATUS_CONTEXT,
+      state,
+      created_at: createdAt,
+      target_url: `https://github.com/o/r/actions/runs/${runId}`,
+    };
+  }
+
+  it('selecciona el estado más reciente del contexto', () => {
+    const latest = latestStatusForContext([
+      status(1, 10, '2026-12-01T10:00:00Z'),
+      status(2, 11, '2026-12-01T11:00:00Z', 'failure'),
+      { ...status(3, 12, '2026-12-01T12:00:00Z'), context: 'otro/contexto' },
+    ]);
+    expect(latest?.id).toBe(2);
+  });
+
+  it('una ejecución antigua no pisa un resultado más nuevo', () => {
+    const decision = shouldPublishStatus({
+      statuses: [status(2, 22, '2026-12-01T11:00:00Z', 'failure')],
+      runId: 21,
+      state: 'success',
+    });
+    expect(decision.publish).toBe(false);
+  });
+
+  it('la ejecución más nueva puede publicar', () => {
+    expect(
+      shouldPublishStatus({
+        statuses: [status(2, 21, '2026-12-01T11:00:00Z', 'failure')],
+        runId: 22,
+        state: 'success',
+      }).publish,
+    ).toBe(true);
+  });
+
+  it('sin estado previo publica', () => {
+    expect(shouldPublishStatus({ statuses: [], runId: 22 }).publish).toBe(true);
   });
 });
 

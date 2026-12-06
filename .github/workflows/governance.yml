@@ -35,17 +35,22 @@ on:
   workflow_run:
     workflows: ['GOV-01 review signal (unprivileged)']
     types: [completed]
+  # R5-04: la caducidad y la retirada de permisos no generan un evento de PR.
+  # Una reevaluación diaria vuelve a consultar la evidencia viva y sustituye un
+  # `success` obsoleto por `failure` cuando la excepción ya no está vigente.
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
   statuses: write
 
 concurrency:
-  group: >-
-    governance-${{ github.event.pull_request.number ||
-    github.event.issue.number ||
-    github.event.workflow_run.pull_requests[0].number ||
-    github.run_id }}
+  # R5-04: grupo estable para todos los eventos de la política. Si
+  # `workflow_run.pull_requests` viene vacío, un grupo basado en ese campo caería
+  # a `run_id` y permitiría ejecuciones paralelas que se pisan. Con un grupo
+  # constante las ejecuciones se serializan y la más reciente termina al final.
+  group: governance-gov-01
   cancel-in-progress: false
 
 jobs:
@@ -72,6 +77,11 @@ jobs:
           GOVERNANCE_READ_TOKEN: ${{ secrets.GOVERNANCE_READ_TOKEN }}
           GOVERNANCE_STATUS_TOKEN: ${{ secrets.GOVERNANCE_STATUS_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
+          # R5-05: el uso de la identidad de GitHub Actions es una decisión
+          # explícita, no un fallback silencioso. Mientras no exista una GitHub
+          # App dedicada, el estado se atribuye a la app `github-actions` y la
+          # protección debe restringir el required check a esa app.
+          GOVERNANCE_ALLOW_ACTIONS_IDENTITY: 'true'
           EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}

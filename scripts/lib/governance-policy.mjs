@@ -242,11 +242,17 @@ export function selectRatification({
   expiry = null,
 } = {}) {
   const ordered = [...comments].sort(compareComments);
-  const decisions = [];
+  const events = [];
 
+  // R5-03: la ratificación es una máquina de estados cronológica. Cada decisión
+  // pertenece a un SHA/alcance/vencimiento concreto; una decisión de un SHA
+  // anterior es histórica y no puede bloquear una aprobación nueva del SHA
+  // vigente. Una aprobación histórica tampoco autoriza por sí sola.
   for (const comment of ordered) {
     const body = typeof comment?.body === 'string' ? comment.body : '';
-    if (!DECISION_FIELD_RE.test(body)) continue;
+    const hasDecision = DECISION_FIELD_RE.test(body);
+    const hasRevocation = REVOCATION_RE.test(body);
+    if (!hasDecision && !hasRevocation) continue;
 
     const login = comment?.user?.login;
     const isBot = comment?.user?.type === 'Bot';
@@ -256,40 +262,39 @@ export function selectRatification({
       continue;
     }
 
-    const parsed = parseDecisionComment(body);
-    if (!parsed.ok) return parsed;
-    if (parsed.sha !== currentSha) {
+    if (hasDecision) {
+      const parsed = parseDecisionComment(body);
+      events.push(parsed.ok
+        ? { kind: 'decision', parsed, comment }
+        : { kind: 'malformed', parsed, comment });
+      continue;
+    }
+    events.push({ kind: 'revocation', comment });
+  }
+
+  const matching = events.filter(
+    (event) => event.kind === 'decision' && event.parsed.sha === currentSha,
+  );
+  const anyDecision = events.some((event) => event.kind === 'decision');
+  const latestMatching = matching[matching.length - 1] ?? null;
+
+  // Una decisión malformada del aprobador expresa intención y debe resolverse,
+  // pero solo bloquea si es la última expresión de intención relevante. Un
+  // error histórico no inutiliza para siempre una aprobación posterior.
+  const latestEvent = events[events.length - 1] ?? null;
+  if (latestEvent?.kind === 'malformed') {
+    return latestEvent.parsed;
+  }
+
+  if (!latestMatching) {
+    if (anyDecision) {
       return {
         ok: false,
         code: 'SHA_MISMATCH',
-        reason: 'la decisión no corresponde al SHA completo del HEAD del PR',
+        reason: 'la decisión vigente no corresponde al SHA completo del HEAD del PR',
       };
     }
-    if (parsed.scope !== scopeSha256) {
-      return {
-        ok: false,
-        code: 'SCOPE_MISMATCH',
-        reason: 'la decisión no corresponde al hash del alcance vigente',
-      };
-    }
-    if (parsed.expires !== expiry) {
-      return {
-        ok: false,
-        code: 'EXPIRY_MISMATCH',
-        reason: 'la decisión no corresponde al vencimiento fijado por la política',
-      };
-    }
-    decisions.push({ ...parsed, comment });
-  }
-
-  if (decisions.length === 0) {
-    const revocation = ordered.some(
-      (comment) =>
-        comment?.user?.type !== 'Bot' &&
-        authorizedApprovers.includes(comment?.user?.login) &&
-        REVOCATION_RE.test(typeof comment?.body === 'string' ? comment.body : ''),
-    );
-    if (revocation) {
+    if (events.some((event) => event.kind === 'revocation')) {
       return {
         ok: false,
         code: 'REVOKED',
@@ -303,46 +308,68 @@ export function selectRatification({
     };
   }
 
-  const first = decisions[0];
-  const contradictory = decisions.some(
-    (entry) =>
-      entry.sha !== first.sha ||
-      entry.scope !== first.scope ||
-      entry.expires !== first.expires ||
-      entry.decision !== first.decision,
+  // Solo son contradictorias las decisiones que compiten por el mismo SHA. Las
+  // de otros SHAs son versiones históricas y no participan en esta comparación.
+  const first = matching[0].parsed;
+  const contradictory = matching.some(
+    (event) =>
+      event.parsed.scope !== first.scope ||
+      event.parsed.expires !== first.expires ||
+      event.parsed.decision !== first.decision,
   );
   if (contradictory) {
     return {
       ok: false,
       code: 'CONTRADICTORY_DECISIONS',
-      reason: 'existen decisiones de ratificación contradictorias',
+      reason: 'existen decisiones de ratificación contradictorias para el SHA vigente',
     };
   }
 
-  const chosen = decisions[decisions.length - 1];
-  const revokedAfter = ordered.some(
-    (comment) =>
-      compareComments(comment, chosen.comment) > 0 &&
-      comment?.user?.type !== 'Bot' &&
-      authorizedApprovers.includes(comment?.user?.login) &&
-      REVOCATION_RE.test(typeof comment?.body === 'string' ? comment.body : ''),
+  if (latestMatching.parsed.scope !== scopeSha256) {
+    return {
+      ok: false,
+      code: 'SCOPE_MISMATCH',
+      reason: 'la decisión no corresponde al hash del alcance vigente',
+    };
+  }
+  if (latestMatching.parsed.expires !== expiry) {
+    return {
+      ok: false,
+      code: 'EXPIRY_MISMATCH',
+      reason: 'la decisión no corresponde al vencimiento fijado por la política',
+    };
+  }
+
+  const revokedAfter = events.some(
+    (event) =>
+      event.kind === 'revocation' &&
+      compareComments(event.comment, latestMatching.comment) > 0,
   );
   if (revokedAfter) {
     return {
       ok: false,
       code: 'REVOKED',
-      reason: 'existe una revocación posterior a la aprobación',
+      reason: 'existe una revocación posterior a la aprobación vigente',
     };
+  }
+
+  const malformedAfter = events.find(
+    (event) =>
+      event.kind === 'malformed' &&
+      compareComments(event.comment, latestMatching.comment) > 0,
+  );
+  if (malformedAfter) {
+    return malformedAfter.parsed;
   }
 
   return {
     ok: true,
-    decision: chosen.decision,
-    sha: chosen.sha,
-    scope: chosen.scope,
-    expires: chosen.expires,
-    approver: chosen.comment.user.login,
-    comment: chosen.comment,
+    decision: latestMatching.parsed.decision,
+    sha: latestMatching.parsed.sha,
+    scope: latestMatching.parsed.scope,
+    expires: latestMatching.parsed.expires,
+    approver: latestMatching.comment.user.login,
+    comment: latestMatching.comment,
   };
 }
 
@@ -749,29 +776,148 @@ export function evaluateGovernanceException({
 }
 
 /**
+ * Valida una ruta de alcance. Las rutas deben ser relativas al repositorio,
+ * usar `/` y no contener segmentos vacíos, `.` o `..`. Así una ruta no puede
+ * escapar del árbol ni confundir a la API de contenidos (R5-02).
+ */
+export function isSafeScopePath(value) {
+  if (typeof value !== 'string' || value === '' || value.includes('\\')) return false;
+  if (value.startsWith('/') || value.startsWith('~')) return false;
+  if ([...value].some((char) => char.charCodeAt(0) < 32)) return false;
+  return value
+    .split('/')
+    .every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+}
+
+/**
+ * Valida una lista declarada de rutas de alcance (fuente o generadas).
+ */
+export function validateScopePaths(paths, { allowEmpty = false } = {}) {
+  if (!Array.isArray(paths) || (paths.length === 0 && !allowEmpty)) {
+    return {
+      ok: false,
+      code: 'INVALID_SCOPE_CONFIG',
+      reason: 'el alcance no declara rutas verificables',
+    };
+  }
+  const seen = new Set();
+  for (const value of paths) {
+    if (!isSafeScopePath(value)) {
+      return {
+        ok: false,
+        code: 'INVALID_SCOPE_PATH',
+        reason: `ruta de alcance inválida: ${String(value)}`,
+      };
+    }
+    if (seen.has(value)) {
+      return {
+        ok: false,
+        code: 'DUPLICATE_SCOPE_PATH',
+        reason: `ruta de alcance duplicada: ${value}`,
+      };
+    }
+    seen.add(value);
+  }
+  return { ok: true, paths: [...paths].sort((a, b) => a.localeCompare(b)) };
+}
+
+/**
+ * Normaliza y valida la evidencia de contenido de un conjunto de rutas.
+ *
+ * Un archivo ausente **nunca** se normaliza como un contenido válido: si falta
+ * en cualquiera de los dos refs, la evidencia es insuficiente y la publicación
+ * se bloquea. Esto cierra el defecto R5-02, donde dos ausencias producían el
+ * mismo digest y se interpretaban como «contenido idéntico».
+ */
+export function normalizeScopeFiles(files) {
+  if (!Array.isArray(files) || files.length === 0) {
+    return { ok: false, code: 'INVALID_SCOPE', reason: 'no hay evidencia de contenido del alcance' };
+  }
+  const seen = new Set();
+  const normalized = [];
+  for (const entry of files) {
+    if (!entry || typeof entry !== 'object') {
+      return { ok: false, code: 'INVALID_SCOPE_ENTRY', reason: 'entrada de alcance inválida' };
+    }
+    if (!isSafeScopePath(entry.path)) {
+      return {
+        ok: false,
+        code: 'INVALID_SCOPE_PATH',
+        reason: `ruta de alcance inválida: ${String(entry.path)}`,
+      };
+    }
+    if (seen.has(entry.path)) {
+      return {
+        ok: false,
+        code: 'DUPLICATE_SCOPE_PATH',
+        reason: `ruta de alcance duplicada: ${entry.path}`,
+      };
+    }
+    seen.add(entry.path);
+    if (entry.missing === true) {
+      return {
+        ok: false,
+        code: 'SCOPE_FILE_MISSING',
+        reason: `el archivo del alcance no existe: ${entry.path}`,
+      };
+    }
+    if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
+      return {
+        ok: false,
+        code: 'INVALID_SCOPE_ENTRY',
+        reason: `el archivo del alcance no tiene un SHA-256 válido: ${entry.path}`,
+      };
+    }
+    normalized.push({ path: entry.path, sha256: entry.sha256 });
+  }
+  normalized.sort((a, b) => a.path.localeCompare(b.path));
+  return { ok: true, files: normalized };
+}
+
+/** Comprueba que un conjunto de evidencia cubre exactamente las rutas exigidas. */
+export function matchesScopePathSet(files, paths) {
+  const expected = [...new Set(paths)].sort((a, b) => a.localeCompare(b));
+  const actual = [...new Set(files.map((entry) => entry?.path))].sort((a, b) =>
+    String(a).localeCompare(String(b)),
+  );
+  return expected.length === actual.length && expected.every((path, index) => path === actual[index]);
+}
+
+/**
  * Digest canónico del contenido de los archivos del alcance en un ref.
  *
- * `files` es una lista de `{ path, sha256 }` o `{ path, missing: true }`. Un
- * archivo ausente se representa explícitamente para que su aparición o
- * desaparición cambie el digest. El digest permite demostrar que el contenido
+ * `files` es una lista de `{ path, sha256 }`. Un archivo ausente o inválido
+ * devuelve `null`: el digest **no** puede representar una ausencia como si
+ * fuera contenido verificado. El digest permite demostrar que el contenido
  * publicado es exactamente el contenido aprobado, incluso si el merge fue
- * squash o rebase y el SHA del commit cambió (R3-04).
+ * squash o rebase y el SHA del commit cambió (R3-04/R5-02).
  */
 export function computeScopeFilesDigest(files = []) {
-  if (!Array.isArray(files)) return null;
-  const normalized = files
-    .map((entry) => {
-      if (!entry || typeof entry.path !== 'string' || entry.path === '') return null;
-      if (entry.missing === true) return { path: entry.path, missing: true };
-      if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
-        return null;
-      }
-      return { path: entry.path, sha256: entry.sha256 };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.path.localeCompare(b.path));
-  if (normalized.length === 0) return null;
-  return createHash('sha256').update(canonicalize(normalized), 'utf8').digest('hex');
+  const normalized = normalizeScopeFiles(files);
+  if (!normalized.ok) return null;
+  return createHash('sha256').update(canonicalize(normalized.files), 'utf8').digest('hex');
+}
+
+/**
+ * Clasifica los archivos del alcance en fuente versionada y artefactos
+ * generados. El registro puede usar el esquema nuevo (`rutas_fuente` +
+ * `rutas_generadas`) o el legado (`rutas`), que se interpreta como fuente.
+ */
+export function describeScope(exception) {
+  const scope = exception?.alcance;
+  if (!scope || typeof scope !== 'object') return null;
+  const sourcePaths = Array.isArray(scope.rutas_fuente)
+    ? scope.rutas_fuente
+    : Array.isArray(scope.rutas)
+      ? scope.rutas
+      : [];
+  const generatedPaths = Array.isArray(scope.rutas_generadas) ? scope.rutas_generadas : [];
+  return {
+    sourcePaths,
+    generatedPaths,
+    manifestPath:
+      typeof scope.manifiesto_artefactos === 'string' ? scope.manifiesto_artefactos : null,
+  };
 }
 
 /**
@@ -793,6 +939,10 @@ export function evaluateReleaseAuthorization({
   pullRequest = null,
   scopeFilesAtApproved = [],
   scopeFilesAtRelease = [],
+  generatedFilesAtApproved = [],
+  generatedFilesAtRelease = [],
+  generatedArtifactsAtRelease = [],
+  generatedArtifactsSource = null,
   releaseIsDescendantOfMerge = null,
   comments = [],
   reviews = [],
@@ -959,8 +1109,60 @@ export function evaluateReleaseAuthorization({
     });
   }
 
-  const approvedDigest = computeScopeFilesDigest(scopeFilesAtApproved);
-  const releaseDigest = computeScopeFilesDigest(scopeFilesAtRelease);
+  const scopeDescription = describeScope(exception);
+  const sourceConfig = validateScopePaths(scopeDescription?.sourcePaths ?? [], {
+    allowEmpty: true,
+  });
+  if (!sourceConfig.ok) return block(sourceConfig.code, sourceConfig.reason, { scopeSha256 });
+  const generatedConfig = validateScopePaths(scopeDescription?.generatedPaths ?? [], {
+    allowEmpty: true,
+  });
+  if (!generatedConfig.ok) {
+    return block(generatedConfig.code, generatedConfig.reason, { scopeSha256 });
+  }
+
+  const approvedEvidence = normalizeScopeFiles(scopeFilesAtApproved);
+  if (!approvedEvidence.ok) {
+    return block(approvedEvidence.code, `alcance aprobado: ${approvedEvidence.reason}`, {
+      scopeSha256,
+    });
+  }
+  const releaseEvidence = normalizeScopeFiles(scopeFilesAtRelease);
+  if (!releaseEvidence.ok) {
+    return block(releaseEvidence.code, `alcance publicado: ${releaseEvidence.reason}`, {
+      scopeSha256,
+    });
+  }
+  if (sourceConfig.paths.length > 0) {
+    if (!matchesScopePathSet(approvedEvidence.files, sourceConfig.paths)) {
+      return block(
+        'SCOPE_SET_MISMATCH',
+        'la evidencia aprobada no cubre exactamente las rutas de fuente declaradas',
+        { scopeSha256 },
+      );
+    }
+    if (!matchesScopePathSet(releaseEvidence.files, sourceConfig.paths)) {
+      return block(
+        'SCOPE_SET_MISMATCH',
+        'la evidencia publicada no cubre exactamente las rutas de fuente declaradas',
+        { scopeSha256 },
+      );
+    }
+  } else if (
+    !matchesScopePathSet(
+      approvedEvidence.files,
+      releaseEvidence.files.map((entry) => entry.path),
+    )
+  ) {
+    return block(
+      'SCOPE_SET_MISMATCH',
+      'las rutas del alcance aprobado y publicado no coinciden',
+      { scopeSha256 },
+    );
+  }
+
+  const approvedDigest = computeScopeFilesDigest(approvedEvidence.files);
+  const releaseDigest = computeScopeFilesDigest(releaseEvidence.files);
   if (!approvedDigest || !releaseDigest) {
     return block(
       'RELEASE_CONTENT_UNVERIFIABLE',
@@ -976,12 +1178,77 @@ export function evaluateReleaseAuthorization({
     );
   }
 
+  // R5-02: los artefactos generados no están versionados y no pueden verificarse
+  // con la API de contenidos. Se exige un manifiesto aprobado y los bytes reales
+  // de la compilación de publicación; una ausencia no puede equivaler a otra.
+  let generatedDigest = null;
+  if (generatedConfig.paths.length > 0) {
+    if (generatedArtifactsSource !== 'release-build') {
+      return block(
+        'GENERATED_ARTIFACT_UNTRUSTED_SOURCE',
+        'los artefactos generados deben proceder de la compilación de publicación',
+        { scopeSha256 },
+      );
+    }
+    const sets = [
+      ['aprobado', generatedFilesAtApproved],
+      ['publicación', generatedFilesAtRelease],
+      ['compilación', generatedArtifactsAtRelease],
+    ];
+    const digests = {};
+    for (const [label, files] of sets) {
+      const normalized = normalizeScopeFiles(files);
+      if (!normalized.ok) {
+        return block(
+          'GENERATED_ARTIFACT_UNVERIFIABLE',
+          `artefactos generados (${label}): ${normalized.reason}`,
+          { scopeSha256 },
+        );
+      }
+      if (!matchesScopePathSet(normalized.files, generatedConfig.paths)) {
+        return block(
+          'GENERATED_ARTIFACT_INCOMPLETE',
+          `los artefactos generados (${label}) no cubren exactamente el alcance declarado`,
+          { scopeSha256 },
+        );
+      }
+      digests[label] = computeScopeFilesDigest(normalized.files);
+    }
+    if (
+      !digests.aprobado ||
+      !digests['publicación'] ||
+      !digests.compilación
+    ) {
+      return block(
+        'GENERATED_ARTIFACT_UNVERIFIABLE',
+        'no se pudo calcular el digest de los artefactos generados',
+        { scopeSha256 },
+      );
+    }
+    if (
+      digests.aprobado !== digests['publicación'] ||
+      digests.aprobado !== digests.compilación
+    ) {
+      return block(
+        'GENERATED_ARTIFACT_MISMATCH',
+        'los artefactos generados publicados no coinciden con el manifiesto aprobado',
+        {
+          scopeSha256,
+          approvedGeneratedDigest: digests.aprobado,
+          releaseGeneratedDigest: digests['publicación'],
+          builtGeneratedDigest: digests.compilación,
+        },
+      );
+    }
+    generatedDigest = digests.aprobado;
+  }
+
   return decision({
     ...base,
     allowed: true,
     code: 'RELEASE_AUTHORIZED',
     reason:
-      'PR fusionado, ratificación y revisión vigentes, y contenido publicado idéntico al aprobado',
+      'PR fusionado, ratificación y revisión vigentes, contenido fuente idéntico y artefactos generados verificados contra el manifiesto aprobado',
     scopeSha256,
     approver: ratification.approver,
     reviewer: review.reviewer,
@@ -989,6 +1256,7 @@ export function evaluateReleaseAuthorization({
     expired: false,
     approvedScopeDigest: approvedDigest,
     releaseScopeDigest: releaseDigest,
+    generatedScopeDigest: generatedDigest,
   });
 }
 

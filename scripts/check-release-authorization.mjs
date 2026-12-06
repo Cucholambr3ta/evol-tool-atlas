@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * GOV-01 — Autorización de publicación posterior al merge (R3-04).
+ * GOV-01 — Autorización de publicación posterior al merge (R3-04/R5-01/R5-02).
  *
  * Uso:
  *   node scripts/check-release-authorization.mjs [--json] [--help]
@@ -9,10 +9,16 @@
  * fusionado, que el SHA de publicación descienda del merge commit, que la
  * ratificación y la revisión independiente sigan vigentes sobre el HEAD
  * aprobado, y que el contenido del alcance en el ref de publicación sea
- * idéntico al aprobado (digest SHA-256 por archivo).
+ * idéntico al aprobado.
+ *
+ * R5-01: exige `RELEASE_SHA` explícito en GitHub Actions y verifica que el
+ * checkout real (`git rev-parse HEAD`) sea exactamente ese SHA.
+ * R5-02: separa archivos fuente versionados de artefactos generados. Los
+ * generados se comparan con un manifiesto versionado y con los bytes reales de
+ * la compilación; una ausencia bloquea.
  *
  * Requiere `GOVERNANCE_READ_TOKEN` (fine-grained, solo lectura) y un SHA de
- * publicación en `RELEASE_SHA` o `GITHUB_SHA`.
+ * publicación en `RELEASE_SHA` o `GITHUB_SHA` (solo local).
  *
  * Códigos de salida: 0 = publicación autorizada; 1 = bloqueada; 2 = error
  * operacional.
@@ -21,6 +27,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  computeScopeSha256,
+  describeScope,
   evaluateReleaseAuthorization,
   GOV_EXCEPTION_ID,
 } from './lib/governance-policy.mjs';
@@ -30,6 +38,8 @@ import {
   resolveReadToken,
 } from './lib/github-evidence.mjs';
 import { loadGovernanceConfig } from './lib/governance-evaluation.mjs';
+import { resolveReleaseSha, verifyCheckoutSha } from './lib/checkout-integrity.mjs';
+import { hashGeneratedArtifacts } from './lib/generated-artifacts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -64,17 +74,11 @@ Uso:
   node scripts/check-release-authorization.mjs [--json] [--help]
 
 Exige un PR fusionado, ratificación y revisión vigentes sobre el HEAD aprobado,
-ascendencia del merge commit y contenido publicado idéntico al aprobado. No
-publica, no despliega y no fusiona. Requiere GOVERNANCE_READ_TOKEN y un SHA de
-publicación en RELEASE_SHA o GITHUB_SHA.`);
-}
-
-function resolveReleaseSha(env) {
-  const value = String(env.RELEASE_SHA ?? env.GITHUB_SHA ?? '').trim();
-  if (!/^[0-9a-f]{40}$/.test(value)) {
-    throw new Error('falta RELEASE_SHA o GITHUB_SHA (40 hex)');
-  }
-  return value;
+ascendencia del merge commit y contenido publicado idéntico al aprobado. El
+checkout debe ser exactamente el SHA de publicación. Los artefactos generados se
+verifican contra el manifiesto versionado aprobado y los bytes reales de la
+compilación. No publica, no despliega y no fusiona. Requiere
+GOVERNANCE_READ_TOKEN y RELEASE_SHA (GITHUB_SHA solo fuera de Actions).`);
 }
 
 async function main() {
@@ -89,12 +93,29 @@ async function main() {
   const config = loadGovernanceConfig(ROOT);
   if (!config.ok) fail(config.reason);
 
-  let releaseSha;
-  try {
-    releaseSha = resolveReleaseSha(process.env);
-  } catch (error) {
-    fail(error.message);
+  const resolved = resolveReleaseSha(process.env);
+  if (!resolved.ok) fail(resolved.reason);
+  const releaseSha = resolved.releaseSha;
+
+  // R5-01: el árbol comprobado debe ser el SHA que se autoriza. Si no coincide,
+  // la política leída podría pertenecer a otro commit; se aborta antes de
+  // consultar GitHub.
+  const checkout = verifyCheckoutSha({ root: ROOT, releaseSha });
+  if (!checkout.ok) {
+    fail(
+      `checkout no verificable (${checkout.code}): HEAD=${checkout.head ?? 'desconocido'} ` +
+        `release=${releaseSha}`,
+    );
   }
+
+  const scope = describeScope(config.exception);
+  if (!scope) fail('la excepción no declara un alcance verificable');
+  const scopeSha256 = computeScopeSha256(config.exception.alcance);
+  // R5-02: solo la compilación del workflow de publicación se declara
+  // `release-build`. Una ejecución local no puede autorizar una publicación.
+  const generatedSource = String(process.env.GENERATED_ARTIFACTS_SOURCE ?? 'local-build').trim();
+  const generated = hashGeneratedArtifacts({ root: ROOT, paths: scope.generatedPaths });
+  if (!generated.ok) fail(`no se pudieron hashear los artefactos generados: ${generated.reason}`);
 
   let token;
   try {
@@ -111,7 +132,10 @@ async function main() {
       owner: config.policy.repository.owner,
       repo: config.policy.repository.name,
       prNumber: config.policy.pullRequest,
-      scopePaths: config.exception.alcance?.rutas ?? [],
+      scopeSourcePaths: scope.sourcePaths,
+      scopeGeneratedPaths: scope.generatedPaths,
+      manifestPath: scope.manifestPath,
+      scopeSha256,
       releaseSha,
     });
   } catch (error) {
@@ -138,6 +162,10 @@ async function main() {
     pullRequest,
     scopeFilesAtApproved: evidence.scopeFilesAtApproved,
     scopeFilesAtRelease: evidence.scopeFilesAtRelease,
+    generatedFilesAtApproved: evidence.generatedFilesAtApproved,
+    generatedFilesAtRelease: evidence.generatedFilesAtRelease,
+    generatedArtifactsAtRelease: generated.files,
+    generatedArtifactsSource: generatedSource,
     releaseIsDescendantOfMerge: evidence.releaseIsDescendantOfMerge,
     comments: evidence.comments,
     reviews: evidence.reviews,

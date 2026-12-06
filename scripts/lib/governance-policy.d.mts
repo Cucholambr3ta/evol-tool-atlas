@@ -90,6 +90,7 @@ export interface GovernanceDecision {
   mergeCommitSha?: string | null;
   approvedScopeDigest?: string | null;
   releaseScopeDigest?: string | null;
+  generatedScopeDigest?: string | null;
 }
 
 export interface DecisionParseError {
@@ -135,6 +136,23 @@ export function compareIsoDates(a: unknown, b: unknown): number | null;
 export function canonicalize(value: unknown): string;
 export function computeScopeSha256(scope: unknown): string;
 export function computeScopeFilesDigest(files?: ScopeFileDigest[]): string | null;
+export function isSafeScopePath(value: unknown): boolean;
+export function validateScopePaths(
+  paths: unknown,
+  options?: { allowEmpty?: boolean },
+): { ok: boolean; code?: string; reason?: string; paths?: string[] };
+export function normalizeScopeFiles(files: unknown): {
+  ok: boolean;
+  code?: string;
+  reason?: string;
+  files?: Array<{ path: string; sha256: string }>;
+};
+export function matchesScopePathSet(files: ScopeFileDigest[], paths: string[]): boolean;
+export function describeScope(exception: GovernanceException | null): {
+  sourcePaths: string[];
+  generatedPaths: string[];
+  manifestPath: string | null;
+} | null;
 
 export function parseDecisionComment(body: unknown): DecisionParseResult;
 
@@ -183,6 +201,10 @@ export function evaluateReleaseAuthorization(args?: {
   pullRequest?: PullRequestEvidence | null;
   scopeFilesAtApproved?: ScopeFileDigest[];
   scopeFilesAtRelease?: ScopeFileDigest[];
+  generatedFilesAtApproved?: ScopeFileDigest[];
+  generatedFilesAtRelease?: ScopeFileDigest[];
+  generatedArtifactsAtRelease?: ScopeFileDigest[];
+  generatedArtifactsSource?: string | null;
   releaseIsDescendantOfMerge?: boolean | null;
   comments?: IssueCommentEvidence[];
   reviews?: PullRequestReviewEvidence[];

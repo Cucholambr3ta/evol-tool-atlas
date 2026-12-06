@@ -53,6 +53,13 @@ export interface ScopeFileEvidence {
   missing?: boolean;
 }
 
+export interface GeneratedManifestEvidence {
+  approved: { ok: boolean; code?: string; reason?: string; files?: ScopeFileEvidence[] };
+  release: { ok: boolean; code?: string; reason?: string; files?: ScopeFileEvidence[] };
+  approvedSha256: string | null;
+  releaseSha256: string | null;
+}
+
 export interface ReleaseEvidence {
   pullRequest: GithubPullRequestResponse;
   comments: IssueCommentEvidence[];
@@ -60,6 +67,9 @@ export interface ReleaseEvidence {
   collaboratorPermissions: ReviewPermissionMap;
   scopeFilesAtApproved: ScopeFileEvidence[];
   scopeFilesAtRelease: ScopeFileEvidence[];
+  generatedFilesAtApproved: ScopeFileEvidence[];
+  generatedFilesAtRelease: ScopeFileEvidence[];
+  generatedManifestEvidence: GeneratedManifestEvidence | null;
   releaseIsDescendantOfMerge: boolean;
   paginationComplete: { comments: boolean; reviews: boolean };
   trustedTime: TrustedTime;
@@ -111,6 +121,31 @@ export function collectReleaseEvidence(args: {
   owner: string;
   repo: string;
   prNumber: number;
-  scopePaths: string[];
+  scopePaths?: string[];
+  scopeSourcePaths?: string[];
+  scopeGeneratedPaths?: string[];
+  manifestPath?: string | null;
+  scopeSha256?: string | null;
   releaseSha: string;
 }): Promise<ReleaseEvidence>;
+
+export function collectCommitStatuses(args: {
+  client: GithubClient;
+  owner: string;
+  repo: string;
+  sha: string;
+}): Promise<unknown[]>;
+
+export function readFileAtRef(args: {
+  client: GithubClient;
+  owner: string;
+  repo: string;
+  ref: string;
+  filePath: string;
+}): Promise<{ path: string; sha256?: string; content?: string; missing?: boolean }>;
+
+export function parseGeneratedManifest(args: {
+  content: string;
+  expectedPaths: string[];
+  scopeSha256: string | null;
+}): { ok: boolean; code?: string; reason?: string; files?: ScopeFileEvidence[] };

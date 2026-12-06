@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "actualizado": "2026-12-01",
+  "actualizado": "2026-12-06",
   "nota": "Registro declarativo de excepciones. La ratificación NO se almacena aquí: debe aportarse como decisión estructurada publicada en GitHub por una identidad autorizada y una revisión independiente con permisos verificados. El campo 'estado' es informativo y nunca autoriza por sí mismo. El hash del alcance vincula la decisión al contenido exacto de 'alcance'.",
   "excepciones": [
     {
@@ -10,7 +10,7 @@
       "estado": "PENDIENTE_RATIFICACION",
       "vence": "2027-06-30",
       "renovacion_automatica": false,
-      "alcance_sha256": "7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b",
+      "alcance_sha256": "628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895",
       "protocolo": {
         "marker": "GOV-01",
         "decision": "APROBAR",
@@ -22,14 +22,17 @@
       "alcance": {
         "herramienta": "metacoretex",
         "categoria": "bases-de-datos",
-        "rutas": [
+        "rutas_fuente": [
           "02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
-          "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+          "02-catalogo/seguridad/catalogo/metacoretex/GUIA.md"
+        ],
+        "rutas_generadas": [
           "dist/02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
           "dist/02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
           "public/data/categories/bases-de-datos.json",
           "dist/data/categories/bases-de-datos.json"
         ],
+        "manifiesto_artefactos": "reports/etapas/ETAPA-03-LOTE-04-ARTEFACTOS.json",
         "campos_fuente": [
           "observaciones",
           "version_release_verificada",
@@ -45,7 +48,7 @@
       "exclusiones": [
         "Cualquier otra ruta, herramienta, categoría, campo o URL.",
         "Nombres y descripciones de producto.",
-        "dist/index.html y demás artefactos generados.",
+        "Los artefactos generados no enumerados en rutas_generadas, incluido dist/index.html.",
         "Bloques de código Markdown y menciones incidentales.",
         "Entradas registro_fuentes sin tipo 'distribucion' o con URL no canónica."
       ],

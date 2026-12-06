@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "alcance_sha256": "628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895",
+  "paths": [
+    {
+      "path": "dist/02-catalogo/seguridad/catalogo/metacoretex/GUIA.md",
+      "sha256": "a9faecc715ed9c5972db6e1e9e8745ab234c978783bbe913e0e2a6ba80583fc1",
+      "size": 11692
+    },
+    {
+      "path": "dist/02-catalogo/seguridad/catalogo/metacoretex/metadata.json",
+      "sha256": "5fb5442987a2ea6c899a26c834b307ec75859c831089f797cacd4b1035dcc397",
+      "size": 9003
+    },
+    {
+      "path": "dist/data/categories/bases-de-datos.json",
+      "sha256": "30c4a75847a30391375632ea4037699e8f68de689c2d05eb2b18e9d8fc711e22",
+      "size": 45794
+    },
+    {
+      "path": "public/data/categories/bases-de-datos.json",
+      "sha256": "30c4a75847a30391375632ea4037699e8f68de689c2d05eb2b18e9d8fc711e22",
+      "size": 45794
+    }
+  ]
+}

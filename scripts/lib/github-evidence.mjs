@@ -11,7 +11,13 @@
  */
 import { createHash } from 'node:crypto';
 
-import { TRUSTED_TIME_SOURCE } from './governance-policy.mjs';
+import {
+  TRUSTED_TIME_SOURCE,
+  isSafeScopePath,
+  matchesScopePathSet,
+  normalizeScopeFiles,
+  validateScopePaths,
+} from './governance-policy.mjs';
 
 const DEFAULT_API_BASE = 'https://api.github.com';
 const PER_PAGE = 100;
@@ -262,14 +268,13 @@ export async function collectScopeFiles({ client, owner, repo, ref, paths }) {
   if (!client || typeof client.request !== 'function') {
     throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
   }
-  if (!Array.isArray(paths) || paths.length === 0) {
-    throw new GitHubEvidenceError('el alcance no declara rutas verificables', {
-      code: 'INVALID_SCOPE',
-    });
+  const checkedPaths = validateScopePaths(paths);
+  if (!checkedPaths.ok) {
+    throw new GitHubEvidenceError(checkedPaths.reason, { code: checkedPaths.code });
   }
   const files = [];
-  for (const scopePath of paths) {
-    if (typeof scopePath !== 'string' || scopePath === '') {
+  for (const scopePath of checkedPaths.paths) {
+    if (!isSafeScopePath(scopePath)) {
       throw new GitHubEvidenceError('ruta de alcance inválida', { code: 'INVALID_SCOPE' });
     }
     const encodedPath = scopePath
@@ -281,6 +286,7 @@ export async function collectScopeFiles({ client, owner, repo, ref, paths }) {
       { allow404: true },
     );
     if (response.status === 404 || !response.data) {
+      // Se conserva la ausencia para que el núcleo la bloquee; nunca se omite.
       files.push({ path: scopePath, missing: true });
       continue;
     }
@@ -297,6 +303,111 @@ export async function collectScopeFiles({ client, owner, repo, ref, paths }) {
     files.push({ path: scopePath, sha256 });
   }
   return files;
+}
+
+/**
+ * Lee un archivo de texto de un ref y devuelve su contenido y SHA-256.
+ * Solo se usa para el manifiesto de artefactos generados, que es un JSON
+ * pequeño y versionado; nunca para ejecutar contenido del PR.
+ */
+export async function readFileAtRef({ client, owner, repo, ref, filePath }) {
+  if (!client || typeof client.request !== 'function') {
+    throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
+  }
+  if (!isSafeScopePath(filePath)) {
+    throw new GitHubEvidenceError(`ruta de archivo inválida: ${String(filePath)}`, {
+      code: 'INVALID_SCOPE_PATH',
+    });
+  }
+  const encodedPath = filePath
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  const response = await client.request(
+    `/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+    { allow404: true },
+  );
+  if (response.status === 404 || !response.data) {
+    return { path: filePath, missing: true };
+  }
+  const data = response.data;
+  if (data.type !== 'file' || typeof data.content !== 'string') {
+    throw new GitHubEvidenceError(`el archivo ${filePath} no es un archivo legible`, {
+      code: 'INVALID_SCOPE_FILE',
+    });
+  }
+  const encoding = data.encoding === 'base64' ? 'base64' : 'utf8';
+  const bytes =
+    encoding === 'base64' ? Buffer.from(data.content, 'base64') : Buffer.from(data.content);
+  return {
+    path: filePath,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    content: bytes.toString('utf8'),
+  };
+}
+
+/**
+ * Valida el manifiesto de artefactos generados. El manifiesto está versionado,
+ * cubre exactamente las rutas generadas declaradas y fija el hash del alcance
+ * al que pertenece. Así no puede reutilizarse para otro alcance ni omitir rutas.
+ */
+export function parseGeneratedManifest({ content, expectedPaths, scopeSha256 }) {
+  const config = validateScopePaths(expectedPaths);
+  if (!config.ok) return config;
+  let manifest;
+  try {
+    manifest = JSON.parse(content);
+  } catch {
+    return {
+      ok: false,
+      code: 'GENERATED_MANIFEST_MALFORMED',
+      reason: 'el manifiesto de artefactos generados no es JSON válido',
+    };
+  }
+  if (!manifest || typeof manifest !== 'object' || manifest.version !== 1) {
+    return {
+      ok: false,
+      code: 'GENERATED_MANIFEST_MALFORMED',
+      reason: 'el manifiesto de artefactos generados no tiene la versión esperada',
+    };
+  }
+  if (manifest.alcance_sha256 !== scopeSha256) {
+    return {
+      ok: false,
+      code: 'GENERATED_MANIFEST_SCOPE_MISMATCH',
+      reason: 'el manifiesto de artefactos no corresponde al hash del alcance vigente',
+    };
+  }
+  const normalized = normalizeScopeFiles(manifest.paths);
+  if (!normalized.ok) {
+    return {
+      ok: false,
+      code: 'GENERATED_MANIFEST_INVALID',
+      reason: `manifiesto de artefactos: ${normalized.reason}`,
+    };
+  }
+  if (!matchesScopePathSet(normalized.files, config.paths)) {
+    return {
+      ok: false,
+      code: 'GENERATED_MANIFEST_INCOMPLETE',
+      reason: 'el manifiesto de artefactos no cubre exactamente las rutas generadas declaradas',
+    };
+  }
+  return { ok: true, files: normalized.files };
+}
+
+/**
+ * Lee los commit statuses de un SHA. Se usa para decidir si una ejecución
+ * antigua puede publicar sin pisar un resultado más nuevo (R5-04).
+ */
+export async function collectCommitStatuses({ client, owner, repo, sha }) {
+  if (!client || typeof client.paginate !== 'function') {
+    throw new GitHubEvidenceError('cliente de GitHub inválido', { code: 'INVALID_CLIENT' });
+  }
+  if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/.test(sha)) {
+    throw new GitHubEvidenceError('SHA inválido para leer estados', { code: 'INVALID_SHA' });
+  }
+  return client.paginate(`/repos/${owner}/${repo}/commits/${sha}/statuses`);
 }
 
 /**
@@ -329,6 +440,10 @@ export async function collectReleaseEvidence({
   repo,
   prNumber,
   scopePaths,
+  scopeSourcePaths,
+  scopeGeneratedPaths,
+  manifestPath = null,
+  scopeSha256 = null,
   releaseSha,
 }) {
   if (!client || typeof client.request !== 'function' || typeof client.paginate !== 'function') {
@@ -339,6 +454,17 @@ export async function collectReleaseEvidence({
   }
   if (typeof releaseSha !== 'string' || !/^[0-9a-f]{40}$/.test(releaseSha)) {
     throw new GitHubEvidenceError('SHA de publicación inválido', { code: 'INVALID_RELEASE_SHA' });
+  }
+
+  const sourcePaths = scopeSourcePaths ?? scopePaths ?? [];
+  const generatedPaths = scopeGeneratedPaths ?? [];
+  const sourceConfig = validateScopePaths(sourcePaths);
+  if (!sourceConfig.ok) {
+    throw new GitHubEvidenceError(sourceConfig.reason, { code: sourceConfig.code });
+  }
+  const generatedConfig = validateScopePaths(generatedPaths, { allowEmpty: true });
+  if (!generatedConfig.ok) {
+    throw new GitHubEvidenceError(generatedConfig.reason, { code: generatedConfig.code });
   }
 
   const pullRequest = (
@@ -367,13 +493,69 @@ export async function collectReleaseEvidence({
 
   let scopeFilesAtApproved = [];
   let scopeFilesAtRelease = [];
+  let generatedFilesAtApproved = [];
+  let generatedFilesAtRelease = [];
+  let generatedManifestEvidence = null;
   let releaseIsDescendantOfMerge = false;
   if (typeof approvedHeadSha === 'string') {
     [scopeFilesAtApproved, scopeFilesAtRelease] = await Promise.all([
-      collectScopeFiles({ client, owner, repo, ref: approvedHeadSha, paths: scopePaths }),
-      collectScopeFiles({ client, owner, repo, ref: releaseSha, paths: scopePaths }),
+      collectScopeFiles({
+        client,
+        owner,
+        repo,
+        ref: approvedHeadSha,
+        paths: sourceConfig.paths,
+      }),
+      collectScopeFiles({ client, owner, repo, ref: releaseSha, paths: sourceConfig.paths }),
     ]);
   }
+
+  // R5-02: el manifiesto de artefactos generados se lee de ambos refs y se
+  // valida contra el alcance. Si falta o no cubre exactamente las rutas, la
+  // evidencia se devuelve como ausente para que el núcleo bloquee; nunca se
+  // interpreta una doble ausencia como contenido idéntico.
+  if (generatedConfig.paths.length > 0) {
+    if (!manifestPath || !isSafeScopePath(manifestPath)) {
+      generatedFilesAtApproved = [{ path: manifestPath ?? 'manifiesto', missing: true }];
+      generatedFilesAtRelease = [{ path: manifestPath ?? 'manifiesto', missing: true }];
+    } else {
+      const [manifestAtApproved, manifestAtRelease] = await Promise.all([
+        readFileAtRef({
+          client,
+          owner,
+          repo,
+          ref: approvedHeadSha,
+          filePath: manifestPath,
+        }),
+        readFileAtRef({ client, owner, repo, ref: releaseSha, filePath: manifestPath }),
+      ]);
+      const parse = (file) => {
+        if (file.missing === true) {
+          return { ok: false, code: 'GENERATED_MANIFEST_MISSING', reason: `falta ${manifestPath}` };
+        }
+        return parseGeneratedManifest({
+          content: file.content,
+          expectedPaths: generatedConfig.paths,
+          scopeSha256,
+        });
+      };
+      const approvedManifest = parse(manifestAtApproved);
+      const releaseManifest = parse(manifestAtRelease);
+      generatedManifestEvidence = {
+        approved: approvedManifest,
+        release: releaseManifest,
+        approvedSha256: manifestAtApproved.sha256 ?? null,
+        releaseSha256: manifestAtRelease.sha256 ?? null,
+      };
+      generatedFilesAtApproved = approvedManifest.ok
+        ? approvedManifest.files
+        : [{ path: manifestPath, missing: true }];
+      generatedFilesAtRelease = releaseManifest.ok
+        ? releaseManifest.files
+        : [{ path: manifestPath, missing: true }];
+    }
+  }
+
   if (typeof mergeCommitSha === 'string' && /^[0-9a-f]{40}$/.test(mergeCommitSha)) {
     releaseIsDescendantOfMerge = await isDescendantOfMerge({
       client,
@@ -398,6 +580,9 @@ export async function collectReleaseEvidence({
     collaboratorPermissions,
     scopeFilesAtApproved,
     scopeFilesAtRelease,
+    generatedFilesAtApproved,
+    generatedFilesAtRelease,
+    generatedManifestEvidence,
     releaseIsDescendantOfMerge,
     paginationComplete: { comments: true, reviews: true },
     trustedTime,

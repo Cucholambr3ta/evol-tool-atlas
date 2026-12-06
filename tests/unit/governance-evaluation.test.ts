@@ -11,7 +11,7 @@ import {
 } from '../../scripts/lib/governance-evaluation.mjs';
 
 const HEAD = 'a'.repeat(40);
-const SCOPE_HASH = '7d51fa920d93c375727f058fbfc7be8378d572578e122d07e88dda2048d1207b';
+const SCOPE_HASH = '628aedde4e9129f86d37bbf8870f3fb746d97c7fb0be5440709f4eea5ee11895';
 const OWNER = 'Cucholambr3ta';
 const REPO = `${OWNER}/evol-tool-atlas`;
 

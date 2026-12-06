@@ -20,13 +20,15 @@ import { fileURLToPath } from 'node:url';
 
 import { evaluateFromGitHub, eventPullRequestNumber, readGithubEvent } from './lib/governance-evaluation.mjs';
 import {
+  collectCommitStatuses,
   createGithubClient,
   resolveReadToken,
 } from './lib/github-evidence.mjs';
 import {
   GOVERNANCE_STATUS_CONTEXT,
   postCommitStatus,
-  resolvePublishToken,
+  resolvePublishIdentity,
+  shouldPublishStatus,
   statusForDecision,
   uniqueTargetShas,
 } from './lib/governance-status.mjs';
@@ -58,8 +60,35 @@ function targetUrl(env) {
   return `${server}/${repository}/actions/runs/${runId}`;
 }
 
-async function publish(token, owner, repo, shas, state, description, url) {
+async function publish(
+  token,
+  owner,
+  repo,
+  shas,
+  state,
+  description,
+  url,
+  { readClient = null, runId = null } = {},
+) {
   for (const sha of shas) {
+    if (readClient && runId !== null) {
+      try {
+        const statuses = await collectCommitStatuses({ client: readClient, owner, repo, sha });
+        const ordering = shouldPublishStatus({ statuses, runId, state });
+        if (!ordering.publish) {
+          log(`omito ${state} en ${sha}: ${ordering.reason}`);
+          continue;
+        }
+      } catch (error) {
+        // Si no se puede leer el orden, un estado de fallo es seguro; un
+        // `success` no debe publicarse a ciegas si ya podría existir un
+        // resultado más nuevo. Se aborta la publicación de ese SHA.
+        if (state === 'success') {
+          log(`no se pudo verificar el orden en ${sha}: ${error.message}; no se publica success`);
+          continue;
+        }
+      }
+    }
     await postCommitStatus({
       token,
       owner,
@@ -84,8 +113,25 @@ async function main() {
     process.exit(2);
   }
 
-  const publishCredential = resolvePublishToken(env);
+  const identity = resolvePublishIdentity(env);
+  if (!identity.ok) {
+    console.error(`[GOV-STATUS] ERROR: ${identity.reason}`);
+    process.exit(2);
+  }
+  const publishCredential = identity;
   const url = targetUrl(env);
+  const runId = String(env.GITHUB_RUN_ID ?? '').trim()
+    ? Number(String(env.GITHUB_RUN_ID).trim())
+    : null;
+
+  let readClient = null;
+  try {
+    readClient = createGithubClient({ token: resolveReadToken(env) });
+  } catch {
+    // El PR de la política exige token de lectura; para PR ajenos se publica
+    // «no aplica» sin necesitarlo.
+    readClient = null;
+  }
 
   const repository = String(env.GITHUB_REPOSITORY ?? '').trim();
   const [owner, repo] = repository.split('/');
@@ -95,13 +141,7 @@ async function main() {
   }
 
   const eventPr = eventPullRequestNumber(event);
-
-  // Un `workflow_run` sin PR asociado (p. ej. una revisión de un fork que
-  // GitHub no vincula) no debe evaluar ni publicar sobre el PR de la política.
-  if (event?.workflow_run && eventPr === null) {
-    log('workflow_run sin PR asociado; no se publica estado');
-    process.exit(0);
-  }
+  const orderingOptions = { readClient, runId };
 
   // PR distinto del PR de la política: GOV-01 no aplica; no debe quedar
   // bloqueado por un check requerido que nunca se publicaría.
@@ -119,6 +159,7 @@ async function main() {
           'error',
           'GOV-01 no pudo obtener evidencia de confianza',
           url,
+          orderingOptions,
         );
       } catch (error) {
         console.error(`[GOV-STATUS] no se pudo publicar error: ${error.message}`);
@@ -154,6 +195,7 @@ async function main() {
         'success',
         'GOV-01 no aplica a este PR',
         url,
+        orderingOptions,
       );
     }
     process.exit(0);
@@ -173,6 +215,7 @@ async function main() {
         'success',
         'GOV-01 no aplica a este PR',
         url,
+        orderingOptions,
       );
     }
     process.exit(0);
@@ -192,6 +235,7 @@ async function main() {
       'pending',
       'Evaluando GOV-01 con evidencia de GitHub',
       url,
+      orderingOptions,
     );
   }
 
@@ -214,6 +258,7 @@ async function main() {
     success.state,
     success.description,
     url,
+    orderingOptions,
   );
 
   log(`resultado=${result.code} allowed=${result.allowed}`);

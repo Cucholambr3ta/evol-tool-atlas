@@ -29,6 +29,7 @@ import {
   collectReleaseEvidence,
   collectScopeFiles,
   isDescendantOfMerge,
+  parseGeneratedManifest,
   resolveReadToken,
 } from '../../scripts/lib/github-evidence.mjs';
 
@@ -726,7 +727,7 @@ describe('GOV-01 · denegación de ratificación (R3-03)', () => {
     expect(result.code).toBe('REVOKED');
   });
 
-  it('9. el propietario modifica una decisión previa de forma conservadora', () => {
+  it('9. una decisión histórica de otro SHA no bloquea una aprobación nueva', () => {
     const result = evaluate({
       comments: [
         makeComment({ id: 1 }),
@@ -737,8 +738,44 @@ describe('GOV-01 · denegación de ratificación (R3-03)', () => {
         }),
       ],
     });
+    expect(result.allowed).toBe(true);
+    expect(result.approver).toBe(OWNER);
+  });
+
+  it('9b. una aprobación histórica sola no autoriza el SHA vigente', () => {
+    const result = evaluate({
+      comments: [makeComment({ body: decisionBody({ sha: OTHER_SHA }) })],
+    });
     expect(result.allowed).toBe(false);
     expect(result.code).toBe('SHA_MISMATCH');
+  });
+
+  it('9c. una revocación anterior no invalida una aprobación posterior', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          id: 1,
+          body: 'REVOCAR GOV-01',
+          created_at: '2026-12-01T09:00:00Z',
+        }),
+        makeComment({ id: 2 }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
+  });
+
+  it('9d. una decisión malformada histórica no bloquea una aprobación posterior', () => {
+    const result = evaluate({
+      comments: [
+        makeComment({
+          id: 1,
+          body: [GOV_EXCEPTION_ID, 'DECISION: APROBAR', `VENCE: ${EXPIRY}`].join('\n'),
+          created_at: '2026-12-01T09:00:00Z',
+        }),
+        makeComment({ id: 2 }),
+      ],
+    });
+    expect(result.allowed).toBe(true);
   });
 
   it('10. comentarios y revisiones paginados no pierden la decisión válida', () => {
@@ -833,7 +870,34 @@ describe('GOV-01 · autorización de publicación posterior al merge (R3-04)', (
       scopeFilesAtRelease: [{ path: SCOPE_FILES[0]!.path, missing: true }],
     });
     expect(result.allowed).toBe(false);
-    expect(result.code).toBe('RELEASE_CONTENT_MISMATCH');
+    expect(result.code).toBe('SCOPE_FILE_MISSING');
+  });
+
+  it('no trata dos ausencias como contenido idéntico (R5-02)', () => {
+    const missing = [{ path: SCOPE_FILES[0]!.path, missing: true }];
+    const result = evaluateRelease({
+      scopeFilesAtApproved: missing,
+      scopeFilesAtRelease: missing,
+    });
+    expect(result.allowed).toBe(false);
+    expect(result.code).toBe('SCOPE_FILE_MISSING');
+    expect(computeScopeFilesDigest(missing)).toBeNull();
+  });
+
+  it('rechaza rutas duplicadas o que escapan del repositorio', () => {
+    const duplicate = evaluateRelease({
+      scopeFilesAtApproved: [SCOPE_FILES[0], SCOPE_FILES[0]],
+      scopeFilesAtRelease: [SCOPE_FILES[0]],
+    });
+    expect(duplicate.allowed).toBe(false);
+    expect(duplicate.code).toBe('DUPLICATE_SCOPE_PATH');
+
+    const escape = evaluateRelease({
+      scopeFilesAtApproved: [{ path: '../secreto.json', sha256: 'a'.repeat(64) }],
+      scopeFilesAtRelease: [{ path: '../secreto.json', sha256: 'a'.repeat(64) }],
+    });
+    expect(escape.allowed).toBe(false);
+    expect(escape.code).toBe('INVALID_SCOPE_PATH');
   });
 
   it('rechaza un release que no desciende del merge commit', () => {
@@ -889,6 +953,69 @@ describe('GOV-01 · autorización de publicación posterior al merge (R3-04)', (
       { path: 'b.json', sha256: 'b'.repeat(64) },
     ]);
     expect(a).toBe(b);
+  });
+
+  describe('R5-02 · artefactos generados', () => {
+    const GENERATED_SCOPE = {
+      herramienta: 'metacoretex',
+      categoria: 'bases-de-datos',
+      rutas_fuente: ['a.json'],
+      rutas_generadas: ['dist/a.json'],
+      manifiesto_artefactos: 'manifest.json',
+    };
+    const SOURCE_FILES = [{ path: 'a.json', sha256: 'a'.repeat(64) }];
+    const GENERATED_FILES = [{ path: 'dist/a.json', sha256: 'b'.repeat(64) }];
+
+    function evaluateGenerated(overrides: Dict = {}) {
+      const scopeHash = computeScopeSha256(GENERATED_SCOPE);
+      return evaluateReleaseAuthorization({
+        exception: makeException({ alcance: GENERATED_SCOPE }),
+        policy: makePolicy({ scopeSha256: scopeHash }),
+        evaluationDate: '2026-12-03',
+        releaseSha: RELEASE_SHA,
+        pullRequest: releasePullRequest(),
+        scopeFilesAtApproved: SOURCE_FILES,
+        scopeFilesAtRelease: SOURCE_FILES,
+        generatedFilesAtApproved: GENERATED_FILES,
+        generatedFilesAtRelease: GENERATED_FILES,
+        generatedArtifactsAtRelease: GENERATED_FILES,
+        generatedArtifactsSource: 'release-build',
+        releaseIsDescendantOfMerge: true,
+        comments: [makeComment({ body: decisionBody({ scope: scopeHash }) })],
+        reviews: [makeReview()],
+        collaboratorPermissions: { [REVIEWER]: 'write' },
+        paginationComplete: { comments: true, reviews: true },
+        ...overrides,
+      } as unknown as Parameters<typeof evaluateReleaseAuthorization>[0]);
+    }
+
+    it('autoriza solo si el manifiesto aprobado y los bytes compilados coinciden', () => {
+      const result = evaluateGenerated();
+      expect(result.allowed).toBe(true);
+      expect(result.generatedScopeDigest).toMatch(/^[0-9a-f]{64}$/);
+    });
+
+    it('bloquea si el manifiesto aprobado no cubre el artefacto', () => {
+      const result = evaluateGenerated({
+        generatedFilesAtApproved: [{ path: 'dist/a.json', missing: true }],
+      });
+      expect(result.allowed).toBe(false);
+      expect(result.code).toBe('GENERATED_ARTIFACT_UNVERIFIABLE');
+    });
+
+    it('bloquea si la compilación real difiere del manifiesto', () => {
+      const result = evaluateGenerated({
+        generatedArtifactsAtRelease: [{ path: 'dist/a.json', sha256: 'c'.repeat(64) }],
+      });
+      expect(result.allowed).toBe(false);
+      expect(result.code).toBe('GENERATED_ARTIFACT_MISMATCH');
+    });
+
+    it('exige una fuente de compilación declarada', () => {
+      const result = evaluateGenerated({ generatedArtifactsSource: 'local-json' });
+      expect(result.allowed).toBe(false);
+      expect(result.code).toBe('GENERATED_ARTIFACT_UNTRUSTED_SOURCE');
+    });
   });
 });
 
@@ -1295,5 +1422,133 @@ describe('GOV-01 · cliente de evidencia GitHub', () => {
     expect(evidence.scopeFilesAtApproved[0]!.sha256).toBe(
       evidence.scopeFilesAtRelease[0]!.sha256,
     );
+  });
+
+  it('valida el manifiesto de artefactos generados contra el alcance', () => {
+    const scope = {
+      rutas_fuente: ['a.json'],
+      rutas_generadas: ['dist/a.json'],
+      manifiesto_artefactos: 'manifest.json',
+    };
+    const scopeSha256 = computeScopeSha256(scope);
+    const valid = {
+      version: 1,
+      alcance_sha256: scopeSha256,
+      paths: [{ path: 'dist/a.json', sha256: 'b'.repeat(64), size: 1 }],
+    };
+    expect(
+      parseGeneratedManifest({
+        content: JSON.stringify(valid),
+        expectedPaths: scope.rutas_generadas,
+        scopeSha256,
+      }),
+    ).toMatchObject({ ok: true });
+
+    expect(
+      parseGeneratedManifest({
+        content: JSON.stringify({ ...valid, alcance_sha256: 'c'.repeat(64) }),
+        expectedPaths: scope.rutas_generadas,
+        scopeSha256,
+      }).code,
+    ).toBe('GENERATED_MANIFEST_SCOPE_MISMATCH');
+
+    expect(
+      parseGeneratedManifest({
+        content: JSON.stringify({ ...valid, paths: [] }),
+        expectedPaths: scope.rutas_generadas,
+        scopeSha256,
+      }).ok,
+    ).toBe(false);
+  });
+
+  it('rechaza rutas de alcance duplicadas o inseguras en el colector', async () => {
+    const client = createGithubClient({
+      token: 'read-token',
+      fetchImpl: (async () => response(null, { status: 404 })) as unknown as typeof fetch,
+    });
+    await expect(
+      collectScopeFiles({
+        client,
+        owner: OWNER,
+        repo: 'evol-tool-atlas',
+        ref: HEAD,
+        paths: ['a.json', 'a.json'],
+      }),
+    ).rejects.toThrow(/duplicada/);
+    await expect(
+      collectScopeFiles({
+        client,
+        owner: OWNER,
+        repo: 'evol-tool-atlas',
+        ref: HEAD,
+        paths: ['../fuera.json'],
+      }),
+    ).rejects.toThrow(/inválida/);
+  });
+
+  it('reúne evidencia generada desde el manifiesto en ambos refs', async () => {
+    const scope = {
+      rutas_fuente: ['a.json'],
+      rutas_generadas: ['dist/a.json'],
+      manifiesto_artefactos: 'manifest.json',
+    };
+    const scopeSha256 = computeScopeSha256(scope);
+    const manifest = JSON.stringify({
+      version: 1,
+      alcance_sha256: scopeSha256,
+      paths: [{ path: 'dist/a.json', sha256: 'b'.repeat(64), size: 1 }],
+    });
+    const fetchImpl = (async (url: string) => {
+      if (url.endsWith('/pulls/9')) {
+        return response({
+          number: 9,
+          state: 'closed',
+          merged: true,
+          merge_commit_sha: OTHER_SHA,
+          base: { ref: 'main', repo: { full_name: REPO } },
+          head: { sha: HEAD, repo: { full_name: REPO } },
+          user: { login: OWNER },
+        });
+      }
+      if (url.includes('/comments')) return response([makeComment()]);
+      if (url.includes('/reviews')) return response([makeReview()]);
+      if (url.includes('/collaborators/')) return response({ permission: 'write' });
+      if (url.includes('/compare/')) return response({ status: 'ahead' });
+      if (url.includes('/contents/manifest.json')) {
+        return response({
+          type: 'file',
+          encoding: 'base64',
+          content: Buffer.from(manifest, 'utf8').toString('base64'),
+        });
+      }
+      if (url.includes('/contents/')) {
+        return response({
+          type: 'file',
+          encoding: 'base64',
+          content: Buffer.from('x', 'utf8').toString('base64'),
+        });
+      }
+      return response(null, { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const client = createGithubClient({ token: 'read-token', fetchImpl });
+    const evidence = await collectReleaseEvidence({
+      client,
+      owner: OWNER,
+      repo: 'evol-tool-atlas',
+      prNumber: 9,
+      scopeSourcePaths: scope.rutas_fuente,
+      scopeGeneratedPaths: scope.rutas_generadas,
+      manifestPath: scope.manifiesto_artefactos,
+      scopeSha256,
+      releaseSha: HEAD,
+    });
+    expect(evidence.generatedFilesAtApproved).toEqual([
+      { path: 'dist/a.json', sha256: 'b'.repeat(64) },
+    ]);
+    expect(evidence.generatedFilesAtRelease).toEqual([
+      { path: 'dist/a.json', sha256: 'b'.repeat(64) },
+    ]);
+    expect(evidence.generatedManifestEvidence!.approved.ok).toBe(true);
   });
 });
