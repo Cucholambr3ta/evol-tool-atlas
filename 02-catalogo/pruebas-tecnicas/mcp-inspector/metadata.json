@@ -9,71 +9,187 @@
   "categoria_atlas": "pruebas-tecnicas",
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/modelcontextprotocol/inspector",
-  "sitio_web": "https://modelcontextprotocol.io/",
-  "descripcion": "Herramientas de inspección y prueba determinista para servidores Model Context Protocol.",
-  "uso_evol_propuesto": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
-  "caso_uso_evol": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
+  "sitio_web": "https://modelcontextprotocol.io/docs/tools/inspector",
+  "descripcion": "Suite oficial de inspección y prueba interactiva y por CLI/TUI para verificar contratos, transportes y respuestas de servidores Model Context Protocol.",
+  "descripcion_anterior": "Herramientas de inspección y prueba determinista para servidores Model Context Protocol.",
+  "problema_que_resuelve": "Inspeccionar esquemas de herramientas, recursos, prompts, capacidades negociadas y flujos OAuth o de sesión de servidores MCP antes de exponerlos a clientes o agentes de IA.",
+  "funciones_principales": "Cliente web interactivo integrado con servidor Hono en puerto 6274 más sandbox MCP Apps en puerto 6275 (arquitectura v2 sin proxy en puerto 6277); cliente CLI no interactivo (--cli) y cliente TUI (--tui); soporte para transportes STDIO local, Streamable HTTP (--transport http o /mcp) y SSE (--transport sse o /sse); catálogo persistente (--catalog) separado de configuración en solo lectura (--config); autenticación de API local mediante x-mcp-remote-auth (MCP_INSPECTOR_API_TOKEN), lista blanca de orígenes (ALLOWED_ORIGINS) y validación de cabecera Host.",
+  "uso_previsto": "Auditoría de contrato observable e inspección controlada de servidores MCP propios o autorizados en entornos aislados antes de su integración con agentes.",
+  "uso_evol_propuesto_anterior": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
+  "caso_uso_evol_anterior": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
   "estado_fuente": "FUENTE_Y_RELEASE_VERIFICADOS",
-  "estado_mantenimiento": "ACTIVO · última release 2.16.0 (2026-11-18)",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
-  "version_release_verificada": "2.16.0",
-  "version_actual": "2.16.0",
+  "estado_mantenimiento": "ACTIVO · última release v2 publicada 2.18.0 (2026-12-05) en rama main; línea v1 heredada mantenida en tag npm v1-latest (1.0.8, 2026-12-04)",
+  "estado_mantenimiento_anterior": "ACTIVO · última release 2.16.0 (2026-11-18)",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_BLOCKED_HISTORICO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "2.16.0",
+  "version_release_verificada": "2.18.0",
+  "version_release_verificada_anterior": "2.16.0",
+  "version_declarada_main": "2.18.0",
+  "version_actual": "2.18.0",
+  "version_actual_anterior": "2.16.0",
   "version_evidencia": null,
-  "licencia": "Apache-2.0 (transición desde MIT; revisar LICENSE)",
-  "sistema_operativo": "Linux, macOS y Windows con Node.js 22.23.4+, 24.22.1+ o 26.12.1+",
-  "dependencias": "Node.js y npm/npx; servidor MCP local o remoto.",
-  "requisitos": "Definir si la inspección es local o remota; revisar permisos de las herramientas del servidor.",
+  "licencia": "Apache-2.0 (transición declarada en LICENSE desde MIT; API de GitHub reporta NOASSERTION por documento mixto de transición)",
+  "licencia_anterior": "Apache-2.0 (transición desde MIT; revisar LICENSE)",
+  "sistema_operativo": "Linux, macOS y Windows con Node.js ^22.23.4 || ^24.22.1 || >=26.12.1; contenedor Docker oficial disponible en la documentación upstream.",
+  "sistema_operativo_anterior": "Linux, macOS y Windows con Node.js 22.23.4+, 24.22.1+ o 26.12.1+",
+  "dependencias": "Runtime Node.js ^22.23.4 || ^24.22.1 || >=26.12.1 con npm/npx; servidor MCP local (STDIO) o endpoint remoto (Streamable HTTP / SSE); servicio Secret Service/Keychain opcional en escritorio (sin él, fallback local en ~/.mcp-inspector/secrets.json).",
+  "dependencias_anterior": "Node.js y npm/npx; servidor MCP local o remoto.",
+  "requisitos": "Entorno aislado en loopback 127.0.0.1, Node.js parcheado dentro de los rangos soportados, definición explícita de transporte y servidor de pruebas autorizado sin efectos productivos.",
+  "requisitos_anterior": "Definir si la inspección es local o remota; revisar permisos de las herramientas del servidor.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/modelcontextprotocol/inspector",
     "paquete": "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
-    "documentacion": "https://modelcontextprotocol.io/"
+    "documentacion": "https://modelcontextprotocol.io/docs/tools/inspector",
+    "releases": "https://github.com/modelcontextprotocol/inspector/releases",
+    "migracion_v2": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
+    "seguridad_web": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
+    "secretos": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
   },
   "fuentes_consultadas": [
     "https://github.com/modelcontextprotocol/inspector",
     "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
-    "https://modelcontextprotocol.io/"
+    "https://modelcontextprotocol.io/docs/tools/inspector",
+    "https://github.com/modelcontextprotocol/inspector/releases",
+    "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
+    "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
+    "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
   ],
   "referencias_oficiales": [
     {
-      "label": "Repositorio oficial",
+      "label": "Repositorio oficial MCP Inspector",
       "url": "https://github.com/modelcontextprotocol/inspector"
     },
     {
-      "label": "Paquete npm",
+      "label": "Registro npm (@modelcontextprotocol/inspector)",
       "url": "https://www.npmjs.com/package/@modelcontextprotocol/inspector"
     },
     {
-      "label": "Documentación MCP",
-      "url": "https://modelcontextprotocol.io/"
+      "label": "Documentación oficial MCP Inspector",
+      "url": "https://modelcontextprotocol.io/docs/tools/inspector"
+    },
+    {
+      "label": "Publicaciones oficiales (Releases)",
+      "url": "https://github.com/modelcontextprotocol/inspector/releases"
+    },
+    {
+      "label": "Guía oficial de migración v1 a v2",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+    },
+    {
+      "label": "Documentación técnica del cliente web (Hono / seguridad)",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md"
+    },
+    {
+      "label": "Almacenamiento de secretos y credenciales",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Release v2 publicada 2.18.0 (2026-12-05T03:12:16Z), tag npm latest 2.18.0 y mantenimiento paralelo de línea v1 en v1-latest (1.0.8, 2026-12-04)",
+      "fuente": "GitHub Releases y registro npm",
+      "url": "https://github.com/modelcontextprotocol/inspector/releases",
+      "tipo": "oficial_release",
+      "version": "2.18.0",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La ficha previa de 2026-11-25 registraba 2.16.0 (2026-11-18); se actualiza a 2.18.0 conservando la versión histórica anterior."
+    },
+    {
+      "dato": "Metadatos del paquete v2.18.0 en main: engines node ^22.23.4 || ^24.22.1 || >=26.12.1 y licencia de transición MIT -> Apache-2.0 en LICENSE",
+      "fuente": "package.json y LICENSE en modelcontextprotocol/inspector",
+      "url": "https://github.com/modelcontextprotocol/inspector",
+      "tipo": "oficial_codigo",
+      "version": "2.18.0",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "GitHub API reporta license=NOASSERTION por el texto de transición dual MIT/Apache-2.0 en LICENSE."
+    },
+    {
+      "dato": "Arquitectura v2: un único servidor Hono en puerto 6274 (sin proxy v1 en 6277), puerto sandbox MCP Apps 6275, separación --config vs --catalog y autenticación MCP_INSPECTOR_API_TOKEN",
+      "fuente": "docs/v1-to-v2-migration.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
+      "tipo": "oficial_documentacion",
+      "version": "2.x (v2.18.0)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "En v1 existía proxy separado en puerto 6277 (MCP_PROXY_AUTH_TOKEN); en v2 desaparece el proxy y el token pasa a ser MCP_INSPECTOR_API_TOKEN por cabecera x-mcp-remote-auth."
+    },
+    {
+      "dato": "Protecciones del servidor web: bind exclusivo por defecto a 127.0.0.1 (DANGEROUSLY_BIND_ALL_INTERFACES), ALLOWED_ORIGINS fail-closed con esquema obligatorio, Host allow-list (403) y uso de DANGEROUSLY_OMIT_AUTH",
+      "fuente": "clients/web/README.md y docs/environment-variables.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
+      "tipo": "oficial_documentacion",
+      "version": "2.x (v2.18.0)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Fallback de credenciales sin keyring en Linux headless o contenedores a ~/.mcp-inspector/secrets.json sin cifrado salvo clave explícita",
+      "fuente": "docs/secret-storage.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md",
+      "tipo": "oficial_documentacion",
+      "version": "2.x (v2.18.0)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Modos y transportes de CLI en v2 y distribución única @modelcontextprotocol/inspector en npm",
+      "fuente": "Documentación oficial MCP y npm registry",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
+      "tipo": "oficial_release",
+      "version": "2.18.0",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Guía oficial del Inspector dentro de la documentación de Model Context Protocol",
+      "fuente": "Sitio oficial MCP",
+      "url": "https://modelcontextprotocol.io/docs/tools/inspector",
+      "tipo": "oficial_documentacion",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "Registro histórico EV-AT-SEC-004-BLOCKED-01 conserva estado BLOCKED sin ejecución local; no existe evidencia PASS para promover a L4."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Un servidor MCP puede exponer herramientas con efectos destructivos; inspeccionar primero el contrato y usar un servidor de pruebas.",
-    "Las cabeceras y variables de entorno pueden contener credenciales; no incluirlas en capturas, informes ni evidencia.",
-    "La inspección remota puede enviar datos al servidor y a proxies intermedios; revisar la política de red.",
-    "El Inspector no certifica la seguridad del servidor: solo muestra su contrato y comportamiento observable.",
-    "Revisar la licencia en transición (MIT/Apache-2.0) antes de redistribuir."
+    "Vinculación por defecto a 127.0.0.1: prohibido habilitar DANGEROUSLY_BIND_ALL_INTERFACES=true o DANGEROUSLY_OMIT_AUTH en redes compartidas, ya que la interfaz controla procesos locales STDIO y llamadas a servidores MCP.",
+    "Validación de orígenes y cabeceras: ALLOWED_ORIGINS sustituye la lista por defecto y requiere esquema completo (ej. http://localhost:6274); no exponer puertos 6274 ni 6275 (sandbox MCP Apps) hacia interfaces externas sin túnel autenticado ni TLS.",
+    "Almacenamiento de credenciales: en sesiones Linux sin Secret Service/libsecret, los secretos de OAuth o env pueden persistirse en ~/.mcp-inspector/secrets.json sin cifrado; no usar credenciales reales de producción en sesiones compartidas.",
+    "Invocar tools/call ejecuta operaciones reales definidas por el servidor MCP conectado; verificar el contrato en solo lectura antes de llamar herramientas mutantes o destructivas."
   ],
   "limites": [
-    "No se localizó evidencia de ejecución de MCP Inspector en los espacios de trabajo revisados.",
-    "La ficha documenta el contrato del Inspector, no la seguridad ni la calidad de ningún servidor MCP concreto."
+    "No existe evidencia experimental PASS en evidencias.json; el registro EV-AT-SEC-004-BLOCKED-01 sigue en estado BLOCKED.",
+    "El Inspector observa respuestas e interfaces del protocolo MCP, pero no audita el código interno ni garantiza la seguridad ni la inocuidad de las herramientas expuestas por un servidor MCP.",
+    "Las versiones de Node.js anteriores a ^22.23.4, ^24.22.1 o >=26.12.1 provocan solo advertencia EBADENGINE en npm pero fallan por TLS/CA obsoletas durante conexiones HTTPS/OAuth."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Verificar versión parcheada de Node.js (^22.23.4 || ^24.22.1 || >=26.12.1) y fijar @modelcontextprotocol/inspector@2.18.0.",
+    "Conectar únicamente servidores MCP de pruebas o propios autorizados manteniendo loopback 127.0.0.1 y autenticación API activa (MCP_INSPECTOR_API_TOKEN).",
+    "Redactar cabeceras Authorization, tokens de sesión, variables env sensibles y URLs privadas antes de archivar informes."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Ejecución controlada de inventario CLI en solo lectura (--method tools/list) sobre un servidor MCP sintético en entorno aislado.",
+    "Verificación de limpieza de credenciales locales y comportamiento de orígenes en puerto 6274."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/mcp-inspector/GUIA.md",

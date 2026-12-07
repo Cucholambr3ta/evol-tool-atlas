@@ -10,69 +10,154 @@
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/rust-lang/miri",
   "sitio_web": "https://github.com/rust-lang/miri#readme",
-  "descripcion": "Intérprete de Rust que detecta comportamiento indefinido en código unsafe.",
-  "uso_evol_propuesto": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
-  "caso_uso_evol": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
+  "descripcion": "Intérprete oficial de MIR para Rust que ejecuta binarios y suites de prueba detectando comportamiento indefinido (UB), carreras de datos, fugas y violaciones de aliasing.",
+  "descripcion_anterior": "Intérprete de Rust que detecta comportamiento indefinido en código unsafe.",
+  "problema_que_resuelve": "Detectar accesos fuera de límites, uso tras liberación (use-after-free), lecturas de memoria no inicializada, fallos de alineación, carreras de datos y violaciones de Stacked Borrows / Tree Borrows en código unsafe Rust.",
+  "funciones_principales": "Ejecución interpretada sobre MIR mediante `cargo +nightly miri test`, `cargo +nightly miri run` y `cargo +nightly miri nextest run`; detección determinista con aislamiento por defecto; ajuste mediante MIRIFLAGS (-Zmiri-tree-borrows, -Zmiri-strict-provenance, -Zmiri-symbolic-alignment-check, -Zmiri-disable-isolation, -Zmiri-isolation-error, -Zmiri-many-seeds, -Zmiri-seed, -Zmiri-preemption-rate, -Zmiri-deterministic-concurrency, -Zmiri-ignore-leaks); e interpretación cruzada endian/target con `--target`.",
+  "uso_previsto": "Verificación dinámica de suites de prueba unitarias y rutas con bloques unsafe en bibliotecas y componentes Rust propios o dependencias candidatas dentro de entornos aislados.",
+  "uso_evol_propuesto_anterior": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
+  "caso_uso_evol_anterior": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
   "estado_fuente": "FUENTE_OFICIAL_VERIFICADA",
-  "estado_mantenimiento": "ACTIVO · desarrollo vinculado a nightly (commit 2026-11-24)",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
-  "version_release_verificada": "nightly (commit b526f1b236e1, 2026-11-24)",
-  "version_actual": "nightly (commit b526f1b236e1, 2026-11-24)",
+  "estado_mantenimiento": "ACTIVO · componente integrado en Rust nightly (commit upstream 0b704928bf09 en master, 2026-12-06)",
+  "estado_mantenimiento_anterior": "ACTIVO · desarrollo vinculado a nightly (commit 2026-11-24)",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_BLOCKED_HISTORICO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "nightly (commit b526f1b236e1, 2026-11-24)",
+  "version_release_verificada": "nightly (upstream master commit 0b704928bf09, 2026-12-06)",
+  "version_release_verificada_anterior": "nightly (commit b526f1b236e1, 2026-11-24)",
+  "version_declarada_main": "nightly (sync continuo con rustc)",
+  "version_actual": "nightly (commit 0b704928bf09, 2026-12-06)",
+  "version_actual_anterior": "nightly (commit b526f1b236e1, 2026-11-24)",
   "version_evidencia": null,
-  "licencia": "MIT OR Apache-2.0",
-  "sistema_operativo": "Linux, macOS y Windows mediante toolchain nightly; mejor soporte con target Linux",
-  "dependencias": "Rust nightly y componente miri; toolchain con la versión correspondiente.",
-  "requisitos": "Tests o binario ejecutable; código que no dependa de APIs de plataforma no implementadas.",
+  "licencia": "MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)",
+  "licencia_anterior": "MIT OR Apache-2.0",
+  "sistema_operativo": "Linux, macOS y Windows mediante toolchain Rust nightly; soporta todos los targets Tier 1 con mejor cobertura de APIs del sistema al interpretar con `--target` Linux.",
+  "sistema_operativo_anterior": "Linux, macOS y Windows mediante toolchain nightly; mejor soporte con target Linux",
+  "dependencias": "Gestor rustup con toolchain nightly fijada por fecha y componente opcional miri (`rustup +nightly component add miri`); opcionalmente `cargo-nextest` para paralelizar por proceso.",
+  "dependencias_anterior": "Rust nightly y componente miri; toolchain con la versión correspondiente.",
+  "requisitos": "Código y tests Rust en un entorno sandboxed aislado (ya que build.rs y proc-macros compilan nativamente), toolchain nightly reproducible y cobertura unitaria adaptada para omitir red o FFI nativo no soportado.",
+  "requisitos_anterior": "Tests o binario ejecutable; código que no dependa de APIs de plataforma no implementadas.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/rust-lang/miri",
-    "documentacion": "https://github.com/rust-lang/miri#readme"
+    "documentacion": "https://github.com/rust-lang/miri#readme",
+    "ultimo_commit": "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3",
+    "referencia_ub": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+    "licencia_mit": "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT"
   },
   "fuentes_consultadas": [
     "https://github.com/rust-lang/miri",
     "https://github.com/rust-lang/miri#readme",
-    "https://doc.rust-lang.org/reference/behavior-considered-undefined.html"
+    "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3",
+    "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+    "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT"
   ],
   "referencias_oficiales": [
     {
-      "label": "Repositorio oficial",
+      "label": "Repositorio oficial rust-lang/miri",
       "url": "https://github.com/rust-lang/miri"
     },
     {
-      "label": "Documentación de Miri",
+      "label": "Documentación oficial en README de Miri",
       "url": "https://github.com/rust-lang/miri#readme"
     },
     {
-      "label": "Referencia de comportamiento indefinido",
+      "label": "Commit verificado en master (2026-12-06)",
+      "url": "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3"
+    },
+    {
+      "label": "Rust Reference — Comportamiento considerado indefinido",
       "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html"
+    },
+    {
+      "label": "Archivo de licencia LICENSE-MIT en rust-lang/miri",
+      "url": "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Actividad y licencia del repositorio rust-lang/miri (pushed_at 2026-12-06, LICENSE-MIT + LICENSE-APACHE) y commit HEAD 0b704928bf099580349dffceae7866a4b18c9bd3",
+      "fuente": "GitHub API rust-lang/miri",
+      "url": "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3",
+      "tipo": "oficial_codigo",
+      "version": "master (2026-12-06)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La ficha previa del 2026-11-25 fijaba referencia nightly del 2026-11-24 (b526f1b236e1); se actualiza al commit 0b704928bf09 conservando la referencia anterior y manteniendo neutralidad PLAT-01."
+    },
+    {
+      "dato": "Comandos de instalación/ejecución (rustup +nightly component add miri, cargo +nightly miri test/run/nextest), modelo de aislamiento no-sandbox, incompatibilidad criptográfica del RNG simulado, targets Tier 1 y flags MIRIFLAGS exactos (-Zmiri-tree-borrows, -Zmiri-strict-provenance, -Zmiri-disable-isolation, -Zmiri-many-seeds, -Zmiri-deterministic-concurrency)",
+      "fuente": "README.md oficial de rust-lang/miri",
+      "url": "https://github.com/rust-lang/miri#readme",
+      "tipo": "oficial_documentacion",
+      "version": "master (2026-12-06)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Metadatos generales y soporte dual de licencia MIT OR Apache-2.0 confirmado en LICENSE-MIT",
+      "fuente": "Repositorio y LICENSE-MIT rust-lang/miri",
+      "url": "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT",
+      "tipo": "oficial_codigo",
+      "version": "master (2026-12-06)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La API GitHub enumera únicamente Apache-2.0 al detectar un solo SPDX; el proyecto completo se licencia bajo MIT OR Apache-2.0."
+    },
+    {
+      "dato": "Catálogo normativo de operaciones que constituyen comportamiento indefinido (UB) en Rust",
+      "fuente": "The Rust Reference",
+      "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+      "tipo": "oficial_documentacion",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Límites respecto a emulación parcial de memoria débil y complementariedad explícita con Loom para código atómico complejo",
+      "fuente": "README.md de rust-lang/miri y documentación principal",
+      "url": "https://github.com/rust-lang/miri",
+      "tipo": "oficial_documentacion",
+      "version": "master (2026-12-06)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "Registro histórico EV-AT-SEC-010-BLOCKED-01 conserva estado BLOCKED; no se ejecutó Miri sobre crates reales en este Atlas."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Miri no es un sandbox de seguridad; el aislamiento es una ayuda de determinismo, no una frontera de confianza.",
-    "No usar Miri para generar claves o material criptográfico: sus APIs de aleatoriedad son simuladas.",
-    "Un resultado sin errores no demuestra ausencia de UB; solo cubre las ejecuciones exploradas.",
-    "Miri requiere nightly y puede cambiar; fijar el commit y registrar la versión.",
-    "Ejecutar tests no confiables en un entorno aislado y con límites."
+    "El aislamiento predeterminado de Miri es una medida de determinismo, NO un sandbox de seguridad; además build.rs y macros procedimentales se ejecutan nativamente antes de interpretar. Aislar siempre mediante contenedor o VM sin credenciales cuando se evalúen crates externos.",
+    "Prohibido emplear Miri para generar claves o material criptográfico: sus APIs de entropía/reloj son deterministas y simuladas cuando el aislamiento está activo.",
+    "Un resultado sin errores acredita únicamente ausencia de UB detectado en las entradas y entrelazados explorados por esos tests; nunca demuestra solidez (soundness) universal de código inseguro.",
+    "Desactivar validación (-Zmiri-disable-validation) o usar flags experimentales (-Zmiri-native-lib) puede ocultar fallos reales si se olvida restaurar la configuración estricta."
   ],
   "limites": [
-    "No se localizó evidencia de ejecución de Miri en los espacios de trabajo revisados.",
-    "La ficha no ha ejecutado Miri sobre EVOL Memory Engine ni sobre código unsafe real."
+    "No existe evidencia experimental PASS en evidencias.json; el expediente conserva estado BLOCKED.",
+    "Miri interpreta código MIR mucho más lento que la ejecución nativa y no soporta operaciones de red ni la mayoría de APIs FFI/sistema operativo no emuladas.",
+    "Su emulación de memoria débil (weak memory) es incompleta frente a modelos formales como Loom; requiere complemento específico para concurrencia sin bloqueos compleja."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Fijar fecha exacta de toolchain nightly (`rustup toolchain install nightly-YYYY-MM-DD`) y registrar `rustc +nightly --version`.",
+    "Ejecutar en sandbox aislado fuera de credenciales debido a ejecución nativa de scripts build.rs.",
+    "Registrar explícitamente los flags MIRIFLAGS utilizados (Stacked Borrows por defecto vs `-Zmiri-tree-borrows`) en cada informe."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Ejecución aislada acotada (`cargo +nightly miri test`) sobre una suite unitaria sintética con bloques unsafe controlados.",
+    "Comparativa controlada entre modelo de aliasing por defecto y `-Zmiri-tree-borrows`."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/miri/GUIA.md",

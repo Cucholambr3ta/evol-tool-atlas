@@ -10,70 +10,152 @@
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/gitleaks/gitleaks",
   "sitio_web": "https://github.com/gitleaks/gitleaks#readme",
-  "descripcion": "Escáner de secretos en código, historial de Git y directorios.",
-  "uso_evol_propuesto": "Detección de credenciales y secretos antes de publicar repositorios o artefactos de EVOL.",
-  "caso_uso_evol": "Detección de credenciales y secretos antes de publicar repositorios o artefactos de EVOL.",
+  "descripcion": "Escáner SAST en Go para detectar credenciales, claves y secretos mediante reglas regex y entropía en historial Git, directorios, archivos y flujo stdin.",
+  "descripcion_anterior": "Escáner de secretos en código, historial de Git y directorios.",
+  "problema_que_resuelve": "Detectar accidentalidades de claves API, tokens y material criptográfico en árboles de trabajo actuales o historial completo de commits Git antes de publicar código o integrar cambios.",
+  "funciones_principales": "Escaneo de repositorios e historial Git (gitleaks git con --pre-commit, --staged, --log-opts y --platform); escaneo de árboles o archivos sin historial (gitleaks dir, alias directory/file con --follow-symlinks); análisis por tubería (gitleaks stdin); enmascaramiento de secretos en salidas (--redact[=0..100]); línea base (--baseline-path), exclusiones (.gitleaksignore, --ignore-gitleaks-allow) y reportes JSON, CSV, JUnit, SARIF o plantilla (-f/-r). Los subcomandos v8 tempranos detect/protect permanecen ocultos y obsoletos frente a git/dir/stdin.",
+  "uso_previsto": "Detección preventiva y revisión de historial sobre copias autorizadas o corpus sintéticos de repositorios, garantizando redacción y custodia estricta de informes.",
+  "uso_evol_propuesto_anterior": "Detección de credenciales y secretos antes de publicar repositorios o artefactos de EVOL.",
+  "caso_uso_evol_anterior": "Detección de credenciales y secretos antes de publicar repositorios o artefactos de EVOL.",
   "estado_fuente": "FUENTE_Y_RELEASE_VERIFICADOS",
-  "estado_mantenimiento": "ACTIVO · última release 8.30.1 (2026-03-21)",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
+  "estado_mantenimiento": "ACTIVO · última release publicada v8.30.1 (2026-03-21); actividad en rama master hasta 2026-11-25",
+  "estado_mantenimiento_anterior": "ACTIVO · última release 8.30.1 (2026-03-21)",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_HISTORICO_EXTERNO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "8.30.1",
   "version_release_verificada": "8.30.1",
+  "version_declarada_main": "v8.30.1+ (master)",
   "version_actual": "8.30.1",
   "version_evidencia": "8.30.1",
-  "licencia": "MIT",
-  "sistema_operativo": "Linux, macOS y Windows (binarios de release)",
-  "dependencias": "Binario único; Go o Docker como alternativas de instalación.",
-  "requisitos": "Acceso al repositorio o directorio; configuración revisada para evitar falsos positivos.",
+  "licencia": "MIT (verificada en API de GitHub y repositorio gitleaks/gitleaks)",
+  "licencia_anterior": "MIT",
+  "sistema_operativo": "Linux, macOS y Windows mediante binarios oficiales precompilados, Homebrew, compilación Go desde fuente o imagen de contenedor oficial.",
+  "sistema_operativo_anterior": "Linux, macOS y Windows (binarios de release)",
+  "dependencias": "Binario único autónomo (sin dependencias externas para `dir`/`stdin`); cliente `git` en PATH para el subcomando `gitleaks git`; toolchain Go solo si se compila desde código fuente.",
+  "dependencias_anterior": "Binario único; Go o Docker como alternativas de instalación.",
+  "requisitos": "Copia local autorizada del repositorio o directorio, configuración TOML revisada (--config o .gitleaks.toml), política de manejo restringido para reportes y activación de --redact al compartir resúmenes.",
+  "requisitos_anterior": "Acceso al repositorio o directorio; configuración revisada para evitar falsos positivos.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/gitleaks/gitleaks",
     "releases": "https://github.com/gitleaks/gitleaks/releases",
-    "documentacion": "https://github.com/gitleaks/gitleaks#readme"
+    "documentacion": "https://github.com/gitleaks/gitleaks#readme",
+    "codigo_cli": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+    "configuracion": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
   },
   "fuentes_consultadas": [
     "https://github.com/gitleaks/gitleaks",
     "https://github.com/gitleaks/gitleaks/releases",
-    "https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml"
+    "https://github.com/gitleaks/gitleaks#readme",
+    "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+    "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
   ],
   "referencias_oficiales": [
     {
-      "label": "Repositorio oficial",
+      "label": "Repositorio oficial gitleaks/gitleaks",
       "url": "https://github.com/gitleaks/gitleaks"
     },
     {
-      "label": "Publicaciones oficiales",
+      "label": "Publicaciones oficiales (Releases)",
       "url": "https://github.com/gitleaks/gitleaks/releases"
     },
     {
-      "label": "Configuración de ejemplo",
-      "url": "https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml"
+      "label": "README oficial de Gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks#readme"
+    },
+    {
+      "label": "Código fuente CLI en tag v8.30.1 (cmd/root.go)",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go"
+    },
+    {
+      "label": "Configuración TOML por defecto (v8.30.1)",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Última release oficial v8.30.1 (2026-03-21T02:17:58Z), licencia SPDX MIT verificada y rama master activa hasta 2026-11-25",
+      "fuente": "API de GitHub y Releases gitleaks/gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks/releases",
+      "tipo": "oficial_release",
+      "version": "8.30.1",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Subcomandos vigentes verificados en cmd/{git,directory,stdin,detect,protect}.go del tag v8.30.1: `git`, `dir` (alias directory/file) y `stdin` sustituyen oficialmente a `detect` y `protect` (marcados Hidden: true y obsoletos)",
+      "fuente": "Código fuente cmd/detect.go, cmd/protect.go, cmd/git.go en v8.30.1",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+      "tipo": "oficial_codigo",
+      "version": "v8.30.1",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "Documentación externa heredada sigue mostrando `gitleaks detect` / `gitleaks protect`; en el código fuente v8.30.1 ambos comandos están ocultos (`Hidden: true`) con tabla explícita de equivalencia hacia `git`, `dir` y `stdin`."
+    },
+    {
+      "dato": "Flags persistentes exactas en cmd/root.go: --config/-c, GITLEAKS_CONFIG, GITLEAKS_CONFIG_TOML, --exit-code (default 1), --report-path/-r, --report-format/-f (json|csv|junit|sarif|template), --baseline-path/-b, --redact (default 100), --no-banner, --enable-rule, --gitleaks-ignore-path/-i, --ignore-gitleaks-allow, --max-decode-depth (5), --max-archive-depth (0), --timeout",
+      "fuente": "cmd/root.go (gitleaks v8.30.1)",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+      "tipo": "oficial_codigo",
+      "version": "v8.30.1",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Precedencia de configuración TOML ([extend], useDefault) y modos de instalación documentados",
+      "fuente": "README oficial gitleaks/gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks#readme",
+      "tipo": "oficial_documentacion",
+      "version": "8.30.1",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Conjunto de reglas TOML por defecto asociado al tag v8.30.1 (fijado desde rama a tag específico)",
+      "fuente": "config/gitleaks.toml en gitleaks/gitleaks v8.30.1",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml",
+      "tipo": "oficial_codigo",
+      "version": "v8.30.1",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "La evidencia histórica EV-AT-SEC-009-01 (PASS 2026-11-18) cubre ~55 bytes sintéticos sin comando ni configuración conservados, insuficiente para acreditar nivel L4."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Un hallazgo confirma una coincidencia de regla, no necesariamente un secreto válido; y la ausencia de hallazgos no demuestra que no haya secretos.",
-    "Los informes pueden contener el secreto o parte de él; restringir el acceso y rotar cualquier credencial expuesta.",
-    "No usar allowlists amplias para \"limpiar\" el informe sin revisar cada caso.",
-    "El historial de Git puede contener secretos aunque el árbol actual esté limpio.",
-    "Ejecutar sobre copias autorizadas y no enviar el código a servicios externos sin revisar la política."
+    "Los informes JSON/SARIF/CSV sin `--redact` incluyen fragmentos literales o el secreto completo detectado: aplicar `--redact=100` antes de archivar artefactos compartibles y rotar de inmediato cualquier credencial real expuesta.",
+    "Usar exclusivamente cadenas claramente sintéticas en pruebas y ejemplos documentales; nunca ejecutar escaneos sobre repositorios no autorizados ni almacenar tokens reales en evidencias.",
+    "La detección mediante regex y entropía produce tanto falsos positivos como posibles falsos negativos ante secretos no cubiertos por reglas; prohibido ocultar hallazgos con allowlists amplias sin triaje documentado.",
+    "Limpiar el árbol actual tras un leak en Git no elimina el secreto del historial pasado de commits ni de referencias remotas."
   ],
   "limites": [
-    "La evidencia disponible corresponde a un escaneo de ~55 bytes sin fugas; el comando exacto no se conservó en el artefacto original.",
-    "No se verificó el comportamiento sobre un repositorio EVOL real ni la configuración de reglas."
+    "La evidencia histórica EV-AT-SEC-009-01 acredita únicamente una prueba mínima sobre ~55 bytes en otro entorno sin comando conservado, por lo que no valida escaneos de repositorios reales ni otorga nivel L4.",
+    "Por defecto --max-archive-depth es 0 (no inspecciona archivos comprimidos anidados) y el subcomando `git` requiere `git` accesible en PATH.",
+    "Las órdenes `detect` y `protect` quedan obsoletas y ocultas en v8.30.1; deben sustituirse por `git`, `dir` y `stdin`."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Verificar checksum SHA-256 del binario de la release v8.30.1 o compilar desde fuente etiquetada en entorno aislado.",
+    "Configurar almacenamiento seguro de reportes y activar --redact en flujos de CI o salidas compartidas.",
+    "Establecer protocolo de revocación y rotación de credenciales previo a escanear historiales históricos reales."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Escaneo controlado en entorno aislado sobre repositorio sintético con reglas personalizadas, --redact y formato SARIF/JSON.",
+    "Verificación reproducible de pre-commit (`gitleaks git --pre-commit --staged`) sin falsos bloqueos."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/gitleaks/GUIA.md",

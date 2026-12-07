@@ -1,125 +1,151 @@
 # dm-flakey · Guía técnica de uso seguro
 
-**ID de catálogo:** AT-SEC-007  
-**Categoría Atlas:** Pruebas y auditoría técnica · Inyección de fallos  
-**Versión de referencia verificada:** kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)  
-**Fecha de verificación documental:** 2026-11-25  
-**Estado en este Atlas:** documentado, no instalado ni ejecutado por la PWA.
+**ID de catálogo:** AT-SEC-007 · **Categoría Atlas:** Pruebas y auditoría técnica · Inyección de fallos · **Tipo:** Objetivo de device-mapper del kernel  
+**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`drivers/md/dm-flakey.c`, `GPL-2.0-only`)  
+**Fecha de verificación documental:** 2026-12-07  
+**Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
+**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` fuente `drivers/md/dm-flakey.c` · `[Propuesto]` ejemplo en dispositivo loopback desechable no ejecutado.
 
-> Esta guía es documentación estática. El Atlas no descarga, instala ni ejecuta dm-flakey. Los comandos
-> proceden de la documentación oficial citada y no se presentan como probados en este repositorio salvo
-> que exista un registro de evidencia con estado PASS en `evidencias.json`.
+> Aviso metodológico y advertencia crítica: EVOL Tool Atlas no carga módulos del kernel ni ejecuta `dmsetup`. `dm-flakey` opera a nivel de bloque con privilegios `CAP_SYS_ADMIN`/`root`; dirigirlo a un dispositivo real destruirá datos del sistema. La ficha mantiene estado histórico `BLOCKED` sin pruebas ejecutadas.
 
-## 1. Introducción
+## Introducción
 
-dm-flakey es un objetivo de device-mapper que se comporta como un dispositivo lineal pero introduce periodos de comportamiento no fiable. Está pensado para simular fallos de dispositivos en pruebas.
+`dm-flakey` es un target de Device Mapper del kernel Linux que replica un mapeo lineal mientras el tiempo está dentro de `<up interval>` segundos y simula comportamiento inestable durante `<down interval>` segundos de forma periódica. Resulta útil para validar el manejo de errores de E/S en sistemas de archivos, journaling y capas de replicación dentro de laboratorios aislados. `[Upstream]`
 
-En EVOL se propone para validar tolerancia a errores de sistemas de archivos, journaling y capas de almacenamiento. Es una herramienta de kernel con riesgo alto: un dispositivo equivocado puede provocar pérdida de datos.
+En ausencia de parámetros opcionales de característica, cualquier operación de lectura o escritura emitida durante `<down interval>` devuelve error al solicitante. Opcionalmente permite limitar fallos solo a lecturas (`error_reads`), descartar o fallar escrituras (`drop_writes` / `error_writes`) o alterar bytes concretos de estructuras `bio` (`corrupt_bio_byte`, `random_read_corrupt`, `random_write_corrupt`). `[Upstream-código]`
 
-## 2. Instalación manual
+## Requisitos
 
-No se instala como paquete de usuario: es un módulo del kernel Linux. La disponibilidad depende de la configuración del kernel y de los módulos instalados. El Atlas no cargó ni probó el módulo.
+- Sistema Linux con subsistema Device Mapper activo y opción de kernel `CONFIG_DM_FLAKEY` compilada como módulo o integrada en núcleo. `[Upstream]`
+- Privilegios `root` o capacidad `CAP_SYS_ADMIN` únicamente dentro de una máquina virtual dedicada o laboratorio desechable autorizado. `[Propuesto]`
+- Archivo de imagen sintético respaldado por `losetup` o dispositivo virtual completamente vacío y ajeno al almacenamiento del anfitrión. `[Propuesto]`
 
-### Linux
+## Dependencias
+
+- Kernel Linux (`dm-mod` y `dm-flakey`) según la versión en ejecución (`uname -r`). `[Upstream]`
+- Paquete `lvm2` / herramienta `dmsetup` en espacio de usuario para cargar, consultar y retirar tablas Device Mapper. `[Upstream]`
+- Utilidades de inspección y aislamiento (`losetup`, `blockdev`, `lsblk`, `findmnt`) para confirmar sin ambigüedad la identidad del dispositivo de prueba. `[Propuesto]`
+
+## Plataformas y compatibilidad
+
+- **Linux:** única plataforma compatible; disponible en núcleos configurados con `CONFIG_DM_FLAKEY`. `[Upstream]`
+- **macOS y Windows:** no compatibles; `device-mapper` es un subsistema exclusivo del kernel Linux. `[Upstream]`
+- **Entornos combinados:** la documentación del kernel señala compatibilidad para apilar `dm-flakey` sobre o bajo `dm-delay` cuando se requiera simular latencia adicional junto con fallos intermitentes. `[Upstream]`
+
+## Instalación manual
+
+Al formar parte del árbol oficial del kernel Linux, no se descarga como herramienta independiente; en entornos de laboratorio autorizados se comprueba su disponibilidad y se carga el módulo correspondiente mediante métodos estándar de Linux `[Propuesto]`:
 
 ```bash
+uname -r
+modinfo dm-flakey
 sudo modprobe dm-flakey
 ```
 
-```bash
-sudo dmsetup targets | grep flakey
-```
+## Verificación de la instalación
 
-
-### macOS
-
-No disponible: device-mapper y este target son específicos del kernel Linux.
-
-
-### Windows
-
-No disponible: no existe soporte de device-mapper del kernel Linux en Windows.
-
-
-### Verificación básica de la instalación
+Confirmar en el entorno aislado que el target `flakey` aparece registrado por Device Mapper y que existe un archivo de imagen sintético preparado exclusivamente para la prueba `[Propuesto]`:
 
 ```bash
 sudo dmsetup targets | grep flakey
+lsblk -f
+findmnt --verify
 ```
+
+## Configuración
+
+Sintaxis verificada en `docs.kernel.org/admin-guide/device-mapper/dm-flakey.html` y en `parse_features` de `drivers/md/dm-flakey.c` `[Upstream-código]`:
+
+```text
+<dev path> <offset> <up interval> <down interval> [<num_features> [<feature arguments>]]
+```
+
+- **Parámetros obligatorios:** `<dev path>` (ruta del dispositivo de bloque o `major:minor`), `<offset>` (sector inicial), `<up interval>` (segundos operativos), `<down interval>` (segundos en estado inestable).
+- **Características opcionales (`<num_features>`):** indica el número total de palabras clave y argumentos que le siguen (`argc` en `parse_features`), no solo la cantidad de nombres de característica.
+- **Compatibilidades verificadas en código (`parse_features`):** `drop_writes` y `error_writes` son mutuamente excluyentes (el kernel devuelve `-EINVAL`); tampoco se admite `corrupt_bio_byte` en dirección `w` junto con `drop_writes`. `[Upstream-código]`
+
+Preparación segura previa usando una imagen dispersa temporal asociada a `loopback` (nunca `/dev/sdX` del anfitrión) `[Propuesto]`:
 
 ```bash
-modinfo dm-flakey | head
+truncate -s 256M /tmp/flakey-backing.img
+LOOP_DEV=$(sudo losetup --find --show /tmp/flakey-backing.img)
+SECTORES=$(sudo blockdev --getsz "$LOOP_DEV")
 ```
 
-## 3. Configuración
+## Primer uso
 
-La tabla usa los parámetros documentados: `<dev path> <offset> <up interval> <down interval> [<num_features> [<feature arguments>]]`.
-
-Ejemplo mínimo construido con los parámetros documentados (no ejecutado en el Atlas; sustituir `/dev/sdX` por un dispositivo de pruebas y confirmar su tamaño):
+1. Con la ruta `$LOOP_DEV` verificada por `losetup` y confirmando que no está montada ni contiene particiones productivas, crear el mapeo cíclico (60 s disponible, 5 s devolviendo error de E/S en cada ciclo) `[Propuesto]`:
 
 ```bash
-sudo dmsetup create flakey-test --table "0 $(sudo blockdev --getsz /dev/sdX) flakey /dev/sdX 0 60 5"
+sudo dmsetup create flakey-lab --table "0 $SECTORES flakey $LOOP_DEV 0 60 5"
 ```
 
-En los periodos de indisponibilidad, sin features adicionales, toda la E/S devuelve error. Las features documentadas incluyen `error_reads`, `drop_writes`, `error_writes` y `corrupt_bio_byte`.
-
-## 4. Primer uso
+2. Verificar el estado y los parámetros activos cargados en memoria por el kernel `[Upstream]`:
 
 ```bash
-sudo dmsetup status flakey-test
+sudo dmsetup status flakey-lab
+sudo dmsetup table flakey-lab
 ```
+
+3. Retirar inmediatamente el dispositivo virtual y liberar la asociación `loopback` al finalizar o ante error `[Propuesto]`:
 
 ```bash
-sudo dmsetup remove flakey-test
+sudo dmsetup remove flakey-lab
+sudo losetup -d "$LOOP_DEV"
+rm -f /tmp/flakey-backing.img
 ```
 
-Antes de crear el target, identificar el dispositivo correcto con `lsblk` y verificar que no está montado ni contiene datos necesarios.
+## Comandos y uso por tareas
 
-## 5. Uso avanzado
+Variantes funcionales verificadas en `drivers/md/dm-flakey.c` y la documentación oficial `[Upstream-código]`:
 
-Corromper el byte 32 de las lecturas con el valor 1 (ejemplo de la documentación):
+| Característica / ejemplo | `<num_features>` | Comportamiento verificado en código fuente |
+| --- | --- | --- |
+| *(sin características)* | omitido | Durante `<down interval>`, las operaciones de lectura y escritura devuelven error |
+| `error_reads` | `1` | Falla lecturas con error durante `<down interval>`; las escrituras continúan normalmente |
+| `drop_writes` | `1` | Ignora silenciosamente las escrituras durante `<down interval>`; incompatibles con `error_writes` |
+| `error_writes` | `1` | Falla escrituras devolviendo error durante `<down interval>`; incompatible con `drop_writes` |
+| `corrupt_bio_byte 32 r 1 0` | `5` | Reemplaza el byte 32 de `bio` de lectura por valor `1` si coincide máscara `0` |
+| `random_read_corrupt 10000000` | `2` | Corrompe aleatoriamente un byte de lectura con probabilidad `1%` (`1e7 / 1e9`) |
+| `random_write_corrupt 10000000` | `2` | Corrompe aleatoriamente un byte de escritura con probabilidad `1%` (`1e7 / 1e9`) |
+
+Ejemplo de simulación de corrupción silenciosa en lectura sin alterar escrituras sobre imagen loopback `[Propuesto]`:
 
 ```bash
-dmsetup create flakey-corrupt --table "0 <sectores> flakey <dev> 0 <up> <down> 1 corrupt_bio_byte 32 r 1 0"
+sudo dmsetup create flakey-corrupt --table "0 $SECTORES flakey $LOOP_DEV 0 30 10 5 corrupt_bio_byte 32 r 1 0"
 ```
 
-Combinar con `dm-delay` para simular latencia y errores, como sugiere la documentación del kernel.
+## Entradas esperadas
 
-Automatizar la creación y eliminación del target en un script de laboratorio, con trap para limpiar incluso si la prueba falla.
+- Dispositivo de bloque dedicado o loop device desechable con tamaño en sectores medido mediante `blockdev --getsz`. `[Upstream]`
+- Tabla Device Mapper sintácticamente válida respetando `argc` exacto en `parse_features` y combinaciones permitidas. `[Upstream-código]`
 
-## 6. Seguridad, alcance y limitaciones
+## Salidas esperadas
 
-- Riesgo ALTO: apuntar el target a un dispositivo real puede destruir datos. Usar únicamente dispositivos de pruebas desechables.
-- Requiere privilegios de root o CAP_SYS_ADMIN; limitar el uso a entornos aislados.
-- El módulo y el target forman parte del kernel: un fallo puede afectar a todo el sistema.
-- Registrar siempre la tabla, el dispositivo y el momento de eliminación.
-- No usar en producción ni en el host principal sin una autorización explícita y copia de seguridad verificada.
+- Creación del dispositivo virtual bajo `/dev/mapper/<nombre>` mientras permanece activa la tabla. `[Upstream]`
+- Salida de `dmsetup status <nombre>` y eventos de error E/S en el registro del kernel (`dmesg` / journal) o errores `EIO` devueltos al cliente de bloques durante `<down interval>`. `[Upstream]`
 
+## Errores frecuentes
 
+- **`device-mapper: reload ioctl on ... failed: Invalid argument` (`-EINVAL`):** causado habitualmente por especificar mal `<num_features>` (debe contar el número entero de tokens tras dicho parámetro, incluidos sus subargumentos), combinar `drop_writes` con `error_writes`, usar `direction` distinto de `r`/`w` en `corrupt_bio_byte`, o exceder `1000000000` en probabilidades. `[Upstream-código]`
+- **`target type flakey not found`:** `CONFIG_DM_FLAKEY` no está habilitado o el módulo `dm-flakey` aún no se ha cargado. `[Upstream]`
+- **`Device or resource busy` al ejecutar `dmsetup remove`:** el dispositivo sigue montado o abierto por un proceso; desmontar antes con `umount` en lugar de forzar retiradas en caliente sobre sistemas de archivos activos. `[Propuesto]`
 
-## 7. Solución de problemas
+## Advertencias
 
-### El target no aparece en dmsetup
+- **Peligro crítico sobre discos reales:** el parámetro `<dev path>` recibe lecturas y escrituras directas del subsistema de bloques; seleccionar un disco del anfitrión provoca pérdida inmediata e irrecuperable de información. Usar únicamente imágenes sintéticas en entorno aislado o máquina virtual. `[Propuesto]`
+- **Impacto global sobre el sistema operativo:** un bloqueo o fallo en un target device-mapper del kernel o en un sistema de archivos montado encima puede colgar procesos de E/S del núcleo completo. `[Upstream]`
+- **Limpieza automatizada:** cualquier script de prueba en laboratorio debe incorporar manejadores `trap cleanup EXIT` que desmonten y ejecuten `dmsetup remove` sin dejar dispositivos mapeados residuales. `[Propuesto]`
 
-Comprobar que el kernel tiene CONFIG_DM_FLAKEY y que el módulo está disponible para la versión en ejecución.
+## Limitaciones conocidas
 
-### Error al crear la tabla
+- La ficha mantiene estado histórico `BLOCKED` en `evidencias.json` (`EV-AT-SEC-007-BLOCKED-01`); ninguna tabla fue cargada ni probada en este Atlas.
+- El target no modela fallos específicos de un modelo físico NVMe/SSD más allá de intervalos temporales y manipulaciones `bio` descritas en `drivers/md/dm-flakey.c`. `[Upstream-código]`
+- Exclusivo de sistemas Linux; carece de portabilidad a otros núcleos. `[Upstream]`
 
-Revisar el número de sectores, la ruta del dispositivo y los parámetros; consultar `dmsetup` y el log del kernel.
+## Referencias oficiales
 
-### El dispositivo queda ocupado
-
-Desmontar, comprobar que no hay procesos usando el mapper y ejecutar `dmsetup remove`; no forzar sin revisar.
-
-## 8. Referencias oficiales
-
-- [Documentación del kernel](https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html)
-- [Código en el árbol de Linux](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c)
-- [Documentación de device-mapper](https://docs.kernel.org/admin-guide/device-mapper/)
-
-## 9. Registro de verificación de esta ficha
-
-- Fuentes y versiones consultadas el 2026-11-25.
-- No se realizó instalación, compilación ni ejecución como parte de la actualización del Atlas.
-- Las pruebas ajenas al Atlas se registran en `evidencias.json` con su procedencia, hash y limitaciones.
-- Cualquier adopción requiere revisión de licencia, análisis de dependencias, prueba aislada y aprobación del propietario.
+- [Documentación oficial del kernel Linux — dm-flakey](https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html)
+- [Código fuente en git.kernel.org (drivers/md/dm-flakey.c)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c)
+- [Fuente verificada drivers/md/dm-flakey.c (torvalds/linux)](https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c)
+- [Documentación oficial de Device Mapper (Linux Kernel)](https://docs.kernel.org/admin-guide/device-mapper/index.html)

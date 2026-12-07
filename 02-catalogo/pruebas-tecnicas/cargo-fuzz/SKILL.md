@@ -1,58 +1,60 @@
 ---
 name: atlas-cargo-fuzz
-description: Guía operativa para usar cargo-fuzz (AT-SEC-003) en revisiones técnicas de EVOL con evidencia trazable y sin ejecución automática desde el Atlas.
+description: Procedimiento documental específico para planificar y revisar campañas acotadas de fuzzing en Rust con cargo-fuzz (AT-SEC-003, v0.13.2) mediante libFuzzer, sanitizers LLVM y evidencia trazable sin ejecución desde EVOL Tool Atlas.
 ---
 
-# cargo-fuzz — skill reutilizable de pruebas y auditoría técnica · fuzzing
+# cargo-fuzz — skill documental de fuzzing en Rust (AT-SEC-003)
 
-## Cuándo usar esta skill
+## Cuándo usar
 
-- Se necesita aplicar cargo-fuzz sobre un componente o repositorio autorizado de EVOL.
-- Existe un entorno aislado y un responsable que revisará los resultados.
-- Se requiere conservar evidencia reproducible con versión, comando y hash.
+- Cuando se deba preparar, auditar o documentar una campaña acotada de fuzzing con `cargo-fuzz` sobre parsers, serializadores o interfaces de bytes (`&[u8]` / `Arbitrary`) en proyectos Rust propios o explícitamente autorizados.
+- Cuando se necesite seleccionar sanitizers (`address`, `leak`, `memory`, `thread`), minimizar casos fallidos (`tmin`) o compactar corpus sintéticos (`cmin`) con límites estrictos de recursos.
+- **Cuándo NO utilizarla:** para ejecutar código o `build.rs` de repositorios no confiables fuera de un sandbox aislado, para fuzzing en Windows sin soporte oficial Unix-like, ni como sustituto de pruebas unitarias, auditoría estática o verificación formal de propiedades funcionales.
 
 ## Entradas mínimas
 
-- Objetivo autorizado y alcance escrito.
-- Versión de la herramienta y método de instalación.
-- Datos de prueba ficticios o autorizados.
-- Criterio de aceptación y límites de recursos.
+- Identificación escrita del crate Rust autorizado, versión fijada de `cargo-fuzz` (referencia `0.13.2`) y fecha exacta de la toolchain `rustup` `nightly` requerida junto con compilador C++11 y soporte de sanitizers LLVM.
+- Nombre del arnés objetivo en `fuzz/fuzz_targets/` y confirmación de que no efectúa red, escritura arbitraria en disco ni acceso a secretos reales.
+- Semillas iniciales estrictamente sintéticas o anonimizadas y cuotas explícitas para `libFuzzer` (`-max_total_time`, `-rss_limit_mb`, `-max_len`, `-timeout`).
 
 ## Procedimiento
 
-1. Confirmar autorización, alcance y ausencia de datos reales no autorizados.
-2. Verificar la instalación con `cargo fuzz --version` y registrar la versión.
-3. Ejecutar el primer caso acotado: `cargo fuzz run parser`.
-4. Guardar salida, código de salida, fecha, entorno y hash del artefacto.
-5. Revisar los resultados manualmente y clasificarlos sin exagerar el alcance.
-6. Registrar el resultado como PASS, FAIL, BLOCKED o INCONCLUSIVE y actualizar `evidencias.json` si corresponde.
+1. Verificar alcance autorizado y confirmar previamente que el entorno es Linux o macOS (`x86_64`/`AArch64`) aislado, sin credenciales ni datos reales montados en el directorio de trabajo.
+2. Registrar versiones exactas de toolchain y binario mediante `rustc +nightly --version` y `cargo fuzz --version`, verificando los arneses declarados con `cargo fuzz list`.
+3. Comprobar compilación instrumentada antes de ejecutar usando `cargo fuzz check` y `cargo fuzz build --sanitizer address <objetivo>`, recordando que el subcomando histórico `cargo fuzz corpus` no existe en `cargo-fuzz` (`[CORPUS]...` se pasa como argumento a `run`).
+4. Ejecutar únicamente corridas acotadas en tiempo y memoria (por ejemplo `cargo fuzz run <objetivo> -- -max_total_time=120 -rss_limit_mb=2048 -max_len=4096`) y, ante fallos, reducir la entrada mínima con `cargo fuzz tmin` o el corpus con `cargo fuzz cmin`.
+5. Inspeccionar trazas y artefactos generados bajo `fuzz/artifacts/<objetivo>/` sin publicar su contenido bruto hasta verificar que no contienen rutas ni datos sensibles.
+6. Consolidar el dictamen técnico en entorno externo clasificando el resultado (`PASS`, `FAIL`, `BLOCKED` o `INCONCLUSIVE`) con comando literal, versión nightly, duración real, limitaciones y hash SHA-256 en formato `evol-tool-atlas/evidencias/1` si se registran pruebas reales externas.
 
 ## Salidas esperadas
 
-- Registro de evidencia con procedencia y hash.
-- Lista de hallazgos o resultados con limitaciones explícitas.
-- Recomendación de adopción, rechazo o nueva prueba.
+- Registro trazable de ejecución o plan de prueba especificando arnés evaluado, sanitizer activo, versión de `cargo-fuzz` (`0.13.2`), versión `nightly` de `rustc` y métricas reales de `exec/s` y cobertura.
+- **Interpretación de resultados:** un código de salida distinto de cero y un artefacto `crash-*`/`oom-*`/`timeout-*` prueban un fallo reproducible del arnés que requiere triaje manual para evaluar impacto; una corrida limpia durante `N` segundos nunca demuestra ausencia universal de vulnerabilidades.
+- Lista priorizada de ramas no cubiertas (si se ejecutó `cargo fuzz coverage`) o recomendaciones de semillas sintéticas adicionales.
+
+## Errores y limitaciones conocidas
+
+- `build.rs` y macros procedimentales se ejecutan al compilar el fuzz target: nunca usar `cargo fuzz build`/`run` sobre código no confiable sin contenedor/VM aislada.
+- Cambios frecuentes en `rustup nightly` pueden alterar diagnósticos de sanitizers o `-Zbuild-std`; `cargo fuzz coverage` desactiva `-Zbuild-std` por defecto.
+- Windows carece de soporte oficial en `rust-fuzz/cargo-fuzz`; la ejecución documentada requiere Linux o macOS Unix-like.
 
 ## Guardrails obligatorios
 
-- Ejecutar en un entorno aislado y con límites de CPU, memoria, tiempo y disco.
-- No usar entradas de producción sin autorización; el corpus y los crashes pueden contener datos personales o secretos.
-- Los fallos encontrados requieren triaje y reproducción; un crash no implica por sí mismo una vulnerabilidad explotable.
-- La toolchain nightly y los sanitizers cambian con frecuencia; fijar versiones y registrar la evidencia.
-- No ejecutar desde el Atlas ni desde la PWA.
-- No incluir credenciales, secretos, rutas privadas ni datos personales en la evidencia.
-- No declarar PASS sin una ejecución real y verificable.
+- **Esta skill es estrictamente documental y no concede permiso implícito de ejecución:** prohibido descargar, instalar o ejecutar `cargo-fuzz` desde EVOL Tool Atlas o su PWA.
+- Prohibido iniciar `cargo fuzz run` sin límites explícitos de tiempo y memoria (`-max_total_time`, `-rss_limit_mb`), ni utilizar datos productivos, PII o secretos en el corpus.
+- Prohibido publicar o compartir archivos de `fuzz/artifacts/` sin revisión de sensibilidad previa.
+- **Condiciones de parada (`BLOCKED`):** detener inmediatamente si falta autorización escrita, no hay toolchain `nightly` compatible con sanitizers LLVM, el sistema objetivo es Windows sin entorno Linux aislado, el arnés accede a red/disco no acotado o el código evaluado proviene de un origen no confiable sin sandbox.
 
 ## Evidencia y trazabilidad
 
-- Registrar cada ejecución real en el formato `evol-tool-atlas/evidencias/1`.
-- Guardar comando, versión, entorno, fecha, salida relevante y hash del artefacto.
-- Estados permitidos: `PASS`, `FAIL`, `BLOCKED`, `INCONCLUSIVE`.
-- No convertir un resultado parcial en PASS. Si no se ejecutó, el estado correcto es `BLOCKED`.
-- No incluir credenciales, tokens, rutas privadas ni datos de clientes en la evidencia.
+- Separar estrictamente los casos propuestos (`estado: "propuesto_no_ejecutado"`, sin observación ejecutada) de cualquier evidencia real generada externamente; prohibido fabricar resultados L4.
+- Conservar intactas las evidencias históricas preexistentes (`EV-AT-SEC-003-01` acredita exclusivamente `--version` -> `0.13.2`, nunca una campaña completa).
+- Cualquier nueva evidencia real externa debe usar `evol-tool-atlas/evidencias/1` incluyendo comando literal, fecha ISO, entorno aislado, versión de `cargo-fuzz`, salida `rustc +nightly --version` y hash SHA-256 verificable de artefactos almacenados dentro de la ficha.
 
 ## Referencias
 
-- [Repositorio oficial](https://github.com/rust-fuzz/cargo-fuzz)
-- [Rust Fuzz Book](https://rust-fuzz.github.io/book/cargo-fuzz.html)
-- [Publicaciones oficiales](https://github.com/rust-fuzz/cargo-fuzz/releases)
+- [Repositorio oficial (`rust-fuzz/cargo-fuzz`)](https://github.com/rust-fuzz/cargo-fuzz)
+- [Rust Fuzz Book — cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html)
+- [Paquete en crates.io (`cargo-fuzz`)](https://crates.io/crates/cargo-fuzz)
+- [Publicaciones oficiales (`rust-fuzz/cargo-fuzz`)](https://github.com/rust-fuzz/cargo-fuzz/releases)
+- [Código fuente CLI (`src/main.rs`)](https://github.com/rust-fuzz/cargo-fuzz/blob/main/src/main.rs)

@@ -1,140 +1,181 @@
 # dm-log-writes · Guía técnica de uso seguro
 
-**ID de catálogo:** AT-SEC-008  
-**Categoría Atlas:** Pruebas y auditoría técnica · Consistencia de almacenamiento  
-**Versión de referencia verificada:** kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)  
-**Fecha de verificación documental:** 2026-11-25  
-**Estado en este Atlas:** documentado, no instalado ni ejecutado por la PWA.
+**ID de catálogo:** AT-SEC-008 · **Categoría Atlas:** Pruebas y auditoría técnica · Consistencia de almacenamiento · **Tipo:** Objetivo de device-mapper del kernel + herramienta userspace  
+**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`dm-log-writes`, `GPL-2.0-only`) + `replay-log` (`josefbacik/log-writes`, rama `master` `2024-07-09`)  
+**Fecha de verificación documental:** 2026-12-07  
+**Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
+**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` `drivers/md/dm-log-writes.c` y `replay-log.c` · `[Propuesto]` flujo aislado con imágenes loopback desechables no ejecutado.
 
-> Esta guía es documentación estática. El Atlas no descarga, instala ni ejecuta dm-log-writes. Los comandos
-> proceden de la documentación oficial citada y no se presentan como probados en este repositorio salvo
-> que exista un registro de evidencia con estado PASS en `evidencias.json`.
+> Aviso metodológico y advertencia crítica: EVOL Tool Atlas no carga targets del kernel, no compila `replay-log` ni crea mapeos de bloques. Tanto `dmsetup create` como `replay-log --replay` escriben sectores crudos destructivamente y exigen privilegios elevados; usar únicamente imágenes `loopback` sintéticas dentro de un entorno virtual aislado.
 
-## 1. Introducción
+## Introducción
 
-dm-log-writes es un objetivo de device-mapper que envía la E/S normal a un dispositivo y registra todas las escrituras en otro. Permite reproducir el log hasta marcas concretas y comprobar la consistencia del sistema de archivos.
+`dm-log-writes` permite auditar si un sistema de archivos o motor de almacenamiento preserva su integridad tras cortes súbitos de energía (`crash consistency`). A diferencia de herramientas de inyección de errores en caliente como `dm-flakey`, `dm-log-writes` funciona en dos etapas separadas: captura de escrituras reales en orden de persistencia desde el kernel Linux (`dm-log-writes`), seguida de una reproducción controlada en espacio de usuario (`replay-log`). `[Upstream]`
 
-En EVOL se propone para validar fsync, journaling y recuperación tras un corte. Es una herramienta de kernel de riesgo alto y requiere dispositivos de pruebas dedicados.
+Con respecto a la ordenación de disco, las escrituras `WRITE` normales no se anotan en el log al instante en que regresan de caché sino al completarse la siguiente solicitud `REQ_PREFLUSH`, reproduciendo el peor escenario ante pérdida de caché volátil; las solicitudes `REQ_FUA` se registran directamente tras finalizar y `REQ_OP_DISCARD` respeta orden relativo frente a `WRITE` y `FLUSH`. `[Upstream]`
 
-## 2. Instalación manual
+Conviene distinguir estrictamente los componentes: el target `dm-log-writes` reside en el kernel Linux bajo `GPL-2.0-only`, mientras que la utilidad userspace `replay-log` procede del repositorio independiente `josefbacik/log-writes` (último commit `2024-07-09`), cuyo código C no incluye archivo `README` ni `LICENSE` ni cabecera SPDX explícita en el árbol consultado el `2026-12-07`. `[Upstream-código]`
 
-El target forma parte del kernel Linux. La reproducción requiere además la herramienta userspace `replay-log`, distribuida en el repositorio oficial del proyecto. El Atlas no cargó el módulo ni ejecutó una reproducción.
+## Requisitos
 
-### Linux
+- Sistema Linux con opción de kernel `CONFIG_DM_LOG_WRITES` disponible y utilidad `dmsetup` (`lvm2`). `[Upstream]`
+- Privilegios `root` o `CAP_SYS_ADMIN` estrictamente acotados a una máquina virtual aislada o entorno desechable autorizado. `[Propuesto]`
+- Dos dispositivos o imágenes `loopback` sintéticas dedicadas: una de datos (`<dev_path>`) y otra de registro (`<log_dev_path>`) con capacidad suficiente para almacenar las cabeceras `log_write_entry` y el volumen entero de datos escritos. `[Upstream]`
+
+## Dependencias
+
+- **Componente kernel (`GPL-2.0-only`):** módulo `dm-log-writes` (dependiente de `dm-mod`) y cabeceras del subsistema Device Mapper. `[Upstream-código]`
+- **Componente userspace auxiliar (`replay-log`):** compilador `gcc`, `make` y cabeceras estándar + UAPI Linux (`<linux/types.h>`, `<linux/byteorder/little_endian.h>`) según `Makefile` y `log-writes.h` de `josefbacik/log-writes`. `[Upstream-código]`
+- **Herramientas de laboratorio y fsck:** `losetup`, `blockdev`, `lsblk`, `findmnt` y la utilidad de comprobación del sistema de archivos evaluado (`fsck.ext4`, `btrfs check`, etc.). `[Propuesto]`
+
+## Plataformas y compatibilidad
+
+- **Linux:** única plataforma compatible tanto para el target Device Mapper como para las cabeceras `<linux/byteorder/little_endian.h>` de `replay-log`. `[Upstream-código]`
+- **macOS y Windows:** no compatibles. `[Upstream]`
+
+## Instalación manual
+
+1. Verificar disponibilidad del módulo `dm-log-writes` dentro de la VM Linux aislada `[Propuesto]`:
 
 ```bash
+uname -r
+modinfo dm-log-writes
 sudo modprobe dm-log-writes
 ```
 
+2. Revisar las fuentes de `josefbacik/log-writes` (incluyendo su ausencia de `LICENSE` explícito para cumplimiento interno) y compilar `replay-log` con `make` en un directorio aislado `[Upstream-código]` / `[Propuesto]`:
+
 ```bash
-sudo dmsetup targets | grep log-writes
+git clone https://github.com/josefbacik/log-writes.git
+cd log-writes && git log -n 1 --oneline
+make
 ```
 
-La herramienta `replay-log` se obtiene del repositorio oficial; revisar sus instrucciones de compilación antes de usarla.
+## Verificación de la instalación
 
-
-### macOS
-
-No disponible: específico del kernel Linux.
-
-
-### Windows
-
-No disponible: específico del kernel Linux.
-
-
-### Verificación básica de la instalación
+Comprobar que Device Mapper expone `log-writes` y que el binario compilado `replay-log` imprime su mensaje de ayuda esperado `[Upstream-código]` / `[Propuesto]`:
 
 ```bash
 sudo dmsetup targets | grep log-writes
+./replay-log --help || true
 ```
+
+*(Nota: en `replay-log.c`, `--help` dispara `usage()` mostrando las opciones válidas por `stderr` y finaliza con código `1`.)* `[Upstream-código]`
+
+## Configuración
+
+Sintaxis verificada del constructor en `docs.kernel.org/admin-guide/device-mapper/log-writes.html` `[Upstream]`:
+
+```text
+0 <sectores> log-writes <dev_path> <log_dev_path>
+```
+
+- `<dev_path>`: dispositivo o imagen de datos donde se aplican las escrituras normales.
+- `<log_dev_path>`: dispositivo o imagen separada que recibe secuencialmente el superbloque y cada `log_write_entry`.
+- Único mensaje de control soportado por `log_writes_message` en `drivers/md/dm-log-writes.c`: `dmsetup message <nombre> 0 mark <etiqueta>` (`argc == 2`, máximo 4096 menos tamaño de entrada según `replay-log.c`). `[Upstream-código]`
+
+Preparación segura usando **dos imágenes dispersas `loopback` desechables** dentro de VM aislada (sustituyendo los `/dev/sdX` de ejemplos históricos) `[Propuesto]`:
 
 ```bash
-modinfo dm-log-writes | head
+truncate -s 256M /tmp/dm-data.img
+truncate -s 512M /tmp/dm-log.img
+DATA_LOOP=$(sudo losetup --find --show /tmp/dm-data.img)
+LOG_LOOP=$(sudo losetup --find --show /tmp/dm-log.img)
+SECTORES=$(sudo blockdev --getsz "$DATA_LOOP")
 ```
 
-## 3. Configuración
+## Primer uso
 
-La tabla tiene la forma `log-writes <dev_path> <log_dev_path>`, donde el primer dispositivo recibe la E/S y el segundo almacena el log.
-
-Ejemplo de la documentación oficial (dispositivos de ejemplo; sustituir por dispositivos de pruebas y confirmar tamaños):
+1. Confirmar con `lsblk` que `$DATA_LOOP` y `$LOG_LOOP` son los dispositivos loopback vacíos y crear el target `[Propuesto]`:
 
 ```bash
-TABLE="0 $(blockdev --getsz /dev/sdb) log-writes /dev/sdb /dev/sdc"
-dmsetup create log --table "$TABLE"
+sudo dmsetup create log-lab --table "0 $SECTORES log-writes $DATA_LOOP $LOG_LOOP"
+sudo dmsetup status log-lab
 ```
 
-Las marcas se insertan con `dmsetup message <nombre> 0 mark <descripción>` y permiten delimitar puntos de reproducción.
-
-## 4. Primer uso
+2. Formatear y montar el mapeo virtual `/dev/mapper/log-lab`, emitir marcas nominales en hitos clave (por ejemplo `mkfs` y `post-fsync`), desmontar y retirar el mapeo antes de reproducir el log `[Upstream]` / `[Propuesto]`:
 
 ```bash
-sudo dmsetup status log
+sudo mkfs.ext4 -F /dev/mapper/log-lab
+sudo dmsetup message log-lab 0 mark mkfs
+mkdir -p /tmp/mnt-log-lab
+sudo mount /dev/mapper/log-lab /tmp/mnt-log-lab
+# ejecutar escritura sintética + fsync en prueba controlada
+sudo dmsetup message log-lab 0 mark post-fsync
+sudo umount /tmp/mnt-log-lab
+sudo dmsetup remove log-lab
 ```
+
+3. Consultar el número total de entradas registradas sin modificar ningún dispositivo usando `replay-log` `[Upstream-código]`:
 
 ```bash
-sudo dmsetup remove log
+sudo ./replay-log --log "$LOG_LOOP" --num-entries --find
 ```
 
-Verificar con `lsblk` que `/dev/sdb` y `/dev/sdc` son dispositivos de pruebas y no contienen datos necesarios.
+## Comandos y uso por tareas
 
-## 5. Uso avanzado
+Opciones completas verificadas directamente en `long_options` y `usage()` de `replay-log.c` `[Upstream-código]`:
 
-Flujo de la documentación para probar fsync:
+| Opción / flag | Argumento | Función verificada en `replay-log.c` |
+| --- | --- | --- |
+| `--log` | `<logfile>` | Ruta obligatoria del dispositivo o archivo de log registrado |
+| `--replay` | `<device>` | Dispositivo objetivo sobre el cual reproducir secuencialmente las escrituras |
+| `--start-entry` / `--limit` | `<número>` | Entrada inicial y cantidad máxima de entradas a procesar |
+| `--start-mark` / `--end-mark` | `<marca>` | Marca nominal de inicio o detención insertada con `dmsetup message ... 0 mark` |
+| `--next-flush` / `--next-fua` | — | Detener búsqueda o reproducción en el siguiente flag `FLUSH` o `FUA` |
+| `--find` | — | Modo inspección/búsqueda (imprime offsets/entradas sin reproducir) |
+| `--num-entries` | — | Imprime el número de entradas presentes en el log |
+| `--no-discard` | — | Omite el procesamiento de entradas `DISCARD` al reproducir |
+| `--fsck` + `--check` | `<cmd>` + `<N\|flush\|fua>` | Ejecuta comprobación `fsck` automáticamente cada `N` entradas o tras `flush`/`fua` |
+| `-v` | — | Aumenta verbosidad (`log_writes_verbose++`) |
+
+Ejemplo de reproducción automática paso a paso verificando consistencia en cada `flush` sobre una copia de la imagen de datos `[Propuesto]`:
 
 ```bash
-TABLE="0 $(blockdev --getsz /dev/sdb) log-writes /dev/sdb /dev/sdc"
-dmsetup create log --table "$TABLE"
-mkfs.btrfs -f /dev/mapper/log
-dmsetup message log 0 mark mkfs
-mount /dev/mapper/log /mnt/btrfs-test
-# ejecutar la prueba que hace fsync
-dmsetup message log 0 mark fsync
-md5sum /mnt/btrfs-test/foo
-umount /mnt/btrfs-test
-dmsetup remove log
-replay-log --log /dev/sdc --replay /dev/sdb --end-mark fsync
-mount /dev/sdb /mnt/btrfs-test
-md5sum /mnt/btrfs-test/foo
+truncate -s 256M /tmp/dm-replay-target.img
+REPLAY_LOOP=$(sudo losetup --find --show /tmp/dm-replay-target.img)
+sudo ./replay-log --log "$LOG_LOOP" --replay "$REPLAY_LOOP" --end-mark post-fsync --check flush --fsck "e2fsck -fy $REPLAY_LOOP" -v
 ```
 
-La documentación también describe la reproducción con comprobación de consistencia (`--fsck`) y paradas en peticiones FUA. Revisar la sintaxis exacta de `replay-log` en su repositorio antes de usar.
+Limpieza obligatoria al término de cualquier sesión `[Propuesto]`:
 
-Los logs pueden contener datos del sistema de archivos; tratarlos como material sensible y eliminarlos al terminar.
+```bash
+sudo losetup -d "$DATA_LOOP" "$LOG_LOOP" "$REPLAY_LOOP"
+rm -f /tmp/dm-data.img /tmp/dm-log.img /tmp/dm-replay-target.img
+```
 
-## 6. Seguridad, alcance y limitaciones
+## Entradas esperadas
 
-- Riesgo ALTO: los dispositivos usados se sobrescriben. Usar solo discos o imágenes desechables.
-- Requiere privilegios elevados y puede afectar a la estabilidad del kernel.
-- El log contiene datos de escritura y puede incluir información sensible.
-- No usar en producción ni en el host principal sin autorización y copia de seguridad.
-- Verificar dos veces las rutas de dispositivo antes de ejecutar `dmsetup create`.
+- Para el target kernel: dispositivo de datos y dispositivo de log limpios con tabla `<sectores> log-writes <dev> <log>`. `[Upstream]`
+- Para `replay-log`: ruta `--log <logfile>` obligatoria, junto con `--find` (solo lectura) o `--replay <dispositivo>` (sobreescritura destructiva del destino hasta el punto de parada elegido). `[Upstream-código]`
 
+## Salidas esperadas
 
+- Tráfico de escritura copiado secuencialmente al log durante la fase de captura junto con marcas de usuario `LOG_MARK_FLAG`. `[Upstream-código]`
+- En reproducción (`replay-log`): reconstrucción exacta del estado en disco correspondiente al punto de corte simulado y código de salida de `replay-log` / comando `--fsck` en cada punto verificado. `[Upstream]`
 
-## 7. Solución de problemas
+## Errores frecuentes
 
-### El target no está disponible
+- **`Invalid log-writes message arguments` (`-EINVAL` en `dmesg`):** `dmsetup message` recibió una cantidad de argumentos distinta de 2 o una operación distinta de `mark <texto>`. `[Upstream-código]`
+- **`must specify --fsck` / error de `--check` en `replay-log`:** en `replay-log.c`, especificar `--check` sin `--fsck` (o viceversa) invalida la ejecución de comprobaciones automáticas. `[Upstream-código]`
+- **Error de tamaño o espacio agotado en `<log_dev_path>`:** el dispositivo de log es menor que el volumen acumulado de escrituras y cabeceras `log_write_entry` emitidas durante el experimento. `[Upstream]`
 
-Comprobar CONFIG_DM_LOG_WRITES y el módulo para la versión del kernel en ejecución.
+## Advertencias
 
-### replay-log no se encuentra
+- **Sobrescritura destructiva irreversible:** tanto la fase de captura sobre `<dev_path>`/`<log_dev_path>` como `--replay <device>` alteran sectores crudos; un error en ruta destruye datos del sistema anfitrión. Prohibido ejecutar fuera de VM aislada o sin imágenes `loopback` sintéticas verificadas. `[Propuesto]`
+- **Fuga de datos sensibles en el log:** `<log_dev_path>` guarda el contenido literal de las escrituras ejecutadas; nunca usar datos reales ni conservar imágenes de log sin borrado posterior. `[Upstream]`
+- **Ausencia de licencia explícita en `replay-log`:** `josefbacik/log-writes` no declara archivo `LICENSE` ni cabecera SPDX en los archivos consultados (`master` `2024-07-09`); revisar cumplimiento antes de redistribuir o incorporar binarios derivados. `[Upstream-código]`
 
-Obtenerlo del repositorio oficial y revisar sus dependencias; no se distribuye con el kernel.
+## Limitaciones conocidas
 
-### El sistema de archivos no monta tras la reproducción
+- La ficha mantiene estado histórico `BLOCKED` en `evidencias.json` (`EV-AT-SEC-008-BLOCKED-01`); ningún target ni reproducción fue ejecutada desde EVOL Tool Atlas.
+- Requiere privilegios `root`/`CAP_SYS_ADMIN` y sistema Linux exclusivamente. `[Upstream]`
+- `josefbacik/log-writes` carece de releases etiquetadas y de documentación `README` en su rama principal. `[Upstream-código]`
 
-Revisar la marca final, la integridad del log y los mensajes del kernel; no forzar el montaje sobre datos que se quieran conservar.
+## Referencias oficiales
 
-## 8. Referencias oficiales
-
-- [Documentación del kernel](https://docs.kernel.org/admin-guide/device-mapper/log-writes.html)
-- [Código en el árbol de Linux](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c)
-- [Herramienta de replay](https://github.com/josefbacik/log-writes)
-
-## 9. Registro de verificación de esta ficha
-
-- Fuentes y versiones consultadas el 2026-11-25.
-- No se realizó instalación, compilación ni ejecución como parte de la actualización del Atlas.
-- Las pruebas ajenas al Atlas se registran en `evidencias.json` con su procedencia, hash y limitaciones.
-- Cualquier adopción requiere revisión de licencia, análisis de dependencias, prueba aislada y aprobación del propietario.
+- [Documentación oficial del kernel Linux — dm-log-writes](https://docs.kernel.org/admin-guide/device-mapper/log-writes.html)
+- [Código fuente oficial en git.kernel.org (drivers/md/dm-log-writes.c)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c)
+- [Fuente verificada drivers/md/dm-log-writes.c (torvalds/linux)](https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c)
+- [Repositorio userspace replay-log (josefbacik/log-writes)](https://github.com/josefbacik/log-writes)
+- [Implementación CLI de replay-log (replay-log.c)](https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c)

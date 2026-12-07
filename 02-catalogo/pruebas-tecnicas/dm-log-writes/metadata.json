@@ -10,70 +10,154 @@
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
   "sitio_web": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
-  "descripcion": "Objetivo de device-mapper que registra escrituras para reproducir y verificar la consistencia de un sistema de archivos.",
-  "uso_evol_propuesto": "Verificar la consistencia de escrituras y fsync en capas de almacenamiento de EVOL OS.",
-  "caso_uso_evol": "Verificar la consistencia de escrituras y fsync en capas de almacenamiento de EVOL OS.",
+  "descripcion": "Objetivo de device-mapper del kernel Linux (dm-log-writes) que registra operaciones de escritura en orden de persistencia junto con la utilidad userspace independiente replay-log para simular cortes de energía y verificar integridad.",
+  "descripcion_anterior": "Objetivo de device-mapper que registra escrituras para reproducir y verificar la consistencia de un sistema de archivos.",
+  "problema_que_resuelve": "Detectar fallos de ordenación, omisiones de flush/FUA (REQ_PREFLUSH/REQ_FUA) y estados inconsistentes en sistemas de archivos o bases de datos ante caídas súbitas mediante reproducción determinista punto a punto del registro de escrituras.",
+  "funciones_principales": "Componente de kernel (drivers/md/dm-log-writes.c): mapeo por pares <dev_path> <log_dev_path>, registro de entradas log_write_entry respetando límites REQ_PREFLUSH/REQ_FUA/REQ_OP_DISCARD e inserción de marcas nominales mediante dmsetup message <nombre> 0 mark <etiqueta>. Herramienta userspace separada (replay-log en josefbacik/log-writes): búsqueda (--find, --num-entries) y reproducción controlada (--log, --replay, --start-entry, --start-mark, --end-mark, --next-flush, --next-fua, --no-discard, --limit, --fsck, --check).",
+  "uso_previsto": "Auditoría de consistencia ante cortes de energía (crash-consistency) y verificación de garantías fsync/FUA en entornos de laboratorio Linux aislados usando imágenes loopback desechables.",
+  "uso_evol_propuesto_anterior": "Verificar la consistencia de escrituras y fsync en capas de almacenamiento de EVOL OS.",
+  "caso_uso_evol_anterior": "Verificar la consistencia de escrituras y fsync en capas de almacenamiento de EVOL OS.",
   "estado_fuente": "FUENTE_OFICIAL_VERIFICADA",
-  "estado_mantenimiento": "MANTENIDO EN EL KERNEL · documentación y código en el árbol de Linux",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
-  "version_release_verificada": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
-  "version_actual": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
+  "estado_mantenimiento": "ACTIVO EN KERNEL / AUXILIAR USERSPACE SIN ARCHIVO DE LICENCIA: módulo dm-log-writes activo en árbol principal del kernel Linux (docs 7.4.0-rc6); repositorio userspace auxiliar josefbacik/log-writes con última actualización 2024-07-09",
+  "estado_mantenimiento_anterior": "MANTENIDO EN EL KERNEL · documentación y código en el árbol de Linux",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_BLOCKED_HISTORICO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "docs 7.4.0-rc4 (expediente 2026-11-25)",
+  "version_release_verificada": "Linux kernel docs 7.4.0-rc6",
+  "version_release_verificada_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
+  "version_userspace_auxiliar": "josefbacik/log-writes master (commit hasta 2024-07-09, sin tags de release)",
+  "version_actual": "Linux kernel 7.4.0-rc6 (target dm-log-writes) + josefbacik/log-writes master (replay-log userspace)",
+  "version_actual_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
   "version_evidencia": null,
-  "licencia": "GPL-2.0-only (kernel Linux); herramienta de replay con su propia licencia",
-  "sistema_operativo": "Linux únicamente",
-  "dependencias": "Kernel con CONFIG_DM_LOG_WRITES, device-mapper, dmsetup y la herramienta userspace replay-log.",
-  "requisitos": "Root o CAP_SYS_ADMIN, dos dispositivos de pruebas y espacio para el log.",
+  "licencia": "Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).",
+  "licencia_anterior": "GPL-2.0-only (kernel Linux); herramienta de replay con su propia licencia",
+  "sistema_operativo": "Linux únicamente (requiere kernel Linux con CONFIG_DM_LOG_WRITES y compilador C/headers de Linux para compilar replay-log).",
+  "sistema_operativo_anterior": "Linux únicamente",
+  "dependencias": "Kernel Linux con CONFIG_DM_LOG_WRITES, dmsetup (LVM2), dos dispositivos/imágenes loopback aislados (datos + log) y utilidades de compilación gcc + cabeceras UAPI del kernel para compilar replay-log desde josefbacik/log-writes.",
+  "dependencias_anterior": "Kernel con CONFIG_DM_LOG_WRITES, device-mapper, dmsetup y la herramienta userspace replay-log.",
+  "requisitos": "Entorno virtual o laboratorio Linux aislado con privilegios root/CAP_SYS_ADMIN, dos imágenes loopback desechables (con espacio suficiente en el log para todas las escrituras), verificación previa con lsblk y revisión legal de replay-log si se redistribuye.",
+  "requisitos_anterior": "Root o CAP_SYS_ADMIN, dos dispositivos de pruebas y espacio para el log.",
   "fuentes_oficiales": {
     "documentacion": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
     "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
-    "replay": "https://github.com/josefbacik/log-writes"
+    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+    "replay": "https://github.com/josefbacik/log-writes",
+    "replay_codigo": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
   },
   "fuentes_consultadas": [
     "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
     "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
-    "https://github.com/josefbacik/log-writes"
+    "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+    "https://github.com/josefbacik/log-writes",
+    "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
   ],
   "referencias_oficiales": [
     {
-      "label": "Documentación del kernel",
+      "label": "Documentación oficial del kernel Linux (dm-log-writes)",
       "url": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html"
     },
     {
-      "label": "Código en el árbol de Linux",
+      "label": "Código fuente del target en git.kernel.org (drivers/md/dm-log-writes.c)",
       "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c"
     },
     {
-      "label": "Herramienta de replay",
+      "label": "Código fuente verificado (torvalds/linux raw)",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c"
+    },
+    {
+      "label": "Repositorio userspace replay-log (josefbacik/log-writes)",
       "url": "https://github.com/josefbacik/log-writes"
+    },
+    {
+      "label": "Implementación CLI de replay-log (replay-log.c)",
+      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Semántica de ordenación de escrituras (REQ_PREFLUSH, REQ_FUA, REQ_OP_DISCARD), constructor `log-writes <dev_path> <log_dev_path>` y marcas `dmsetup message <name> 0 mark <etiqueta>` en documentación 7.4.0-rc6",
+      "fuente": "The Linux Kernel Documentation (admin-guide/device-mapper/log-writes.html)",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+      "tipo": "oficial_documentacion",
+      "version": "7.4.0-rc6",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La ficha previa referenciaba docs 7.4.0-rc4 y mencionaba un kernel de anfitrión concreto; se actualiza a 7.4.0-rc6 neutral."
+    },
+    {
+      "dato": "SPDX-License-Identifier: GPL-2.0-only, función log_writes_message (soporta exclusivamente mensaje `mark <data>`) y pistas de bloques en kernel",
+      "fuente": "drivers/md/dm-log-writes.c (torvalds/linux master)",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+      "tipo": "oficial_codigo",
+      "version": "master (7.4.0-rc6)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Repositorio userspace complementario josefbacik/log-writes (último push 2024-07-09): compila binario único `replay-log` vía Makefile con gcc y no incluye archivo LICENSE ni README en su raíz",
+      "fuente": "API de GitHub y árbol de archivos josefbacik/log-writes",
+      "url": "https://github.com/josefbacik/log-writes",
+      "tipo": "oficial_repositorio",
+      "version": "master (2024-07-09)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La guía previa remitía al README oficial del repositorio userspace; josefbacik/log-writes no contiene archivo README ni LICENSE explícito en master (license: null en API GitHub)."
+    },
+    {
+      "dato": "Opciones CLI exactas verificadas en replay-log.c: --log, --replay, --limit, --next-flush, --next-fua, --start-entry, --start-mark, --end-mark, --find, --num-entries, --no-discard, --fsck, --check [<number>|flush|fua] y -v",
+      "fuente": "replay-log.c (josefbacik/log-writes)",
+      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c",
+      "tipo": "oficial_codigo",
+      "version": "master (2024-07-09)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Ruta canónica del módulo kernel dm-log-writes.c en git.kernel.org",
+      "fuente": "Árbol Git oficial kernel.org",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
+      "tipo": "oficial_codigo",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "Registro histórico EV-AT-SEC-008-BLOCKED-01 conserva estado BLOCKED; no se crearon mappers ni se ejecutó replay-log en el entorno del Atlas."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Riesgo ALTO: los dispositivos usados se sobrescriben. Usar solo discos o imágenes desechables.",
-    "Requiere privilegios elevados y puede afectar a la estabilidad del kernel.",
-    "El log contiene datos de escritura y puede incluir información sensible.",
-    "No usar en producción ni en el host principal sin autorización y copia de seguridad.",
-    "Verificar dos veces las rutas de dispositivo antes de ejecutar `dmsetup create`."
+    "Riesgo CRÍTICO de sobrescritura destructiva: tanto el target kernel `dm-log-writes` como la utilidad `replay-log --replay <dev>` escriben sectores crudos directamente en los dispositivos configurados. Usar exclusivamente imágenes loopback sintéticas en laboratorio o VM aislada.",
+    "Diferenciación obligatoria kernel vs userspace: el kernel distribuye el target dm-log-writes (GPL-2.0-only), mientras replay-log reside en el repositorio externo josefbacik/log-writes sin archivo LICENSE explícito; validar origen y licencia antes de compilar o distribuir.",
+    "Confidencialidad del dispositivo de log: el archivo o partición `<log_dev_path>` almacena copia literal en claro de cada bloque escrito; tratar el log como material sensible y destruirlo de forma segura al concluir.",
+    "Privilegios root/CAP_SYS_ADMIN: prohibido ejecutar en almacenamiento del anfitrión o en entornos sin desmontaje y limpieza trap automatizados."
   ],
   "limites": [
-    "No se localizó evidencia de ejecución en los espacios de trabajo revisados; no se creó ningún target ni se reprodujo un log.",
-    "El flujo mostrado procede de la documentación del kernel; requiere adaptación y validación en un laboratorio."
+    "No existe evidencia experimental PASS en evidencias.json; el registro EV-AT-SEC-008-BLOCKED-01 permanece BLOCKED.",
+    "El dispositivo de registro requiere capacidad suficiente para conservar un superbloque más las entradas de metadata y payloads completos de todas las escrituras durante la prueba.",
+    "Exclusivo de sistemas Linux; replay-log requiere compilación manual desde fuente C y el parámetro `--check` obliga a especificar `--fsck`."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Validar entorno VM o laboratorio Linux dedicado usando exclusivamente dos imágenes dispersas sintéticas montadas por losetup.",
+    "Separar aprobación legal de GPL-2.0-only (target del kernel) y revisión de licencia de josefbacik/log-writes (sin archivo LICENSE explícito) si se empaqueta replay-log.",
+    "Confirmar con lsblk y findmnt que los dos dispositivos loopback no coinciden con discos del anfitrión antes de invocar dmsetup create o replay-log --replay."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Compilación revisada de replay-log y prueba controlada de marcas/replay con fsck sobre dos imágenes loopback desechables en VM aislada.",
+    "Documentación explícita del estado de licencia de josefbacik/log-writes para empaquetado interno."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/dm-log-writes/GUIA.md",

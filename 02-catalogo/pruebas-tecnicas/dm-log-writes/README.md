@@ -1,49 +1,22 @@
 # dm-log-writes · Evol Tool Atlas
 
-**ID de catálogo:** AT-SEC-008  
+**ID de catálogo:** `AT-SEC-008`  
 **Categoría:** Pruebas y auditoría técnica · Consistencia de almacenamiento  
-**Verificación documental:** 2026-11-25.  
-**Versión de referencia:** kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos).  
-**Estado:** fuente y publicación oficial verificadas; instalación local NO VERIFICADA.
+**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`drivers/md/dm-log-writes.c`, `GPL-2.0-only`) + utilidad auxiliar `replay-log` (`josefbacik/log-writes`, último cambio `2024-07-09`)  
+**Verificación documental:** `2026-12-07` · **Estado:** fuente y código C verificados; sin ejecución en este host (`BLOCKED` histórico conservado).
 
-## Utilidad para EVOL
+`dm-log-writes` combina dos piezas claramente diferenciadas:
 
-Verificar la consistencia de escrituras y fsync en capas de almacenamiento de EVOL OS.
+1. **Objetivo de kernel Device Mapper (`drivers/md/dm-log-writes.c`, `GPL-2.0-only`):** intercepta la E/S destinada a un dispositivo de datos (`<dev_path>`) y registra las escrituras y descartes en un segundo dispositivo de log (`<log_dev_path>`) siguiendo el orden real de finalización respecto a `REQ_PREFLUSH` y `REQ_FUA`, permitiendo insertar marcas nombradas (`dmsetup message ... 0 mark <etiqueta>`).
+2. **Herramienta userspace externa `replay-log` (`josefbacik/log-writes`):** programa en C que lee el dispositivo de log y lo reproduce paso a paso sobre una copia del dispositivo de datos hasta marcas o flushes concretos (`--replay`, `--end-mark`, `--next-flush`, `--fsck`, `--check`) para descubrir fallos de consistencia ante cortes de energía.
 
-## Fuente original
+No incluye archivo `LICENSE` explícito en `josefbacik/log-writes` y realiza escritura destructiva de bloques crudos; por ello su evaluación debe restringirse a máquinas virtuales o laboratorios aislados utilizando dos imágenes `loopback` sintéticas desechables.
 
-- Documentación del kernel: https://docs.kernel.org/admin-guide/device-mapper/log-writes.html
-- Código en el árbol de Linux: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c
-- Herramienta de replay: https://github.com/josefbacik/log-writes
+## Recursos de la ficha
 
-## Datos técnicos
+- [Guía técnica y operativa](GUIA.md) — diferenciación kernel vs userspace, constructor `log-writes`, ordenación `REQ_PREFLUSH`/`REQ_FUA`, flags reales de `replay-log.c` y protocolo seguro sobre imágenes `loopback`.
+- [Skill para agentes](SKILL.md) — procedimiento acotado con guardrails de bloques crudos, privacidad del log y criterios de parada.
+- [Casos de uso documentados](casos-uso.json) — escenarios propuestos marcados como `propuesto_no_ejecutado`.
+- [Metadatos estructurados](metadata.json) y [registro histórico de evidencias](evidencias.json).
 
-- Licencia: GPL-2.0-only (kernel Linux); herramienta de replay con su propia licencia
-- Sistemas: Linux únicamente
-- Dependencias: Kernel con CONFIG_DM_LOG_WRITES, device-mapper, dmsetup y la herramienta userspace replay-log.
-- Requisitos: Root o CAP_SYS_ADMIN, dos dispositivos de pruebas y espacio para el log.
-- Mantenimiento: MANTENIDO EN EL KERNEL · documentación y código en el árbol de Linux
-
-## Recursos técnicos
-
-- [Guía técnica](GUIA.md)
-- [Skill reutilizable](SKILL.md)
-- [Casos de uso](casos-uso.json)
-- [Evidencias](evidencias.json)
-
-## Riesgos / restricciones
-
-- Riesgo ALTO: los dispositivos usados se sobrescriben. Usar solo discos o imágenes desechables.
-- Requiere privilegios elevados y puede afectar a la estabilidad del kernel.
-- El log contiene datos de escritura y puede incluir información sensible.
-- No usar en producción ni en el host principal sin autorización y copia de seguridad.
-- Verificar dos veces las rutas de dispositivo antes de ejecutar `dmsetup create`.
-
-## Validación pendiente
-
-- Instalación real mediante método autorizado.
-- Compatibilidad con arquitectura local y dependencias.
-- Ejecución de prueba segura, reproducible y aislada.
-- Verificación de licencia y decisiones de adopción al entorno.
-
-**Importante:** no se ha copiado software de terceros ni se ha ejecutado la herramienta desde este repositorio.
+> EVOL Tool Atlas no carga módulos del kernel, no compila `replay-log` ni manipula dispositivos de bloques.

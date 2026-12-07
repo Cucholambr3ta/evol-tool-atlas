@@ -2,83 +2,115 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "Gitleaks",
   "id_catalogo": "AT-SEC-009",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-07",
+  "nota": "Casos propuestos para documentación ATDS L3 sobre corpus sintéticos o copias autorizadas. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) sin incluir secretos reales.",
   "casos": [
     {
       "id": "CU-AT-SEC-009-01",
-      "titulo": "Comprobación previa a publicar un repositorio",
-      "contexto": "Un repositorio interno va a hacerse público o compartirse con un tercero.",
-      "objetivo": "Detectar secretos en el árbol y el historial antes de publicar.",
+      "titulo": "Escaneo de historial Git previo a publicación aplicando comando vigente gitleaks git y --redact",
+      "escenario": "Antes de abrir o transferir un repositorio propio, se debe comprobar tanto el árbol actual como los commits pasados usando comandos vigentes de v8.30.1 sin filtrar credenciales en los registros generados.",
+      "objetivo": "Ejecutar gitleaks git con --redact=100 sobre una copia aislada autorizada exportando informe SARIF restringido y clasificando hallazgos antes de cualquier publicación.",
       "prerequisitos": [
-        "Copia autorizada",
-        "Binario verificado",
-        "Configuración revisada"
+        "Binario gitleaks v8.30.1 verificado mediante suma SHA-256 y cliente git en PATH",
+        "Copia local aislada del repositorio autorizado (o repositorio Git sintético de prueba)",
+        "Política definida de rotación y almacenamiento restringido para el reporte"
       ],
       "pasos": [
-        "Ejecutar `gitleaks git .`.",
-        "Revisar hallazgos y falsos positivos.",
-        "Rotar cualquier secreto real.",
-        "Guardar informe restringido y decisión."
+        "Confirmar versión instalada con gitleaks version y verificar reglas activas en .gitleaks.toml si existen.",
+        "Ejecutar gitleaks git --redact=100 --report-format sarif --report-path gitleaks-audit.sarif /ruta/copia-autorizada sin usar subcomandos obsoletos (detect/protect).",
+        "Evaluar código de retorno (--exit-code 1) y triar cada coincidencia separando falsos positivos de secretos sintéticos o reales.",
+        "Si apareciera una credencial real en historial o árbol, rotar de inmediato en el servicio origen, documentar decisión y destruir copias sin enmascarar."
       ],
-      "resultado_esperado": "Informe de secretos y acciones de remediación.",
+      "resultado_esperado": "Informe SARIF redactado con cobertura de commits e identificador de regla, código cero si está limpio o lista trazable de remediación sin secretos en claro.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Un código de salida cero garantiza que ninguna regla activa coincidió en el historial escaneado bajo la configuración aplicada; nunca prueba imposibilidad absoluta de fugas fuera de las reglas.",
+      "limites_y_advertencias": [
+        "Prohibido compartir reportes generados sin --redact o inspeccionar repositorios no autorizados.",
+        "Mantener el informe en ubicación privada cuando se analicen repositorios reales."
+      ],
+      "referencias": [
+        "https://github.com/gitleaks/gitleaks",
+        "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+        "https://github.com/gitleaks/gitleaks#readme"
+      ],
       "evidencia_requerida": [
-        "Comando",
-        "Versión",
-        "Informe redactado",
-        "Hash"
+        "Versión verificada (8.30.1) y suma SHA-256 del binario",
+        "Comando ejecutado con --redact=100",
+        "Resumen triado sin secretos literales y hash SHA-256 del informe redactado"
       ],
-      "riesgo": "ALTO · El informe puede contener credenciales.",
+      "riesgo": "ALTO · Manejo potencial de credenciales en historiales o reportes si no se aplica --redact y control de acceso.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-009-02",
-      "titulo": "Escaneo de un directorio de artefactos",
-      "contexto": "Se quiere revisar un directorio que no es un repositorio Git.",
-      "objetivo": "Buscar secretos en archivos generados.",
+      "titulo": "Auditoría de directorio de artefactos compilados o sintéticos mediante gitleaks dir",
+      "escenario": "Un conjunto de archivos exportados o paquetes generados fuera de control de versiones necesita comprobarse antes de empaquetado para descartar tokens incrustados accidentalmente.",
+      "objetivo": "Sustituir el patrón obsoleto `detect --no-git` por `gitleaks dir` en v8.30.1 generando salida JSON redactada y evaluando profundidad de archivos comprimidos.",
       "prerequisitos": [
-        "Directorio autorizado",
-        "Configuración"
+        "Directorio aislado autorizado con datos sintéticos o artefactos compilados sin secretos reales",
+        "Binario gitleaks v8.30.1 instalado",
+        "Decisión documentada sobre si habilitar --max-archive-depth > 0 o mantener valor por defecto 0"
       ],
       "pasos": [
-        "Ejecutar `gitleaks dir <ruta>`.",
-        "Revisar coincidencias.",
-        "Redactar el informe.",
-        "Documentar limitaciones."
+        "Preparar el directorio sintético o copia aislada confirmando que no contiene claves reales de entorno.",
+        "Ejecutar gitleaks dir ./artefactos-sinteticos --redact --report-format json --report-path dir-report.json --no-banner.",
+        "Si se requiere revisar archivos empaquetados anidados sintéticos, repetir fijando explícitamente --max-archive-depth 2 --timeout 60.",
+        "Verificar manualmente coincidencias por regla/archivo, archivar JSON redactado con su SHA-256 y limpiar copias temporales."
       ],
-      "resultado_esperado": "Lista de posibles secretos en el directorio.",
+      "resultado_esperado": "Informe JSON redactado cubriendo los archivos regulares evaluados y trazabilidad clara sobre si se inspeccionaron archivos comprimidos.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Por defecto --max-archive-depth vale 0, por lo que binarios zip/tar internos quedarían sin inspeccionar salvo configurar explícitamente profundidad mayor.",
+      "limites_y_advertencias": [
+        "Activar --follow-symlinks solo si el directorio está bajo control para evitar bucles o escapes fuera de la ruta objetivo."
+      ],
+      "referencias": [
+        "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
+        "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
+      ],
       "evidencia_requerida": [
-        "Ruta",
-        "Comando",
-        "Informe",
-        "Versión"
+        "Comando literal con parámetros de profundidad y redactado",
+        "Informe dir-report.json redactado con SHA-256",
+        "Nota de triaje de falsos positivos"
       ],
-      "riesgo": "MEDIO · Contenido sensible en artefactos.",
+      "riesgo": "MEDIO · Exposición de archivos generados o consumo temporal de disco/CPU al abrir archivos comprimidos.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-009-03",
-      "titulo": "Integración como puerta de CI",
-      "contexto": "Se quiere bloquear la introducción de secretos en cambios nuevos.",
-      "objetivo": "Automatizar una comprobación repetible.",
+      "titulo": "Puerta automatizada previa a commit y CI con línea base revisada (.gitleaksignore / --baseline-path)",
+      "escenario": "Un flujo CI y de hooks locales de desarrollador necesita bloquear secretos introducidos en commits nuevos usando `gitleaks git --pre-commit --staged` y línea base documentada sin depender de `protect` obsoleto.",
+      "objetivo": "Integrar comprobación repetible sobre diferencias staged en entorno autorizado utilizando --redact, línea base explícita y registro trazable sin almacenar secretos reales.",
       "prerequisitos": [
-        "CI con Gitleaks",
-        "Configuración versionada",
-        "Política de manejo de informes"
+        "Versión fijada gitleaks v8.30.1 en runner de CI aislado",
+        "Archivo .gitleaks.toml o --baseline-path revisado y aprobado para falsos positivos sintéticos conocidos",
+        "Política explícita que prohíba imprimir payloads crudos en logs públicos de CI"
       ],
       "pasos": [
-        "Fijar versión y hash.",
-        "Ejecutar sobre el cambio.",
-        "Publicar informe restringido.",
-        "Definir el flujo de rotación."
+        "Sustituir cualquier referencia heredada a `gitleaks protect --staged` por `gitleaks git --pre-commit --staged --redact --no-banner`.",
+        "Probar localmente sobre un cambio sintético inofensivo para comprobar disparo de --exit-code 1 antes de pasar en limpio.",
+        "Aplicar --baseline-path cuando exista deuda histórica triada, garantizando revisión periódica en lugar de usar allowlists amplias.",
+        "Archivar el artefacto de reporte en almacenamiento privado con retención acotada y hash SHA-256."
       ],
-      "resultado_esperado": "Comprobación reproducible con tratamiento seguro de hallazgos.",
+      "resultado_esperado": "Control determinista sobre cambios staged con tasa mínima de falsos positivos y cero exposición de credenciales en logs de CI.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Superar el control pre-commit verifica únicamente el diff staged actual; no sustituye un barrido periódico completo con `gitleaks git` sobre otras ramas.",
+      "limites_y_advertencias": [
+        "En CI pública nunca subir logs ni artefactos sin `--redact=100`."
+      ],
+      "referencias": [
+        "https://github.com/gitleaks/gitleaks/releases",
+        "https://github.com/gitleaks/gitleaks#readme",
+        "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go"
+      ],
       "evidencia_requerida": [
-        "Configuración de CI",
-        "Informe",
-        "Versión"
+        "Fragmento de configuración CI fijando v8.30.1",
+        "Salida redactada de prueba sintética controlada",
+        "Registro SHA-256 y política de rotación de incidentes"
       ],
-      "riesgo": "ALTO · Un informe mal protegido expone secretos.",
+      "riesgo": "ALTO · Logs de CI mal configurados sin --redact pueden filtrar credenciales enviadas por error en un commit.",
       "estado": "propuesto_no_ejecutado"
     }
   ]

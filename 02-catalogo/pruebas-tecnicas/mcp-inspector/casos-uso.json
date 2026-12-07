@@ -2,83 +2,117 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "MCP Inspector",
   "id_catalogo": "AT-SEC-004",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-07",
+  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) y requieren entorno aislado autorizado.",
   "casos": [
     {
       "id": "CU-AT-SEC-004-01",
-      "titulo": "Inventario del contrato de un servidor MCP propio",
-      "contexto": "Un servidor MCP de EVOL va a conectarse a un agente y se necesita revisar qué expone.",
-      "objetivo": "Listar herramientas, recursos y prompts sin invocar acciones.",
+      "titulo": "Auditoría contractual en solo lectura de un servidor MCP propio por CLI v2",
+      "escenario": "Un equipo va a conectar un servidor MCP local de desarrollo a un cliente de agentes y necesita inventariar exactamente herramientas, recursos, prompts y esquemas expuestos sin invocar acciones mutantes.",
+      "objetivo": "Ejecutar initialize, tools/list, resources/list y prompts/list en modo --cli con salida JSON manteniendo configuración de solo lectura y sin credenciales reales.",
       "prerequisitos": [
-        "Servidor MCP en entorno de pruebas",
-        "Node.js compatible",
-        "Autorización"
+        "Node.js ^22.23.4, ^24.22.1 o >=26.12.1 instalado en entorno aislado en loopback",
+        "Paquete @modelcontextprotocol/inspector fijado en versión 2.18.0 y servidor MCP local de pruebas",
+        "Confirmación de no uso de --method tools/call durante la fase de inventario"
       ],
       "pasos": [
-        "Ejecutar `initialize`.",
-        "Listar herramientas y recursos.",
-        "Guardar la salida JSON.",
-        "Revisar nombres, esquemas y descripciones."
+        "Verificar versión de runtime y lanzador mediante node --version y npx @modelcontextprotocol/inspector@2.18.0 --version.",
+        "Ejecutar la negociación inicial con npx @modelcontextprotocol/inspector@2.18.0 --cli node servidor-pruebas.js --method initialize.",
+        "Obtener el inventario estructurado mediante --method tools/list --format json, --method resources/list --format json y --method prompts/list --format json.",
+        "Guardar las salidas JSON redactadas junto con su hash SHA-256 sin modificar ningún catálogo global (~/.mcp-inspector/mcp.json)."
       ],
-      "resultado_esperado": "Inventario reproducible del contrato observable.",
+      "resultado_esperado": "Inventario JSON completo y reproducible del contrato observable del servidor MCP, acompañado de los esquemas de entrada declarados y códigos de retorno cero.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Un inventario correcto confirma el contrato declarado en el arranque STDIO, pero exige revisar manualmente las descripciones y esquemas de cada herramienta para detectar capacidades destructivas ocultas.",
+      "limites_y_advertencias": [
+        "Un servidor MCP con código malicioso ejecutado vía STDIO hereda los permisos del usuario local; usar sandbox o usuario sin privilegios.",
+        "No incluir variables env con claves reales durante pruebas de inventario."
+      ],
+      "referencias": [
+        "https://github.com/modelcontextprotocol/inspector",
+        "https://modelcontextprotocol.io/docs/tools/inspector",
+        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+      ],
       "evidencia_requerida": [
-        "Comando",
-        "Salida JSON",
-        "Versión",
-        "SHA-256"
+        "Versión de Node.js y salida de @modelcontextprotocol/inspector@2.18.0 --version",
+        "Comandos literales ejecutados y salidas JSON redactadas",
+        "Hash SHA-256 de los artefactos archivados"
       ],
-      "riesgo": "BAJO · Solo métodos de lectura.",
+      "riesgo": "BAJO · Inspección pasiva de contrato sobre servidor sintético o local aislado sin invocación de tools/call.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-004-02",
-      "titulo": "Verificación de una herramienta de solo lectura",
-      "contexto": "Se quiere comprobar que una herramienta de consulta devuelve el formato esperado.",
-      "objetivo": "Probar una llamada con datos ficticios y comparar el resultado.",
+      "titulo": "Verificación de autenticación API, Host allow-list y origen en la interfaz web (6274/6275)",
+      "escenario": "Se requiere validar en laboratorio que la interfaz web v2 arranca ligada exclusivamente a loopback 127.0.0.1, exige token x-mcp-remote-auth y bloquea orígenes ajenos antes de abrir inspecciones HTTP remotas.",
+      "objetivo": "Comprobar el arranque seguro en 127.0.0.1:6274 verificando rechazo 403 ante Host o Origin no autorizados y ausencia de proxy heredado en puerto 6277.",
       "prerequisitos": [
-        "Herramienta sin efectos secundarios",
-        "Datos ficticios",
-        "Servidor aislado"
+        "Entorno de laboratorio aislado sin exposición en red externa ni DANGEROUSLY_OMIT_AUTH activo",
+        "MCP Inspector 2.18.0 con ALLOWED_ORIGINS acotado a orígenes explícitos de loopback",
+        "Herramienta HTTP local o navegador aislado para probar encabezados"
       ],
       "pasos": [
-        "Revisar el esquema de la herramienta.",
-        "Invocar con `tools/call` y argumentos ficticios.",
-        "Guardar la respuesta.",
-        "Comprobar que no se modificó estado externo."
+        "Iniciar la interfaz web v2 en loopback sin variables de omisión ni bind global y verificar /healthz en 127.0.0.1:6274.",
+        "Comprobar que una petición API a /api/* sin cabecera x-mcp-remote-auth válida o con Origin externo es rechazada por el servidor Hono.",
+        "Probar en sesión autorizada la conexión a un servidor de pruebas usando el panel de interfaz web y confirmar la URL autenticada de sesión.",
+        "Cerrar el proceso al concluir y verificar ausencia de credenciales persistidas sin cifrado en ~/.mcp-inspector/secrets.json."
       ],
-      "resultado_esperado": "Respuesta conforme al esquema y sin efectos laterales.",
+      "resultado_esperado": "Confirmación de escucha limitada a 127.0.0.1 (6274/6275), rechazo activo de orígenes/cabeceras ajenas y protección de secretos tras cierre.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Si la UI acepta peticiones sin x-mcp-remote-auth o acepta wildcard en bind/orígenes, existe configuración insegura incompatible con pruebas sobre servidores con herramientas sensibles.",
+      "limites_y_advertencias": [
+        "No habilitar DANGEROUSLY_BIND_ALL_INTERFACES=true fuera de contenedores efímeros aislados.",
+        "En sesiones Linux headless sin Secret Service, limpiar o cifrar ~/.mcp-inspector/secrets.json al finalizar."
+      ],
+      "referencias": [
+        "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
+        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md",
+        "https://github.com/modelcontextprotocol/inspector/releases"
+      ],
       "evidencia_requerida": [
-        "Esquema",
-        "Comando",
-        "Respuesta",
-        "Comprobación de estado"
+        "Registro redactado del banner de arranque (puertos 6274/6275 y loopback)",
+        "Respuestas de rechazo ante Origin/Host ajeno sin exponer tokens reales",
+        "Verificación de limpieza de archivos en ~/.mcp-inspector/"
       ],
-      "riesgo": "MEDIO · Una herramienta mal clasificada podría escribir.",
+      "riesgo": "MEDIO · Riesgo de DNS-rebinding o exposición de ejecución de procesos locales si se relajan ALLOWED_ORIGINS o autenticación.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-004-03",
-      "titulo": "Diagnóstico de un servidor que no arranca",
-      "contexto": "Un agente no puede conectarse a un servidor MCP.",
-      "objetivo": "Aislar si el problema es de arranque, transporte o contrato.",
+      "titulo": "Prueba controlada de transporte Streamable HTTP y manejo de errores en herramienta de lectura",
+      "escenario": "Un servidor MCP remoto en entorno de staging expone herramientas mediante Streamable HTTP y requiere verificar negociación de transporte y respuesta ante parámetros sintéticos inválidos.",
+      "objetivo": "Validar la conexión explícita mediante --transport http (y rechazo de combinaciones inválidas como URL + --transport stdio) invocando una herramienta declarada de solo lectura con datos ficticios.",
       "prerequisitos": [
-        "Comando del servidor",
-        "Entorno de pruebas"
+        "Endpoint de pruebas autorizado distinto de producción (p. ej. ruta /mcp en staging)",
+        "Verificación previa del esquema de la herramienta para confirmar ausencia de mutaciones laterales",
+        "Política de red que autorice tráfico hacia el endpoint de staging"
       ],
       "pasos": [
-        "Ejecutar el servidor manualmente.",
-        "Probar `initialize` con el Inspector.",
-        "Revisar logs y variables de entorno.",
-        "Documentar el punto de fallo."
+        "Probar handshake y listado remoto con npx @modelcontextprotocol/inspector@2.18.0 --cli https://staging-mcp.example.invalid/mcp --transport http --method tools/list.",
+        "Verificar manejo correcto de errores pasando un payload sintético inválido sin incluir tokens reales en historial del shell.",
+        "Invocar únicamente la herramienta de lectura verificada con --method tools/call y comprobar el envolvente de respuesta y código de salida (0–5 en CLI v2).",
+        "Confirmar mediante registros del servidor de pruebas que no hubo efectos colaterales ni fugas de cabeceras sensibles en reportes guardados."
       ],
-      "resultado_esperado": "Causa identificada o evidencia suficiente para escalar.",
+      "resultado_esperado": "Confirmación determinista del transporte Streamable HTTP, códigos de estado esperados ante entrada inválida y trazas JSON limpias sin secretos.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Un transporte funcional en staging no certifica la autorización ni la seguridad interna del servidor remoto frente a abusos de lógica o escalado de privilegios.",
+      "limites_y_advertencias": [
+        "Las cabeceras --header personalizadas con tokens deben pasarse de forma segura evitando exponer secretos en logs de CI o shell."
+      ],
+      "referencias": [
+        "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
+        "https://modelcontextprotocol.io/docs/tools/inspector",
+        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+      ],
       "evidencia_requerida": [
-        "Logs redactados",
-        "Comando",
-        "Salida"
+        "Versión de MCP Inspector (2.18.0) y transporte empleado",
+        "Salida JSON redactada y código de salida (0–5)",
+        "Comprobación de ausencia de secretos en el artefacto guardado"
       ],
-      "riesgo": "BAJO · Diagnóstico en entorno aislado.",
+      "riesgo": "MEDIO · Invocar erróneamente una herramienta con efectos laterales o filtrar tokens de acceso en logs CLI.",
       "estado": "propuesto_no_ejecutado"
     }
   ]

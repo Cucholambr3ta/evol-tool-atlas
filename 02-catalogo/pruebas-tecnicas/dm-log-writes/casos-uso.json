@@ -2,83 +2,116 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "dm-log-writes",
   "id_catalogo": "AT-SEC-008",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-07",
+  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) y requieren VM Linux aislada con imágenes loopback desechables.",
   "casos": [
     {
       "id": "CU-AT-SEC-008-01",
-      "titulo": "Verificar fsync en una capa de almacenamiento",
-      "contexto": "Se necesita comprobar que una operación declara correctamente la persistencia.",
-      "objetivo": "Reproducir el log hasta la marca de fsync y comparar el contenido.",
+      "titulo": "Auditoría de persistencia ante fsync usando marcas y replay-log sobre imágenes loopback",
+      "escenario": "Se requiere comprobar en máquina virtual aislada si una rutina de escritura que declara fsync persiste íntegras las modificaciones antes del siguiente punto de corte simulado.",
+      "objetivo": "Capturar escrituras mediante dm-log-writes sobre dos imágenes loopback sintéticas insertando una marca nominal con dmsetup message y reproducir hasta esa marca con replay-log para verificar sumas SHA-256.",
       "prerequisitos": [
-        "Dos dispositivos de pruebas",
-        "Root en entorno aislado",
-        "replay-log"
+        "VM Linux aislada con CONFIG_DM_LOG_WRITES habilitado y dmsetup disponible",
+        "Dos imágenes loopback sintéticas dedicadas (datos y log) verificadas mediante lsblk/losetup",
+        "Binario replay-log compilado en laboratorio tras aprobar origen y revisión de licencia de josefbacik/log-writes"
       ],
       "pasos": [
-        "Crear el target.",
-        "Formatear y montar el mapper.",
-        "Ejecutar la operación con fsync.",
-        "Marcar y desmontar.",
-        "Reproducir hasta la marca y comparar."
+        "Asociar imágenes temporales de datos y log mediante losetup, confirmar con lsblk y crear mapeo log-writes sobre ambos dispositivos loopback.",
+        "Formatear y montar /dev/mapper/log-lab, registrar marca inicial mkfs con dmsetup message log-lab 0 mark mkfs, ejecutar escritura sintética seguida de fsync y emitir marca post-fsync.",
+        "Desmontar /dev/mapper/log-lab, retirar el mapper con dmsetup remove log-lab y contar entradas mediante replay-log --log \"$LOG_LOOP\" --num-entries --find.",
+        "Reproducir sobre una imagen copia limpia hasta --end-mark post-fsync, verificar el sistema de archivos y limpiar todas las imágenes temporales."
       ],
-      "resultado_esperado": "Contenido consistente tras la reproducción o evidencia del fallo.",
+      "resultado_esperado": "Confirmación reproducible de si el contenido escrito y su suma SHA-256 existen intactos en disco al alcanzar la marca post-fsync.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Si tras reproducir hasta post-fsync el archivo sintético desaparece o presenta contenido anterior, la pila de escritura o aplicación omitió los comandos flush/sync esperados.",
+      "limites_y_advertencias": [
+        "Prohibido apuntar el constructor o --replay a dispositivos físicos reales; sobrescribe sectores crudos.",
+        "Eliminar la imagen de log inmediatamente al concluir la sesión de prueba."
+      ],
+      "referencias": [
+        "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+        "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+        "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
+      ],
       "evidencia_requerida": [
-        "Tabla",
-        "Marcas",
-        "Hashes antes/después",
-        "Logs"
+        "Versión de kernel (uname -r) y hash del binario/fuente de replay-log",
+        "Tabla dmsetup create y secuencia literal de dmsetup message",
+        "Hashes antes/después de reproducir y evidencia de retirada de dispositivos loop"
       ],
-      "riesgo": "ALTO · Sobrescritura de dispositivos.",
+      "riesgo": "ALTO · Sobrescritura directa de bloques y privilegios elevados de kernel.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-008-02",
-      "titulo": "Comprobar consistencia durante una operación compleja",
-      "contexto": "Una operación de mantenimiento puede dejar el sistema de archivos en un estado intermedio.",
-      "objetivo": "Reproducir y ejecutar comprobaciones de consistencia en puntos intermedios.",
+      "titulo": "Verificación automatizada de consistencia por cada flush con replay-log --check flush --fsck",
+      "escenario": "Durante operaciones complejas de metadatos (renombrados, rotaciones o transacciones), un corte entre operaciones REQ_PREFLUSH puede exponer inconsistencias detectables solo por fsck.",
+      "objetivo": "Ejecutar replay-log con --check flush y --fsck en puntos intermedios sobre una imagen de reproducción desechable para identificar exactamente el índice de entrada que produce inconsistencia.",
       "prerequisitos": [
-        "Dispositivos de pruebas",
-        "Herramienta de comprobación del sistema de archivos"
+        "Registro de log capturado previamente en imagen loopback de laboratorio",
+        "Imagen copia vacía de destino para --replay con el mismo tamaño en sectores que el origen",
+        "Comando de comprobación no interactivo del sistema de archivos (p. ej. e2fsck -fn / e2fsck -fy) sobre la copia de replay"
       ],
       "pasos": [
-        "Preparar el log y las marcas.",
-        "Ejecutar la operación.",
-        "Reproducir hasta cada marca.",
-        "Ejecutar la comprobación.",
-        "Documentar resultados."
+        "Inspeccionar previamente las entradas disponibles usando replay-log --log \"$LOG_LOOP\" --num-entries --find sin modificar bloques.",
+        "Ejecutar replay-log --log \"$LOG_LOOP\" --replay \"$REPLAY_LOOP\" --check flush --fsck \"e2fsck -fn $REPLAY_LOOP\" -v.",
+        "Evaluar el número de entrada exacto en caso de que el comando --fsck devuelva error distinto de cero.",
+        "Desasociar dispositivos loopback con losetup -d y destruir las imágenes temporales tras archivar los logs redactados."
       ],
-      "resultado_esperado": "Evidencia de consistencia o localización del punto de fallo.",
+      "resultado_esperado": "Informe entrada por entrada acreditando consistencia tras cada flush o localizando con precisión la secuencia fallida.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Que fsck informe corrupción tras un REQ_PREFLUSH señala orden incorrecto de escrituras o falta de barreras antes de confirmar actualización de metadatos.",
+      "limites_y_advertencias": [
+        "En replay-log.c, --check requiere obligatoriamente --fsck.",
+        "La reproducción iterativa sobre logs extensos puede consumir tiempo significativo de CPU y E/S dentro de la VM."
+      ],
+      "referencias": [
+        "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+        "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c",
+        "https://github.com/josefbacik/log-writes"
+      ],
       "evidencia_requerida": [
-        "Secuencia de marcas",
-        "Salidas de fsck",
-        "Logs"
+        "Número total de entradas evaluadas (--num-entries)",
+        "Comando exacto replay-log con argumentos --check y --fsck",
+        "Salida completa redactada con hashes SHA-256 y cierre limpio de loop devices"
       ],
-      "riesgo": "ALTO · Entorno de kernel y datos.",
+      "riesgo": "ALTO · Manipulación de imágenes de bloque y uso de fsck destructivo si se equivoca el dispositivo destino.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-008-03",
-      "titulo": "Diseñar un experimento sin ejecutarlo",
-      "contexto": "El equipo necesita un plan revisado antes de disponer de hardware.",
-      "objetivo": "Documentar dispositivos, marcas y criterios de limpieza.",
+      "titulo": "Separación documental kernel vs userspace y revisión de licencia previa a laboratorio",
+      "escenario": "Antes de aprobar compilación y uso de replay-log en un laboratorio compartido, es necesario auditar la licencia real y documentar el diseño sin ejecutar targets del kernel.",
+      "objetivo": "Documentar la frontera exacta entre dm-log-writes (kernel GPL-2.0-only) y josefbacik/log-writes (sin archivo LICENSE explícito), dejando diseño seguro pendiente de autorización.",
       "prerequisitos": [
-        "Revisión de la documentación",
-        "Inventario de dispositivos"
+        "Acceso en solo lectura al árbol del kernel Linux y repositorio josefbacik/log-writes",
+        "Política de revisión de licencias y requisitos de aislamiento en máquina virtual",
+        "Ausencia de ejecución de bloques o compilación no aprobada"
       ],
       "pasos": [
-        "Definir tabla y marcas.",
-        "Revisar riesgos.",
-        "Definir criterios de aceptación.",
-        "Marcar BLOCKED hasta autorización."
+        "Contrastar drivers/md/dm-log-writes.c y el árbol de josefbacik/log-writes verificando presencia o ausencia de archivo LICENSE y cabeceras SPDX.",
+        "Documentar parámetros exactos de constructor, comando mark y flags permitidas de replay-log.c.",
+        "Definir tamaño máximo de imágenes loopback sintéticas y script trap EXIT para limpieza garantizada en VM.",
+        "Registrar expediente técnico preliminar en estado BLOCKED hasta recibir aprobación legal y acceso a laboratorio aislado."
       ],
-      "resultado_esperado": "Plan reproducible y seguro.",
+      "resultado_esperado": "Dictamen claro de compatibilidad legal y diseño seguro listo para aprobación humana previa a cualquier ejecución.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "La ausencia de archivo LICENSE explícito en josefbacik/log-writes constituye un hallazgo de cumplimiento que debe resolverse antes de empaquetar o distribuir replay-log.",
+      "limites_y_advertencias": [
+        "No compilar ni desplegar el binario auxiliar en hosts compartidos antes de cerrar el análisis de licencia y entorno VM."
+      ],
+      "referencias": [
+        "https://github.com/josefbacik/log-writes",
+        "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c"
+      ],
       "evidencia_requerida": [
-        "Plan",
-        "Revisión",
-        "Estado BLOCKED"
+        "Nota de verificación de SPDX en kernel vs repositorio userspace",
+        "Diseño revisado de imágenes loopback y limpieza",
+        "Registro formal BLOCKED sin ejecución"
       ],
-      "riesgo": "BAJO · No se ejecuta.",
+      "riesgo": "BAJO · Inspección documental previa sin invocación en almacenamiento ni compilación.",
       "estado": "propuesto_no_ejecutado"
     }
   ]

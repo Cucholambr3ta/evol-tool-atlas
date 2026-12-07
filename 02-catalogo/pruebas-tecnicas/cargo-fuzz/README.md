@@ -1,48 +1,19 @@
 # cargo-fuzz · Evol Tool Atlas
 
-**ID de catálogo:** AT-SEC-003  
+**ID de catálogo:** `AT-SEC-003`  
 **Categoría:** Pruebas y auditoría técnica · Fuzzing  
-**Verificación documental:** 2026-11-25.  
-**Versión de referencia:** 0.13.2.  
-**Estado:** fuente y publicación oficial verificadas; instalación local NO VERIFICADA.
+**Versión de referencia verificada:** `0.13.2` (`MIT OR Apache-2.0`)  
+**Verificación documental:** `2026-12-07` · **Estado:** fuente y release verificadas; instalación local no verificada en este host.
 
-## Utilidad para EVOL
+`cargo-fuzz` es un subcomando oficial del ecosistema `rust-fuzz` que automatiza la generación, compilación instrumentada con sanitizers LLVM (por defecto `AddressSanitizer`) y ejecución de arneses de fuzzing basados en `libFuzzer` sobre proyectos Rust. Se emplea para descubrir `panics`, desbordamientos aritméticos y fallos de seguridad de memoria en parsers, decodificadores y fronteras de entrada no confiable.
 
-Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.
+No constituye un auditor estático automático por sí mismo ni certifica la corrección formal de un componente: solo explora las rutas alcanzadas por cada objetivo `fuzz_target!` dentro del presupuesto de tiempo y corpus asignado. Además, la compilación de objetivos ejecuta scripts `build.rs` del crate evaluado, por lo que requiere entorno aislado cuando se evalúe código de terceros.
 
-## Fuente original
+## Recursos de la ficha
 
-- Repositorio oficial: https://github.com/rust-fuzz/cargo-fuzz
-- Rust Fuzz Book: https://rust-fuzz.github.io/book/cargo-fuzz.html
-- Publicaciones oficiales: https://github.com/rust-fuzz/cargo-fuzz/releases
+- [Guía técnica y operativa](GUIA.md) — compatibilidad, instalación fijada por versión, subcomandos verificados en código fuente, configuración de sanitizers y límites conocidos.
+- [Skill para agentes](SKILL.md) — procedimiento acotado, entradas mínimas, guardrails y criterios de evidencia sin ejecución automática.
+- [Casos de uso documentados](casos-uso.json) — escenarios propuestos marcados como `propuesto_no_ejecutado`.
+- [Metadatos estructurados](metadata.json) y [registro histórico de evidencias](evidencias.json).
 
-## Datos técnicos
-
-- Licencia: MIT OR Apache-2.0
-- Sistemas: Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente
-- Dependencias: Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.
-- Requisitos: Toolchain nightly, target soportado, corpus y límites de ejecución.
-- Mantenimiento: ACTIVO · última release 0.13.2 (2026-06-09)
-
-## Recursos técnicos
-
-- [Guía técnica](GUIA.md)
-- [Skill reutilizable](SKILL.md)
-- [Casos de uso](casos-uso.json)
-- [Evidencias](evidencias.json)
-
-## Riesgos / restricciones
-
-- Ejecutar en un entorno aislado y con límites de CPU, memoria, tiempo y disco.
-- No usar entradas de producción sin autorización; el corpus y los crashes pueden contener datos personales o secretos.
-- Los fallos encontrados requieren triaje y reproducción; un crash no implica por sí mismo una vulnerabilidad explotable.
-- La toolchain nightly y los sanitizers cambian con frecuencia; fijar versiones y registrar la evidencia.
-
-## Validación pendiente
-
-- Instalación real mediante método autorizado.
-- Compatibilidad con arquitectura local y dependencias.
-- Ejecución de prueba segura, reproducible y aislada.
-- Verificación de licencia y decisiones de adopción al entorno.
-
-**Importante:** no se ha copiado software de terceros ni se ha ejecutado la herramienta desde este repositorio.
+> EVOL Tool Atlas no descarga, instala ni ejecuta software catalogado. Los comandos incluidos proceden de fuentes oficiales verificadas y deben ejecutarse únicamente en entornos aislados y autorizados.
