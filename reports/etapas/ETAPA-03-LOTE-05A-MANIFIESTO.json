@@ -1,0 +1,351 @@
+{
+  "lote": "E3-05a",
+  "tanda": "Tanda 1",
+  "etapa": 3,
+  "fecha_consulta": "2026-12-06",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "atlas/etapa-03-lote-05a-pruebas-tecnicas",
+  "baseline_main": "223c88fbc2d39adc75bc2f8fd5986b0ad088ffa4",
+  "sha_implementacion": "7cfc18f177439f208d421f7ac06db90d83c9a06d",
+  "sha_final": "En la descripción del PR y EVOL_TANDA_1_HANDOFF.md (sin autorreferencia)",
+  "criterio_orden": "Selección piloto autorizada explícitamente para Tanda 1 sobre 3 herramientas de la categoría 49 (pruebas-tecnicas), difiriendo temporalmente bases-de-datos y automocion sin modificar scripts/atlas-next-batch.mjs",
+  "categorias": [
+    {
+      "numero": 49,
+      "slug": "pruebas-tecnicas",
+      "nombre": "Pruebas y auditoría técnica",
+      "admitidas": 10,
+      "en_alcance_lote": 3
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "cargo-audit",
+      "id_catalogo": "AT-SEC-005",
+      "ruta": "02-catalogo/pruebas-tecnicas/cargo-audit",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "a36b7040d35efb2b5a697e69c48f110fcca78162e37d573257cd61dada8593d7"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "95c3285323f669958212c01889508366c69d81c46707ae0a048e6201c6b05528"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "283b9aef0a9827a50b9ac2f37b531870a912ecce094501dec975ecc7395c5745"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "3c50ffb34aa60d396ce21b710c4282b97a6ecd37ad706fa89bbef45aaee65dae"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "4d7a87421d8cd0dc445a7544234e9f3c39a3c318717f831c65d516cd9792cb6b"
+        },
+        {
+          "archivo": "evidencias/cargo-audit-sondas.json",
+          "estado": "sin_cambios",
+          "sha256": "424248e0e154a042a986b470dc6dea9fd6a20ff1a8e88de39d58ff7bb8e73bfb"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "ba9fc1d02ac8a1985c7ec2cfb2e47b1839d0098cb1fd147aed1c092d643a43c9"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "ef9cfd5b4071107d16b6caefa34f8d48ec8be2cc14b8032aae7eba8f892782fa"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/rustsec/rustsec",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://crates.io/crates/cargo-audit",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://rustsec.org/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rustsec/advisory-db",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 validado mediante metadata completa, guía CLI de 14 secciones, 3 casos propuestos y skill específica validada (L3_SKILL PASS). Conserva EV-AT-SEC-005-01 histórico sin fabricar L4."
+    },
+    {
+      "id": "proptest",
+      "id_catalogo": "AT-SEC-012",
+      "ruta": "02-catalogo/pruebas-tecnicas/proptest",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "1ce01521d78264bc8415e2f1fe2e1bce50e0337b4ed78ebedb168a837ff0bb6f"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "89ffa9c5edd9e52ae7a98fb7fc5ceac93e9828b91c1dbd769faf9bde3b5ccc1a"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "3c832dd92e2872f3d917ea502a965034ba794d57f548fc1bf51c690233641f41"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "212b3672a06aae0fb67f8a16077acb67696be5f11f2bc7f7bed20e746aabf404"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "f9cc49074fc377aed3bdf4e8c9be8ba6909a1b1fc5f6cef013c2df318daa7d15"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "010aab83362f83da4ccd5e720c9eafb60dd86ddefd39c44abffb6f5e1390b860"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/proptest-rs/proptest",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://crates.io/crates/proptest",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://proptest-rs.github.io/proptest/intro.html",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://docs.rs/proptest/latest/proptest/",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "L3 validado mediante guía api/sdk completa (sin boilerplate repetitivo), 3 casos sustantivos propuestos y skill validada (L3_SKILL PASS). Conserva EV-AT-SEC-012-BLOCKED-01 sin fabricar L4."
+    },
+    {
+      "id": "loom",
+      "id_catalogo": "AT-SEC-006",
+      "ruta": "02-catalogo/pruebas-tecnicas/loom",
+      "nivel_inicial": "NONE",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "03d921088f4385250148b03a7f502383bcfcd0ac3f0c39b93ea078212970e045"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "3c705dfb874502885eb1b349d5aaa22df3ee64251e2514c9ba6545ab3770d815"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "066301e341b1350ad39a1a25db2b99d29b18d51c0c8df25ca87f8b6243a96b6a"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "sin_cambios",
+          "sha256": "dfb2596d579efc49c6e9757e7de6fc5f96d616294d7e99e303180bed799431d8"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "27b55fa9c5892368fcedd4fff5a56dc00555af8bec5a2ed47dce560bbeffee71"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://github.com/tokio-rs/loom",
+          "tipo": "oficial_repositorio",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/tokio-rs/loom/releases",
+          "tipo": "oficial_release",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://crates.io/crates/loom",
+          "tipo": "distribucion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/tokio-rs/loom/blob/master/src/model.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://docs.rs/loom",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Corrige L1_DESCRIPTION_GENERIC heredado y completa guía api/sdk de 13 secciones, 3 casos propuestos y skill validada (L3_SKILL PASS). Conserva EV-AT-SEC-006-BLOCKED-01 sin fabricar L4."
+    }
+  ],
+  "commits": [
+    {
+      "sha": "7cfc18f177439f208d421f7ac06db90d83c9a06d",
+      "mensaje": "feat(atlas): enrich E3-05a (Tanda 1) cargo-audit, proptest and loom to ATDS L3"
+    },
+    {
+      "sha": "2e6ffd8889bd67d56b1ed3b19e993a72f673c845",
+      "mensaje": "test(atlas): add E3-05a (Tanda 1) STRICT policy, gate controls and unit tests"
+    }
+  ],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2114,
+      "L1": 9,
+      "L2": 0,
+      "L3": 14,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2113,
+      "L1": 7,
+      "L2": 0,
+      "L3": 17,
+      "L4": 0
+    },
+    "cambios": "Únicamente cambian las tres herramientas de Tanda 1 (cargo-audit y proptest de L1 a L3; loom de NONE a L3); el resto del catálogo conserva sus niveles previos."
+  },
+  "ci": {
+    "run_id": null,
+    "url": null,
+    "head_sha": null,
+    "conclusion": "PENDIENTE_DE_PR"
+  },
+  "pull_request": {
+    "numero": null,
+    "url": null,
+    "estado": "PENDIENTE_DE_APERTURA"
+  },
+  "limitaciones": [
+    "Fichas estrictamente documentales; no se instalaron, compilaron ni ejecutaron cargo-audit, proptest ni Loom desde EVOL Tool Atlas.",
+    "La prueba negativa Nivel C no aplica a lotes documentales; los controles reales se ejecutan sobre árbol limpio y en CI remoto.",
+    "Los índices heredados index.html y README.md de cada ficha y las páginas históricas del catálogo no se rediseñaron."
+  ],
+  "aprobacion": "Pendiente de validación en árbol limpio, CI remoto y revisión humana del propietario"
+}

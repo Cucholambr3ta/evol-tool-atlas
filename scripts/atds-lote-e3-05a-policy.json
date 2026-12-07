@@ -1,0 +1,9 @@
+{
+  "schema": "evol-tool-atlas/atds-strict-policy/1",
+  "descripcion": "Control de no regresión del lote E3-05a (Tanda 1, piloto documental sobre tres herramientas de la categoría pruebas-tecnicas: cargo-audit, proptest y loom). Cada nivel es el validado por el validador ATDS v1 tras el enriquecimiento documental y revisión de skills; STRICT falla si alguna ficha del lote baja de L3. No sustituye ni modifica scripts/atds-strict-policy.json (12 prioritarias de la etapa 2), scripts/atds-lote-e3-01-policy.json, scripts/atds-lote-e3-02-policy.json ni scripts/atds-lote-e3-03-policy.json.",
+  "targets": {
+    "cargo-audit": "L3",
+    "proptest": "L3",
+    "loom": "L3"
+  }
+}

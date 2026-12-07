@@ -79,7 +79,7 @@ describe('La skill solo cita comandos y archivos existentes', () => {
 });
 
 describe('Planificador del siguiente lote (solo lectura)', () => {
-  it('propone E3-04 por orden ascendente, excluye E3-01, E3-02 y E3-03 y no modifica archivos', () => {
+  it('propone E3-05b continuando pruebas-tecnicas tras E3-01, E3-02, E3-03 y E3-05a sin modificar archivos', () => {
     const before = fs.statSync(path.join(ROOT, 'catalogo.json')).mtimeMs;
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'atlas-next-batch.mjs'), '--json'], { encoding: 'utf8' });
     expect(r.status).toBe(0);
@@ -87,19 +87,20 @@ describe('Planificador del siguiente lote (solo lectura)', () => {
       lote: string;
       modo: string;
       lotes_aprobados: Array<{ lote: string; herramientas: string[] }>;
-      categorias_pendientes_en_orden: Array<{ slug: string; efectivas: number }>;
+      categorias_pendientes_en_orden: Array<{ slug: string; efectivas: number; completadas: number; pendientes: number }>;
       propuesta: { tipo: string; total: number; herramientas: Array<{ id: string }> };
     };
     expect(plan.modo).toMatch(/solo lectura/);
-    expect(plan.lote).toBe('E3-04');
-    expect(plan.lotes_aprobados.map((l) => l.lote)).toEqual(['E3-01', 'E3-02', 'E3-03']);
+    expect(plan.lote).toBe('E3-05b');
+    expect(plan.lotes_aprobados.map((l) => l.lote)).toEqual(['E3-01', 'E3-02', 'E3-03', 'E3-05a']);
     const slugs = plan.categorias_pendientes_en_orden.map((c) => c.slug);
     for (const done of ['modelado-amenazas', 'ids', 'nfc', 'anti-forense', 'packer', 'keylogger', 'firmware', 'drones']) expect(slugs).not.toContain(done);
-    const counts = plan.categorias_pendientes_en_orden.map((c) => c.efectivas);
-    expect([...counts].sort((a, b) => a - b)).toEqual(counts);
-    expect(plan.propuesta.tipo).toBe('lote');
+    expect(plan.categorias_pendientes_en_orden[0]).toMatchObject({ slug: 'pruebas-tecnicas', completadas: 3, pendientes: 7 });
+    const restCounts = plan.categorias_pendientes_en_orden.slice(1).map((c) => c.efectivas);
+    expect([...restCounts].sort((a, b) => a - b)).toEqual(restCounts);
+    expect(plan.propuesta.tipo).toBe('sublote');
     expect(plan.propuesta.total).toBeLessThanOrEqual(6);
-    expect(plan.propuesta.herramientas.map((h) => h.id)).toEqual(['metacoretex', 'mysql2sqlite', 'pgdbf']);
+    expect(plan.propuesta.herramientas.map((h) => h.id)).toEqual(['cargo-fuzz', 'mcp-inspector', 'dm-flakey', 'dm-log-writes', 'gitleaks', 'miri']);
     expect(fs.statSync(path.join(ROOT, 'catalogo.json')).mtimeMs).toBe(before);
   });
 });

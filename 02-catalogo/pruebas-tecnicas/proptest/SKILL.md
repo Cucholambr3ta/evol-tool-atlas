@@ -1,69 +1,55 @@
 ---
 name: atlas-proptest
-description: Guía operativa para usar proptest (AT-SEC-012) en revisiones técnicas de EVOL con evidencia trazable y sin ejecución automática desde el Atlas.
+description: Guía operativa para diseñar y revisar pruebas de propiedades con proptest (AT-SEC-012) en crates Rust autorizados con estrategias acotadas, reproducibilidad y sin ejecución desde EVOL Tool Atlas.
 ---
 
-# proptest — skill reutilizable de pruebas y auditoría técnica · property testing
+# proptest — skill documental de property-based testing para Rust (AT-SEC-012)
 
 ## Cuándo usar esta skill
 
-- Se necesita aplicar proptest sobre un componente o repositorio autorizado de EVOL.
-- Existe un entorno aislado y un responsable que revisará los resultados.
-- Se requiere conservar evidencia reproducible con versión, comando y hash.
+- Cuando un agente de desarrollo o auditoría técnica necesite diseñar, estructurar o revisar tests basados en propiedades para parsers, codecs, máquinas de estado o invariantes de lógica pura en Rust.
+- Cuando se requiera acotar el espacio de entradas, evitar fallos de `TooManyRejects`, fijar semillas deterministas en CI o gestionar regresiones en `proptest-regressions/`.
+- No usar para reemplazar tests unitarios de requisitos concretos, ni para generar datos reales con efectos secundarios sobre red o sistema de archivos en producción.
 
 ## Entradas mínimas
 
-- Objetivo autorizado y alcance escrito.
-- Versión de la herramienta y método de instalación.
-- Datos de prueba ficticios o autorizados.
-- Criterio de aceptación y límites de recursos.
+- Identificación escrita del crate o módulo Rust autorizado, función pura o interfaz aislada bajo prueba e invariantes explícitas a verificar.
+- Verificación previa de versión del compilador Rust (`MSRV 1.88+` requerido por `proptest` `1.12.0`) y licencia dual `MIT OR Apache-2.0`.
+- Presupuesto máximo de ejecución (`PROPTEST_CASES`, `PROPTEST_TIMEOUT`, límite de tamaño en colecciones generadas) y definición de datos sintéticos seguros.
 
 ## Procedimiento
 
-1. Confirmar autorización, alcance y ausencia de datos reales no autorizados.
-2. Verificar la instalación con `cargo tree -i proptest` y registrar la versión.
-3. Ejecutar el primer caso acotado: `use proptest::prelude::*;
-
-fn suma_es_conmutativa(a: i32, b: i32) -> bool {
-    a.wrapping_add(b) == b.wrapping_add(a)
-}
-
-proptest! {
-    #[test]
-    fn conmutativa(a in any::<i32>(), b in any::<i32>()) {
-        prop_assert!(suma_es_conmutativa(a, b));
-    }
-}`.
-4. Guardar salida, código de salida, fecha, entorno y hash del artefacto.
-5. Revisar los resultados manualmente y clasificarlos sin exagerar el alcance.
-6. Registrar el resultado como PASS, FAIL, BLOCKED o INCONCLUSIVE y actualizar `evidencias.json` si corresponde.
+1. Confirmar autorización del repositorio objetivo, comprobar que la versión de Rust cumple el mínimo `1.88` requerido por `proptest` `1.12.0` y verificar que los tests propuestos actúan exclusivamente en memoria con datos sintéticos.
+2. Declarar `proptest = "1.12.0"` en `[dev-dependencies]` dentro del `Cargo.toml` del entorno aislado y validar resolución sin ejecutar código mediante `cargo tree -i proptest` y `cargo test --no-run`.
+3. Construir estrategias constructivas con `prop_compose!` y rangos explícitamente acotados (por ejemplo tamaños máximos de `Vec` y `String`), evitando filtros `.prop_filter()` restrictivos que puedan agotar `max_local_rejects`.
+4. Implementar la macro `proptest!` con aserciones deterministas sobre la invariante del componente y ejecutar un ensayo controlado fijando `PROPTEST_CASES` (referencia `256`) y `PROPTEST_MAX_SHRINK_ITERS` cuando sea necesario limitar duración.
+5. Si aparece un fallo reducido, conservar el archivo generado en `proptest-regressions/`, registrar la semilla `PROPTEST_RNG_SEED` y validar que ningún artefacto de regresión contenga datos sensibles ni rutas privadas.
+6. Documentar en el informe de la prueba externa versión de `rustc` y `proptest`, comando literal, variables `PROPTEST_*`, código de salida, limitaciones y hashes SHA-256 antes de proponer adopción.
 
 ## Salidas esperadas
 
-- Registro de evidencia con procedencia y hash.
-- Lista de hallazgos o resultados con limitaciones explícitas.
-- Recomendación de adopción, rechazo o nueva prueba.
+- Especificación o código de tests basados en propiedades con estrategias acotadas e invariantes trazables por función.
+- Registro reproducible con variables de entorno aplicadas (`PROPTEST_CASES`, `PROPTEST_RNG_SEED`), código de salida, contraejemplo mínimo si hubo fallo y archivo `proptest-regressions/`.
+- Evaluación de cobertura dentro del dominio muestreado con limitaciones explícitas sin extrapolar verificación formal exhaustiva.
 
 ## Guardrails obligatorios
 
-- Las entradas generadas pueden ser muy grandes; limitar tamaño y tiempo para evitar consumo excesivo.
-- No generar datos reales ni credenciales en las estrategias.
-- Un test de propiedad que pasa no demuestra corrección total; depende de la propiedad y del espacio de entradas.
-- Registrar la semilla o el caso reducido para reproducir fallos.
-- No ejecutar desde el Atlas ni desde la PWA.
-- No incluir credenciales, secretos, rutas privadas ni datos personales en la evidencia.
-- No declarar PASS sin una ejecución real y verificable.
+- Prohibido ejecutar `cargo test` ni instalar `proptest` desde EVOL Tool Atlas ni desde su PWA; esta skill es estrictamente documental y no otorga permisos implícitos de ejecución.
+- Prohibido introducir credenciales, claves privadas, direcciones internas o datos personales reales dentro de estrategias de generación o archivos de regresión versionados.
+- Acotar siempre cardinalidad y profundidad máxima en estrategias recursivas o colecciones para prevenir agotamiento de memoria o CPU en entornos CI.
+- Detener la prueba y reportar estado `BLOCKED` cuando el entorno no alcance Rust `1.88+`, el componente bajo prueba tenga efectos laterales no aislables o falte autorización escrita.
+- Si `PROPTEST_FORK=true` o `PROPTEST_TIMEOUT` se utilizan por riesgo de bloqueo en el código evaluado, comprobar antes la compatibilidad de subprocesos en el sistema operativo destino.
 
 ## Evidencia y trazabilidad
 
-- Registrar cada ejecución real en el formato `evol-tool-atlas/evidencias/1`.
-- Guardar comando, versión, entorno, fecha, salida relevante y hash del artefacto.
-- Estados permitidos: `PASS`, `FAIL`, `BLOCKED`, `INCONCLUSIVE`.
-- No convertir un resultado parcial en PASS. Si no se ejecutó, el estado correcto es `BLOCKED`.
-- No incluir credenciales, tokens, rutas privadas ni datos de clientes en la evidencia.
+- Mantener los casos propuestos etiquetados como `propuesto_no_ejecutado` mientras no exista ejecución experimental verificable en un entorno autorizado externo.
+- No alterar ni eliminar el registro histórico `EV-AT-SEC-012-BLOCKED-01` mientras no se sustituya por una ejecución externa legítima documentada bajo el esquema `evol-tool-atlas/evidencias/1` con artefactos dentro de la ficha y hashes SHA-256 válidos.
+- Nunca declarar `PASS` basándose únicamente en revisión estática o compilación `--no-run`.
 
 ## Referencias
 
-- [Repositorio oficial](https://github.com/proptest-rs/proptest)
-- [Libro de proptest](https://proptest-rs.github.io/proptest/intro.html)
-- [Documentación de la API](https://docs.rs/proptest/latest/proptest/)
+- [Repositorio oficial (`proptest-rs/proptest`)](https://github.com/proptest-rs/proptest)
+- [Libro oficial de proptest](https://proptest-rs.github.io/proptest/intro.html)
+- [Documentación de la API (`docs.rs`)](https://docs.rs/proptest/latest/proptest/)
+- [Ficha en crates.io (`proptest`)](https://crates.io/crates/proptest)
+- [Configuración fuente (`config.rs`)](https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs)
