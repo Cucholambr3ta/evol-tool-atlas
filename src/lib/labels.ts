@@ -83,10 +83,80 @@ export const RESOURCE_LABELS: Record<string, string> = {
 
 /** Presence, validity and pending state of a resource, without implying certification. */
 export function resourceStateLabel(present: boolean, valid: boolean, check: string): string {
-  if (check === 'BLOCKED') return present ? 'Presente · no evaluado (nivel inferior pendiente)' : 'Ausente · no evaluado (nivel inferior pendiente)';
+  if (check === 'BLOCKED') {
+    if (present && !valid) return 'Presente · controles no superados (nivel inferior pendiente)';
+    return present
+      ? 'Presente · no evaluado (nivel inferior pendiente)'
+      : 'Ausente · no evaluado (nivel inferior pendiente)';
+  }
   if (check === 'ABSENT_OPTIONAL') return 'Ausente · opcional (el otro recurso L3 es válido)';
   if (!present) return 'Ausente · pendiente';
   return valid ? 'Presente · controles superados' : 'Presente · controles no superados';
+}
+
+export interface SkillStatusSummary {
+  state: 'accredited' | 'failed' | 'not-evaluated' | 'absent-optional' | 'absent' | 'present';
+  label: string;
+  shortBadge: string;
+  accent: boolean;
+}
+
+export function skillStatusSummary(
+  resource: { present: boolean; valid: boolean; check: string } | undefined | null,
+): SkillStatusSummary {
+  if (!resource || !resource.present) {
+    if (resource?.check === 'ABSENT_OPTIONAL') {
+      return {
+        state: 'absent-optional',
+        label: 'No disponible (opcional en ATDS L3)',
+        shortBadge: 'Skill: ausente (opcional)',
+        accent: false,
+      };
+    }
+    return {
+      state: 'absent',
+      label: 'Ausente · documentación pendiente',
+      shortBadge: 'Skill: ausente',
+      accent: false,
+    };
+  }
+  if (resource.valid && resource.check === 'PASS') {
+    return {
+      state: 'accredited',
+      label: 'Presente · validada en ATDS L3',
+      shortBadge: 'Skill: disponible y validada',
+      accent: true,
+    };
+  }
+  if (!resource.valid) {
+    return {
+      state: 'failed',
+      label: 'Presente · controles de validación no superados',
+      shortBadge: 'Skill: con hallazgos',
+      accent: false,
+    };
+  }
+  if (resource.check === 'BLOCKED') {
+    return {
+      state: 'not-evaluated',
+      label: 'Presente · no evaluada en L3 (nivel inferior pendiente)',
+      shortBadge: 'Skill: presente (no evaluada)',
+      accent: false,
+    };
+  }
+  return {
+    state: 'present',
+    label: 'Presente · revisar estado ATDS',
+    shortBadge: 'Skill: presente',
+    accent: false,
+  };
+}
+
+export function isVerifiedLicense(license: string | null | undefined): license is string {
+  if (!license) return false;
+  const trimmed = license.trim();
+  if (!trimmed) return false;
+  return !/^(?:por[\s_]+verificar|no[\s_]+verificad|desconocid|pendiente|sin\s+verificar|n\/a)/i.test(trimmed);
 }
 
 export const USE_CASE_STATE_LABELS: Record<string, string> = {

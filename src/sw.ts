@@ -184,6 +184,7 @@ registerRoute(
       rel.startsWith('05-referencias/') ||
       rel.startsWith('skills/') ||
       rel.startsWith('docs/atds/') ||
+      rel.startsWith('ux-01-preview/') ||
       rel === 'catalogo.json' ||
       rel === 'SHA256SUMS.txt'
     );
@@ -258,6 +259,7 @@ const navigationRoute = new NavigationRoute(shellHandler, {
     /\/05-referencias\//,
     /\/skills\//,
     /\/docs\/atds\//,
+    /\/ux-01-preview\//,
     /\/catalogo\.json$/,
     /\/SHA256SUMS\.txt$/,
   ],

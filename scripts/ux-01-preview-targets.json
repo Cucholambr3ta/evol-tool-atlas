@@ -1,0 +1,13 @@
+{
+  "schema": "evol-tool-atlas/ux-01-preview-targets/1",
+  "description": "Selección de perfiles documentales de revisión visual UX-01 (sin modificar el catálogo ni regenerar los HTML históricos).",
+  "ids": [
+    "cargo-audit",
+    "proptest",
+    "loom",
+    "cargo-fuzz",
+    "dm-flakey",
+    "threat-dragon",
+    "bluediving"
+  ]
+}

@@ -154,9 +154,10 @@ test.describe('Evol Tool Atlas PWA', () => {
     // Open Semgrep detail view & verify preserved metadata and static link
     await page.locator('[data-tool-id="semgrep"] a', { hasText: 'Ver ficha' }).click();
     await expect(page.getByRole('heading', { name: 'Semgrep', level: 1 })).toBeVisible();
-    // The version is shown in the metadata grid and again in the evidence record.
+    // The version is shown in the metadata grid inside Información general (open by default).
     await expect(page.locator('.facts-grid').first().getByText('1.186.0', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Volver a Auditoría de código' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expandir todas' }).click();
     await expect(page.getByRole('link', { name: 'Ficha HTML original' })).toHaveAttribute(
       'href',
       `${BASE_PATH}02-catalogo/testing-y-auditoria/semgrep/index.html`,
@@ -165,13 +166,14 @@ test.describe('Evol Tool Atlas PWA', () => {
     // New technical resources, use cases and evidence are visible in the detail view
     await page.goto(`${BASE_PATH}#/herramienta/cargo-fuzz`, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'cargo-fuzz', level: 1 })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Guía técnica' })).toHaveAttribute(
+    await page.getByRole('button', { name: 'Expandir todas' }).click();
+    await expect(page.getByRole('link', { name: 'Guía técnica' }).first()).toHaveAttribute(
       'href',
       `${BASE_PATH}02-catalogo/pruebas-tecnicas/cargo-fuzz/GUIA.md`,
     );
     await expect(page.getByText('Casos de uso propuestos (3)')).toBeVisible();
     await expect(page.getByText('Evidencia registrada')).toBeVisible();
-    await expect(page.getByText('PASS', { exact: true })).toBeVisible();
+    await expect(page.locator('#sec-validation').getByText('PASS', { exact: true })).toBeVisible();
 
     await page.goto(`${BASE_PATH}#/buscar?q=cargo-fuzz`, { waitUntil: 'networkidle' });
     await expect(page.locator('[data-tool-id="cargo-fuzz"]')).toBeVisible();
