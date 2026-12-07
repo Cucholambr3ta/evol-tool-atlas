@@ -1,0 +1,678 @@
+{
+  "lote": "E3-05b",
+  "tanda": "Tanda 2",
+  "etapa": 3,
+  "fecha_consulta": "2026-12-07",
+  "repositorio": "https://github.com/Cucholambr3ta/evol-tool-atlas",
+  "rama": "docs/e3-05b-tanda-2",
+  "baseline_main": "0a3b2c219529f4d7dce2e084a1458d229690d34e",
+  "sha_final": "En la descripción del PR y EVOL_TANDA_2_HANDOFF.md (sin autorreferencia)",
+  "criterio_orden": "Continuación natural propuesta por scripts/atlas-next-batch.mjs sobre las 6 herramientas L1 de categoría 49 (pruebas-tecnicas) tras E3-05a.",
+  "categorias": [
+    {
+      "numero": 49,
+      "slug": "pruebas-tecnicas",
+      "nombre": "Pruebas y auditoría técnica",
+      "admitidas": 10,
+      "en_alcance_lote": 6
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "cargo-fuzz",
+      "id_catalogo": "AT-SEC-003",
+      "ruta": "02-catalogo/pruebas-tecnicas/cargo-fuzz",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "ae7e027251210ac186f9ada3f5696967a10ac0b1e3c8256bee7a40a81f35fa78"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "e35a45ea281b2da6fd608e7dd7b52bc2db5d1531caf2877181d8abf2dfe25114"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "932ce07715b7fa6f0f6a43c5e894dba61a74cb58ccd5fca7bad7ec6b4482b535"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "6de834379bfae4fe317ee215ea09844e7f56cec44c4329d3d729d4d9eabf7ff6"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "9c9ea2c5ca6886a5713a031b61cd4a3164abb14fd5eda1326b6c3f0dab68058e"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "c17d00b9f1d92ccbbae62a0ae48b4ee49cc519dc13fd391f0602acab4cd1b96c"
+        },
+        {
+          "archivo": "evidencias/cargo-fuzz-version.json",
+          "estado": "sin_cambios",
+          "sha256": "530fa9c137f87dda3e8425ef286ad6a343412a6f0e21f66d0b586e949a9f2c2d"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "modificado",
+          "sha256": "fd79e5a70bb7940d211e310206da4167045f77c04c0f3c2bcf65ad2c9b4b1623"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://api.github.com/repos/rust-fuzz/cargo-fuzz",
+          "tipo": "github_api_repo",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-fuzz/cargo-fuzz/releases?per_page=5",
+          "tipo": "github_api_releases",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/rust-fuzz/cargo-fuzz/main/Cargo.toml",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/rust-fuzz/cargo-fuzz/main/src/main.rs",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://crates.io/api/v1/crates/cargo-fuzz",
+          "tipo": "crates_io_package_manifest",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://rust-fuzz.github.io/book/cargo-fuzz.html",
+          "tipo": "official_docs_html",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-fuzz/cargo-fuzz/contents/src",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/rust-fuzz/cargo-fuzz/main/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-fuzz/cargo-fuzz/contents/src/options",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Corrige subcomandos reales desde src/main.rs (sin `cargo fuzz corpus`), completa guía CLI, 3 casos propuestos con expectativa/observación diferenciada y skill específica (L3_SKILL PASS). Conserva EV-AT-SEC-003-01 sin fabricar L4."
+    },
+    {
+      "id": "mcp-inspector",
+      "id_catalogo": "AT-SEC-004",
+      "ruta": "02-catalogo/pruebas-tecnicas/mcp-inspector",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "8f215df4120b5d880325ea032ae633bf9b259807bddcb9accca5f4cba66f9d59"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "4a84dbb50a9673f11e79f5fdb52e33ad6122e9195f8ff3eb20d2ac2a1a45917e"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "a4375962c6dff0958aa30d9af49560b7e61b1b960517b09555b88506e05aab08"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "18896035e612858445e178fc0ad816d5df5e633fa6e190a1424620b2cdb26462"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "38172f89e9194fc8abf7a33c57b6aca9d653d7bed5e9f6bff8b6ceb51e0b7fbf"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "2b32e6554960da81aefc4eaed1187762ca62469f10aaf1079672ad1183a674a6"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "modificado",
+          "sha256": "ddfca4e64ac3e093753f1e9d0ed7299630c558eecd5ffbd94e2254b741f627f9"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://api.github.com/repos/modelcontextprotocol/inspector",
+          "tipo": "github_api_repo",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/modelcontextprotocol/inspector/releases?per_page=5",
+          "tipo": "github_api_releases",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/package.json",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://registry.npmjs.org/@modelcontextprotocol/inspector",
+          "tipo": "npm_registry_manifest",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://modelcontextprotocol.io/docs/tools/inspector",
+          "tipo": "official_docs_html",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/modelcontextprotocol/inspector/contents",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/LICENSE",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/clients/cli/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/clients/web/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/docs/v1-to-v2-migration.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/inspector/main/docs/secret-storage.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/modelcontextprotocol/inspector/contents/clients/web/server",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Actualiza a release v2.18.0 conservando 2.16.0 en *_anterior, documenta arquitectura v2 (puerto 6274 + sandbox 6275, sin proxy 6277), guía gui con pasos ordenados, 3 casos y skill con guardrails de token/origen/secretos. Conserva EV-AT-SEC-004-BLOCKED-01 sin fabricar L4."
+    },
+    {
+      "id": "dm-flakey",
+      "id_catalogo": "AT-SEC-007",
+      "ruta": "02-catalogo/pruebas-tecnicas/dm-flakey",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "feae7e318ff82425257d2a0cd2822fcce104b06339447925ed913105ebaec677"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "d75ae5e9a154cd201b88ce60bbb512d1fc64ce215a3dfa46f0916e447e504657"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "08092bc39da7b68e873984221a48a6985bc26127dc0e374cabf7ed5c30348518"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "a10f56615321af8e9e70a669ba9923222d098145355b75bf99897029f71f5be4"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "692fae4f7a340ee1f77d2f16e52d68547d607f93f0ca31c38751342083d38afc"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "fcd6cea12e919ab60dbab7dd15e76ce85f20905fe74d682b4789104c744991aa"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "6e0e89522b981ba1857ab7b5425e8d940cf71f1c39f7bfb79f89ecf05b1f3dd1"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
+          "tipo": "official_docs_html",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c",
+          "tipo": "kernel_source",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Contrasta drivers/md/dm-flakey.c (GPL-2.0-only, parse_features), elimina falso positivo lingüístico frente a PLACEHOLDER_RE y referencias CachyOS/EVOL OS (en *_anterior), exige imágenes loopback desechables y pasa L3 completo conservando EV-AT-SEC-007-BLOCKED-01."
+    },
+    {
+      "id": "dm-log-writes",
+      "id_catalogo": "AT-SEC-008",
+      "ruta": "02-catalogo/pruebas-tecnicas/dm-log-writes",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "d8aa805fdd223593a50220390ea2ccba8536325d4bfa2f707f194a3c93c667ce"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "0a7c48de27300a36acc998d53d212b5061a4dd6fb6b4d262472ef8d7c24ab0f0"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "843c574ab2e0aadaddd6027f022f6122c3a94bf0ebbd192c4dbc5f8af05050a6"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "856783bd87b337a076ecee8dacfb89760022e356c31cff7b17fbf4b5f28c2257"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "f5a7e4141564dffe1afb6af57c6f96c6185ca7206af3148229151ed8c0f48207"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "5a2431a22899a2bf3fdd8de8b930f19ec90c78f1f75b82c39e840f0b209e8ead"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "5f423c162af0d551a70fc3be8d6e02e0c41df9c061b3aa37f18cc8fc6735212c"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+          "tipo": "official_docs_html",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+          "tipo": "kernel_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/josefbacik/log-writes",
+          "tipo": "github_api_repo",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/josefbacik/log-writes/contents",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/torvalds/linux/master/Makefile",
+          "tipo": "kernel_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/Makefile",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Diferencia target kernel dm-log-writes (GPL-2.0-only) de herramienta userspace replay-log (josefbacik/log-writes, sin LICENSE explícito), documenta opciones de replay-log.c y flujo loopback seguro. Conserva EV-AT-SEC-008-BLOCKED-01 sin fabricar L4."
+    },
+    {
+      "id": "gitleaks",
+      "id_catalogo": "AT-SEC-009",
+      "ruta": "02-catalogo/pruebas-tecnicas/gitleaks",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "876110b5dfdcea22c238d043d44d7991f71757c94d71910e4b3c57d3693bd771"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "74a014b5892f1157fba2217dadb643a79f65f609a84051f6bd365d338cb763de"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "a380ecddddbe488fa23b649b689c0745c5017ee243dfa9c2e054f753da8c0c87"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "e5a63f9bad1019cd83c30e84f10167410e8062b69a69c54ebec7824a961b4785"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "b83380c7c555b5b4014b7723fa865255f66a7fada933fd1e5a06036021659643"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "2c2e5fcedd966b35c3b4b99e21e59f53d4c2a4e72745e5562120579d512b7e34"
+        },
+        {
+          "archivo": "evidencias/gitleaks-prueba.json",
+          "estado": "sin_cambios",
+          "sha256": "3466677dcc507834474b9948569471c3d13c25f65f367c7bdcdec461fe52b48b"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "160f9f288be312e44a2b53a81f7055e8141148920fbd110db9379d823e60daa4"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://api.github.com/repos/gitleaks/gitleaks",
+          "tipo": "github_api_repo",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/gitleaks/gitleaks/releases?per_page=5",
+          "tipo": "github_api_releases",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/gitleaks/gitleaks/contents/cmd",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/root.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/detect.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/protect.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/git.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/directory.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/cmd/stdin.go",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Verifica cmd/*.go en v8.30.1 documentando obsolescencia/ocultamiento de detect/protect frente a git/dir/stdin, exige --redact y ejemplos sintéticos sin secretos reales. Conserva EV-AT-SEC-009-01 sin fabricar L4."
+    },
+    {
+      "id": "miri",
+      "id_catalogo": "AT-SEC-010",
+      "ruta": "02-catalogo/pruebas-tecnicas/miri",
+      "nivel_inicial": "L1",
+      "nivel_final": "L3",
+      "checks_l3": {
+        "L3_SKILL": "PASS",
+        "L3_CASOS": "PASS"
+      },
+      "archivos": [
+        {
+          "archivo": "metadata.json",
+          "estado": "modificado",
+          "sha256": "80d08892cffcac1e27c929e9c31349c3e055bf9ecfb1a0a4b624f68932457855"
+        },
+        {
+          "archivo": "README.md",
+          "estado": "modificado",
+          "sha256": "3ca3cfab830c0825486debda5c3fcb34f2eed7e0b4ff43f347e37b700f677c9b"
+        },
+        {
+          "archivo": "GUIA.md",
+          "estado": "modificado",
+          "sha256": "7d0b645ab90efd7491f08583c069fa32d546ae9da9a8b2f5a269f7bf24850e06"
+        },
+        {
+          "archivo": "SKILL.md",
+          "estado": "modificado",
+          "sha256": "1a03e5c6b1e31a92715939bf8d69262668c39c9c913a272c835bc0b43f8b9dd5"
+        },
+        {
+          "archivo": "casos-uso.json",
+          "estado": "modificado",
+          "sha256": "5788c308777b00ef4d59c373a9b8f240eb0a99b849ca96d5537167f7aaa34f14"
+        },
+        {
+          "archivo": "SHA256SUMS.txt",
+          "estado": "modificado",
+          "sha256": null
+        },
+        {
+          "archivo": "evidencias.json",
+          "estado": "sin_cambios",
+          "sha256": "40569dd5502ffc7484568903afa5de73f24a80f6f8a6b1c1192504255ad4f1ea"
+        },
+        {
+          "archivo": "index.html",
+          "estado": "sin_cambios",
+          "sha256": "a2ca0a6ff4f1644464a294fc7bdd73a89fbcac4dbc3e2b8b1977bd95fdd011cc"
+        }
+      ],
+      "fuentes": [
+        {
+          "url": "https://api.github.com/repos/rust-lang/miri",
+          "tipo": "github_api_repo",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/rust-lang/miri/master/README.md",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+          "tipo": "official_docs_html",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-lang/miri/commits/master",
+          "tipo": "github_api_commit",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-lang/miri/contents",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://api.github.com/repos/rust-lang/miri/contents/doc",
+          "tipo": "github_api_contents",
+          "estado": "VERIFIED"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/rust-lang/miri/master/LICENSE-MIT",
+          "tipo": "github_raw_source",
+          "estado": "VERIFIED"
+        }
+      ],
+      "bloqueos": [],
+      "defectos_doc_pendientes": [
+        "DOC-10",
+        "DOC-12"
+      ],
+      "justificacion_nivel": "Actualiza referencia nightly upstream al commit 0b704928bf09 (2026-12-06) manteniendo *_anterior, neutraliza menciones PLAT-01/03, documenta MIRIFLAGS y límites de aislamiento/RNG/FFI. Conserva EV-AT-SEC-010-BLOCKED-01 sin fabricar L4."
+    }
+  ],
+  "integridad_catalogo": {
+    "categorias": 49,
+    "herramientas": 2137,
+    "exclusiones": 741,
+    "catalogo_json_sha256": "bf279af87d037e4e904712c3047aac2bfd42e511d530940d335f54cae3410483"
+  },
+  "distribucion_atds": {
+    "antes": {
+      "NONE": 2113,
+      "L1": 7,
+      "L2": 0,
+      "L3": 17,
+      "L4": 0
+    },
+    "despues": {
+      "NONE": 2113,
+      "L1": 1,
+      "L2": 0,
+      "L3": 23,
+      "L4": 0
+    },
+    "cambios": "Únicamente las seis fichas de Tanda 2 pasan de L1 a L3 en esta rama; el resto del catálogo conserva sus niveles previos."
+  },
+  "ci": {
+    "run_id": null,
+    "url": null,
+    "head_sha": null,
+    "conclusion": "PENDIENTE_DE_PR"
+  },
+  "pull_request": {
+    "numero": null,
+    "url": null,
+    "estado": "PENDIENTE_DE_APERTURA"
+  },
+  "limitaciones": [
+    "Fichas estrictamente documentales; ninguna de las seis herramientas fue instalada ni ejecutada desde EVOL Tool Atlas.",
+    "La evidencia histórica conservada (EV-AT-SEC-003-01, EV-AT-SEC-009-01 y registros BLOCKED) permanece intacta sin acreditación L4.",
+    "Las páginas HTML históricas de dm-flakey, dm-log-writes, gitleaks y miri no se rediseñaron; únicamente cargo-fuzz/index.html y mcp-inspector/index.html sincronizaron el badge oficial ATDS del piloto PR #6."
+  ],
+  "aprobacion": "Pendiente de CI remoto, vista previa visual en 127.0.0.1:4175 y aprobación humana expresa del propietario"
+}
