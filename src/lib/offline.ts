@@ -12,6 +12,7 @@
  *   explicit request (verifyOfflineIntegrity), never on every render.
  */
 import type { OfflineManifest, OfflineManifestItem } from '../types/catalog';
+import { ensureUtf8ContentType } from '../../scripts/lib/content-encoding.mjs';
 import { withBase } from './dom';
 
 /** Runtime cache filled by the service worker while browsing online. */
@@ -125,7 +126,7 @@ async function writeOfflineState(state: OfflineState | null): Promise<void> {
   }
   await meta.put(
     OFFLINE_STATE_URL,
-    new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } }),
+    new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json; charset=utf-8' } }),
   );
 }
 
@@ -303,8 +304,12 @@ export async function downloadCatalogOffline(
           throw new Error('SHA-256 no coincide con el manifiesto');
         }
         const headers = new Headers();
-        const type = response.headers.get('Content-Type');
+        const type = ensureUtf8ContentType(response.headers.get('Content-Type'), item.url);
         if (type) headers.set('Content-Type', type);
+        for (const secHeader of ['Content-Security-Policy', 'X-Content-Type-Options']) {
+          const val = response.headers.get(secHeader);
+          if (val) headers.set(secHeader, val);
+        }
         headers.set('X-Atlas-Sha256', digest);
         try {
           await cache.put(url, new Response(body, { status: 200, headers }));

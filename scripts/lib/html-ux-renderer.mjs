@@ -403,6 +403,7 @@ export function renderAutonomousFichaHtml({
   const meta = readJsonSafe(path.join(toolDirAbs, 'metadata.json')) ?? {};
   const rawGuide = readTextSafe(path.join(toolDirAbs, 'GUIA.md'));
   const rawSkill = readTextSafe(path.join(toolDirAbs, 'SKILL.md'));
+  const rawReadme = readTextSafe(path.join(toolDirAbs, 'README.md'));
   const rawCasesJson = readJsonSafe(path.join(toolDirAbs, 'casos-uso.json'));
   const rawEvidencesJson = readJsonSafe(path.join(toolDirAbs, 'evidencias.json'));
 
@@ -532,6 +533,13 @@ export function renderAutonomousFichaHtml({
   let usageBody = '<p class="muted">Documentación pendiente: esta ficha histórica no dispone de archivo GUIA.md.</p>';
 
   if (rawGuide !== null) {
+    const guideRel = `${toolDirRel}/GUIA.md`;
+    const guideToolbar = [
+      '<div class="pill-row">',
+      `  <a class="pill-btn" href="${linkToRoot(guideRel)}" target="_blank" rel="noopener noreferrer">Ver original (UTF-8)</a>`,
+      `  <a class="pill-btn" href="${linkToRoot(guideRel)}" download="${escapeHtml(`${tool.id}-GUIA.md`)}">Descargar GUIA.md</a>`,
+      '</div>',
+    ].join('\n');
     const split = splitGuideSections(rawGuide);
     const guideWarn = !guideRes?.valid
       ? '<div class="notice-box"><p>Esta guía presenta hallazgos estructurales en el validador ATDS L2 (ver sección 09).</p></div>'
@@ -540,13 +548,13 @@ export function renderAutonomousFichaHtml({
     if (split.mode === 'split') {
       installMeta = `${split.installSections.length} secciones · GUIA.md`;
       usageMeta = `${split.usageSections.length} secciones · GUIA.md`;
-      installBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.installMarkdown, { toolDir: toolDirRel }), linkOpts)}`;
-      usageBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.usageMarkdown, { toolDir: toolDirRel }), linkOpts)}`;
+      installBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.installMarkdown, { toolDir: toolDirRel }), linkOpts)}\n${guideToolbar}`;
+      usageBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.usageMarkdown, { toolDir: toolDirRel }), linkOpts)}\n${guideToolbar}`;
     } else {
       installMeta = 'Guía íntegra sin separación · ver sección 04';
       usageMeta = `Documento completo · ${split.lineCount} líneas`;
-      installBody = `${guideWarn}\n<p class="muted">La estructura original de esta guía no separa instalación y uso; consulta el documento íntegro en <a href="#sec-usage">Manual de utilización (04)</a>.</p>`;
-      usageBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.fullMarkdown, { toolDir: toolDirRel }), linkOpts)}`;
+      installBody = `${guideWarn}\n<p class="muted">La estructura original de esta guía no separa instalación y uso; consulta el documento íntegro en <a href="#sec-usage">Manual de utilización (04)</a>.</p>\n${guideToolbar}`;
+      usageBody = `${guideWarn}\n${renderMarkdownToHtml(parseMarkdownBlocks(split.fullMarkdown, { toolDir: toolDirRel }), linkOpts)}\n${guideToolbar}`;
     }
   }
 
@@ -600,6 +608,15 @@ export function renderAutonomousFichaHtml({
     `<p><span class="pill">${escapeHtml(skillMeta.detail)}</span> <a href="#sec-validation">Ir a Validación ATDS (09)</a></p>`,
   ];
   if (rawSkill !== null) {
+    const skillRel = `${toolDirRel}/SKILL.md`;
+    skillParts.push(
+      [
+        '<div class="pill-row">',
+        `  <a class="pill-btn" href="${linkToRoot(skillRel)}" target="_blank" rel="noopener noreferrer">Ver original (UTF-8)</a>`,
+        `  <a class="pill-btn" href="${linkToRoot(skillRel)}" download="${escapeHtml(`${tool.id}-SKILL.md`)}">Descargar SKILL.md</a>`,
+        '</div>',
+      ].join('\n'),
+    );
     const fm = parseFrontmatter(rawSkill);
     if (fm.hasFrontmatter && fm.frontmatter.length > 0) {
       skillParts.push(factsListHtml('Frontmatter de SKILL.md', fm.frontmatter.map((e) => [e.key, escapeHtml(e.value)])));
@@ -720,25 +737,67 @@ export function renderAutonomousFichaHtml({
     .join('\n');
 
   // 10: Archivos originales
+  const readmeRel = `${toolDirRel}/README.md`;
+  const guideRel = `${toolDirRel}/GUIA.md`;
+  const skillRel = `${toolDirRel}/SKILL.md`;
+  const casesRel = `${toolDirRel}/casos-uso.json`;
+  const evidenceRel = `${toolDirRel}/evidencias.json`;
+  const metaRel = `${toolDirRel}/metadata.json`;
+
   const candidateFiles = [
     ['Ficha HTML histórica original', tool.href, 'HTML histórico preservado'],
-    ['Metadatos canónicos (metadata.json)', `${toolDirRel}/metadata.json`, 'Fuente estructural L1'],
-    ['README documental', `${toolDirRel}/README.md`, 'Resumen de carpeta'],
-    ['Guía técnica (GUIA.md)', `${toolDirRel}/GUIA.md`, 'Fuente de instalación y uso'],
-    ['Skill para agentes de IA (SKILL.md)', `${toolDirRel}/SKILL.md`, 'Recurso reutilizable'],
-    ['Casos de uso (casos-uso.json)', `${toolDirRel}/casos-uso.json`, 'Casos estructurados'],
-    ['Registro de evidencias (evidencias.json)', `${toolDirRel}/evidencias.json`, 'Evidencias L4'],
+    ['Metadatos canónicos (metadata.json)', metaRel, 'Fuente estructural L1'],
+    ['README documental', readmeRel, 'Resumen de carpeta'],
+    ['Guía técnica (GUIA.md)', guideRel, 'Fuente de instalación y uso'],
+    ['Skill para agentes de IA (SKILL.md)', skillRel, 'Recurso reutilizable'],
+    ['Casos de uso (casos-uso.json)', casesRel, 'Casos estructurados'],
+    ['Registro de evidencias (evidencias.json)', evidenceRel, 'Evidencias L4'],
     ['Manifiesto SHA-256 local', `${toolDirRel}/SHA256SUMS.txt`, 'Sumas criptográficas de la ficha'],
   ].filter(([, rel]) => fs.existsSync(path.join(rootDir, rel)));
 
+  const renderStandaloneFileItem = ([label, rel, note]) => {
+    const fileName = rel.split('/').pop() ?? 'archivo';
+    const downloadName = `${tool.id}-${fileName}`;
+    let readLink = '';
+    if (rel === guideRel) readLink = '<a class="pill-btn" href="#sec-usage">Leer documento</a>';
+    else if (rel === skillRel) readLink = '<a class="pill-btn" href="#sec-skill">Leer documento</a>';
+    else if (rel === casesRel) readLink = '<a class="pill-btn" href="#sec-cases">Leer documento</a>';
+    else if (rel === evidenceRel || rel === metaRel) readLink = '<a class="pill-btn" href="#sec-validation">Leer en ficha</a>';
+
+    let readmeBlock = '';
+    if (rel === readmeRel && rawReadme !== null) {
+      const fmReadme = parseFrontmatter(rawReadme);
+      const renderedReadme = renderMarkdownToHtml(parseMarkdownBlocks(fmReadme.body, { toolDir: toolDirRel }), {
+        headingOffset: 2,
+        toolDir: toolDirRel,
+        resolveCatalogHref: (r) => linkToRoot(r),
+      });
+      readmeBlock = [
+        '\n  <details class="sub-disclosure" data-readme-reader="1">',
+        '    <summary>Leer documento (README.md interpretado)</summary>',
+        `    ${renderedReadme}`,
+        '  </details>',
+      ].join('\n');
+    }
+
+    return [
+      '<li>',
+      `  <strong>${escapeHtml(label)}</strong> · <code>${escapeHtml(rel)}</code> — ${escapeHtml(note)}`,
+      '  <div class="pill-row">',
+      readLink ? `    ${readLink}` : '',
+      `    <a class="pill-btn" href="${linkToRoot(rel)}" target="_blank" rel="noopener noreferrer">Ver original (UTF-8)</a>`,
+      `    <a class="pill-btn" href="${linkToRoot(rel)}" download="${escapeHtml(downloadName)}">Descargar</a>`,
+      '  </div>',
+      readmeBlock,
+      '</li>',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  };
+
   const filesBody = [
-    '<p class="muted">Enlaces directos relativos a los archivos canónicos conservados en el repositorio estático.</p>',
-    `<ul>${candidateFiles
-      .map(
-        ([label, rel, note]) =>
-          `<li><a href="${linkToRoot(rel)}">${escapeHtml(label)}</a> · <code>${escapeHtml(rel)}</code> — ${escapeHtml(note)}</li>`,
-      )
-      .join('')}</ul>`,
+    '<p class="muted">Diferencia entre lectura documental integrada, apertura directa del archivo original en UTF-8 y descarga íntegra.</p>',
+    `<ul>${candidateFiles.map(renderStandaloneFileItem).join('\n')}</ul>`,
   ].join('\n');
 
   // Section list in official 01..10 order
