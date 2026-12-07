@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-*/
 public/data/
 playwright-report/
 test-results/

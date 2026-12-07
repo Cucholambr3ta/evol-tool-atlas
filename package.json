@@ -9,6 +9,7 @@
     "dev": "npm run generate:data && vite",
     "build": "npm run generate:data && vite build && node scripts/copy-static-catalog.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "preview:candidate": "ATLAS_OUT_DIR=${ATLAS_OUT_DIR:-dist-preview} vite preview --host 127.0.0.1 --port 4175 --strictPort",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "lint": "eslint src scripts tests",
     "verify:catalog": "node scripts/verify-atlas.mjs",
