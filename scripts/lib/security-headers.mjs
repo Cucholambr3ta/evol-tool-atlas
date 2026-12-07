@@ -48,7 +48,7 @@ export const COMMON_SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
-const DOCUMENT_PREFIXES = ['02-catalogo/', '05-referencias/', 'skills/', 'docs/'];
+const DOCUMENT_PREFIXES = ['02-catalogo/', '05-referencias/', 'skills/', 'docs/', 'ux-01-preview/'];
 
 /**
  * Pick the CSP for a request path.

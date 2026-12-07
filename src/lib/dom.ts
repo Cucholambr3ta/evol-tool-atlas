@@ -29,6 +29,15 @@ export function isSafeCatalogPath(relPath: string | null | undefined): relPath i
     trimmed === 'SHA256SUMS.txt';
 }
 
+export function isSafePreviewHtmlPath(relPath: string | null | undefined): relPath is string {
+  if (!relPath) return false;
+  const trimmed = relPath.trim();
+  if (!trimmed || trimmed.startsWith('/') || trimmed.includes('..') || trimmed.includes('\\')) {
+    return false;
+  }
+  return /^ux-01-preview\/[a-z0-9._-]+\.html$/i.test(trimmed);
+}
+
 export type ChildInput = Node | string | number | null | undefined | false;
 
 export interface ElementProps {

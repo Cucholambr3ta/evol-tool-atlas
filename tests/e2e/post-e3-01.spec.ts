@@ -65,13 +65,15 @@ test.describe('Seguridad, rutas y CSP en el hosting real', () => {
 test.describe('Contrato ATDS en la ficha', () => {
   test('ATDS-UI: niveles oficiales, recursos opcionales y evidencia no acreditada', async ({ page }) => {
     await page.goto(`${BASE}#/herramienta/threat-dragon`, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: 'Estado ATDS v1' })).toBeVisible();
     await expect(page.getByText('ATDS validado: L3')).toBeVisible();
+    await page.getByRole('button', { name: 'Expandir todas' }).click();
+    await expect(page.getByRole('heading', { name: 'Estado ATDS v1' })).toBeVisible();
     await expect(page.getByRole('row', { name: /Skill reutilizable.*Ausente · opcional/ })).toBeVisible();
     await expect(page.getByRole('row', { name: /Guía técnica.*controles superados/ })).toBeVisible();
     await expect(page.getByText('Propuesto · no ejecutado').first()).toBeVisible();
 
     await page.goto(`${BASE}#/herramienta/semgrep`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Expandir todas' }).click();
     await expect(page.getByText('Declarada · no acreditada')).toBeVisible();
     await expect(page.locator('[data-integrity="VERIFICADA"]')).toHaveCount(0);
     await expect(page.getByText(/histórico sin ruta · no verificable/)).toBeVisible();

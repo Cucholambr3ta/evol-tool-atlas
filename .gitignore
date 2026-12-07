@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-*/
 public/data/
+public/ux-01-preview/
 playwright-report/
 test-results/
 .vite/

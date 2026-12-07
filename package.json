@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Evol Tool Atlas — Progressive Web App documental con identidad visual oficial Evol OS (Minimal line art).",
   "scripts": {
-    "generate:data": "node scripts/build-catalog-index.mjs",
+    "generate:html:preview": "node scripts/generate-html-ux-preview.mjs",
+    "generate:data": "node scripts/build-catalog-index.mjs && node scripts/generate-html-ux-preview.mjs",
     "dev": "npm run generate:data && vite",
     "build": "npm run generate:data && vite build && node scripts/copy-static-catalog.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
