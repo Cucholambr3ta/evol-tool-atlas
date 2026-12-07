@@ -66,24 +66,29 @@ test.describe('UX-01 · Presentación documental plegable, skills y estados vera
     await expect(page.locator('#sec-install')).toHaveAttribute('open', '');
   });
 
-  test('dm-flakey, cargo-fuzz, threat-dragon, loom, proptest y bluediving muestran estados veraces', async ({
+  test('dm-flakey, cargo-fuzz, semgrep, threat-dragon, loom, proptest y bluediving muestran estados veraces', async ({
     page,
   }) => {
-    // dm-flakey: failing skill controls explicitly flagged
+    // dm-flakey: promoted to L3 with accredited skill and loopback guardrails
     await page.goto(`${BASE}#/herramienta/dm-flakey`, { waitUntil: 'networkidle' });
+    await expect(page.getByText('ATDS validado: L3')).toBeVisible();
     await page.locator('[data-jump-section="sec-skill"]').click();
     await expect(page.locator('#sec-skill')).toHaveAttribute('open', '');
-    await expect(page.locator('[data-skill-state="failed"]')).toContainText(
-      /NO supera los controles de validación ATDS actuales/,
-    );
+    await expect(page.locator('#sec-skill [data-skill-raw-pre]')).toContainText('name: atlas-dm-flakey');
 
-    // cargo-fuzz: validated L1 primary in header, candidate L4 inside ATDS technical section
+    // cargo-fuzz: validated L3 primary in header, candidate L4 inside ATDS technical section
     await page.goto(`${BASE}#/herramienta/cargo-fuzz`, { waitUntil: 'networkidle' });
-    await expect(page.getByText('ATDS validado: L1')).toBeVisible();
+    await expect(page.getByText('ATDS validado: L3')).toBeVisible();
     await expect(page.locator('header.detail-compact-header')).not.toContainText('L4 · Evidencia experimental');
     await page.locator('#sec-validation > summary').click();
     await expect(page.locator('#sec-validation')).toContainText('Nivel candidato (recursos presentes)');
     await expect(page.locator('#sec-validation')).toContainText('L4 · Evidencia experimental');
+
+    // semgrep: validated L1 primary with skill pending re-evaluation against L2/L3
+    await page.goto(`${BASE}#/herramienta/semgrep`, { waitUntil: 'networkidle' });
+    await expect(page.getByText('ATDS validado: L1')).toBeVisible();
+    await page.locator('[data-jump-section="sec-skill"]').click();
+    await expect(page.locator('[data-skill-state="not-evaluated"]')).toBeVisible();
 
     // threat-dragon: optional skill absent
     await page.goto(`${BASE}#/herramienta/threat-dragon`, { waitUntil: 'networkidle' });
