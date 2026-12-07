@@ -4,11 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { compareCatalogIndexShards, verifyManifestAgainstDist } from './lib/atlas-consistency.mjs';
 import { resolveBasePath } from './lib/base-path.mjs';
 import { scanStaticTree } from './lib/html-scan.mjs';
+import { resolveOutDir } from './lib/out-dir.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const DIST = path.join(ROOT, 'dist');
-// QA-04: --release makes dist/ mandatory (publication certification).
+const { relPath: DIST_REL, absPath: DIST } = resolveOutDir(ROOT);
+// QA-04: --release makes dist/ (or ATLAS_OUT_DIR) mandatory (publication certification).
 const RELEASE = process.argv.includes('--release');
 const BASE_PATH = resolveBasePath();
 
@@ -257,12 +258,12 @@ function verifyZeroForbiddenMentions() {
 
 function verifyDistBuild() {
   if (!fs.existsSync(DIST)) {
-    assert(!RELEASE, 'dist/ is required in --release mode (run npm run build first)');
-    console.log('dist/ not present yet; skipping dist checks (diagnostic mode, not a release certification).');
+    assert(!RELEASE, `${DIST_REL}/ is required in --release mode (run npm run build first)`);
+    console.log(`${DIST_REL}/ not present yet; skipping ${DIST_REL} checks (diagnostic mode, not a release certification).`);
     return;
   }
   const manifestPath = path.join(DIST, 'manifest.webmanifest');
-  assert(fs.existsSync(manifestPath), 'Missing dist/manifest.webmanifest');
+  assert(fs.existsSync(manifestPath), `Missing ${DIST_REL}/manifest.webmanifest`);
   const manifest = readJson(manifestPath);
   assert(manifest.name === 'Evol Tool Atlas', `Unexpected manifest.name: ${manifest.name}`);
   assert(manifest.display === 'standalone', `Unexpected manifest.display: ${manifest.display}`);
@@ -272,31 +273,31 @@ function verifyDistBuild() {
   for (const icon of manifest.icons) {
     const cleanIcon = icon.src.startsWith(BASE_PATH) ? icon.src.slice(BASE_PATH.length) : icon.src.replace(/^\//, '');
     const iconPath = path.join(DIST, cleanIcon);
-    assert(fs.existsSync(iconPath), `Manifest icon missing in dist/: ${icon.src}`);
+    assert(fs.existsSync(iconPath), `Manifest icon missing in ${DIST_REL}/: ${icon.src}`);
   }
 
   const distFonts = walkFiles(path.join(DIST, 'assets')).filter((f) => f.endsWith('.ttf'));
-  assert(distFonts.length >= 2, `Expected >=2 bundled .ttf font files in dist/assets, found ${distFonts.length}`);
+  assert(distFonts.length >= 2, `Expected >=2 bundled .ttf font files in ${DIST_REL}/assets, found ${distFonts.length}`);
 
-  assert(fs.existsSync(path.join(DIST, 'sw.js')), 'Missing dist/sw.js');
+  assert(fs.existsSync(path.join(DIST, 'sw.js')), `Missing ${DIST_REL}/sw.js`);
   const distIndex = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-  assert(distIndex.includes('Content-Security-Policy'), 'Missing CSP meta in dist/index.html');
-  assert(fs.existsSync(path.join(DIST, '02-catalogo', 'seguridad', 'catalogo', 'firmware', 'index.html')), 'Missing static catalog in dist/');
-  assert(fs.existsSync(path.join(DIST, '05-referencias', 'auditoria-v2.3.2', 'INFORME-FINAL.json')), 'Missing static references in dist/');
+  assert(distIndex.includes('Content-Security-Policy'), `Missing CSP meta in ${DIST_REL}/index.html`);
+  assert(fs.existsSync(path.join(DIST, '02-catalogo', 'seguridad', 'catalogo', 'firmware', 'index.html')), `Missing static catalog in ${DIST_REL}/`);
+  assert(fs.existsSync(path.join(DIST, '05-referencias', 'auditoria-v2.3.2', 'INFORME-FINAL.json')), `Missing static references in ${DIST_REL}/`);
 
   // OFF-VERIFY-01: the published manifest is the generated one, and every URL it
-  // promises is a file inside dist/ with the declared SHA-256.
+  // promises is a file inside DIST with the declared SHA-256.
   const distManifestPath = path.join(DIST, 'data', 'offline-manifest.json');
-  assert(fs.existsSync(distManifestPath), 'Missing dist/data/offline-manifest.json');
+  assert(fs.existsSync(distManifestPath), `Missing ${DIST_REL}/data/offline-manifest.json`);
   assert(
     fs.readFileSync(distManifestPath).equals(fs.readFileSync(path.join(ROOT, 'public', 'data', 'offline-manifest.json'))),
-    'dist/data/offline-manifest.json differs from the generated manifest (stale build?)',
+    `${DIST_REL}/data/offline-manifest.json differs from the generated manifest (stale build?)`,
   );
   const distErrors = verifyManifestAgainstDist({ manifest: readJson(distManifestPath), distDir: DIST });
-  assert(distErrors.length === 0, `Offline manifest vs dist/:\n  ${distErrors.slice(0, 20).join('\n  ')}`);
+  assert(distErrors.length === 0, `Offline manifest vs ${DIST_REL}/:\n  ${distErrors.slice(0, 20).join('\n  ')}`);
 
   // DOC-01: only the authorised docs are published.
-  assert(fs.existsSync(path.join(DIST, 'docs', 'atds', 'ATDS-v1.md')), 'Missing dist/docs/atds/ATDS-v1.md');
+  assert(fs.existsSync(path.join(DIST, 'docs', 'atds', 'ATDS-v1.md')), `Missing ${DIST_REL}/docs/atds/ATDS-v1.md`);
   const publishedDocs = walkFiles(path.join(DIST, 'docs')).map((f) => path.relative(DIST, f));
   assert(publishedDocs.every((f) => f === path.join('docs', 'atds', 'ATDS-v1.md')), `Unexpected docs published: ${publishedDocs.join(', ')}`);
 }

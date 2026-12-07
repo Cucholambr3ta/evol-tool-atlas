@@ -3,10 +3,12 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolveBasePath } from './scripts/lib/base-path.mjs';
 import { createDevStaticMiddleware } from './scripts/lib/dev-static.mjs';
+import { resolveOutDir } from './scripts/lib/out-dir.mjs';
 import { APP_CSP_META, createSecurityHeadersMiddleware } from './scripts/lib/security-headers.mjs';
 
 const BASE = resolveBasePath();
 const WORKSPACE_ROOT = __dirname;
+const OUT_DIR = resolveOutDir(WORKSPACE_ROOT).relPath;
 
 /** Dev server only: serves the static catalogue from the repository (SEC-DEV-01). */
 function serveStaticCatalogDevPlugin(basePath: string): Plugin {
@@ -120,7 +122,7 @@ export default defineConfig({
     }),
   ],
   build: {
-    outDir: 'dist',
+    outDir: OUT_DIR,
     emptyOutDir: true,
     sourcemap: false,
   },
