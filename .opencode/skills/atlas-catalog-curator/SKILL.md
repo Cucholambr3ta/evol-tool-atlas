@@ -1,19 +1,14 @@
 ---
 name: atlas-catalog-curator
-description: Punto de entrada de OpenCode para la curaduría de EVOL Tool Atlas y los lotes de enriquecimiento documental incremental (E3-NN) bajo ATDS v1. Usar al planificar o ejecutar un lote, o al crear, completar o validar fichas (catalogo.json, 02-catalogo/, GUIA.md, casos-uso.json, SKILL.md de herramientas, evidencias.json, políticas ATDS). Remite a la skill canónica del repositorio y respeta el gate humano.
+description: Punto de entrada de descubrimiento para OpenCode hacia la skill canónica atlas-catalog-curator de EVOL Tool Atlas; conserva fuente única, workspace único, aislamiento ATLAS_OUT_DIR y separación estricta entre lectura, modificación, PR y publicación.
 ---
 
 # atlas-catalog-curator (OpenCode)
 
-Este archivo solo es un punto de entrada para que OpenCode descubra la skill. **No contiene el
-procedimiento**, para no crear una segunda fuente de verdad.
+Este archivo es exclusivamente un punto de entrada para descubrimiento de OpenCode. **No duplica ni sustituye el procedimiento canónico**.
 
-1. Lee completa la skill canónica: `skills/atlas-catalog-curator/SKILL.md` (desde la raíz del
-   repositorio).
-2. Lee la Metodología que cita: `docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md`, y el
-   estándar `docs/atds/ATDS-v1.md`.
-3. Sigue sus pasos en orden. Los pasos 1–2 (estado y `node scripts/atlas-next-batch.mjs`) son de
-   solo lectura. Para modificar fichas, publicar un PR, fusionar o abrir el lote siguiente hace
-   falta la autorización humana que exige su §1. Sin ella, entrega el plan y detente.
+1. Resuelve desde la raíz del repositorio en el **único workspace físico autorizado** la skill canónica: `skills/atlas-catalog-curator/SKILL.md`.
+2. Consulta sus referencias normativas en raíz de repo (`docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md` y `docs/atds/ATDS-v1.md`), sin copiarlas al árbol público `dist/` ni crear worktrees adicionales.
+3. Sigue las autorizaciones por fase (§1 y §6): solo lectura en pasos 1–2; cualquier modificación, `ATLAS_OUT_DIR` aislado, actualización de PR o publicación en `4173` requiere permiso expreso independiente, prohibiendo ejecutar herramientas catalogadas y exigir aprobación humana para fusionar.
 
-Si este archivo y la skill canónica difieren, prevalece la canónica.
+Si este punto de entrada y la skill canónica difieren, prevalece siempre la canónica.
