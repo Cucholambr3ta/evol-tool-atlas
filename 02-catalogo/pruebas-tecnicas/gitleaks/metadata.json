@@ -9,7 +9,7 @@
   "categoria_atlas": "pruebas-tecnicas",
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/gitleaks/gitleaks",
-  "sitio_web": "https://github.com/gitleaks/gitleaks#readme",
+  "sitio_web": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md",
   "descripcion": "Escáner SAST en Go para detectar credenciales, claves y secretos mediante reglas regex y entropía en historial Git, directorios, archivos y flujo stdin.",
   "descripcion_anterior": "Escáner de secretos en código, historial de Git y directorios.",
   "problema_que_resuelve": "Detectar accidentalidades de claves API, tokens y material criptográfico en árboles de trabajo actuales o historial completo de commits Git antes de publicar código o integrar cambios.",
@@ -29,12 +29,12 @@
   "verificacion_fecha_anterior": "2026-11-25",
   "version_historica": "8.30.1",
   "version_release_verificada": "8.30.1",
-  "version_declarada_main": "v8.30.1+ (master)",
+  "version_declarada_main": "no aplica; ejemplos y enlaces fijados a v8.30.1",
   "version_actual": "8.30.1",
   "version_evidencia": "8.30.1",
   "licencia": "MIT (verificada en API de GitHub y repositorio gitleaks/gitleaks)",
   "licencia_anterior": "MIT",
-  "sistema_operativo": "Linux, macOS y Windows mediante binarios oficiales precompilados, Homebrew, compilación Go desde fuente o imagen de contenedor oficial.",
+  "sistema_operativo": "Linux (amd64/arm64), macOS (amd64/arm64) y Windows (amd64) mediante binarios oficiales; compilación desde fuente con Go 1.24.11+ según go.mod del tag v8.30.1; Homebrew disponible pero sin pin de versión.",
   "sistema_operativo_anterior": "Linux, macOS y Windows (binarios de release)",
   "dependencias": "Binario único autónomo (sin dependencias externas para `dir`/`stdin`); cliente `git` en PATH para el subcomando `gitleaks git`; toolchain Go solo si se compila desde código fuente.",
   "dependencias_anterior": "Binario único; Go o Docker como alternativas de instalación.",
@@ -43,14 +43,14 @@
   "fuentes_oficiales": {
     "repositorio": "https://github.com/gitleaks/gitleaks",
     "releases": "https://github.com/gitleaks/gitleaks/releases",
-    "documentacion": "https://github.com/gitleaks/gitleaks#readme",
+    "documentacion": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md",
     "codigo_cli": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
     "configuracion": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
   },
   "fuentes_consultadas": [
     "https://github.com/gitleaks/gitleaks",
     "https://github.com/gitleaks/gitleaks/releases",
-    "https://github.com/gitleaks/gitleaks#readme",
+    "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md",
     "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
     "https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml"
   ],
@@ -65,7 +65,7 @@
     },
     {
       "label": "README oficial de Gitleaks",
-      "url": "https://github.com/gitleaks/gitleaks#readme"
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md"
     },
     {
       "label": "Código fuente CLI en tag v8.30.1 (cmd/root.go)",
@@ -98,7 +98,7 @@
       "contradicciones": "Documentación externa heredada sigue mostrando `gitleaks detect` / `gitleaks protect`; en el código fuente v8.30.1 ambos comandos están ocultos (`Hidden: true`) con tabla explícita de equivalencia hacia `git`, `dir` y `stdin`."
     },
     {
-      "dato": "Flags persistentes exactas en cmd/root.go: --config/-c, GITLEAKS_CONFIG, GITLEAKS_CONFIG_TOML, --exit-code (default 1), --report-path/-r, --report-format/-f (json|csv|junit|sarif|template), --baseline-path/-b, --redact (default 100), --no-banner, --enable-rule, --gitleaks-ignore-path/-i, --ignore-gitleaks-allow, --max-decode-depth (5), --max-archive-depth (0), --timeout",
+      "dato": "Flags persistentes exactas en cmd/root.go: --config/-c, GITLEAKS_CONFIG, GITLEAKS_CONFIG_TOML, --exit-code (default 1), --report-path/-r, --report-format/-f (json|csv|junit|sarif|template), --baseline-path/-b, --redact (default 0; --redact sin valor = 100), --no-banner, --enable-rule, --gitleaks-ignore-path/-i, --ignore-gitleaks-allow, --max-decode-depth (5), --max-archive-depth (0), --timeout",
       "fuente": "cmd/root.go (gitleaks v8.30.1)",
       "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go",
       "tipo": "oficial_codigo",
@@ -108,9 +108,19 @@
       "contradicciones": null
     },
     {
+      "dato": "Módulo Go declarado en go.mod del tag v8.30.1: github.com/zricethezav/gitleaks/v8 (no github.com/gitleaks/gitleaks/v8); toolchain Go 1.24.11",
+      "fuente": "go.mod en gitleaks/gitleaks v8.30.1",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/go.mod",
+      "tipo": "oficial_codigo",
+      "version": "v8.30.1",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "La ruta de instalación go install debe usar el módulo declarado zricethezav, no el nombre del repositorio."
+    },
+    {
       "dato": "Precedencia de configuración TOML ([extend], useDefault) y modos de instalación documentados",
       "fuente": "README oficial gitleaks/gitleaks",
-      "url": "https://github.com/gitleaks/gitleaks#readme",
+      "url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md",
       "tipo": "oficial_documentacion",
       "version": "8.30.1",
       "fecha_consulta": "2026-12-07",
