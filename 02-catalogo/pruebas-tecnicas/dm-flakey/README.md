@@ -2,10 +2,10 @@
 
 **ID de catálogo:** `AT-SEC-007`  
 **Categoría:** Pruebas y auditoría técnica · Inyección de fallos  
-**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`SPDX-License-Identifier: GPL-2.0-only`)  
+**Versión de referencia verificada:** Kernel Linux `v7.4-rc6` (`SPDX-License-Identifier: GPL-2.0-only`)  
 **Verificación documental:** `2026-12-07` · **Estado:** fuente oficial y código C del kernel verificados; sin ejecución en este host (`BLOCKED` histórico conservado).
 
-`dm-flakey` es un objetivo (`target`) nativo de Device Mapper en el kernel Linux que opera de forma equivalente a un dispositivo lineal durante un intervalo configurable (`<up interval>`) e inyecta errores controlados de E/S, descartes silenciosos o corrupción de bytes de `bio` durante un segundo intervalo (`<down interval>`) de manera cíclica.
+`dm-flakey` es un objetivo (`target`) nativo de Device Mapper en el kernel Linux que opera de forma equivalente a un dispositivo lineal durante un intervalo configurable (`<up interval>`) e inyecta errores controlados de E/S, descartes silenciosos o corrupción de bytes de `bio` durante un segundo intervalo (`<down interval>`) de manera cíclica. Los modos de corrupción y `drop_writes` **completan la E/S con éxito**: la integridad debe verificarse aparte, porque no hay `EIO`.
 
 Permite evaluar cómo reaccionan los sistemas de archivos, bases de datos y capas de persistencia ante hardware intermitente o sectores defectuosos. Debido a que actúa en el espacio del kernel con privilegios elevados (`root` o `CAP_SYS_ADMIN`) y modifica o descarta operaciones de bloque, su uso sobre particiones reales conlleva riesgo directo de pérdida irrecuperable de datos; debe limitarse estrictamente a imágenes `loopback` desechables en máquinas virtuales o laboratorios aislados.
 

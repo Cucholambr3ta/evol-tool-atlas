@@ -2,7 +2,7 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "dm-flakey",
   "id_catalogo": "AT-SEC-007",
-  "fecha_actualizacion": "2026-12-07",
+  "fecha_actualizacion": "2026-12-08",
   "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) y requieren entorno virtual o laboratorio aislado sin discos reales.",
   "casos": [
     {
@@ -31,7 +31,7 @@
       ],
       "referencias": [
         "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-        "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c",
+        "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
         "https://docs.kernel.org/admin-guide/device-mapper/index.html"
       ],
       "evidencia_requerida": [
@@ -40,7 +40,17 @@
         "Registros de kernel/aplicación y evidencia de desmontaje limpio con SHA-256"
       ],
       "riesgo": "ALTO · Manipulación de dispositivos Device Mapper con privilegios de kernel en entorno de pruebas.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "entorno": "VM Linux aislada con CONFIG_DM_FLAKEY",
+        "imagen": "/tmp/flakey-backing.img (256M) sobre loopback",
+        "tabla": "0 <sectores> flakey <LOOP_DEV> 0 30 5 1 error_writes",
+        "intervalos": {
+          "up": 30,
+          "down": 5
+        },
+        "feature": "error_writes"
+      }
     },
     {
       "id": "CU-AT-SEC-007-02",
@@ -53,8 +63,8 @@
         "Aplicación o sistema de archivos de prueba con verificación de integridad habilitada"
       ],
       "pasos": [
-        "Crear dispositivo loopback sintético y cargar una tabla con feature error_reads (1 token) o corrupt_bio_byte 32 r 1 0 (5 tokens totales de feature).",
-        "Escribir datos sintéticos conocidos en la ventana disponible y forzar lecturas limpias de caché (echo 3 > /proc/sys/vm/drop_caches dentro de la VM aislada) durante el intervalo inestable.",
+        "Crear dispositivo loopback sintético, formatear y montar antes de cargar la tabla; después crear la tabla con up=600 y feature error_reads (1 token) o corrupt_bio_byte 32 r 1 0 (5 tokens).",
+        "Escribir datos sintéticos conocidos durante la ventana `up`, ejecutar `sync`, invalidar caché con `echo 3 > /proc/sys/vm/drop_caches` y esperar la ventana `<down>` antes de leer.",
         "Registrar si la capa evaluada detecta la discrepancia de suma de verificación o reintenta/informa fallo sin devolver bytes alterados silenciosamente.",
         "Retirar el target con dmsetup remove, eliminar la imagen temporal y documentar la tabla usada y el resultado completo."
       ],
@@ -68,7 +78,7 @@
       ],
       "referencias": [
         "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-        "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c"
+        "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c"
       ],
       "evidencia_requerida": [
         "Tabla exacta de dmsetup empleada y tamaño en sectores",
@@ -76,7 +86,14 @@
         "Registro de retirada del mapeo y hashes SHA-256 de evidencias"
       ],
       "riesgo": "ALTO · Requiere privilegios CAP_SYS_ADMIN en VM aislada; riesgo de pérdida de datos si se aplica fuera del laboratorio.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "entorno": "VM Linux aislada",
+        "imagen": "loopback sintético dedicado",
+        "tabla": "0 <sectores> flakey <LOOP_DEV> 0 600 10 5 corrupt_bio_byte 32 r 1 0",
+        "verificacion": "sumas de verificación propias de la capa evaluada",
+        "ventana": "up=600 para escribir y montar antes de la ventana inestable"
+      }
     },
     {
       "id": "CU-AT-SEC-007-03",
@@ -103,7 +120,7 @@
       ],
       "referencias": [
         "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-        "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c"
+        "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6"
       ],
       "evidencia_requerida": [
         "Documento revisado de tabla y script trap",
@@ -111,7 +128,12 @@
         "Registro formal en estado BLOCKED hasta aprobación de laboratorio"
       ],
       "riesgo": "BAJO · Fase exclusivamente documental y de revisión previa.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "fuentes": "docs.kernel.org y drivers/md/dm-flakey.c (v7.4-rc6)",
+        "plantilla": "tabla literal + trap de limpieza",
+        "ejecucion": "ninguna (BLOCKED)"
+      }
     }
   ]
 }

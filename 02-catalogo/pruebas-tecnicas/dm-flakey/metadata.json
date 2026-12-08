@@ -28,9 +28,9 @@
   "verificacion_fecha": "2026-12-07",
   "verificacion_fecha_anterior": "2026-11-25",
   "version_historica": "docs 7.4.0-rc4 (expediente 2026-11-25)",
-  "version_release_verificada": "Linux kernel docs 7.4.0-rc6",
+  "version_release_verificada": "Linux kernel v7.4-rc6 (documentación y código)",
   "version_release_verificada_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
-  "version_actual": "Linux kernel 7.4.0-rc6 (documentación upstream y drivers/md/dm-flakey.c)",
+  "version_actual": "Linux kernel v7.4-rc6 (documentación upstream y drivers/md/dm-flakey.c)",
   "version_actual_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
   "version_evidencia": null,
   "licencia": "GPL-2.0-only (declarada mediante SPDX-License-Identifier en drivers/md/dm-flakey.c)",
@@ -43,14 +43,14 @@
   "requisitos_anterior": "Root o CAP_SYS_ADMIN, dispositivo no productivo y copia de seguridad.",
   "fuentes_oficiales": {
     "documentacion": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c",
-    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c",
+    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
+    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
     "device_mapper": "https://docs.kernel.org/admin-guide/device-mapper/index.html"
   },
   "fuentes_consultadas": [
     "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c",
-    "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c",
+    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
+    "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
     "https://docs.kernel.org/admin-guide/device-mapper/index.html"
   ],
   "referencias_oficiales": [
@@ -60,11 +60,11 @@
     },
     {
       "label": "Código fuente oficial en git.kernel.org (drivers/md/dm-flakey.c)",
-      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c"
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6"
     },
     {
       "label": "Código fuente verificado (torvalds/linux raw)",
-      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c"
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c"
     },
     {
       "label": "Documentación general de Device Mapper del kernel",
@@ -85,9 +85,9 @@
     {
       "dato": "SPDX-License-Identifier: GPL-2.0-only, enum feature_flag_bits y función parse_features: drop_writes y error_writes se rechazan si se combinan (-EINVAL), al igual que corrupt_bio_byte en escritura junto a drop_writes",
       "fuente": "drivers/md/dm-flakey.c (árbol principal torvalds/linux)",
-      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-flakey.c",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
       "tipo": "oficial_codigo",
-      "version": "master (7.4.0-rc6)",
+      "version": "v7.4-rc6",
       "fecha_consulta": "2026-12-07",
       "estado": "VERIFICADO_EN_CODIGO",
       "contradicciones": null
@@ -95,7 +95,7 @@
     {
       "dato": "Ubicación oficial del archivo en el árbol Linux de kernel.org",
       "fuente": "Árbol Git oficial kernel.org (drivers/md/dm-flakey.c)",
-      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
       "tipo": "oficial_codigo",
       "version": "vigente",
       "fecha_consulta": "2026-12-07",
