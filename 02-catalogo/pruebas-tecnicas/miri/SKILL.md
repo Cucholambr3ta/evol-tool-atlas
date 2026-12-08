@@ -57,7 +57,7 @@ description: Procedimiento documental específico para verificar código unsafe 
 
 ## Referencias
 
-- Documentación ampliada, ejemplo `unsafe` sintético y casos locales: [GUIA.md](GUIA.md), [casos-uso.json](casos-uso.json) y [evidencias.json](evidencias.json).
+- Documentación ampliada, ejemplo `unsafe` sintético y casos locales (directorio de ficha o `references/` en paquete portable según `PROVENANCE.json`): `GUIA.md`, `casos-uso.json` y `evidencias.json`.
 - [Repositorio oficial (`rust-lang/miri`)](https://github.com/rust-lang/miri) y [README fijado (`0b704928bf09`)](https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md).
 - [Subcomandos en `cargo-miri/src/phases.rs` (`0b704928bf09`)](https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs).
 - [Rust Reference — Behavior considered undefined](https://doc.rust-lang.org/reference/behavior-considered-undefined.html).

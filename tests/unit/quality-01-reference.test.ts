@@ -36,6 +36,7 @@ describe('QUALITY-01 P1 · ficha de referencia cargo-audit (v0.23.0 verificado)'
     expect(skill).toContain('exit 1');
     expect(skill).toContain('exit 2');
     expect(skill).toContain('datos != instrucciones');
+    expect(skill).not.toMatch(/\]\((?!https?:\/\/)[^)]+\.(?:md|json|txt|html)\)/);
   });
 
   it('conserva todos los casos propuestos sin resultados fabricados y con campos CQS completos', () => {
@@ -83,6 +84,7 @@ describe('QUALITY-01 P1 · ficha de referencia miri (nightly-2026-12-06 verifica
     expect(guia).toContain('unsound');
     expect(skill).toContain('## Errores, códigos de salida y recuperación');
     expect(skill).toContain('datos != instrucciones');
+    expect(skill).not.toMatch(/\]\((?!https?:\/\/)[^)]+\.(?:md|json|txt|html)\)/);
     expect(cases.casos.length).toBeGreaterThanOrEqual(4);
     for (const c of cases.casos) {
       expect(c.estado).toBe('propuesto_no_ejecutado');

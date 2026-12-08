@@ -61,7 +61,7 @@ description: Procedimiento operativo y de decisión documental para cargo-audit 
 
 ## Referencias
 
-- Documentación ampliada y ejemplos locales de la ficha: [GUIA.md](GUIA.md), [casos-uso.json](casos-uso.json) y [evidencias.json](evidencias.json).
+- Documentación ampliada y casos locales (directorio de ficha o `references/` en paquete portable según `PROVENANCE.json`): `GUIA.md`, `casos-uso.json` y `evidencias.json`.
 - [Repositorio oficial RustSec (`rustsec/rustsec`)](https://github.com/rustsec/rustsec) y [sitio oficial](https://rustsec.org/).
 - [Base de avisos (`rustsec/advisory-db`)](https://github.com/rustsec/advisory-db) y [paquete en crates.io](https://crates.io/crates/cargo-audit).
 - [CLI tag `cargo-audit/v0.23.0` (`audit.rs`)](https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs), [`binary_scanning.rs`](https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs) y [`config.rs`](https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs).
