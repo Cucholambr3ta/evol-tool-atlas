@@ -2,7 +2,7 @@
 
 **ID de catálogo:** `AT-SEC-008`  
 **Categoría:** Pruebas y auditoría técnica · Consistencia de almacenamiento  
-**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`drivers/md/dm-log-writes.c`, `GPL-2.0-only`) + utilidad auxiliar `replay-log` (`josefbacik/log-writes`, último cambio `2024-07-09`)  
+**Versión de referencia verificada:** Kernel Linux `v7.4-rc6` (`drivers/md/dm-log-writes.c`, `GPL-2.0-only`) + utilidad auxiliar `replay-log` (`josefbacik/log-writes`, commit `7b70d8a6`, `2024-07-09`)  
 **Verificación documental:** `2026-12-07` · **Estado:** fuente y código C verificados; sin ejecución en este host (`BLOCKED` histórico conservado).
 
 `dm-log-writes` combina dos piezas claramente diferenciadas:

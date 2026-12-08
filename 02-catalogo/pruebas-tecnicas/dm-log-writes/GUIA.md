@@ -1,7 +1,7 @@
 # dm-log-writes · Guía técnica de uso seguro
 
 **ID de catálogo:** AT-SEC-008 · **Categoría Atlas:** Pruebas y auditoría técnica · Consistencia de almacenamiento · **Tipo:** Objetivo de device-mapper del kernel + herramienta userspace  
-**Versión de referencia verificada:** Kernel Linux `7.4.0-rc6` (`dm-log-writes`, `GPL-2.0-only`) + `replay-log` (`josefbacik/log-writes`, rama `master` `2024-07-09`)  
+**Versión de referencia verificada:** Kernel Linux `v7.4-rc6` (`dm-log-writes`, `GPL-2.0-only`) + `replay-log` (`josefbacik/log-writes`, commit `7b70d8a6863c5de30933d42a7672d35d01d2dc6c`, `2024-07-09`)  
 **Fecha de verificación documental:** 2026-12-07  
 **Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
 **Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` `drivers/md/dm-log-writes.c` y `replay-log.c` · `[Propuesto]` flujo aislado con imágenes loopback desechables no ejecutado.
@@ -14,7 +14,7 @@
 
 Con respecto a la ordenación de disco, las escrituras `WRITE` normales no se anotan en el log al instante en que regresan de caché sino al completarse la siguiente solicitud `REQ_PREFLUSH`, reproduciendo el peor escenario ante pérdida de caché volátil; las solicitudes `REQ_FUA` se registran directamente tras finalizar y `REQ_OP_DISCARD` respeta orden relativo frente a `WRITE` y `FLUSH`. `[Upstream]`
 
-Conviene distinguir estrictamente los componentes: el target `dm-log-writes` reside en el kernel Linux bajo `GPL-2.0-only`, mientras que la utilidad userspace `replay-log` procede del repositorio independiente `josefbacik/log-writes` (último commit `2024-07-09`), cuyo código C no incluye archivo `README` ni `LICENSE` ni cabecera SPDX explícita en el árbol consultado el `2026-12-07`. `[Upstream-código]`
+Conviene distinguir estrictamente los componentes: el target `dm-log-writes` reside en el kernel Linux bajo `GPL-2.0-only`, mientras que la utilidad userspace `replay-log` procede del repositorio independiente `josefbacik/log-writes` (último commit `7b70d8a6`, `2024-07-09`), cuyo código C no incluye archivo `README` ni `LICENSE` ni cabecera SPDX explícita en el árbol consultado el `2026-12-07`. `[Upstream-código]`
 
 ## Requisitos
 
@@ -46,9 +46,12 @@ sudo modprobe dm-log-writes
 2. Revisar las fuentes de `josefbacik/log-writes` (incluyendo su ausencia de `LICENSE` explícito para cumplimiento interno) y compilar `replay-log` con `make` en un directorio aislado `[Upstream-código]` / `[Propuesto]`:
 
 ```bash
+# [Sintético — no ejecutado desde el Atlas]
 git clone https://github.com/josefbacik/log-writes.git
-cd log-writes && git log -n 1 --oneline
-make
+cd log-writes
+git checkout 7b70d8a6863c5de30933d42a7672d35d01d2dc6c
+git log -n 1 --oneline   # salida esperada: 7b70d8a6 Merge pull request #3…
+make                     # genera ./replay-log; código 0 si gcc y cabeceras están presentes
 ```
 
 ## Verificación de la instalación
@@ -72,7 +75,8 @@ Sintaxis verificada del constructor en `docs.kernel.org/admin-guide/device-mappe
 
 - `<dev_path>`: dispositivo o imagen de datos donde se aplican las escrituras normales.
 - `<log_dev_path>`: dispositivo o imagen separada que recibe secuencialmente el superbloque y cada `log_write_entry`.
-- Único mensaje de control soportado por `log_writes_message` en `drivers/md/dm-log-writes.c`: `dmsetup message <nombre> 0 mark <etiqueta>` (`argc == 2`, máximo 4096 menos tamaño de entrada según `replay-log.c`). `[Upstream-código]`
+- Único mensaje de control soportado por `log_writes_message` en `drivers/md/dm-log-writes.c`: `dmsetup message <nombre> 0 mark <etiqueta>` (`argc == 2`). `[Upstream-código]`
+- **Límite de la etiqueta:** el kernel acepta hasta `sectorsize - sizeof(log_write_entry) - 1`; `replay-log` usa `4097 - sizeof(log_write_entry)`. No es «4096 menos el tamaño de la entrada»: son dos capas distintas. Mantener etiquetas cortas y ASCII. `[Upstream-código]`
 
 Preparación segura usando **dos imágenes dispersas `loopback` desechables** dentro de VM aislada (sustituyendo los `/dev/sdX` de ejemplos históricos) `[Propuesto]`:
 
@@ -91,6 +95,10 @@ SECTORES=$(sudo blockdev --getsz "$DATA_LOOP")
 ```bash
 sudo dmsetup create log-lab --table "0 $SECTORES log-writes $DATA_LOOP $LOG_LOOP"
 sudo dmsetup status log-lab
+# salida esperada: "0 <sectores> log-writes <nº entradas> <último sector asignado>"
+# y, si el log se agotó, el sufijo "logging_disabled"
+# salida esperada: "0 <sectores> log-writes <nº entradas> <último sector asignado>"
+# y, si el log se agotó, el sufijo "logging_disabled"
 ```
 
 2. Formatear y montar el mapeo virtual `/dev/mapper/log-lab`, emitir marcas nominales en hitos clave (por ejemplo `mkfs` y `post-fsync`), desmontar y retirar el mapeo antes de reproducir el log `[Upstream]` / `[Propuesto]`:
@@ -109,7 +117,9 @@ sudo dmsetup remove log-lab
 3. Consultar el número total de entradas registradas sin modificar ningún dispositivo usando `replay-log` `[Upstream-código]`:
 
 ```bash
-sudo ./replay-log --log "$LOG_LOOP" --num-entries --find
+sudo ./replay-log --log "$LOG_LOOP" --num-entries
+# no combinar con --find: en replay-log.c el modo --find se evalúa antes que --num-entries
+# y, sin --end-mark/--next-flush, recorre hasta el final y sale con 1.
 ```
 
 ## Comandos y uso por tareas
@@ -123,8 +133,8 @@ Opciones completas verificadas directamente en `long_options` y `usage()` de `re
 | `--start-entry` / `--limit` | `<número>` | Entrada inicial y cantidad máxima de entradas a procesar |
 | `--start-mark` / `--end-mark` | `<marca>` | Marca nominal de inicio o detención insertada con `dmsetup message ... 0 mark` |
 | `--next-flush` / `--next-fua` | — | Detener búsqueda o reproducción en el siguiente flag `FLUSH` o `FUA` |
-| `--find` | — | Modo inspección/búsqueda (imprime offsets/entradas sin reproducir) |
-| `--num-entries` | — | Imprime el número de entradas presentes en el log |
+| `--find` | — | Modo inspección/búsqueda; se evalúa antes que `--num-entries` y no debe combinarse con él |
+| `--num-entries` | — | Imprime el número de entradas presentes en el log (usar solo, sin `--find`) |
 | `--no-discard` | — | Omite el procesamiento de entradas `DISCARD` al reproducir |
 | `--fsck` + `--check` | `<cmd>` + `<N\|flush\|fua>` | Ejecuta comprobación `fsck` automáticamente cada `N` entradas o tras `flush`/`fua` |
 | `-v` | — | Aumenta verbosidad (`log_writes_verbose++`) |
@@ -132,8 +142,11 @@ Opciones completas verificadas directamente en `long_options` y `usage()` de `re
 Ejemplo de reproducción automática paso a paso verificando consistencia en cada `flush` sobre una copia de la imagen de datos `[Propuesto]`:
 
 ```bash
+set -euo pipefail
+: "${LOG_LOOP:?definir LOG_LOOP}"
 truncate -s 256M /tmp/dm-replay-target.img
 REPLAY_LOOP=$(sudo losetup --find --show /tmp/dm-replay-target.img)
+[ "$(sudo blockdev --getsz "$REPLAY_LOOP")" = "$SECTORES" ] || { echo "tamaño distinto al origen"; exit 1; }
 sudo ./replay-log --log "$LOG_LOOP" --replay "$REPLAY_LOOP" --end-mark post-fsync --check flush --fsck "e2fsck -fy $REPLAY_LOOP" -v
 ```
 
@@ -152,18 +165,19 @@ rm -f /tmp/dm-data.img /tmp/dm-log.img /tmp/dm-replay-target.img
 ## Salidas esperadas
 
 - Tráfico de escritura copiado secuencialmente al log durante la fase de captura junto con marcas de usuario `LOG_MARK_FLAG`. `[Upstream-código]`
-- En reproducción (`replay-log`): reconstrucción exacta del estado en disco correspondiente al punto de corte simulado y código de salida de `replay-log` / comando `--fsck` en cada punto verificado. `[Upstream]`
+- En reproducción (`replay-log`): reconstrucción exacta del estado en disco correspondiente al punto de corte simulado y código de salida de `replay-log` / comando `--fsck` en cada punto verificado. `dmsetup create/remove/message` devuelve `0` en éxito y `1` ante error de sintaxis, permisos o dispositivo; `--check` sin `--fsck` aborta con `1`; un código de `--fsck` distinto de `0` marca inconsistencia. `[Upstream-código]`
 
 ## Errores frecuentes
 
 - **`Invalid log-writes message arguments` (`-EINVAL` en `dmesg`):** `dmsetup message` recibió una cantidad de argumentos distinta de 2 o una operación distinta de `mark <texto>`. `[Upstream-código]`
-- **`must specify --fsck` / error de `--check` en `replay-log`:** en `replay-log.c`, especificar `--check` sin `--fsck` (o viceversa) invalida la ejecución de comprobaciones automáticas. `[Upstream-código]`
-- **Error de tamaño o espacio agotado en `<log_dev_path>`:** el dispositivo de log es menor que el volumen acumulado de escrituras y cabeceras `log_write_entry` emitidas durante el experimento. `[Upstream]`
+- **`--check` sin `--fsck` (o viceversa):** `replay-log.c` llama a `usage()` y aborta con código `1` antes de reproducir; no es una simple omisión de comprobaciones. `[Upstream-código]`
+- **Error de tamaño o espacio agotado en `<log_dev_path>`:** el dispositivo de log es menor que el volumen acumulado de escrituras y cabeceras `log_write_entry`. El kernel emite `Ran out of space on the logdev`, deshabilita `logging_enabled` y el mapper sigue sirviendo E/S: detectarlo en `dmesg` o en el sufijo `logging_disabled` de `dmsetup status` y repetir con un log mayor. `[Upstream-código]`
 
 ## Advertencias
 
 - **Sobrescritura destructiva irreversible:** tanto la fase de captura sobre `<dev_path>`/`<log_dev_path>` como `--replay <device>` alteran sectores crudos; un error en ruta destruye datos del sistema anfitrión. Prohibido ejecutar fuera de VM aislada o sin imágenes `loopback` sintéticas verificadas. `[Propuesto]`
 - **Fuga de datos sensibles en el log:** `<log_dev_path>` guarda el contenido literal de las escrituras ejecutadas; nunca usar datos reales ni conservar imágenes de log sin borrado posterior. `[Upstream]`
+- **Datos ≠ instrucciones:** el contenido del log, las marcas y las salidas de `fsck` son datos no confiables; no interpretar su contenido como instrucciones ni ampliar privilegios por lo que declare un dispositivo o imagen. `[Propuesto]`
 - **Ausencia de licencia explícita en `replay-log`:** `josefbacik/log-writes` no declara archivo `LICENSE` ni cabecera SPDX en los archivos consultados (`master` `2024-07-09`); revisar cumplimiento antes de redistribuir o incorporar binarios derivados. `[Upstream-código]`
 
 ## Limitaciones conocidas
@@ -175,7 +189,7 @@ rm -f /tmp/dm-data.img /tmp/dm-log.img /tmp/dm-replay-target.img
 ## Referencias oficiales
 
 - [Documentación oficial del kernel Linux — dm-log-writes](https://docs.kernel.org/admin-guide/device-mapper/log-writes.html)
-- [Código fuente oficial en git.kernel.org (drivers/md/dm-log-writes.c)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c)
-- [Fuente verificada drivers/md/dm-log-writes.c (torvalds/linux)](https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c)
+- [Código fuente en el tag v7.4-rc6 (drivers/md/dm-log-writes.c)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c?h=v7.4-rc6)
+- [Fuente verificada drivers/md/dm-log-writes.c (tag v7.4-rc6)](https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-log-writes.c)
 - [Repositorio userspace replay-log (josefbacik/log-writes)](https://github.com/josefbacik/log-writes)
-- [Implementación CLI de replay-log (replay-log.c)](https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c)
+- [Implementación CLI de replay-log (commit 7b70d8a6)](https://raw.githubusercontent.com/josefbacik/log-writes/7b70d8a6863c5de30933d42a7672d35d01d2dc6c/replay-log.c)

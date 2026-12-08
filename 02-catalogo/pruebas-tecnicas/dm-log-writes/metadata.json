@@ -30,8 +30,8 @@
   "version_historica": "docs 7.4.0-rc4 (expediente 2026-11-25)",
   "version_release_verificada": "Linux kernel docs 7.4.0-rc6",
   "version_release_verificada_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
-  "version_userspace_auxiliar": "josefbacik/log-writes master (commit hasta 2024-07-09, sin tags de release)",
-  "version_actual": "Linux kernel 7.4.0-rc6 (target dm-log-writes) + josefbacik/log-writes master (replay-log userspace)",
+  "version_userspace_auxiliar": "josefbacik/log-writes commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c (2024-07-09, sin tags de release)",
+  "version_actual": "Linux kernel v7.4-rc6 (target dm-log-writes) + josefbacik/log-writes commit 7b70d8a6 (replay-log userspace)",
   "version_actual_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
   "version_evidencia": null,
   "licencia": "Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).",
@@ -44,17 +44,17 @@
   "requisitos_anterior": "Root o CAP_SYS_ADMIN, dos dispositivos de pruebas y espacio para el log.",
   "fuentes_oficiales": {
     "documentacion": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
-    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
-    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c?h=v7.4-rc6",
+    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-log-writes.c",
     "replay": "https://github.com/josefbacik/log-writes",
-    "replay_codigo": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
+    "replay_codigo": "https://raw.githubusercontent.com/josefbacik/log-writes/7b70d8a6863c5de30933d42a7672d35d01d2dc6c/replay-log.c"
   },
   "fuentes_consultadas": [
     "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
-    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
-    "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c?h=v7.4-rc6",
+    "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-log-writes.c",
     "https://github.com/josefbacik/log-writes",
-    "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
+    "https://raw.githubusercontent.com/josefbacik/log-writes/7b70d8a6863c5de30933d42a7672d35d01d2dc6c/replay-log.c"
   ],
   "referencias_oficiales": [
     {
@@ -63,11 +63,11 @@
     },
     {
       "label": "Código fuente del target en git.kernel.org (drivers/md/dm-log-writes.c)",
-      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c"
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c?h=v7.4-rc6"
     },
     {
       "label": "Código fuente verificado (torvalds/linux raw)",
-      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c"
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-log-writes.c"
     },
     {
       "label": "Repositorio userspace replay-log (josefbacik/log-writes)",
@@ -75,7 +75,7 @@
     },
     {
       "label": "Implementación CLI de replay-log (replay-log.c)",
-      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c"
+      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/7b70d8a6863c5de30933d42a7672d35d01d2dc6c/replay-log.c"
     }
   ],
   "registro_fuentes": [
@@ -91,10 +91,10 @@
     },
     {
       "dato": "SPDX-License-Identifier: GPL-2.0-only, función log_writes_message (soporta exclusivamente mensaje `mark <data>`) y pistas de bloques en kernel",
-      "fuente": "drivers/md/dm-log-writes.c (torvalds/linux master)",
-      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/md/dm-log-writes.c",
+      "fuente": "drivers/md/dm-log-writes.c (tag v7.4-rc6)",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-log-writes.c",
       "tipo": "oficial_codigo",
-      "version": "master (7.4.0-rc6)",
+      "version": "v7.4-rc6",
       "fecha_consulta": "2026-12-07",
       "estado": "VERIFICADO_EN_CODIGO",
       "contradicciones": null
@@ -104,17 +104,17 @@
       "fuente": "API de GitHub y árbol de archivos josefbacik/log-writes",
       "url": "https://github.com/josefbacik/log-writes",
       "tipo": "oficial_repositorio",
-      "version": "master (2024-07-09)",
+      "version": "commit 7b70d8a6 (2024-07-09)",
       "fecha_consulta": "2026-12-07",
       "estado": "VERIFICADO",
       "contradicciones": "La guía previa remitía al README oficial del repositorio userspace; josefbacik/log-writes no contiene archivo README ni LICENSE explícito en master (license: null en API GitHub)."
     },
     {
-      "dato": "Opciones CLI exactas verificadas en replay-log.c: --log, --replay, --limit, --next-flush, --next-fua, --start-entry, --start-mark, --end-mark, --find, --num-entries, --no-discard, --fsck, --check [<number>|flush|fua] y -v",
+      "dato": "Opciones CLI exactas verificadas en replay-log.c: --log, --replay, --limit, --next-flush, --next-fua, --start-entry, --start-mark, --end-mark, --find, --num-entries, --no-discard, --fsck, --check [<number>|flush|fua] y -v. --find se evalúa antes que --num-entries y no debe combinarse; --check sin --fsck aborta con uso y código 1",
       "fuente": "replay-log.c (josefbacik/log-writes)",
-      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/master/replay-log.c",
+      "url": "https://raw.githubusercontent.com/josefbacik/log-writes/7b70d8a6863c5de30933d42a7672d35d01d2dc6c/replay-log.c",
       "tipo": "oficial_codigo",
-      "version": "master (2024-07-09)",
+      "version": "commit 7b70d8a6 (2024-07-09)",
       "fecha_consulta": "2026-12-07",
       "estado": "VERIFICADO_EN_CODIGO",
       "contradicciones": null
@@ -122,7 +122,7 @@
     {
       "dato": "Ruta canónica del módulo kernel dm-log-writes.c en git.kernel.org",
       "fuente": "Árbol Git oficial kernel.org",
-      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-log-writes.c?h=v7.4-rc6",
       "tipo": "oficial_codigo",
       "version": "vigente",
       "fecha_consulta": "2026-12-07",
