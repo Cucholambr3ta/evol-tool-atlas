@@ -552,31 +552,31 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "2ad5d06b29bd0119bac2c509cd450b72b598c20a93b647c7a4adfde1a462a33c",
+          "sha256": "05e56cf6d4ccfadeb264347ff510b3f922846d8b6a514de5abeb9056a21b722b",
           "sha256_anterior": "80d08892cffcac1e27c929e9c31349c3e055bf9ecfb1a0a4b624f68932457855"
         },
         {
           "archivo": "README.md",
           "estado": "modificado",
-          "sha256": "8ba189c0ee43ded933ce6d2d0c38e3e2d7810bc825c43bbc759faf66800ece83",
+          "sha256": "eaa607004e562a8dcca462e44106c5ae5c5a1c296f5836737ab22a831a0ea9ab",
           "sha256_anterior": "3ca3cfab830c0825486debda5c3fcb34f2eed7e0b4ff43f347e37b700f677c9b"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "9c412b1749a7b1afb0c4dcca6186e11d549a4815aa8abae5ecdcaec52e2d3e58",
+          "sha256": "d4b85b49d56c992d5e1884ef5c3ce2ee3ae13e9ea5072712f7b0ecb10a66bf6a",
           "sha256_anterior": "7d0b645ab90efd7491f08583c069fa32d546ae9da9a8b2f5a269f7bf24850e06"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "59bb6c7ccc3addd834566fb4cc7b07ac18789a646b5cf4a47366018e967653f3",
+          "sha256": "df6a3c49044ef55b111f2d2572e85f7f6406b182abe79b991113c178070920d9",
           "sha256_anterior": "1a03e5c6b1e31a92715939bf8d69262668c39c9c913a272c835bc0b43f8b9dd5"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "422cdb92d27d3874a16bc18b7c944e088cc8b600bcb6fabdcdd5234f83db7e79",
+          "sha256": "04257a2596f994b2b6e2fd77e224f401ee9e92d422d69532b1d3c0bd48fd8f67",
           "sha256_anterior": "5788c308777b00ef4d59c373a9b8f240eb0a99b849ca96d5537167f7aaa34f14"
         },
         {
@@ -596,6 +596,11 @@
         }
       ],
       "fuentes": [
+        {
+          "url": "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
         {
           "url": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs",
           "tipo": "oficial_codigo",
@@ -627,7 +632,7 @@
         "DOC-10",
         "DOC-12"
       ],
-      "justificacion_nivel": "Elevado en D013 QUALITY-01 con toolchain unificada nightly-2026-12-06, subcomandos cargo-miri/src/phases.rs, reenvío selectivo -Zmiri-env-forward/-Zmiri-env-set, ejemplo sintético unsafe y distinción backtrace/flags unsound. Conserva EV-AT-SEC-010-BLOCKED-01 sin fabricar L4.",
+      "justificacion_nivel": "Calibrado en D013 + D013.1 con trazabilidad nightly-2026-12-06 (rustc 522d96a5707c / channel-rust-nightly.toml) vs rust-lang/miri 0b704928bf09, resolución BLOCKED vs instalación condicionada a autorizaciones independientes, aislamiento efectivo, taxonomía -Zmiri-report-progress vs #[cfg(miri)] vs #[cfg_attr(miri, ignore)], higiene de secretos y separación UB / error técnico / no ejecutado. Conserva EV-AT-SEC-010-BLOCKED-01 intacto.",
       "fecha_actualizacion_quality_01": "2026-12-08"
     }
   ],

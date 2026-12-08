@@ -13,12 +13,12 @@
   "descripcion": "Intérprete oficial de MIR para Rust que ejecuta binarios y suites de prueba detectando comportamiento indefinido (UB), carreras de datos, fugas y violaciones de aliasing.",
   "descripcion_anterior": "Intérprete de Rust que detecta comportamiento indefinido en código unsafe.",
   "problema_que_resuelve": "Detectar accesos fuera de límites, uso tras liberación (use-after-free), lecturas de memoria no inicializada, fallos de alineación, carreras de datos y violaciones de Stacked Borrows / Tree Borrows en código unsafe Rust.",
-  "funciones_principales": "Ejecución interpretada sobre MIR mediante cargo +nightly-2026-12-06 miri test/run/nextest/setup/clean; aislamiento determinista por defecto con reenvío selectivo (-Zmiri-env-forward=<VAR>, -Zmiri-env-set=<VAR>=<VAL>); trazas UB (-Zmiri-backtrace=<0|1|full>, -Zmiri-track-pointer-tag, -Zmiri-track-alloc-id); aliasing (-Zmiri-tree-borrows), strict provenance (-Zmiri-strict-provenance), alineación simbólica (-Zmiri-symbolic-alignment-check), exploración multi-semilla (-Zmiri-many-seeds, -Zmiri-seed), planificador (-Zmiri-preemption-rate, -Zmiri-deterministic-concurrency, -Zmiri-num-cpus) e interpretación cruzada (--target).",
-  "uso_previsto": "Verificación dinámica de suites de prueba unitarias y rutas con bloques unsafe en bibliotecas y componentes Rust propios o dependencias candidatas dentro de entornos sandboxed aislados.",
+  "funciones_principales": "Ejecución interpretada sobre MIR mediante cargo +nightly-2026-12-06 miri test/run/nextest/setup/clean; aislamiento determinista por defecto (-Zmiri-env-set=<VAR>=<VAL>, -Zmiri-env-forward=<VAR> solo no sensibles); trazas UB (-Zmiri-backtrace=<0|1|full>, -Zmiri-track-pointer-tag, -Zmiri-track-alloc-id, -Zmiri-report-progress); aliasing (-Zmiri-tree-borrows), strict provenance, alineación simbólica, multi-semilla (-Zmiri-many-seeds), planificador e interpretación cruzada (--target).",
+  "uso_previsto": "Verificación dinámica de suites de prueba unitarias y rutas con bloques unsafe en bibliotecas y componentes Rust dentro de sandboxes efectivos desechables, separando autorizaciones de instalación, caché y ejecución.",
   "uso_evol_propuesto_anterior": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
   "caso_uso_evol_anterior": "Revisar código unsafe de EVOL Memory Engine y dependencias Rust antes de integrarlas.",
   "estado_fuente": "FUENTE_OFICIAL_VERIFICADA",
-  "estado_mantenimiento": "ACTIVO · componente integrado en Rust nightly (commit upstream 0b704928bf099580349dffceae7866a4b18c9bd3 en master, 2026-12-06)",
+  "estado_mantenimiento": "ACTIVO · componente [pkg.miri-preview] en nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly 2026-12-05) y upstream rust-lang/miri 0b704928bf099580349dffceae7866a4b18c9bd3 (2026-12-06)",
   "estado_mantenimiento_anterior": "ACTIVO · desarrollo vinculado a nightly (commit 2026-11-24)",
   "estado_instalacion": "NO_VERIFICADA_EN_HOST",
   "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_BLOCKED_HISTORICO",
@@ -28,21 +28,23 @@
   "verificacion_fecha": "2026-12-08",
   "verificacion_fecha_anterior": "2026-12-07",
   "version_historica": "nightly (commit b526f1b236e1, 2026-11-24)",
-  "version_release_verificada": "nightly-2026-12-06 (commit rust-lang/miri 0b704928bf099580349dffceae7866a4b18c9bd3)",
+  "version_release_verificada": "nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly; upstream README/phases coincidentes con rust-lang/miri 0b704928bf099580349dffceae7866a4b18c9bd3)",
   "version_release_verificada_anterior": "nightly (commit 0b704928bf09, 2026-12-06)",
   "version_declarada_main": "nightly (sync continuo con rustc)",
-  "version_actual": "nightly-2026-12-06 (commit 0b704928bf099580349dffceae7866a4b18c9bd3)",
+  "version_actual": "nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rust-lang/miri 0b704928bf099580349dffceae7866a4b18c9bd3)",
   "version_actual_anterior": "nightly (commit 0b704928bf09, 2026-12-06)",
   "version_evidencia": null,
   "licencia": "MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)",
   "licencia_anterior": "MIT OR Apache-2.0",
   "sistema_operativo": "Linux, macOS y Windows mediante toolchain Rust nightly fijada; soporta targets Tier 1 con mejor cobertura de APIs del sistema bajo --target Linux.",
   "sistema_operativo_anterior": "Linux, macOS y Windows mediante toolchain nightly; mejor soporte con target Linux",
-  "dependencias": "Gestor rustup con toolchain nightly fijada por fecha (nightly-2026-12-06) y componente miri (rustup +nightly-2026-12-06 component add miri); opcionalmente cargo-nextest para ejecución paralela por proceso (sin doctests).",
+  "dependencias": "Gestor rustup con toolchain nightly-2026-12-06 y componente miri ([pkg.miri-preview]); opcionalmente cargo-nextest para ejecución paralela por proceso (sin doctests). Instalación y limpieza de caché condicionadas a autorizaciones independientes.",
   "dependencias_anterior": "Rust nightly y componente miri; toolchain con la versión correspondiente.",
-  "requisitos": "Código y tests Rust en un entorno sandboxed aislado (build.rs y proc-macros compilan y ejecutan código nativamente antes de interpretar), toolchain nightly-2026-12-06 fijada y exclusión explícita de red/FFI mediante #[cfg_attr(miri, ignore)] o #[cfg(miri)].",
+  "requisitos": "Contenedor o VM efímero no-root, sin red saliente ni secretos/credenciales (build.rs y proc-macros ejecutan nativamente), toolchain nightly-2026-12-06 autorizada, inventario explícito de exclusiones #[cfg_attr(miri, ignore)] / reducciones #[cfg(miri)] y sanitización de logs.",
   "requisitos_anterior": "Tests o binario ejecutable; código que no dependa de APIs de plataforma no implementadas.",
   "fuentes_oficiales": {
+    "manifiesto_nightly": "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml",
+    "rust_subtree_miri": "https://github.com/rust-lang/rust/tree/522d96a5707c154b15960db186c03b84a52b4efb/src/tools/miri",
     "repositorio": "https://github.com/rust-lang/miri",
     "documentacion": "https://github.com/rust-lang/miri#readme",
     "readme_commit": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
@@ -52,6 +54,8 @@
     "licencia_mit": "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT"
   },
   "fuentes_consultadas": [
+    "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml",
+    "https://github.com/rust-lang/rust/tree/522d96a5707c154b15960db186c03b84a52b4efb/src/tools/miri",
     "https://github.com/rust-lang/miri",
     "https://github.com/rust-lang/miri#readme",
     "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
@@ -61,6 +65,14 @@
     "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT"
   ],
   "referencias_oficiales": [
+    {
+      "label": "Manifiesto oficial Rust nightly-2026-12-06",
+      "url": "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml"
+    },
+    {
+      "label": "Subárbol src/tools/miri empaquetado en rustc 522d96a5707c",
+      "url": "https://github.com/rust-lang/rust/tree/522d96a5707c154b15960db186c03b84a52b4efb/src/tools/miri"
+    },
     {
       "label": "Repositorio oficial rust-lang/miri",
       "url": "https://github.com/rust-lang/miri"
@@ -88,27 +100,37 @@
   ],
   "registro_fuentes": [
     {
-      "dato": "Toolchain y subcomandos CLI en cargo-miri/src/phases.rs: run/r, test/t, nextest, setup (--print-sysroot) y clean; reconocimiento oficial de MIRIFLAGS",
-      "fuente": "rust-lang/miri cargo-miri/src/phases.rs (commit 0b704928bf09)",
+      "dato": "Correspondencia exacta nightly-2026-12-06: channel-rust-nightly.toml empaqueta rustc 1.102.0-nightly (522d96a57 2026-12-05) y [pkg.miri-preview] desde rust-lang/rust 522d96a5707c; rust-lang/miri 0b704928bf09 (2026-12-06) difiere en src/tests/rust-version pero coincide al 100% (0 bytes diff) en README.md y cargo-miri/src/phases.rs.",
+      "fuente": "channel-rust-nightly.toml (2026-12-06) y rust-lang/rust 522d96a5707c vs rust-lang/miri 0b704928bf09",
+      "url": "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml",
+      "tipo": "oficial_codigo",
+      "version": "nightly-2026-12-06 (522d96a57)",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "Corrige la equiparación imprecisa previa entre nightly-2026-12-06 y el commit standalone posterior 0b704928bf09."
+    },
+    {
+      "dato": "Toolchain y subcomandos CLI en cargo-miri/src/phases.rs: run/r, test/t, nextest, setup (--print-sysroot) y clean; reconocimiento oficial de MIRIFLAGS (idéntico en rust-lang/rust 522d96a5707c).",
+      "fuente": "rust-lang/miri cargo-miri/src/phases.rs (commit 0b704928bf09 y rust 522d96a5707c)",
       "url": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs",
       "tipo": "oficial_codigo",
-      "version": "commit 0b704928bf09 (2026-12-06)",
+      "version": "522d96a5707c / 0b704928bf09",
       "fecha_consulta": "2026-12-08",
       "estado": "VERIFICADO_EN_CODIGO",
       "contradicciones": null
     },
     {
-      "dato": "Flags MIRIFLAGS exactos en README.md fijado: -Zmiri-env-forward=<VAR> (sin efecto bajo -Zmiri-disable-isolation), -Zmiri-env-set=<VAR>=<VAL>, -Zmiri-backtrace=<0|1|full>, distinción frente a RUST_BACKTRACE=1 (que requiere -Zmiri-disable-isolation), -Zmiri-tree-borrows, -Zmiri-strict-provenance/-Zmiri-permissive-provenance, -Zmiri-many-seeds ([from]..to, defecto 0..64) y -Zmiri-many-seeds-keep-going, -Zmiri-track-pointer-tag, -Zmiri-track-alloc-id, -Zmiri-report-progress, y lista explícita de flags unsound (-Zmiri-disable-validation, -Zmiri-disable-stacked-borrows, -Zmiri-disable-alignment-check, -Zmiri-disable-data-race-detector, -Zmiri-native-lib)",
-      "fuente": "rust-lang/miri README.md (commit 0b704928bf09)",
+      "dato": "Flags MIRIFLAGS exactos en README.md fijado: -Zmiri-env-forward=<VAR> (sin efecto bajo -Zmiri-disable-isolation), -Zmiri-env-set=<VAR>=<VAL>, -Zmiri-backtrace=<0|1|full> vs RUST_BACKTRACE=1, -Zmiri-report-progress, cfg(miri) vs cfg_attr(miri, ignore) y lista explícita de flags unsound (-Zmiri-disable-validation, -Zmiri-disable-stacked-borrows, -Zmiri-disable-alignment-check, -Zmiri-disable-data-race-detector, -Zmiri-native-lib).",
+      "fuente": "rust-lang/miri README.md (commit 0b704928bf09 y rust 522d96a5707c)",
       "url": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
       "tipo": "oficial_documentacion",
-      "version": "commit 0b704928bf09 (2026-12-06)",
+      "version": "522d96a5707c / 0b704928bf09",
       "fecha_consulta": "2026-12-08",
       "estado": "VERIFICADO",
-      "contradicciones": "Corrige omisiones detectadas en D012.3 SQA-01: unificación al selector nightly-2026-12-06 en todos los procedimientos, incorporación explícita de -Zmiri-env-forward y -Zmiri-env-set en SKILL.md y ejemplos sintéticos unsafe/UB reproducibles en GUIA.md."
+      "contradicciones": "Corrige contradicción anterior BLOCKED vs instalar componente y completa criterios -Zmiri-report-progress vs #[cfg(miri)] vs #[cfg_attr(miri, ignore)] en SKILL.md y GUIA.md."
     },
     {
-      "dato": "Compromisos de cargo-miri nextest run: ausencia de soporte doctests y aislamiento por proceso (evita detectar data races entre pruebas sobre recursos compartidos + sobrecarga de recompilación por crate); límites de memoria débil respecto a Loom",
+      "dato": "Compromisos de cargo-miri nextest run: ausencia de soporte doctests y aislamiento por proceso; límites de memoria débil respecto a Loom.",
       "fuente": "rust-lang/miri README.md y repositorio",
       "url": "https://github.com/rust-lang/miri",
       "tipo": "oficial_documentacion",
@@ -148,20 +170,22 @@
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "El aislamiento predeterminado de Miri es una medida de determinismo, NO un sandbox de seguridad; además build.rs y macros procedimentales se ejecutan nativamente antes de interpretar. Aislar siempre mediante contenedor o VM sin credenciales cuando se evalúen crates externos.",
-    "Prohibido emplear Miri para generar claves o material criptográfico: sus APIs de entropía/reloj son deterministas y simuladas cuando el aislamiento está activo.",
-    "Un resultado sin errores acredita únicamente ausencia de UB detectado en las entradas y entrelazados explorados por esos tests; nunca demuestra solidez (soundness) universal de código unsafe.",
-    "Los flags clasificados como unsound en upstream (-Zmiri-disable-validation, -Zmiri-disable-stacked-borrows, -Zmiri-disable-alignment-check, -Zmiri-disable-data-race-detector y -Zmiri-native-lib) pueden ocultar UB reales y no son válidos para acreditar PASS."
+    "El aislamiento predeterminado de Miri es determinismo, NO sandbox de seguridad; build.rs y proc-macros corren nativamente antes de interpretar. Exigir siempre contenedor/VM efímero no-root, sin red y sin credenciales/secretos.",
+    "La falta del componente miri en nightly-2026-12-06 mantiene estado BLOCKED; instalación (rustup), mantenimiento de caché (clean/setup) y ejecución exigen autorizaciones externas independientes.",
+    "Prohibido reenviar secretos con -Zmiri-env-forward y obligatorio redactar tokens, env o rutas privadas antes de guardar informes o hashes SHA-256.",
+    "Separar siempre diagnóstico UB confirmado, error técnico/no soportado (can't call foreign function, fallo sysroot) y pruebas no ejecutadas (#[cfg_attr(miri, ignore)]) o acotadas (#[cfg(miri)]).",
+    "Los flags unsound (-Zmiri-disable-validation, -Zmiri-disable-stacked-borrows, -Zmiri-disable-alignment-check, -Zmiri-disable-data-race-detector, -Zmiri-native-lib) invalidan cualquier PASS."
   ],
   "limites": [
     "No existe evidencia experimental PASS en evidencias.json; el expediente conserva estado histórico BLOCKED intacto.",
     "Miri interpreta código MIR mucho más lento que la ejecución nativa y no soporta sockets ni gran parte de APIs FFI/sistema operativo no emuladas.",
-    "Su emulación de memoria débil (weak memory) es incompleta frente a modelos formales como Loom; cargo-nextest no soporta doctests ni detecta carreras entre tests distintos."
+    "Su emulación de memoria débil (weak memory) es incompleta frente a Loom; cargo-nextest omite doctests y carreras entre procesos."
   ],
   "condiciones_antes_de_uso": [
-    "Fijar fecha exacta de toolchain nightly (`rustup toolchain install nightly-2026-12-06`) y registrar `rustc +nightly-2026-12-06 --version`.",
-    "Ejecutar en sandbox aislado fuera de credenciales debido a ejecución nativa de scripts build.rs.",
-    "Registrar explícitamente los flags MIRIFLAGS utilizados (Stacked Borrows por defecto vs `-Zmiri-tree-borrows`) y cada test omitido con `#[cfg_attr(miri, ignore)]`."
+    "Obtener autorizaciones externas independientes para instalación, caché/sysroot, ejecución y (si aplicase) relajación excepcional de aislamiento.",
+    "Fijar selector nightly-2026-12-06 y registrar salida literal de rustc +nightly-2026-12-06 --version.",
+    "Garantizar contenedor/VM efímero no-root, sin red, sin secretos y con revisión previa de build.rs y macros.",
+    "Inventariar nominalmente tests excluidos con #[cfg_attr(miri, ignore)] y acotaciones #[cfg(miri)], sanitizar logs y separar UB / error técnico / no ejecutados."
   ],
   "validaciones_pendientes": [
     "Ejecución aislada acotada (`cargo +nightly-2026-12-06 miri test`) sobre una suite unitaria sintética con bloques unsafe controlados.",

@@ -3,47 +3,48 @@
   "herramienta": "Miri",
   "id_catalogo": "AT-SEC-010",
   "fecha_actualizacion": "2026-12-08",
-  "nota": "Casos propuestos coherentes con rust-lang/miri commit 0b704928bf099580349dffceae7866a4b18c9bd3 (toolchain unificada nightly-2026-12-06), GUIA.md y SKILL.md. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultado_esperado y resultado_observado (null).",
+  "nota": "Casos propuestos coherentes con Rust nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rust-lang/miri 0b704928bf09), GUIA.md y SKILL.md. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultado_esperado y resultado_observado (null).",
   "casos": [
     {
       "id": "CU-AT-SEC-010-01",
-      "titulo": "Detección UB en estructuras unsafe con strict provenance, env-forward selectivo y depuración por tag",
-      "escenario": "Una biblioteca Rust propia encapsula aritmética manual de slices y necesita validar ausencia de UB pasando una variable de control sintética (TEST_MODE) sin deshabilitar el aislamiento predeterminado.",
-      "objetivo": "Ejecutar pruebas unitarias sintéticas fijando nightly-2026-12-06 con -Zmiri-strict-provenance, -Zmiri-symbolic-alignment-check, -Zmiri-env-forward=TEST_MODE y trazado completo ante fallos.",
+      "titulo": "Detección UB en estructuras unsafe con strict provenance, env sintético y depuración por tag",
+      "escenario": "Una biblioteca Rust propia encapsula aritmética manual de slices y necesita validar ausencia de UB pasando una variable de control no sensible (TEST_MODE) sin deshabilitar el aislamiento predeterminado ni exponer secretos.",
+      "objetivo": "Ejecutar pruebas unitarias sintéticas fijando nightly-2026-12-06 con -Zmiri-strict-provenance, -Zmiri-symbolic-alignment-check, -Zmiri-env-set/-Zmiri-env-forward y trazado completo ante fallos.",
       "prerequisitos": [
-        "Entorno sandboxed con rustup y toolchain nightly-2026-12-06 + componente miri instalados",
-        "Suite unitaria acotada libre de sockets o FFI nativa no aislada",
-        "Autorización explícita sobre el crate inspeccionado"
+        "Autorizaciones externas independientes para entorno sandboxed, aprovisionamiento nightly-2026-12-06 y ejecución sobre el crate",
+        "Contenedor/VM efímero no-root, sin red saliente, sin secretos ni montajes sensibles, con build.rs auditado",
+        "Suite unitaria acotada libre de sockets o FFI nativa no aislada"
       ],
       "entradas": {
         "toolchain": "nightly-2026-12-06",
-        "miriflags": "-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-env-forward=TEST_MODE -Zmiri-backtrace=full",
+        "miriflags": "-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-env-set=TEST_MODE=bounded -Zmiri-backtrace=full",
         "filtro": "unsafe_slice_tests"
       },
       "pasos": [
-        "Verificar toolchain fijada y componente mediante rustup +nightly-2026-12-06 component list --installed | grep miri y rustc +nightly-2026-12-06 --version.",
-        "Preparar el sysroot si aplica con cargo +nightly-2026-12-06 miri setup dentro del contenedor aislado.",
-        "Ejecutar TEST_MODE=bounded MIRIFLAGS=\"-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-env-forward=TEST_MODE -Zmiri-backtrace=full\" cargo +nightly-2026-12-06 miri test unsafe_slice_tests.",
-        "Si aparece un fallo Stacked Borrows o UAF, repetir puntualmente añadiendo -Zmiri-track-pointer-tag=<TAG> o -Zmiri-track-alloc-id=<ID> sin activar -Zmiri-disable-validation."
+        "Verificar toolchain fijada y componente mediante rustup +nightly-2026-12-06 component list --installed | grep miri y rustc +nightly-2026-12-06 --version (detener en BLOCKED si falta miri sin permiso de instalación).",
+        "Confirmar aislamiento efectivo (sin secretos ni red) y sysroot válido (miri setup si está autorizado).",
+        "Ejecutar MIRIFLAGS=\"-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-env-set=TEST_MODE=bounded -Zmiri-backtrace=full\" cargo +nightly-2026-12-06 miri test unsafe_slice_tests (o -Zmiri-env-forward=TEST_MODE para variable no sensible).",
+        "Si aparece un fallo Stacked Borrows o UAF, repetir puntualmente añadiendo -Zmiri-track-pointer-tag=<TAG> o -Zmiri-track-alloc-id=<ID> sin activar -Zmiri-disable-validation ni incluir secretos en logs."
       ],
-      "resultado_esperado": "Código de salida 0 sobre los tests cubiertos o diagnóstico UB reproducible indicando línea, puntero/tag inválido y asignación afectada.",
+      "resultado_esperado": "Código de salida 0 sobre los tests cubiertos o diagnóstico UB reproducible indicando línea, puntero/tag inválido y asignación afectada, separado de errores técnicos y tests no ejecutados.",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
-      "interpretacion": "Un reporte limpio descarta UB únicamente para las rutas y entradas concretas ejercitadas bajo Stacked Borrows y con los valores de TEST_MODE suministrados; no demuestra soundness universal.",
+      "interpretacion": "Un reporte limpio descarta UB únicamente para las rutas y entradas concretas ejercitadas bajo Stacked Borrows; nunca demuestra soundness universal.",
       "limites_y_advertencias": [
-        "-Zmiri-env-forward no surte efecto si se desactiva el aislamiento; preferir -Zmiri-env-set en CI sin variables heredadas.",
+        "-Zmiri-env-forward no surte efecto si se desactiva el aislamiento y está prohibido para credenciales reales; redactar siempre valores sensibles antes de archivar.",
         "No usar Miri como sandbox de seguridad ni generar material criptográfico con su RNG determinista."
       ],
       "referencias": [
         "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
+        "https://static.rust-lang.org/dist/2026-12-06/channel-rust-nightly.toml",
         "https://doc.rust-lang.org/reference/behavior-considered-undefined.html"
       ],
       "evidencia_requerida": [
         "Salida literal de rustc +nightly-2026-12-06 --version",
-        "Valor exacto de MIRIFLAGS y comando ejecutado",
-        "Registro completo de salida y SHA-256"
+        "Valor sanitizado de MIRIFLAGS y comando ejecutado",
+        "Registro redactado con desglose UB / error técnico / no ejecutado y SHA-256"
       ],
-      "riesgo": "MEDIO · Falsa sensación de cobertura si build.rs se ejecutó sin aislamiento previo o si pocos caminos unsafe quedaron ejercitados.",
+      "riesgo": "MEDIO · Ejecución nativa de build.rs fuera de sandbox efectivo o falsa sensación de cobertura si pocos caminos unsafe quedaron ejercitados.",
       "estado": "propuesto_no_ejecutado"
     },
     {
@@ -52,8 +53,8 @@
       "escenario": "Un componente concurrente o con referencias mutables múltiples presenta dudas entre las reglas vigentes de Stacked Borrows y el modelo experimental Tree Borrows bajo múltiples planificaciones.",
       "objetivo": "Ejecutar la misma prueba controlada fijando nightly-2026-12-06 con -Zmiri-many-seeds=0..8 y contrastar la pasada por defecto frente a -Zmiri-tree-borrows (opcionalmente paralelizando con nextest).",
       "prerequisitos": [
-        "Suite reproducible en crate autorizado con componente miri en nightly-2026-12-06",
-        "Tests acotados sin FFI ni dependencia de aislamiento deshabilitado",
+        "Suite reproducible en crate autorizado con componente miri verificado en nightly-2026-12-06",
+        "Tests acotados sin FFI ni dependencia de aislamiento deshabilitado en contenedor sin secretos",
         "Presupuesto de tiempo asignado para múltiples semillas"
       ],
       "entradas": {
@@ -64,39 +65,39 @@
       "pasos": [
         "Ejecutar la pasada base con Stacked Borrows y varias semillas: MIRIFLAGS=\"-Zmiri-many-seeds=0..8 -Zmiri-backtrace=full\" cargo +nightly-2026-12-06 miri test aliasing_model_tests.",
         "Repetir exactamente el mismo filtro con Tree Borrows experimental: MIRIFLAGS=\"-Zmiri-tree-borrows -Zmiri-many-seeds=0..8 -Zmiri-backtrace=full\" cargo +nightly-2026-12-06 miri test aliasing_model_tests.",
-        "Si el tiempo lo exige y no existen doctests ni carreras entre pruebas compartidas, evaluar paralelización por proceso mediante cargo +nightly-2026-12-06 miri nextest run.",
-        "Documentar diferencias observadas indicando explícitamente el estado experimental de Tree Borrows y manteniendo intacto el registro de cualquier fallo Stacked Borrows."
+        "Si el tiempo lo exige y no existen doctests ni carreras entre pruebas compartidas, evaluar paralelización por proceso mediante cargo +nightly-2026-12-06 miri nextest run declarando los doctests omitidos.",
+        "Documentar diferencias observadas indicando el estado experimental de Tree Borrows y manteniendo separado cualquier UB confirmado frente a errores técnicos."
       ],
-      "resultado_esperado": "Tabla comparativa documentando comportamiento observado en Stacked Borrows frente a Tree Borrows bajo semillas 0..8.",
+      "resultado_esperado": "Tabla comparativa documentando comportamiento observado en Stacked Borrows frente a Tree Borrows bajo semillas 0..8 con cobertura declarada.",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
-      "interpretacion": "Si un patrón falla bajo Stacked Borrows pero pasa bajo -Zmiri-tree-borrows, conviene refactorizar hacia el patrón aceptado por ambos modelos mientras no exista estándar definitivo.",
+      "interpretacion": "Si un patrón falla bajo Stacked Borrows pero pasa bajo -Zmiri-tree-borrows, el fallo Stacked Borrows sigue registrado y conviene refactorizar hacia el patrón aceptado por ambos modelos.",
       "limites_y_advertencias": [
         "cargo-nextest no soporta doctests ni detecta carreras entre tests distintos sobre un recurso compartido.",
-        "Tree Borrows es experimental y sus reglas no deben presentarse como especificación estable; código atómico complejo requiere además Loom."
+        "Tree Borrows es experimental y código atómico complejo requiere verificación formal adicional con Loom."
       ],
       "referencias": [
         "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
         "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs",
-        "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3"
+        "https://github.com/rust-lang/rust/tree/522d96a5707c154b15960db186c03b84a52b4efb/src/tools/miri"
       ],
       "evidencia_requerida": [
-        "Parámetros MIRIFLAGS de ambas pasadas",
-        "Salida rustc +nightly-2026-12-06 --version",
-        "Resumen comparativo y hashes SHA-256 de registros"
+        "Parámetros MIRIFLAGS redactados de ambas pasadas",
+        "Salida literal rustc +nightly-2026-12-06 --version",
+        "Resumen comparativo (UB / técnicos / excluidos) y hashes SHA-256"
       ],
       "riesgo": "MEDIO · Costo de CPU proporcional al rango de semillas y carácter experimental de Tree Borrows.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-010-03",
-      "titulo": "Auditoría multi-target (cross-interpretation) y exclusión explícita de pruebas FFI",
-      "escenario": "Antes de integrar una dependencia Rust que manipula representaciones binarias sensibles a endianness o layout, se valida en entorno sandboxed excluyendo únicamente pruebas FFI/socket mediante cfg_attr.",
-      "objetivo": "Ejecutar pruebas Rust puras en contenedor sin credenciales usando nightly-2026-12-06 con RUSTFLAGS=\"-Zrandomize-layout\" y --target alternativo, inventariando explícitamente las pruebas omitidas por FFI.",
+      "titulo": "Auditoría multi-target, separación de lógica pura y exclusión inventariada de pruebas FFI",
+      "escenario": "Antes de integrar una dependencia Rust que manipula representaciones binarias y llama puntualmente a librerías C, se valida en contenedor efímero sin red excluyendo la prueba FFI incompatible mediante cfg_attr y probando aparte la lógica Rust pura.",
+      "objetivo": "Ejecutar pruebas Rust puras en sandbox efectivo usando nightly-2026-12-06 con RUSTFLAGS=\"-Zrandomize-layout\" y --target alternativo, inventariando explícitamente la pérdida total de cobertura en tests FFI excluidos.",
       "prerequisitos": [
-        "Código fuente y licencia compatible verificados (LICENSE-MIT / Apache-2.0) + revisión previa de build.rs",
-        "Contenedor aislado sin secretos ni montaje de credenciales",
-        "Target Tier 1 adicional disponible en rustup para interpretación cruzada"
+        "Código fuente y licencia compatible verificados (LICENSE-MIT / Apache-2.0) + revisión previa de build.rs y macros",
+        "Contenedor efímero no-root, sin red saliente, sin secretos ni montajes del host",
+        "Target Tier 1 adicional disponible en rustup con autorización independiente de ejecución"
       ],
       "entradas": {
         "toolchain": "nightly-2026-12-06",
@@ -105,17 +106,17 @@
       },
       "pasos": [
         "Revisar build.rs, macros procedimentales y dependencias C del crate candidato antes de permitir compilación.",
-        "Anotar con #[cfg_attr(miri, ignore)] únicamente las pruebas unitarias que dependan de red o FFI externa no emulada e inventariar sus nombres exactos.",
-        "Ejecutar en el contenedor aislado: RUSTFLAGS=\"-Zrandomize-layout\" cargo +nightly-2026-12-06 miri test --target x86_64-unknown-linux-gnu.",
-        "Registrar salida literal de versión, flags aplicados y lista explícita de pruebas excluidas de cobertura sin usar -Zmiri-native-lib."
+        "Desacoplar y probar aparte las funciones Rust puras; anotar con #[cfg_attr(miri, ignore)] únicamente las pruebas de integración dependientes de red o FFI externa no emulada, registrando sus nombres.",
+        "Ejecutar en el sandbox efectivo: RUSTFLAGS=\"-Zrandomize-layout\" cargo +nightly-2026-12-06 miri test --target x86_64-unknown-linux-gnu.",
+        "Registrar salida literal rustc --version, flags sanitizados y dictamen separado (UB confirmados, errores técnicos como can't call foreign function y lista nominal de tests no ejecutados sin cobertura) sin usar -Zmiri-native-lib."
       ],
-      "resultado_esperado": "Informe acotado de UB de endianness/layout en módulos Rust puros y lista verificable de rutas FFI excluidas de cobertura Miri.",
+      "resultado_esperado": "Informe acotado de UB de endianness/layout en módulos Rust puros y lista nominal explícita de rutas FFI sin cobertura bajo Miri.",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
-      "interpretacion": "Ninguna prueba omitida mediante #[cfg_attr(miri, ignore)] ni llamada FFI en C queda cubierta por un PASS de Miri; esas rutas exigen revisión manual o fuzzing/ASan en separado.",
+      "interpretacion": "Toda prueba omitida mediante #[cfg_attr(miri, ignore)] o bloqueada con can't call foreign function carece totalmente de cobertura Miri y exige revisión manual o fuzzing/ASan en separado.",
       "limites_y_advertencias": [
-        "Nunca usar -Zmiri-native-lib para declarar PASS libre de UB (el README lo clasifica como WIP y unsound).",
-        "Jamás desactivar aislamiento salvo diagnóstico auditado en VM efímera sin secretos."
+        "Nunca usar -Zmiri-native-lib para declarar PASS libre de UB (upstream lo clasifica como WIP y unsound).",
+        "Si la lógica crítica depende íntegramente de FFI no aislable, detener en BLOCKED sin declarar validación."
       ],
       "referencias": [
         "https://github.com/rust-lang/miri",
@@ -124,50 +125,51 @@
       ],
       "evidencia_requerida": [
         "Identificación, licencia y resumen de revisión de build.rs",
-        "Comandos con nightly-2026-12-06, --target y RUSTFLAGS",
-        "Lista explícita de tests excluidos por cfg_attr(miri, ignore) y SHA-256"
+        "Comandos con nightly-2026-12-06, salida rustc --version, --target y RUSTFLAGS redactados",
+        "Lista nominal de tests excluidos por cfg_attr(miri, ignore) y SHA-256"
       ],
-      "riesgo": "MEDIO · Ejecución nativa de build.rs al compilar dependencias externas si el contenedor no está aislado.",
+      "riesgo": "MEDIO · Ejecución nativa de build.rs si falta aislamiento efectivo, o sobredimensionar un PASS ignorando la pérdida de cobertura FFI.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-010-04",
-      "titulo": "Recuperación determinista ante sysroot obsoleto y límites de diagnóstico bajo aislamiento",
-      "escenario": "Una ejecución previa en CI aborta por caché corrupta del sysroot o por necesidad de ver backtraces completos de Miri y progreso de pruebas lentas sin exponer secretos del entorno.",
-      "objetivo": "Aplicar el procedimiento de recuperación limpio mediante cargo +nightly-2026-12-06 miri clean/setup y diagnóstico controlado con -Zmiri-backtrace=full y -Zmiri-report-progress.",
+      "titulo": "Bloqueo por caché/componente, autorizaciones independientes y diagnóstico progress vs cfg(miri)",
+      "escenario": "Una corrida falla por caché de sysroot incompatible o componente ausente y además existe un bucle lento y una prueba aparentemente colgada.",
+      "objetivo": "Detener el flujo en BLOCKED hasta contar con autorizaciones externas independientes de instalación/caché/ejecución, y diferenciar monitoreo sin pérdida de cobertura (-Zmiri-report-progress) frente a reducción acotada con #[cfg(miri)].",
       "prerequisitos": [
-        "Toolchain nightly-2026-12-06 con componente miri presente en sandbox autorizado",
-        "Código con acotación #[cfg(miri)] para bucles intensivos",
-        "Registro del fallo previo de caché o timeout"
+        "Registro exacto del error de componente ausente / caché previa (si falta en sesión, estado inicial BLOCKED)",
+        "Autorizaciones externas independientes para instalar componente, limpiar caché (clean/setup) y relanzar pruebas",
+        "Contenedor efímero sin credenciales para cualquier prueba diagnóstica"
       ],
       "entradas": {
         "toolchain": "nightly-2026-12-06",
         "miriflags": "-Zmiri-backtrace=full -Zmiri-report-progress=100000"
       },
       "pasos": [
-        "Limpiar artefactos incompatibles y regenerar el sysroot limpio: cargo +nightly-2026-12-06 miri clean && cargo +nightly-2026-12-06 miri setup.",
-        "Reducir recuentos iterativos excesivos mediante #[cfg(miri)] en el fixture sintético sin alterar la lógica evaluada.",
-        "Relanzar con monitoreo de progreso y trazas UB sin recorte: MIRIFLAGS=\"-Zmiri-backtrace=full -Zmiri-report-progress=100000\" cargo +nightly-2026-12-06 miri test bounded_suite.",
-        "Si un panic del programa interpretado exigiera RUST_BACKTRACE=1, confirmar previamente ausencia de secretos en el contenedor antes de evaluar -Zmiri-disable-isolation."
+        "Confirmar autorización de mantenimiento antes de limpiar artefactos e iniciar sysroot limpio: cargo +nightly-2026-12-06 miri clean && cargo +nightly-2026-12-06 miri setup (o añadir componente miri solo si existe autorización de instalación).",
+        "Distinguir sin pérdida de cobertura: lanzar diagnóstico de progreso mediante MIRIFLAGS=\"-Zmiri-backtrace=full -Zmiri-report-progress=100000\" cargo +nightly-2026-12-06 miri test bounded_suite para localizar el punto lento sin alterar el test.",
+        "Solo si un bucle de stress iterativo resulta inviable, reducir recuento de iteraciones mediante #[cfg(miri)] manteniendo las ramas unsafe y declarando explícitamente la reducción acotada del espacio de entradas.",
+        "Si un panic del programa exigiera RUST_BACKTRACE=1, exigir primero VM/contenedor efímero sin secretos y autorización de seguridad aparte antes de considerar -Zmiri-disable-isolation; sanitizar logs de tokens/rutas antes de calcular SHA-256."
       ],
-      "resultado_esperado": "Restauración reproducible del sysroot Miri e identificación exacta del bloque básico donde el test se ralentiza o falla.",
+      "resultado_esperado": "Separación auditable de autorizaciones, recuperación limpia del sysroot y trazas redactadas distinguiendo progreso, reducción de carga #[cfg(miri)] y exclusiones.",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
-      "interpretacion": "-Zmiri-backtrace=full muestra trazas UB de Miri con el aislamiento activado; RUST_BACKTRACE=1 para panics de la aplicación sí requiere desactivar aislamiento temporalmente en sandbox seguro.",
+      "interpretacion": "-Zmiri-report-progress=100000 monitorea sin perder cobertura, #[cfg(miri)] reduce iteraciones asumiendo menor espacio de estados, y RUST_BACKTRACE=1 (a diferencia de -Zmiri-backtrace=full) exige deshabilitar aislamiento en entorno sin secretos.",
       "limites_y_advertencias": [
-        "No interpretar interrupciones por presupuesto de tiempo como PASS limpio.",
-        "Conservar sin editar EV-AT-SEC-010-BLOCKED-01 si la prueba no se ejecutó realmente."
+        "Nunca autoinstalar ni limpiar cachés sin autorización independiente cuando el flujo esté en BLOCKED.",
+        "Conservar sin editar EV-AT-SEC-010-BLOCKED-01 mientras no exista corrida real externa validada."
       ],
       "referencias": [
         "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
-        "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs"
+        "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs",
+        "https://github.com/rust-lang/miri/commit/0b704928bf099580349dffceae7866a4b18c9bd3"
       ],
       "evidencia_requerida": [
-        "Log completo de clean, setup y prueba relanzada",
-        "Valores MIRIFLAGS exactos y toolchain nightly-2026-12-06",
-        "Hash SHA-256 de registros conservados"
+        "Registro de autorizaciones independientes (instalación, caché, ejecución)",
+        "Logs redactados de clean/setup y prueba relanzada con rustc --version literal",
+        "Inventario de tests #[cfg(miri)] / #[cfg_attr(miri, ignore)] y hash SHA-256 sin secretos"
       ],
-      "riesgo": "BAJO · Costo de recompilación tras limpiar target/sysroot si no se separa el caché en CI.",
+      "riesgo": "BAJO · Costo de recompilación tras limpiar target/sysroot o interpretación errónea de exclusiones como cobertura.",
       "estado": "propuesto_no_ejecutado"
     }
   ]
