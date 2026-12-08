@@ -2,7 +2,7 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "cargo-fuzz",
   "id_catalogo": "AT-SEC-003",
-  "fecha_actualizacion": "2026-12-07",
+  "fecha_actualizacion": "2026-12-08",
   "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) y requieren entorno aislado autorizado.",
   "casos": [
     {
@@ -32,7 +32,7 @@
       "referencias": [
         "https://github.com/rust-fuzz/cargo-fuzz",
         "https://rust-fuzz.github.io/book/cargo-fuzz.html",
-        "https://github.com/rust-fuzz/cargo-fuzz/blob/main/src/main.rs"
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs"
       ],
       "evidencia_requerida": [
         "Versión de cargo-fuzz y output exacto de rustc +nightly --version",
@@ -40,7 +40,14 @@
         "Hash SHA-256 del arnés y de cualquier artefacto crash-* minimizado o resumen de cierre sin fallos"
       ],
       "riesgo": "MEDIO · Alto consumo de CPU/disco o exposición de entradas sensibles en fuzz/artifacts/ si el corpus inicial contiene datos reales.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado",
+        "objetivo": "parser_sintetico (fuzz/fuzz_targets/parser_sintetico.rs)",
+        "corpus": "semillas sintéticas en fuzz/corpus/parser_sintetico/",
+        "sanitizer": "address",
+        "limites": "-max_total_time=120 -rss_limit_mb=2048 -max_len=4096"
+      }
     },
     {
       "id": "CU-AT-SEC-003-02",
@@ -67,7 +74,7 @@
       ],
       "referencias": [
         "https://github.com/rust-fuzz/cargo-fuzz",
-        "https://github.com/rust-fuzz/cargo-fuzz/blob/main/src/main.rs",
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs",
         "https://crates.io/crates/cargo-fuzz"
       ],
       "evidencia_requerida": [
@@ -76,11 +83,18 @@
         "Hashes SHA-256 de los registros de salida y fecha nightly"
       ],
       "riesgo": "BAJO · Corpus sintético acotado en entorno aislado.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate parcheado en rama separada",
+        "objetivo": "parser_sintetico",
+        "corpus": "corpus sintético heredado + caso mínimo de tmin",
+        "artefacto_previo": "fuzz/artifacts/parser_sintetico/caso_minimo",
+        "limites": "-runs=50000 -timeout=5"
+      }
     },
     {
       "id": "CU-AT-SEC-003-03",
-      "titulo": "Auditoría de cobertura del arnés con cargo fuzz coverage y sanitizer Thread/Memory",
+      "titulo": "Auditoría de cobertura del arnés y planificación separada de sanitizer Thread",
       "escenario": "Un equipo necesita verificar si su arnés de fuzzing ejercita realmente las ramas críticas del parser y evaluar punteros no inicializados o condiciones de carrera en código concurrente auxiliar.",
       "objetivo": "Medir la cobertura alcanzada sobre el corpus existente mediante cargo fuzz coverage y planificar ejecuciones complementarias con otro sanitizer sin desbordar recursos del host.",
       "prerequisitos": [
@@ -90,7 +104,7 @@
       ],
       "pasos": [
         "Verificar mediante cargo fuzz list que el objetivo existe en fuzz/Cargo.toml.",
-        "Ejecutar cargo fuzz coverage parser_sintetico recordando que coverage desactiva -Zbuild-std por defecto salvo configuración explícita.",
+        "Ejecutar cargo fuzz coverage parser_sintetico recordando que coverage desactiva --build-std (-Zbuild-std) por defecto salvo configuración explícita.",
         "Para ramas con concurrencia en código puro Rust, planificar una compilación separada mediante cargo fuzz build --sanitizer thread parser_sintetico antes de lanzar corridas acotadas.",
         "Consolidar el informe de cobertura identificando ramas no ejercitadas para ampliar semillas sintéticas sin inventar resultados no medidos."
       ],
@@ -103,7 +117,7 @@
       ],
       "referencias": [
         "https://rust-fuzz.github.io/book/cargo-fuzz.html",
-        "https://github.com/rust-fuzz/cargo-fuzz/blob/main/src/main.rs",
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs",
         "https://github.com/rust-fuzz/cargo-fuzz/releases"
       ],
       "evidencia_requerida": [
@@ -112,7 +126,16 @@
         "SHA-256 de los registros generados y limitaciones observadas"
       ],
       "riesgo": "MEDIO · Consumo elevado de espacio temporal en target/ durante instrumentaciones múltiples por sanitizer.",
-      "estado": "propuesto_no_ejecutado"
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate con concurrencia en código puro Rust",
+        "objetivo": "parser_sintetico",
+        "corpus": "fuzz/corpus/parser_sintetico/",
+        "herramientas": "LLVM coverage compatible con la nightly registrada",
+        "sanitizers_planificados": [
+          "thread"
+        ]
+      }
     }
   ]
 }
