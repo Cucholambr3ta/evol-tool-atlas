@@ -552,27 +552,32 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "80d08892cffcac1e27c929e9c31349c3e055bf9ecfb1a0a4b624f68932457855"
+          "sha256": "2ad5d06b29bd0119bac2c509cd450b72b598c20a93b647c7a4adfde1a462a33c",
+          "sha256_anterior": "80d08892cffcac1e27c929e9c31349c3e055bf9ecfb1a0a4b624f68932457855"
         },
         {
           "archivo": "README.md",
           "estado": "modificado",
-          "sha256": "3ca3cfab830c0825486debda5c3fcb34f2eed7e0b4ff43f347e37b700f677c9b"
+          "sha256": "8ba189c0ee43ded933ce6d2d0c38e3e2d7810bc825c43bbc759faf66800ece83",
+          "sha256_anterior": "3ca3cfab830c0825486debda5c3fcb34f2eed7e0b4ff43f347e37b700f677c9b"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "7d0b645ab90efd7491f08583c069fa32d546ae9da9a8b2f5a269f7bf24850e06"
+          "sha256": "9c412b1749a7b1afb0c4dcca6186e11d549a4815aa8abae5ecdcaec52e2d3e58",
+          "sha256_anterior": "7d0b645ab90efd7491f08583c069fa32d546ae9da9a8b2f5a269f7bf24850e06"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "1a03e5c6b1e31a92715939bf8d69262668c39c9c913a272c835bc0b43f8b9dd5"
+          "sha256": "a18884b277d390496205446eeec514b14f0305b6e1fcacfa50fd1cff79ee8c7d",
+          "sha256_anterior": "1a03e5c6b1e31a92715939bf8d69262668c39c9c913a272c835bc0b43f8b9dd5"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "5788c308777b00ef4d59c373a9b8f240eb0a99b849ca96d5537167f7aaa34f14"
+          "sha256": "422cdb92d27d3874a16bc18b7c944e088cc8b600bcb6fabdcdd5234f83db7e79",
+          "sha256_anterior": "5788c308777b00ef4d59c373a9b8f240eb0a99b849ca96d5537167f7aaa34f14"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -592,39 +597,29 @@
       ],
       "fuentes": [
         {
-          "url": "https://api.github.com/repos/rust-lang/miri",
-          "tipo": "github_api_repo",
-          "estado": "VERIFIED"
+          "url": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/cargo-miri/src/phases.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
         },
         {
-          "url": "https://raw.githubusercontent.com/rust-lang/miri/master/README.md",
-          "tipo": "github_raw_source",
-          "estado": "VERIFIED"
+          "url": "https://github.com/rust-lang/miri/blob/0b704928bf099580349dffceae7866a4b18c9bd3/README.md",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
+        },
+        {
+          "url": "https://github.com/rust-lang/miri",
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
         },
         {
           "url": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
-          "tipo": "official_docs_html",
-          "estado": "VERIFIED"
+          "tipo": "oficial_documentacion",
+          "estado": "VERIFICADO"
         },
         {
-          "url": "https://api.github.com/repos/rust-lang/miri/commits/master",
-          "tipo": "github_api_commit",
-          "estado": "VERIFIED"
-        },
-        {
-          "url": "https://api.github.com/repos/rust-lang/miri/contents",
-          "tipo": "github_api_contents",
-          "estado": "VERIFIED"
-        },
-        {
-          "url": "https://api.github.com/repos/rust-lang/miri/contents/doc",
-          "tipo": "github_api_contents",
-          "estado": "VERIFIED"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/rust-lang/miri/master/LICENSE-MIT",
-          "tipo": "github_raw_source",
-          "estado": "VERIFIED"
+          "url": "https://github.com/rust-lang/miri/blob/master/LICENSE-MIT",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO"
         }
       ],
       "bloqueos": [],
@@ -632,7 +627,8 @@
         "DOC-10",
         "DOC-12"
       ],
-      "justificacion_nivel": "Actualiza referencia nightly upstream al commit 0b704928bf09 (2026-12-06) manteniendo *_anterior, neutraliza menciones PLAT-01/03, documenta MIRIFLAGS y límites de aislamiento/RNG/FFI. Conserva EV-AT-SEC-010-BLOCKED-01 sin fabricar L4."
+      "justificacion_nivel": "Elevado en D013 QUALITY-01 con toolchain unificada nightly-2026-12-06, subcomandos cargo-miri/src/phases.rs, reenvío selectivo -Zmiri-env-forward/-Zmiri-env-set, ejemplo sintético unsafe y distinción backtrace/flags unsound. Conserva EV-AT-SEC-010-BLOCKED-01 sin fabricar L4.",
+      "fecha_actualizacion_quality_01": "2026-12-08"
     }
   ],
   "integridad_catalogo": {

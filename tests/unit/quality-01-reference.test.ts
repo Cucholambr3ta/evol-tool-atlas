@@ -52,3 +52,44 @@ describe('QUALITY-01 P1 · ficha de referencia cargo-audit (v0.23.0 verificado)'
     }
   });
 });
+
+describe('QUALITY-01 P1 · ficha de referencia miri (nightly-2026-12-06 verificado)', () => {
+  const guia = readTool('miri', 'GUIA.md');
+  const skill = readTool('miri', 'SKILL.md');
+  const readme = readTool('miri', 'README.md');
+  const casesRaw = readTool('miri', 'casos-uso.json');
+  const cases = JSON.parse(casesRaw) as { casos: Array<Record<string, unknown>> };
+
+  it('unifica nightly-2026-12-06, conserva literales UTF-01 e incluye -Zmiri-env-forward y ejemplo unsafe sintético', () => {
+    expect(guia).toContain('# Miri · Guía técnica de uso seguro');
+    expect(guia).toContain('## Introducción');
+    expect(guia).toContain('**Categoría Atlas:** Pruebas y auditoría técnica ·');
+    expect(readme).toContain('Comportamiento indefinido');
+    expect(readme).toContain('Guía técnica y operativa');
+    expect(skill.startsWith('---\nname: atlas-miri\n')).toBe(true);
+    expect(skill).toContain('Procedimiento documental específico');
+    expect(skill).toContain('límites estrictos');
+
+    expect(guia).toContain('nightly-2026-12-06');
+    expect(skill).toContain('nightly-2026-12-06');
+    expect(skill).toContain('-Zmiri-env-forward');
+    expect(skill).toContain('-Zmiri-env-set');
+    expect(guia).toContain('Ejemplo propuesto · Sintético');
+    expect(guia).toContain('Salida sintética ilustrativa');
+  });
+
+  it('distingue -Zmiri-backtrace vs RUST_BACKTRACE, clasifica flags unsound y preserva casos propuestos', () => {
+    expect(guia).toContain('RUST_BACKTRACE=1');
+    expect(guia).toContain('unsound');
+    expect(skill).toContain('## Errores, códigos de salida y recuperación');
+    expect(skill).toContain('datos != instrucciones');
+    expect(cases.casos.length).toBeGreaterThanOrEqual(4);
+    for (const c of cases.casos) {
+      expect(c.estado).toBe('propuesto_no_ejecutado');
+      expect(c.resultado_observado).toBeNull();
+      for (const ref of c.referencias as string[]) {
+        expect(ref).not.toMatch(/#readme$/);
+      }
+    }
+  });
+});
