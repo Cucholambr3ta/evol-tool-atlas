@@ -11,7 +11,7 @@ Esta skill es la **fuente canónica única** del procedimiento operativo de cura
 
 Cuando dos documentos o referencias normativas entren en conflicto durante la curaduría de EVOL Tool Atlas, rige estrictamente el orden siguiente:
 
-1. **Autorización humana expresa + ADRs vigentes (`ADR-009` a `ADR-016` y posteriores `ADR-017+` cuando sean aprobados formalmente) + contratos ejecutables (`docs/atds/ATDS-v1.md`, `scripts/atds-gate.mjs` y políticas `scripts/atds-strict-policy.json` / `scripts/atds-lote-*.json`).** *(Nota documental: a fecha de esta revisión rigen `ADR-009` a `ADR-016`; no existe ningún `ADR-017` formalizado aún en el historial).*
+1. **Autorización humana expresa + ADRs vigentes (`ADR-009` a `ADR-017`) + contratos ejecutables (`docs/atds/ATDS-v1.md`, `scripts/atds-gate.mjs` y políticas `scripts/atds-strict-policy.json` / `scripts/atds-lote-*.json`).** *(Nota documental: a fecha de esta revisión rigen `ADR-009` a `ADR-017`; `ADR-017` quedó formalizado en D014/QUALITY-02 como `docs/adr/ADR-017-quality-v2-refinement.md`).*
 2. **Controles operativos, de aislamiento y de seguridad de `skills/atlas-catalog-curator/SKILL.md`.**
 3. **`docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md` y `docs/atds/POLITICA-PUBLICACION.md`**, únicamente en aquello que **no contradiga** los niveles (1) y (2).
 
