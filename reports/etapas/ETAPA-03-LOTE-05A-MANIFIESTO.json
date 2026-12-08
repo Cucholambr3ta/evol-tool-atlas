@@ -33,25 +33,25 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "207f3665a2be51219c388477511c03e0be671d28e5da4e52809d42085043647c",
+          "sha256": "a83171c0f218fbf5ad14011eb0eeb3635a933dbe00c3e5d9308462543ca32a4a",
           "sha256_anterior": "a36b7040d35efb2b5a697e69c48f110fcca78162e37d573257cd61dada8593d7"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "dd0df5a753d7c863e46f7f4a5ad661dfa00d74bc6723ad95be2f190458fc7d94",
+          "sha256": "99e156d2ba4c91e42ae721e51a85c6fe7fa2eeeb225871b17a9abe52ece85ea9",
           "sha256_anterior": "95c3285323f669958212c01889508366c69d81c46707ae0a048e6201c6b05528"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "d60c0b0d2b5b51c388311781a9f9f9a7f64308a8a852af07d46e0fbdec0940d9",
+          "sha256": "80aaad6badd7abfb82bdb068dc2e884939a4828d0ad31aea244de457c0d38f51",
           "sha256_anterior": "283b9aef0a9827a50b9ac2f37b531870a912ecce094501dec975ecc7395c5745"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "c2559b3509e91d436c664cb73710bb5303ffa5abb4c1eddee1a77c44895ea85c",
+          "sha256": "670a35cafb53b231d0e30b702cb99f3c11bd47481f70dfe3ff8813ea77b20821",
           "sha256_anterior": "3c50ffb34aa60d396ce21b710c4282b97a6ecd37ad706fa89bbef45aaee65dae"
         },
         {
@@ -72,7 +72,7 @@
         {
           "archivo": "README.md",
           "estado": "modificado",
-          "sha256": "ee7f8cbe65c8be50cadcbebe61e95a8c3598595e0b493fd24b43d49a29e7010a",
+          "sha256": "e0b0e404ac18d11deb807dd49331bbfa334a28418cde0e7a08245d7e96baf92a",
           "sha256_anterior": "ba9fc1d02ac8a1985c7ec2cfb2e47b1839d0098cb1fd147aed1c092d643a43c9"
         },
         {
@@ -83,8 +83,18 @@
       ],
       "fuentes": [
         {
-          "url": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
-          "tipo": "oficial_release",
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+          "tipo": "oficial_codigo",
           "estado": "VERIFICADO_EN_CODIGO"
         },
         {
@@ -93,19 +103,9 @@
           "estado": "VERIFICADO_EN_CODIGO"
         },
         {
-          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs",
-          "tipo": "oficial_codigo",
-          "estado": "VERIFICADO_EN_CODIGO"
-        },
-        {
           "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
           "tipo": "oficial_codigo",
           "estado": "VERIFICADO_EN_CODIGO"
-        },
-        {
-          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/audit.toml.example",
-          "tipo": "oficial_documentacion",
-          "estado": "VERIFICADO"
         },
         {
           "url": "https://github.com/rustsec/advisory-db",
@@ -118,7 +118,7 @@
         "DOC-10",
         "DOC-12"
       ],
-      "justificacion_nivel": "L3 validado y elevado en D013 QUALITY-01 contra código exacto cargo-audit/v0.23.0 (metadata, GUIA de 14 secciones, 4 casos CQS-100 y SKILL SQS-100 con colocación clap antes de bin y códigos 0/1/2). Conserva EV-AT-SEC-005-01 histórico sin fabricar L4.",
+      "justificacion_nivel": "L3 validado y calibrado en D013 + D013.1 frente a código exacto cargo-audit/v0.23.0 (audit.rs, binary_scanning.rs, fix.rs, update_db.rs, auditor.rs, presenter.rs, config.rs, Cargo.toml): colocación clap, fix --file y --features=fix modificando solo Cargo.lock, unidades enteras en bytes + bug de 0 en v0.23.0, modo offline real (índice crates.io y política de antigüedad DB) y autorizaciones separadas. Conserva EV-AT-SEC-005-01 intacto.",
       "fecha_actualizacion_quality_01": "2026-12-08"
     },
     {
