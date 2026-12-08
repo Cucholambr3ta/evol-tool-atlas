@@ -436,10 +436,11 @@ export const FICHAS = {
       prioritySections({
         classification: 'Pruebas y auditoría técnica · Fuzzing · Ficha individual',
         catalogId: 'AT-SEC-003',
-        checked: 'Comprobación documental del 25 de noviembre de 2026.',
+        checked: 'Comprobación documental del 7 de diciembre de 2026.',
         version: '0.13.2',
         hostNote: 'Instalación y funcionamiento en el host: no verificados.',
         platforms: {
+          official: 'Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente.',
           mentioned: 'Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente',
           requirements: 'Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.',
         },
@@ -452,7 +453,8 @@ export const FICHAS = {
         sources: [
           ['https://github.com/rust-fuzz/cargo-fuzz', 'Repositorio oficial'],
           ['https://rust-fuzz.github.io/book/cargo-fuzz.html', 'Rust Fuzz Book'],
-          ['https://github.com/rust-fuzz/cargo-fuzz/releases', 'Publicaciones oficiales'],
+          ['https://crates.io/crates/cargo-fuzz', 'Registro en crates.io'],
+          ['https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs', 'Código CLI en el tag 0.13.2'],
         ],
         sourcesNote: 'Las fuentes fueron consultadas externamente; no se descargó ni instaló software durante la compilación del Atlas.',
         security: [
@@ -468,8 +470,8 @@ export const FICHAS = {
       prioritySections({
         classification: 'Pruebas y auditoría técnica · MCP · Ficha individual',
         catalogId: 'AT-SEC-004',
-        checked: 'Comprobación documental del 25 de noviembre de 2026.',
-        version: '2.16.0',
+        checked: 'Comprobación documental del 7 de diciembre de 2026.',
+        version: '2.18.0',
         hostNote: 'Instalación y funcionamiento en el host: no verificados.',
         platforms: {
           mentioned: 'Linux, macOS y Windows con Node.js 22.23.4+, 24.22.1+ o 26.12.1+',
@@ -479,7 +481,7 @@ export const FICHAS = {
         example: ['Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.'],
         technical: [
           ['Licencia', 'Apache-2.0 (transición desde MIT; revisar LICENSE)'],
-          ['Mantenimiento', 'ACTIVO · última release 2.16.0 (2026-11-18)'],
+          ['Mantenimiento', 'ACTIVO · última release 2.18.0 (2026-12-05)'],
         ],
         sources: [
           ['https://github.com/modelcontextprotocol/inspector', 'Repositorio oficial'],

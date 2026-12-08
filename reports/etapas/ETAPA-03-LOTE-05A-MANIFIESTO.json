@@ -135,22 +135,26 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "1ce01521d78264bc8415e2f1fe2e1bce50e0337b4ed78ebedb168a837ff0bb6f"
+          "sha256": "e096e874af12f51602be75553b4aab1eb57eb308ebd21d7b49c00e18f938054f",
+          "sha256_anterior": "1ce01521d78264bc8415e2f1fe2e1bce50e0337b4ed78ebedb168a837ff0bb6f"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
+          "sha256": "b4086437bbda8963ad66997e3917805ffaa837fc2af69e87cf47c5a239beefc0",
+          "sha256_anterior": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "89ffa9c5edd9e52ae7a98fb7fc5ceac93e9828b91c1dbd769faf9bde3b5ccc1a"
+          "sha256": "7e5730b7ccc64c3c569268a5ca3bf7c3d80afafd033f5b2fd4ca5fc88681fd67",
+          "sha256_anterior": "89ffa9c5edd9e52ae7a98fb7fc5ceac93e9828b91c1dbd769faf9bde3b5ccc1a"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "3c832dd92e2872f3d917ea502a965034ba794d57f548fc1bf51c690233641f41"
+          "sha256": "a5b7c4dc7dff7ead7af9ff99054cbb2fa88b34258ab681e092dddbab2b91fb1b",
+          "sha256_anterior": "3c832dd92e2872f3d917ea502a965034ba794d57f548fc1bf51c690233641f41"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -164,13 +168,15 @@
         },
         {
           "archivo": "README.md",
-          "estado": "sin_cambios",
-          "sha256": "f9cc49074fc377aed3bdf4e8c9be8ba6909a1b1fc5f6cef013c2df318daa7d15"
+          "estado": "modificado",
+          "sha256": "144be69d306d1d811c27e1a9c8fc7d2b12d39cd535106b5c1bcc6cf1e200bfee",
+          "sha256_anterior": "f9cc49074fc377aed3bdf4e8c9be8ba6909a1b1fc5f6cef013c2df318daa7d15"
         },
         {
           "archivo": "index.html",
-          "estado": "sin_cambios",
-          "sha256": "010aab83362f83da4ccd5e720c9eafb60dd86ddefd39c44abffb6f5e1390b860"
+          "estado": "modificado",
+          "sha256": "ee351b025a43aa519f3efba8de7fe323d85b559e82a2c148af9bad98187340a1",
+          "sha256_anterior": "010aab83362f83da4ccd5e720c9eafb60dd86ddefd39c44abffb6f5e1390b860"
         }
       ],
       "fuentes": [
@@ -226,22 +232,26 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "03d921088f4385250148b03a7f502383bcfcd0ac3f0c39b93ea078212970e045"
+          "sha256": "7f55f1279c9879ba470d14efddf965be78a31f0735b0b477f1489afd6c14462b",
+          "sha256_anterior": "03d921088f4385250148b03a7f502383bcfcd0ac3f0c39b93ea078212970e045"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
+          "sha256": "ddb562237ee121961e138afa46ed8224cdd0175886b7e517083a7f7aaf4dd3fb",
+          "sha256_anterior": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
+          "sha256": "59bc3594b3efa1cbdd5e6be827bab594f78b7d911633a453a6e80edaeb30ebbb",
+          "sha256_anterior": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "3c705dfb874502885eb1b349d5aaa22df3ee64251e2514c9ba6545ab3770d815"
+          "sha256": "856484a45a2f454ddff5c785753f5e270f9aff3c961eed345a9a73d520b37ed1",
+          "sha256_anterior": "3c705dfb874502885eb1b349d5aaa22df3ee64251e2514c9ba6545ab3770d815"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -255,13 +265,15 @@
         },
         {
           "archivo": "README.md",
-          "estado": "sin_cambios",
-          "sha256": "dfb2596d579efc49c6e9757e7de6fc5f96d616294d7e99e303180bed799431d8"
+          "estado": "modificado",
+          "sha256": "f9b34f999fd223d7a7b84a31c1a64b58805d11ff4f3a1103ce3d3fc52b49783a",
+          "sha256_anterior": "dfb2596d579efc49c6e9757e7de6fc5f96d616294d7e99e303180bed799431d8"
         },
         {
           "archivo": "index.html",
-          "estado": "sin_cambios",
-          "sha256": "27b55fa9c5892368fcedd4fff5a56dc00555af8bec5a2ed47dce560bbeffee71"
+          "estado": "modificado",
+          "sha256": "3fa97da2c68a8002d5ad64354eefba390bf5e19a02ad69bdc767f53bfdc97355",
+          "sha256_anterior": "27b55fa9c5892368fcedd4fff5a56dc00555af8bec5a2ed47dce560bbeffee71"
         }
       ],
       "fuentes": [
