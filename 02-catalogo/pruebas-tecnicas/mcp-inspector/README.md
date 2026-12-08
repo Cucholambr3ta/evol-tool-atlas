@@ -5,7 +5,7 @@
 **Versión de referencia verificada:** `2.18.0` (línea v2; transición `MIT` a `Apache-2.0`)  
 **Verificación documental:** `2026-12-07` · **Estado:** fuente y release verificadas; sin ejecución en este host (`BLOCKED` histórico conservado).
 
-`MCP Inspector` es la herramienta oficial de inspección y prueba determinista del proyecto Model Context Protocol. En su arquitectura v2 (`2.18.0`) agrupa en un único paquete npm una interfaz web interactiva (servidor backend Hono + frontend React en puerto `6274`, junto a un sandbox de MCP Apps en `6275`), un modo consola interactiva (`--tui`) y un cliente automatizable por línea de comandos (`--cli`) sobre transportes `stdio`, Streamable HTTP (`http`) y `sse`.
+`MCP Inspector` es la herramienta oficial de inspección y prueba determinista del proyecto Model Context Protocol. En su arquitectura v2 (`2.18.0`) agrupa en un único paquete npm una interfaz web interactiva (servidor backend Hono + frontend React en puerto `6274`, junto a un sandbox de MCP Apps en `6275` y un origen dedicado `6278` cuando una App declara `_meta.ui.domain`), un modo consola interactiva (`--tui`) y un cliente automatizable por línea de comandos (`--cli`) sobre transportes `stdio`, Streamable HTTP (`http`) y `sse`.
 
 Sirve para auditar capacidades negociadas (`initialize`), listar y validar esquemas de herramientas, recursos y prompts antes de conectar un servidor MCP a clientes o agentes de IA. No es un escáner de vulnerabilidades de código ni un sandbox de seguridad para servidores no confiables: conectar el Inspector a un servidor malicioso o invocar herramientas destructivas mediante `tools/call` produce efectos reales en el servidor conectado.
 

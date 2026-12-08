@@ -33,7 +33,7 @@
   "pendientes": [
     "Inspección de un servidor MCP de prueba con `initialize` y `tools/list`.",
     "Verificación de una llamada de solo lectura con datos ficticios.",
-    "Revisión de la licencia concreta de la versión 2.16.0."
+    "Revisión de la licencia concreta de la versión 2.18.0 (MIT/Apache-2.0/CC-BY-4.0)."
   ],
   "limitaciones_generales": [
     "La evidencia disponible no certifica seguridad, calidad ni compatibilidad universal.",

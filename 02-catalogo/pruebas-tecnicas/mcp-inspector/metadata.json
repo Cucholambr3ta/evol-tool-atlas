@@ -13,7 +13,7 @@
   "descripcion": "Suite oficial de inspección y prueba interactiva y por CLI/TUI para verificar contratos, transportes y respuestas de servidores Model Context Protocol.",
   "descripcion_anterior": "Herramientas de inspección y prueba determinista para servidores Model Context Protocol.",
   "problema_que_resuelve": "Inspeccionar esquemas de herramientas, recursos, prompts, capacidades negociadas y flujos OAuth o de sesión de servidores MCP antes de exponerlos a clientes o agentes de IA.",
-  "funciones_principales": "Cliente web interactivo integrado con servidor Hono en puerto 6274 más sandbox MCP Apps en puerto 6275 (arquitectura v2 sin proxy en puerto 6277); cliente CLI no interactivo (--cli) y cliente TUI (--tui); soporte para transportes STDIO local, Streamable HTTP (--transport http o /mcp) y SSE (--transport sse o /sse); catálogo persistente (--catalog) separado de configuración en solo lectura (--config); autenticación de API local mediante x-mcp-remote-auth (MCP_INSPECTOR_API_TOKEN), lista blanca de orígenes (ALLOWED_ORIGINS) y validación de cabecera Host.",
+  "funciones_principales": "Cliente web interactivo integrado con servidor Hono en puerto 6274 más sandbox MCP Apps en puerto 6275 y origen dedicado 6278 si una App declara _meta.ui.domain (arquitectura v2 sin proxy en puerto 6277); cliente CLI no interactivo (--cli) y cliente TUI (--tui); soporte para transportes STDIO local, Streamable HTTP (--transport http o /mcp) y SSE (--transport sse o /sse); catálogo persistente (--catalog) separado de configuración en solo lectura (--config); autenticación de API local mediante x-mcp-remote-auth (MCP_INSPECTOR_API_TOKEN), lista blanca de orígenes (ALLOWED_ORIGINS) y validación de cabecera Host.",
   "uso_previsto": "Auditoría de contrato observable e inspección controlada de servidores MCP propios o autorizados en entornos aislados antes de su integración con agentes.",
   "uso_evol_propuesto_anterior": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
   "caso_uso_evol_anterior": "Verificar contratos, herramientas y recursos de servidores MCP de EVOL antes de conectarlos a agentes.",
@@ -112,14 +112,14 @@
       "contradicciones": "GitHub API reporta license=NOASSERTION por el texto de transición dual MIT/Apache-2.0 en LICENSE."
     },
     {
-      "dato": "Arquitectura v2: un único servidor Hono en puerto 6274 (sin proxy v1 en 6277), puerto sandbox MCP Apps 6275, separación --config vs --catalog y autenticación MCP_INSPECTOR_API_TOKEN",
+      "dato": "Arquitectura v2: un único servidor Hono en puerto 6274 (sin proxy v1 en 6277), puerto sandbox MCP Apps 6275, origen dedicado 6278 (MCP_APP_ORIGIN_PORT) para Apps con _meta.ui.domain, separación --config vs --catalog y autenticación MCP_INSPECTOR_API_TOKEN",
       "fuente": "docs/v1-to-v2-migration.md",
       "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
       "tipo": "oficial_documentacion",
       "version": "2.x (v2.18.0)",
       "fecha_consulta": "2026-12-07",
       "estado": "VERIFICADO",
-      "contradicciones": "En v1 existía proxy separado en puerto 6277 (MCP_PROXY_AUTH_TOKEN); en v2 desaparece el proxy y el token pasa a ser MCP_INSPECTOR_API_TOKEN por cabecera x-mcp-remote-auth."
+      "contradicciones": "En v1 existía proxy separado en puerto 6277 (MCP_PROXY_AUTH_TOKEN); en v2 desaparece el proxy y el token pasa a ser MCP_INSPECTOR_API_TOKEN por cabecera x-mcp-remote-auth. MCP_PROXY_AUTH_TOKEN solo se conserva como fallback deprecado."
     },
     {
       "dato": "Protecciones del servidor web: bind exclusivo por defecto a 127.0.0.1 (DANGEROUSLY_BIND_ALL_INTERFACES), ALLOWED_ORIGINS fail-closed con esquema obligatorio, Host allow-list (403) y uso de DANGEROUSLY_OMIT_AUTH",

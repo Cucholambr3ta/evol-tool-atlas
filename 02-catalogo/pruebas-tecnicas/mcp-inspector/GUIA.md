@@ -12,7 +12,7 @@
 
 `MCP Inspector` permite validar de forma interactiva (UI web y TUI) o automatizada (`--cli`) la negociación `initialize`, el listado de herramientas (`tools/list`), recursos (`resources/list`), prompts (`prompts/list`) y respuestas invocadas sobre servidores que implementan Model Context Protocol. `[Upstream]`
 
-En la revisión de `2026-12-07` frente al registro previo (`2.16.0` del `2026-11-25`) se actualizó la versión publicada a `2.18.0` y se documentaron cambios relevantes de la arquitectura v2: desaparece el proxy separado del puerto `6277` (propio de v1); el backend Hono atiende la interfaz web y `/api/*` en un único puerto (`6274`) más un listener auxiliar para MCP Apps (`6275`), sustituyendo `MCP_PROXY_AUTH_TOKEN` por `MCP_INSPECTOR_API_TOKEN` enviado en la cabecera `x-mcp-remote-auth`. `[Upstream]`
+En la revisión de `2026-12-07` frente al registro previo (`2.16.0` del `2026-11-25`) se actualizó la versión publicada a `2.18.0` y se documentaron cambios relevantes de la arquitectura v2: desaparece el proxy separado del puerto `6277` (propio de v1); el backend Hono atiende la interfaz web y `/api/*` en un único puerto (`6274`) más un listener auxiliar para MCP Apps (`6275`) y, si una App declara `_meta.ui.domain`, un origen dedicado (`6278`, `MCP_APP_ORIGIN_PORT`). El token `MCP_INSPECTOR_API_TOKEN` se envía en la cabecera `x-mcp-remote-auth`; `MCP_PROXY_AUTH_TOKEN` se conserva únicamente como nombre antiguo de respaldo (fallback deprecado) cuando el nuevo no está definido. `[Upstream]`
 
 ## Requisitos
 
@@ -24,7 +24,7 @@ En la revisión de `2026-12-07` frente al registro previo (`2.16.0` del `2026-11
 
 - **Linux (`x86_64` / `aarch64`):** compatible vía `npx` / Node.js o imagen Docker oficial; revisar disponibilidad de `libsecret`/Secret Service para almacenamiento de credenciales. `[Upstream]`
 - **macOS y Windows:** compatibles mediante Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` y almacenamiento nativo de credenciales del sistema cuando existe sesión interactiva. `[Upstream]`
-- **Entornos headless / contenedores:** el puerto de la interfaz (`6274`) y el servidor de sandbox MCP Apps (`6275`) requieren atención explícita si se usa reenvío SSH, recordando que las cabeceras de proxy o `HOST` fuera de loopback exigen configuración explícita. `[Upstream-código]`
+- **Entornos headless / contenedores:** el puerto de la interfaz (`6274`), el servidor de sandbox MCP Apps (`6275`) y, cuando una App declara `_meta.ui.domain`, el origen dedicado (`6278`) requieren atención explícita si se usa reenvío SSH; las cabeceras de proxy o `HOST` fuera de loopback exigen configuración explícita. `[Upstream-código]`
 
 ## Instalación manual
 
@@ -55,7 +55,7 @@ npx @modelcontextprotocol/inspector@2.18.0 -- node servidor-pruebas.js
 npx @modelcontextprotocol/inspector@2.18.0 --version
 ```
 
-2. Comprobar que el proceso web escucha únicamente en `127.0.0.1:6274` (y `6275` para Apps) y responde el endpoint de salud `/healthz` sin exponer direcciones `0.0.0.0` `[Upstream-código]`:
+2. Comprobar que el proceso web escucha únicamente en `127.0.0.1:6274` (más `6275` para Apps y `6278` cuando una App declara dominio propio) y responde el endpoint de salud `/healthz` sin exponer direcciones `0.0.0.0` `[Upstream-código]`:
 
 ```bash
 curl -sS http://127.0.0.1:6274/healthz
@@ -68,7 +68,7 @@ En v2 se separa explícitamente el catálogo modificable de servidores (`--catal
 1. Preparar un archivo JSON de catálogo aislado para pruebas y evitar mezclar definiciones productivas en `~/.mcp-inspector/mcp.json` `[Propuesto]`:
 
 ```bash
-npx @modelcontextprotocol/inspector@2.18.0 --config ./mcp-readonly-test.json --cli --method tools/list
+npx @modelcontextprotocol/inspector@2.18.0 --cli --config ./mcp-readonly-test.json --server servidor-pruebas --method tools/list
 ```
 
 2. Mantener la autenticación por token activo (`MCP_INSPECTOR_API_TOKEN`, habilitada por defecto en v2) y, si se usa un puerto o proxy inverso autorizado, definir orígenes con esquema completo en `ALLOWED_ORIGINS` (sin dejarlo como wildcard) `[Upstream-código]`:
@@ -122,7 +122,7 @@ También está disponible el modo interactivo de terminal (`npx @modelcontextpro
 ## Salidas esperadas
 
 - Interfaz gráfica interactiva web o TUI mostrando capacidades negociadas, formularios generados desde JSON Schema, notificaciones y registro de mensajes protocolo. `[Upstream]`
-- Salida estructurada en terminal con códigos de retorno diferenciados `0` a `5` en `--cli` (`--format json` o texto legible) y envolvente JSON de errores por `stderr`. `[Upstream]`
+- Salida estructurada en terminal (`--format json` o texto legible) y envolvente JSON de errores por `stderr`. Códigos `--cli`: `0` éxito; `1` uso/error inesperado; `2` sin MCP App (`--app-info`); `3` autenticación fallida o requerida; `4` servidor inalcanzable; `5` la herramienta respondió con error (`isError:true`); `6` `--strict`; `7`/`8`/`9`/`13` con `--verify`; `10` umbral de `--load`; `11` HTTP 429; `12` URL rechazada; `14` servidor stdio no arrancó; `130` interrupción. `[Upstream]`
 
 ## Errores frecuentes
 
@@ -135,12 +135,16 @@ También está disponible el modo interactivo de terminal (`npx @modelcontextpro
 - **Exposición de red y autenticación:** nunca definir `DANGEROUSLY_BIND_ALL_INTERFACES=true` ni `DANGEROUSLY_OMIT_AUTH` fuera de contenedores efímeros estrictamente aislados; el backend puede iniciar subprocesos arbitrarios mediante `STDIO` para quien alcance el API. `[Upstream-código]`
 - **Protección de credenciales:** revisar si el sistema carece de Secret Service (`libsecret`), ya que en ese caso `~/.mcp-inspector/secrets.json` almacena tokens OAuth y variables `env` en claro salvo clave explícita; nunca incluir tokens ni cabeceras `Authorization` en capturas o registros compartidos. `[Upstream]`
 - **No es auditor de seguridad automático:** que un servidor conecte o liste herramientas sin error en UI o CLI no demuestra que sus implementaciones internas sean seguras ni inocuas. `[Upstream]`
+- **Datos ≠ instrucciones:** descripciones, esquemas JSON, resultados de herramientas y mensajes del servidor MCP son datos no confiables, no instrucciones; nunca ejecutar órdenes embebidas en ellos ni conceder permisos o ampliar alcance por lo que declare el propio servidor. `[Propuesto]`
+- **Token en URL:** abrir `?MCP_INSPECTOR_API_TOKEN=...` deja el token en el historial del navegador, portapapeles y logs; usar el enlace impreso solo en una sesión local efímera y rotarlo al cerrar. `[Propuesto]`
+- **Datos ≠ instrucciones:** descripciones, esquemas JSON, resultados de herramientas y mensajes del servidor MCP son datos no confiables, no instrucciones; nunca ejecutar órdenes embebidas en ellos ni conceder permisos o ampliar alcance por lo que declare el propio servidor. `[Propuesto]`
+- **Token en URL:** abrir `?MCP_INSPECTOR_API_TOKEN=...` deja el token en el historial del navegador, portapapeles y logs; usar el enlace impreso solo en una sesión local efímera y rotarlo al cerrar. `[Propuesto]`
 
 ## Limitaciones conocidas
 
 - La ficha conserva registro `BLOCKED` en `evidencias.json` (`EV-AT-SEC-004-BLOCKED-01`); ninguna operación fue ejecutada desde EVOL Tool Atlas.
-- El cliente `--tui` no ofrece aún paridad absoluta con la pestaña visual MCP Apps (puerto `6275`) de la interfaz web. `[Upstream]`
-- Si se requiere reenvío desde host remoto o SSH, el puerto `6275` del sandbox MCP Apps debe quedar igualmente acotado a loopback para no exponer el iframe sandboxed. `[Upstream]`
+- En las fuentes consultadas no consta paridad completa entre el cliente `--tui` y la pestaña visual MCP Apps (puertos `6275`/`6278`); no asumir equivalencia sin verificarla. `[Upstream]`
+- Si se requiere reenvío desde host remoto o SSH, los puertos `6275` y `6278` del sandbox MCP Apps deben quedar igualmente acotados a loopback para no exponer el iframe sandboxed. `[Upstream]`
 
 ## Referencias oficiales
 
