@@ -24,9 +24,9 @@
   "estado_instalacion": "NO_VERIFICADA_EN_HOST",
   "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · EVIDENCIA_HISTORICA_BLOCKED",
   "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-12-06",
+  "fecha_verificacion": "2026-12-08",
   "fecha_verificacion_anterior": "2026-11-25",
-  "verificacion_fecha": "2026-12-06",
+  "verificacion_fecha": "2026-12-08",
   "verificacion_fecha_anterior": "2026-11-25",
   "version_historica": "1.12.0",
   "version_release_verificada": "1.12.0",
@@ -34,7 +34,7 @@
   "version_evidencia": null,
   "licencia": "MIT OR Apache-2.0 (proptest/Cargo.toml y crates.io; la API de GitHub detecta únicamente Apache-2.0)",
   "licencia_anterior": "MIT OR Apache-2.0",
-  "sistema_operativo": "Linux (validado en CI oficial .github/workflows/rust.yml sobre ubuntu-24.04 con Rust 1.88.0, stable, beta y nightly, incluyendo variantes no_std+alloc); compatibilidad con macOS y Windows inferida del ecosistema estándar de Cargo/Rust (las features fork y timeout requieren soporte de subprocesos del sistema operativo).",
+  "sistema_operativo": "Linux (validado en CI oficial .github/workflows/rust.yml sobre ubuntu-24.04 con Rust 1.88.0, stable, beta y nightly, incluyendo variantes no_std+alloc); macOS y Windows inferidos del ecosistema Cargo/Rust, no garantizados (fork y timeout requieren soporte de subprocesos del sistema operativo; las variables PROPTEST_* se ignoran en wasm32).",
   "sistema_operativo_anterior": "Linux, macOS y Windows con toolchain Rust (MSRV 1.88)",
   "dependencias": "Toolchain Rust y Cargo con MSRV 1.88 (edition 2021); crate de desarrollo proptest 1.12.0 con features por defecto std, fork, timeout y bit-set (y opcionales attr-macro, unstable, f16).",
   "dependencias_anterior": "Rust 1.88 o superior; crate de desarrollo `proptest` 1.12.",
@@ -45,16 +45,16 @@
     "documentacion": "https://proptest-rs.github.io/proptest/intro.html",
     "api": "https://docs.rs/proptest/latest/proptest/",
     "crates_io": "https://crates.io/crates/proptest",
-    "cargo_toml": "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
-    "config_codigo": "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs"
+    "cargo_toml": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/Cargo.toml",
+    "config_codigo": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs"
   },
   "fuentes_consultadas": [
     "https://github.com/proptest-rs/proptest",
     "https://proptest-rs.github.io/proptest/intro.html",
     "https://docs.rs/proptest/latest/proptest/",
     "https://crates.io/crates/proptest",
-    "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
-    "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs"
+    "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/Cargo.toml",
+    "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs"
   ],
   "referencias_oficiales": [
     {
@@ -75,14 +75,24 @@
     },
     {
       "label": "Manifiesto proptest/Cargo.toml",
-      "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml"
+      "url": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/Cargo.toml"
     },
     {
       "label": "Configuración y variables PROPTEST_* (config.rs)",
-      "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs"
+      "url": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs"
     }
   ],
   "registro_fuentes": [
+    {
+      "dato": "Defaults de Config::default(): cases 256, max_local_rejects 65536, max_global_rejects 1024, max_shrink_iters u32::MAX (traducido a 4×cases; 0 desactiva shrinking), max_flat_map_regens 1_000_000, max_default_size_range 100, max_shrink_time 0, fork false, timeout 0; PROPTEST_TIMEOUT implica fork y PROPTEST_DISABLE_FAILURE_PERSISTENCE actúa con cualquier valor",
+      "fuente": "proptest/src/test_runner/config.rs (tag v1.12.0)",
+      "url": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs",
+      "tipo": "oficial_codigo",
+      "version": "1.12.0",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "La ficha previa describía max_shrink_iters u32::MAX como ilimitado y citaba un tipo TooManyRejects inexistente."
+    },
     {
       "dato": "Repositorio proptest-rs/proptest activo en mantenimiento pasivo (pushed_at 2026-10-10); CI en .github/workflows/rust.yml ejecuta pruebas en ubuntu-24.04 (pinned 1.88.0, stable, beta, nightly) con builds no-default-features para std, fork y no_std+alloc",
       "fuente": "API de GitHub, README.md y .github/workflows/rust.yml",
@@ -106,7 +116,7 @@
     {
       "dato": "proptest/Cargo.toml declara version 1.12.0, rust-version 1.88, edition 2021, license MIT OR Apache-2.0 y default features std, fork, timeout y bit-set",
       "fuente": "proptest/Cargo.toml",
-      "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
+      "url": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/Cargo.toml",
       "tipo": "oficial_codigo",
       "version": "1.12.0",
       "fecha_consulta": "2026-12-06",
@@ -116,7 +126,7 @@
     {
       "dato": "Constantes de entorno y valores por defecto en Config: PROPTEST_CASES (256), PROPTEST_MAX_LOCAL_REJECTS (65536), PROPTEST_MAX_GLOBAL_REJECTS (1024), PROPTEST_MAX_SHRINK_ITERS (u32::MAX), PROPTEST_FORK (false), PROPTEST_TIMEOUT (0), PROPTEST_RNG_SEED y PROPTEST_DISABLE_FAILURE_PERSISTENCE",
       "fuente": "proptest/src/test_runner/config.rs",
-      "url": "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs",
+      "url": "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs",
       "tipo": "oficial_codigo",
       "version": "1.12.0",
       "fecha_consulta": "2026-12-06",
