@@ -38,10 +38,11 @@ describe('QUALITY-01 P0 · atlas-catalog-curator gobernabilidad, precedencia y s
   const opencode = fs.readFileSync(OPENCODE_PATH, 'utf8');
   const methodology = fs.readFileSync(METHODOLOGY_PATH, 'utf8');
 
-  it('invierte la precedencia errónea anterior y bloquea instrucciones incompatibles con ADR-009..ADR-016', () => {
+  it('invierte la precedencia errónea anterior y bloquea instrucciones incompatibles con ADR-009..ADR-017', () => {
     expect(canonical).not.toContain('prevalece la Metodología');
     expect(canonical).toContain('## Precedencia normativa y bloqueo de discrepancias');
-    expect(canonical).toContain('`ADR-009` a `ADR-016`');
+    expect(canonical).toContain('`ADR-009` a `ADR-017`');
+    expect(canonical).toContain('docs/adr/ADR-017-quality-v2-refinement.md');
     expect(canonical).toContain('no se modifican sin autorización adicional expresa');
     expect(canonical).toContain('**BLOQUEADO:** usar el procedimiento atómico por temporal');
     expect(canonical).toContain('**BLOQUEADO:** exigir siempre `ATLAS_OUT_DIR=<dist-aislado>`');
@@ -57,7 +58,7 @@ describe('QUALITY-01 P0 · atlas-catalog-curator gobernabilidad, precedencia y s
     expect(canonical).toContain('ATLAS_OUT_DIR=dist-preview npm run test:e2e');
     expect(canonical).toContain('127.0.0.1:4173');
     expect(opencode).toContain('ATLAS_OUT_DIR');
-    expect(opencode).toContain('ADR-009` a `ADR-016');
+    expect(opencode).toContain('ADR-009` a `ADR-017');
   });
 
   it('distingue lectura local estricta de git fetch origin y prohíbe patrones heredados inseguros', () => {

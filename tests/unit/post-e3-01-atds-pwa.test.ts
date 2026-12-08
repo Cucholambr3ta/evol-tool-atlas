@@ -122,7 +122,8 @@ describe('ATDS-UI-02/04: presencia, validez y acreditación', () => {
 describe('ATDS-UI-03: estado individual de los casos', () => {
   it('los casos conservan el estado registrado y la ausencia no se infiere', () => {
     const cases = [...details.values()].flatMap((d) => d.useCases);
-    expect(cases.length).toBe(66);
+    // 68 = 66 heredados + 2 casos de gitleaks añadidos en D014 (CU-AT-SEC-009-04/05: stdin y configuración/ignore).
+    expect(cases.length).toBe(68);
     expect(cases.every((c) => c.estado === 'propuesto_no_ejecutado')).toBe(true);
     expect(useCaseStateLabel(null)).toMatch(/no verificado/);
     expect(useCaseStateLabel('propuesto_no_ejecutado')).toBe('Propuesto · no ejecutado');
