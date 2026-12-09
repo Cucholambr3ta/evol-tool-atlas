@@ -21,6 +21,7 @@ Conviene conocer una diferencia crítica respecto a documentación antigua: en e
 - Copia local autorizada del repositorio o directorio a inspeccionar dentro de un entorno con control de acceso estricto sobre los archivos de reporte resultantes. `[Propuesto]`
 - Política definida de respuesta ante incidentes (rotación y revocación) antes de analizar historiales históricos reales, dado que detectar un secreto real exige acción posterior más allá de borrarlo del último commit. `[Upstream]`
 - Configuración TOML revisada (`--config`, `GITLEAKS_CONFIG` o `.gitleaks.toml`) cuando se añadan reglas propias o excepciones justificadas. `[Upstream-código]`
+- **Autorizaciones independientes por fase:** (a) lectura de la copia del repositorio; (b) ejecución del escaneo; (c) custodia del informe redactado; (d) rotación o reescritura de historial. Aprobar una fase no concede las siguientes. `[Propuesto]`
 
 ## Dependencias
 

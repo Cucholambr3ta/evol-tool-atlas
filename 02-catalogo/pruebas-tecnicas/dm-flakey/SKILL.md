@@ -9,13 +9,15 @@ description: Procedimiento documental específico y de alta criticidad para plan
 
 - Cuando un agente o ingeniero de sistemas necesite diseñar, auditar o documentar pruebas controladas de tolerancia a fallos de E/S o corrupción de bloques (`error_reads`, `drop_writes`, `error_writes`, `corrupt_bio_byte`, `random_*_corrupt`) sobre Linux.
 - Cuando se requiera validar la sintaxis de tabla de Device Mapper y el aislamiento mediante imágenes `loopback` desechables en una máquina virtual dedicada.
-- **Cuándo NO utilizarla:** absolutamente prohibido sobre discos físicos reales, volúmenes montados del sistema anfitrión, sistemas macOS/Windows, entornos productivos o máquinas donde el ejecutor no posea autorización explícita sobre kernel y almacenamiento.
+- **Cuándo NO utilizarla:** absolutamente prohibido sobre discos físicos reales, volúmenes montados del sistema anfitrión, sistemas macOS/Windows, entornos productivos o máquinas donde el ejecutor no posea autorización explícita sobre kernel y almacenamiento. Para captura y reproducción de un corte de energía → usar `dm-log-writes`; para verificar el sistema de archivos tras la corrupción → `fsck`/`btrfs check`; para pruebas de carga sostenida → `fio` en laboratorio aislado.
 
 ## Entradas mínimas
 
 - Identificación escrita del entorno virtual o laboratorio Linux aislado (nunca el host principal), versión objetivo del kernel (`uname -r`) y confirmación de disponibilidad de `CONFIG_DM_FLAKEY` y `dmsetup`.
 - Confirmación de imagen temporal sintética creada con `truncate`/`losetup` (ruta verificada `/dev/loop*`) libre de datos reales, junto con intervalos `<up>` y `<down>` y features elegidas.
 - Script o protocolo de limpieza con `trap` que garantice desmontaje y retirada del mapper aun en caso de interrupción.
+- **Autorizaciones independientes por fase:** (a) creación de la imagen loopback; (b) carga de la tabla Device Mapper; (c) ejecución de la ventana de fallos; (d) retirada y borrado. Aprobar una fase no concede las demás.
+- **Toolchain:** no se requiere compilador para usar el target incluido en el kernel; solo un build propio del kernel exige toolchain y `.config` verificables. Registrar `uname -r`, el tag de kernel documentado y, en distribuciones empaquetadas, la verificación del paquete (`dpkg -V` o `rpm -V`).
 
 ## Árbol de decisión
 
@@ -42,6 +44,7 @@ description: Procedimiento documental específico y de alta criticidad para plan
 
 ## Errores y limitaciones conocidas
 
+- **Códigos de salida:** `dmsetup create/remove/table` devuelve `0` en éxito y `1` ante error de sintaxis, permisos o dispositivo; los fallos inyectados al cliente de bloques se manifiestan como `EIO` o corrupción silenciosa, no como código de salida. Revisar `dmesg`/journal y el resultado del consumidor, no solo `dmsetup`.
 - El parámetro `<num_features>` cuenta tokens en `parse_features` (`drivers/md/dm-flakey.c`): un conteo erróneo o combinar `drop_writes` con `error_writes` provoca rechazo del kernel con `-EINVAL`.
 - `dmsetup remove` falla si un proceso o punto de montaje mantiene abierto el dispositivo virtual; forzar retiradas sin desmontar puede bloquear E/S del núcleo.
 - Exclusivo del kernel Linux; no emula latencia física real salvo al apilarse explícitamente con `dm-delay`.

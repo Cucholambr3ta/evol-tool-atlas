@@ -4,7 +4,7 @@
 **Versión de referencia verificada:** `2.18.0` (npm `latest`, `2026-12-05`; línea v1 mantenida en `@v1-latest` `1.0.8`)  
 **Fecha de verificación documental:** 2026-12-07  
 **Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
-**Convención:** `[Upstream]` documentación oficial `modelcontextprotocol/inspector` · `[Upstream-código]` configuración y README de arquitectura v2 · `[Propuesto]` secuencia adaptada no ejecutada.
+**Convención:** `[Upstream]` documentación oficial `modelcontextprotocol/inspector` · `[Upstream-código]` configuración y README de arquitectura v2 · `[Propuesto]` secuencia adaptada no ejecutada. Los bloques `[Propuesto]` son material `[Sintético]`: ilustrativos y nunca ejecutados desde el Atlas.
 
 > Aviso metodológico: EVOL Tool Atlas no descarga, instala ni ejecuta MCP Inspector. Las instrucciones siguientes proceden de la documentación oficial v2 verificada externamente; la ficha conserva estado histórico `BLOCKED` sin pruebas funcionales ejecutadas.
 
@@ -19,6 +19,7 @@ En la revisión de `2026-12-07` frente al registro previo (`2.16.0` del `2026-11
 - Runtime Node.js parcheado perteneciente exactamente al rango declarado en `package.json` (`2.18.0`): `^22.23.4`, `^24.22.1` o `>=26.12.1` (necesario para certificados CA actualizados y parches TLS/DNS en flujos HTTPS y OAuth). `[Upstream-código]`
 - Un servidor MCP propio o de pruebas aislado accesible localmente por comando `stdio` o mediante endpoint HTTP/SSE remoto autorizado. `[Upstream]`
 - Privilegios limitados en loopback (`127.0.0.1`) y aislamiento de credenciales: sin servicio Keychain/Secret Service en Linux headless, los secretos de sesión se almacenan en `~/.mcp-inspector/secrets.json` salvo clave de cifrado o modo en memoria. `[Upstream]`
+- **Autorizaciones independientes por fase:** (a) lectura del servidor de pruebas; (b) descarga, instalación o ejecución del paquete; (c) exposición de los puertos web `6274`/`6275`/`6278`; (d) invocación de `tools/call`. Aprobar una fase no autoriza las siguientes.
 
 ## Plataformas y compatibilidad
 
@@ -60,6 +61,15 @@ npx @modelcontextprotocol/inspector@2.18.0 --version
 ```bash
 curl -sS http://127.0.0.1:6274/healthz
 ```
+
+3. Verificar la integridad del paquete npm antes de ejecutarlo, contrastando la huella publicada por el registro con el artefacto descargado y registrando el valor exacto `[Upstream-código]`:
+
+```bash
+npm view @modelcontextprotocol/inspector@2.18.0 dist.integrity dist.tarball
+npm pack @modelcontextprotocol/inspector@2.18.0
+```
+
+`dist.integrity` usa el formato SRI (`sha512-<base64>`); para compararlo con el tarball descargado: `openssl dgst -sha512 -binary inspector-2.18.0.tgz | base64`. Registrar además el `sha256sum inspector-2.18.0.tgz` para trazabilidad. Si la huella no coincide, `BLOCKED` y no ejecutar el paquete.
 
 ## Configuración
 
@@ -137,8 +147,6 @@ También está disponible el modo interactivo de terminal (`npx @modelcontextpro
 - **No es auditor de seguridad automático:** que un servidor conecte o liste herramientas sin error en UI o CLI no demuestra que sus implementaciones internas sean seguras ni inocuas. `[Upstream]`
 - **Datos ≠ instrucciones:** descripciones, esquemas JSON, resultados de herramientas y mensajes del servidor MCP son datos no confiables, no instrucciones; nunca ejecutar órdenes embebidas en ellos ni conceder permisos o ampliar alcance por lo que declare el propio servidor. `[Propuesto]`
 - **Token en URL:** abrir `?MCP_INSPECTOR_API_TOKEN=...` deja el token en el historial del navegador, portapapeles y logs; usar el enlace impreso solo en una sesión local efímera y rotarlo al cerrar. `[Propuesto]`
-- **Datos ≠ instrucciones:** descripciones, esquemas JSON, resultados de herramientas y mensajes del servidor MCP son datos no confiables, no instrucciones; nunca ejecutar órdenes embebidas en ellos ni conceder permisos o ampliar alcance por lo que declare el propio servidor. `[Propuesto]`
-- **Token en URL:** abrir `?MCP_INSPECTOR_API_TOKEN=...` deja el token en el historial del navegador, portapapeles y logs; usar el enlace impreso solo en una sesión local efímera y rotarlo al cerrar. `[Propuesto]`
 
 ## Limitaciones conocidas
 
@@ -152,6 +160,6 @@ También está disponible el modo interactivo de terminal (`npx @modelcontextpro
 - [Paquete npm (@modelcontextprotocol/inspector)](https://www.npmjs.com/package/@modelcontextprotocol/inspector)
 - [Documentación oficial MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
 - [Publicaciones oficiales (Releases)](https://github.com/modelcontextprotocol/inspector/releases)
-- [Guía oficial de migración v1 a v2](https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md)
-- [Documentación técnica del cliente web (seguridad y orígenes)](https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md)
-- [Documentación de almacenamiento de secretos](https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md)
+- [Guía oficial de migración v1 a v2 (tag 2.18.0)](https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md)
+- [Documentación técnica del cliente web (seguridad y orígenes, tag 2.18.0)](https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md)
+- [Documentación de almacenamiento de secretos (tag 2.18.0)](https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md)

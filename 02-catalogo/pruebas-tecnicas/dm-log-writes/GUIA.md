@@ -4,7 +4,7 @@
 **Versión de referencia verificada:** Kernel Linux `v7.4-rc6` (`dm-log-writes`, `GPL-2.0-only`) + `replay-log` (`josefbacik/log-writes`, commit `7b70d8a6863c5de30933d42a7672d35d01d2dc6c`, `2024-07-09`)  
 **Fecha de verificación documental:** 2026-12-07  
 **Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
-**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` `drivers/md/dm-log-writes.c` y `replay-log.c` · `[Propuesto]` flujo aislado con imágenes loopback desechables no ejecutado.
+**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` `drivers/md/dm-log-writes.c` y `replay-log.c` · `[Propuesto]` flujo aislado con imágenes loopback desechables no ejecutado. Los bloques `[Propuesto]` son material `[Sintético]`: ilustrativos y nunca ejecutados desde el Atlas.
 
 > Aviso metodológico y advertencia crítica: EVOL Tool Atlas no carga targets del kernel, no compila `replay-log` ni crea mapeos de bloques. Tanto `dmsetup create` como `replay-log --replay` escriben sectores crudos destructivamente y exigen privilegios elevados; usar únicamente imágenes `loopback` sintéticas dentro de un entorno virtual aislado.
 
@@ -21,6 +21,7 @@ Conviene distinguir estrictamente los componentes: el target `dm-log-writes` res
 - Sistema Linux con opción de kernel `CONFIG_DM_LOG_WRITES` disponible y utilidad `dmsetup` (`lvm2`). `[Upstream]`
 - Privilegios `root` o `CAP_SYS_ADMIN` estrictamente acotados a una máquina virtual aislada o entorno desechable autorizado. `[Propuesto]`
 - Dos dispositivos o imágenes `loopback` sintéticas dedicadas: una de datos (`<dev_path>`) y otra de registro (`<log_dev_path>`) con capacidad suficiente para almacenar las cabeceras `log_write_entry` y el volumen entero de datos escritos. `[Upstream]`
+- **Autorizaciones independientes por fase:** (a) captura sobre la imagen loopback; (b) reproducción destructiva sobre la copia; (c) `fsck` correctivo (`-fy`) sobre la copia; (d) compilación o redistribución de `replay-log`. Aprobar una fase no concede las demás. `[Propuesto]`
 
 ## Dependencias
 
@@ -52,6 +53,7 @@ cd log-writes
 git checkout 7b70d8a6863c5de30933d42a7672d35d01d2dc6c
 git log -n 1 --oneline   # salida esperada: 7b70d8a6 Merge pull request #3…
 make                     # genera ./replay-log; código 0 si gcc y cabeceras están presentes
+sha256sum replay-log     # registrar el hash exacto del binario compilado
 ```
 
 ## Verificación de la instalación
@@ -64,6 +66,16 @@ sudo dmsetup targets | grep log-writes
 ```
 
 *(Nota: en `replay-log.c`, `--help` dispara `usage()` mostrando las opciones válidas por `stderr` y finaliza con código `1`.)* `[Upstream-código]`
+
+Verificación de integridad antes de reproducir `[Upstream-código]` / `[Propuesto]`:
+
+```bash
+git -C log-writes rev-parse HEAD   # debe coincidir con 7b70d8a6863c5de30933d42a7672d35d01d2dc6c
+sha256sum replay-log               # hash registrado del binario autorizado
+uname -r                           # kernel en ejecución; contrastar con el tag documentado
+```
+
+Si el commit, el hash del binario o el tag del kernel no coinciden con los registrados, `BLOCKED`: no reproducir sobre una copia no verificada.
 
 ## Configuración
 
@@ -95,8 +107,6 @@ SECTORES=$(sudo blockdev --getsz "$DATA_LOOP")
 ```bash
 sudo dmsetup create log-lab --table "0 $SECTORES log-writes $DATA_LOOP $LOG_LOOP"
 sudo dmsetup status log-lab
-# salida esperada: "0 <sectores> log-writes <nº entradas> <último sector asignado>"
-# y, si el log se agotó, el sufijo "logging_disabled"
 # salida esperada: "0 <sectores> log-writes <nº entradas> <último sector asignado>"
 # y, si el log se agotó, el sufijo "logging_disabled"
 ```
@@ -147,8 +157,10 @@ set -euo pipefail
 truncate -s 256M /tmp/dm-replay-target.img
 REPLAY_LOOP=$(sudo losetup --find --show /tmp/dm-replay-target.img)
 [ "$(sudo blockdev --getsz "$REPLAY_LOOP")" = "$SECTORES" ] || { echo "tamaño distinto al origen"; exit 1; }
-sudo ./replay-log --log "$LOG_LOOP" --replay "$REPLAY_LOOP" --end-mark post-fsync --check flush --fsck "e2fsck -fy $REPLAY_LOOP" -v
+sudo ./replay-log --log "$LOG_LOOP" --replay "$REPLAY_LOOP" --start-mark mkfs --end-mark post-fsync --check flush --fsck "e2fsck -fn $REPLAY_LOOP" -v
 ```
+
+`--start-mark mkfs` omite las entradas anteriores al formateo y acota la reproducción al tramo comprendido entre `mkfs` y `post-fsync`; sin él, la reproducción incluye la totalidad del log anterior y el punto de corte deja de ser comparable. El ejemplo usa `e2fsck -fn` (solo lectura, no modifica la copia): `0` = sin errores, `1`/`2` = errores corregidos en una pasada previa, `4` = errores no corregidos, `8` = error operativo. `e2fsck -fy` solo se autoriza sobre la copia desechable cuando se busca reparar y volver a comprobar; nunca sobre el dispositivo de origen. `[Upstream]` / `[Propuesto]`
 
 Limpieza obligatoria al término de cualquier sesión `[Propuesto]`:
 

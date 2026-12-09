@@ -36,6 +36,14 @@
         "Versión verificada de proptest y rustc"
       ],
       "riesgo": "MEDIO · Consumo elevado de CPU/RAM si se omite el límite superior en estrategias recursivas o colecciones.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con parser aislado",
+        "objetivo": "tests/prop_parser.rs (función parser pura, sin E/S)",
+        "estrategia": "string_regex(\"[a-z]{0,32}\") + bytes acotados",
+        "limites": "PROPTEST_CASES=512; tamaño máximo de entrada 32",
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "datos": "sintéticos; sin datos reales ni secretos"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
@@ -70,6 +78,14 @@
         "Contraejemplo mínimo reducido si existiera fallo"
       ],
       "riesgo": "MEDIO · Cobertura sesgada si los rangos generados no cubren casos límite del protocolo.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con codec determinista",
+        "objetivo": "tests/prop_roundtrip.rs (funciones encode/decode puras)",
+        "estrategia": "prop_compose! con profundidad y cardinalidad acotadas",
+        "limites": "PROPTEST_CASES=256 PROPTEST_MAX_SHRINK_ITERS=10000",
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "datos": "mensajes sintéticos; sin datos reales"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
@@ -104,6 +120,18 @@
         "Versión de toolchain Rust y proptest"
       ],
       "riesgo": "BAJO · Fallos no deterministas si cambia la versión del crate o el algoritmo RNG sin fijar algoritmo y semilla.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con suite proptest",
+        "objetivo": "job de CI sobre tests/prop_*.rs",
+        "variables": {
+          "PROPTEST_CASES": "256",
+          "PROPTEST_RNG_SEED": "<u64 registrado>",
+          "PROPTEST_RNG_ALGORITHM": "cc",
+          "PROPTEST_DISABLE_FAILURE_PERSISTENCE": "1"
+        },
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "aislamiento": "runner Linux sin escritura en proptest-regressions/"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"

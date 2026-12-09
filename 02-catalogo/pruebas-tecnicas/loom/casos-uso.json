@@ -36,6 +36,14 @@
         "Versión de Loom y rustc"
       ],
       "riesgo": "MEDIO · Explosión combinatoria de tiempo/RAM si el modelo no se acota o falsa alarma en lecturas SeqCst.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con primitivas tras `cfg(loom)`",
+        "objetivo": "tests/modelo_concurrente.rs",
+        "modelo": "2 hilos, contador atómico con Acquire/Release",
+        "limites": "MAX_THREADS<=5; LOOM_MAX_PREEMPTIONS=2; LOOM_MAX_DURATION=30",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\"; RUSTFLAGS=--cfg loom",
+        "datos": "modelo sintético en memoria; sin red ni disco"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
@@ -70,6 +78,14 @@
         "Salida completa y análisis de limitaciones SeqCst"
       ],
       "riesgo": "MEDIO · Falsa confianza si las cotas de preemption o duración recortan ramas relevantes.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con modelo bajo `cfg(loom)`",
+        "objetivo": "tests/modelo_lock_free.rs",
+        "modelo": "cola lock-free con 3 hilos y ordenamientos Acquire/Release",
+        "limites": "MAX_THREADS<=5; LOOM_MAX_PREEMPTIONS=3; LOOM_MAX_DURATION=60",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\"; RUSTFLAGS=--cfg loom",
+        "datos": "estructuras sintéticas; sin FFI ni E/S real"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
@@ -104,6 +120,14 @@
         "Traza diagnóstica si se detectó error"
       ],
       "riesgo": "BAJO · Uso temporal de disco para checkpoints y coste de serialización durante la exploración.",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con modelo bajo `cfg(loom)`",
+        "objetivo": "tests/modelo_con_checkpoint.rs",
+        "modelo": "modelo acotado con checkpoint persistido",
+        "limites": "LOOM_CHECKPOINT_INTERVAL=20000; LOOM_MAX_PREEMPTIONS=2",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\" con feature checkpoint",
+        "datos": "checkpoint sintético en ruta temporal aislada"
+      },
       "estado": "propuesto_no_ejecutado",
       "resultado_observado": null,
       "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"

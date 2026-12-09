@@ -47,18 +47,18 @@
     "paquete": "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
     "documentacion": "https://modelcontextprotocol.io/docs/tools/inspector",
     "releases": "https://github.com/modelcontextprotocol/inspector/releases",
-    "migracion_v2": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
-    "seguridad_web": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
-    "secretos": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
+    "migracion_v2": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md",
+    "seguridad_web": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md",
+    "secretos": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md"
   },
   "fuentes_consultadas": [
     "https://github.com/modelcontextprotocol/inspector",
     "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
     "https://modelcontextprotocol.io/docs/tools/inspector",
     "https://github.com/modelcontextprotocol/inspector/releases",
-    "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
-    "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
-    "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
+    "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md",
+    "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md",
+    "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md"
   ],
   "referencias_oficiales": [
     {
@@ -79,15 +79,15 @@
     },
     {
       "label": "Guía oficial de migración v1 a v2",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md"
     },
     {
       "label": "Documentación técnica del cliente web (Hono / seguridad)",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md"
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md"
     },
     {
       "label": "Almacenamiento de secretos y credenciales",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md"
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md"
     }
   ],
   "registro_fuentes": [
@@ -114,7 +114,7 @@
     {
       "dato": "Arquitectura v2: un único servidor Hono en puerto 6274 (sin proxy v1 en 6277), puerto sandbox MCP Apps 6275, origen dedicado 6278 (MCP_APP_ORIGIN_PORT) para Apps con _meta.ui.domain, separación --config vs --catalog y autenticación MCP_INSPECTOR_API_TOKEN",
       "fuente": "docs/v1-to-v2-migration.md",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md",
       "tipo": "oficial_documentacion",
       "version": "2.x (v2.18.0)",
       "fecha_consulta": "2026-12-07",
@@ -124,7 +124,7 @@
     {
       "dato": "Protecciones del servidor web: bind exclusivo por defecto a 127.0.0.1 (DANGEROUSLY_BIND_ALL_INTERFACES), ALLOWED_ORIGINS fail-closed con esquema obligatorio, Host allow-list (403) y uso de DANGEROUSLY_OMIT_AUTH",
       "fuente": "clients/web/README.md y docs/environment-variables.md",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md",
       "tipo": "oficial_documentacion",
       "version": "2.x (v2.18.0)",
       "fecha_consulta": "2026-12-07",
@@ -134,7 +134,7 @@
     {
       "dato": "Fallback de credenciales sin keyring en Linux headless o contenedores a ~/.mcp-inspector/secrets.json sin cifrado salvo clave explícita",
       "fuente": "docs/secret-storage.md",
-      "url": "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md",
       "tipo": "oficial_documentacion",
       "version": "2.x (v2.18.0)",
       "fecha_consulta": "2026-12-07",

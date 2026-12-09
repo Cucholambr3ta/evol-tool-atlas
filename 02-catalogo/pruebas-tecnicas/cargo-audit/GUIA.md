@@ -132,8 +132,8 @@ Como `--no-fetch` desactiva `Repository::fetch` y no evalúa caducidad ni `--sta
 | Antigüedad del espejo `advisory-db` | Calificación operativa | Criterio para puerta CI / release |
 | --- | --- | --- |
 | `<= 7 días` | Vigente estándar | Válido para dictamen ordinario registrando commit SHA y fecha de corte |
-| `8–30 días` | Condicional | No recomendable en producción crítica; exige declarar explícitamente la ventana ciega desde la fecha del espejo |
-| `> 30 días` (y crítico `> 90 días`, umbral *stale* upstream) | Obsoleta | **Rechazar aprobación automática con `exit 0`:** exigir sincronización previa del espejo por canal seguro o excepción escrita firmada y fechada por el propietario |
+| `8–30 días` | Condicional | No recomendable en producción crítica; declarar la ventana ciega y registrar siempre el commit SHA y la fecha de corte del espejo (`git -C <ESPEJO> log -1 --format='%H %cI'`) |
+| `> 30 días` (y crítico `> 90 días`, umbral *stale* upstream) | Obsoleta | **Rechazar aprobación automática con `exit 0`:** exigir sincronización previa del espejo por canal seguro o excepción escrita firmada y fechada por el propietario, registrando commit SHA y fecha de corte junto a la decisión |
 
 ## Primer uso
 

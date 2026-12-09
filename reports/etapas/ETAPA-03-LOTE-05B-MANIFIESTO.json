@@ -43,7 +43,7 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "5848d1dace9fb43e0e9b17f36f89dbc331aecc80d9a664eadcbb04bb446c651c",
+          "sha256": "4f045539aee46d6bc833bd964abe2ee9ae31369b055b1c327cc60844e3446fb7",
           "sha256_anterior": "932ce07715b7fa6f0f6a43c5e894dba61a74cb58ccd5fca7bad7ec6b4482b535"
         },
         {
@@ -148,7 +148,7 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "8a72c3d63dbbb3f551f8a5263e15438178322c793dd28c2675e3db4a586b1604",
+          "sha256": "50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381",
           "sha256_anterior": "8f215df4120b5d880325ea032ae633bf9b259807bddcb9accca5f4cba66f9d59"
         },
         {
@@ -160,19 +160,19 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "d09213bed008c574a569f8f0c2cbb8ce6e9eb62bc8ea95d3c7b37e4638b111b9",
+          "sha256": "f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2",
           "sha256_anterior": "a4375962c6dff0958aa30d9af49560b7e61b1b960517b09555b88506e05aab08"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "029504b8032db8de2dc735dd9d48a6d747c6d51813cc14c6c6bd7db7c9a84cde",
+          "sha256": "79ea2bce6559efa03285bc9bc4ec6c12d25d7949e934e5c631ee661106c10619",
           "sha256_anterior": "18896035e612858445e178fc0ad816d5df5e633fa6e190a1424620b2cdb26462"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "46f3abfa00b72e4094ef8240e9af5e39623ca23958f0fe4422bc12e83994827e",
+          "sha256": "8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732",
           "sha256_anterior": "38172f89e9194fc8abf7a33c57b6aca9d653d7bed5e9f6bff8b6ceb51e0b7fbf"
         },
         {
@@ -293,13 +293,13 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "42a61cb2e78992b81ab3d293b9e387f513f205867a2af693d2c846935c4e02be",
+          "sha256": "8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49",
           "sha256_anterior": "08092bc39da7b68e873984221a48a6985bc26127dc0e374cabf7ed5c30348518"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "cfd69e72952f4719b82e08a7b2ec05d8f7c4cf5e3a00028859c778a38b810d00",
+          "sha256": "86d7ee738816a62c3f63c964812283f59dae6b44abe399060db1ad7415b2b484",
           "sha256_anterior": "a10f56615321af8e9e70a669ba9923222d098145355b75bf99897029f71f5be4"
         },
         {
@@ -370,13 +370,13 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "6b84f3facd06895181919d4e1b499e345a3f16fea0810e94e9816f7cebf7cd67",
+          "sha256": "80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae",
           "sha256_anterior": "843c574ab2e0aadaddd6027f022f6122c3a94bf0ebbd192c4dbc5f8af05050a6"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "e6a66f2cd7da1360b9063a635fd569f0aae4ab34749d234637f4312afef0748b",
+          "sha256": "dfdf97034580d266d298b8426eb0ec9324c374810177c4fb53a2f5024514d7ea",
           "sha256_anterior": "856783bd87b337a076ecee8dacfb89760022e356c31cff7b17fbf4b5f28c2257"
         },
         {
@@ -472,13 +472,13 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "7da1e667d8ecd4528c4785f61081da0392ff799ee31174abf56471c6289d7d0d",
+          "sha256": "c41305a72bd98ddf2f9652df28a5b3b80b3c8eba29d5d415fa14ee76c7c34735",
           "sha256_anterior": "a380ecddddbe488fa23b649b689c0745c5017ee243dfa9c2e054f753da8c0c87"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "01f89fc923eafe7cebf2af9d8eb6e87ed0e2833b3984daf1317eb1ee2cb8898b",
+          "sha256": "89213190c7e8c917e12825e5361232cb0c45bb029d8ee1ce9ddc52cdda9be2b0",
           "sha256_anterior": "e5a63f9bad1019cd83c30e84f10167410e8062b69a69c54ebec7824a961b4785"
         },
         {

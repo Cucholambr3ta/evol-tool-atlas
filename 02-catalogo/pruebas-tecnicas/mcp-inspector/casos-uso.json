@@ -32,7 +32,7 @@
       "referencias": [
         "https://github.com/modelcontextprotocol/inspector",
         "https://modelcontextprotocol.io/docs/tools/inspector",
-        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+        "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md"
       ],
       "evidencia_requerida": [
         "Versión de Node.js y salida de @modelcontextprotocol/inspector@2.18.0 --version",
@@ -79,8 +79,8 @@
         "En sesiones Linux headless sin Secret Service, limpiar o cifrar ~/.mcp-inspector/secrets.json al finalizar."
       ],
       "referencias": [
-        "https://github.com/modelcontextprotocol/inspector/blob/main/clients/web/README.md",
-        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/secret-storage.md",
+        "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/clients/web/README.md",
+        "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/secret-storage.md",
         "https://github.com/modelcontextprotocol/inspector/releases"
       ],
       "evidencia_requerida": [
@@ -123,7 +123,7 @@
       "referencias": [
         "https://www.npmjs.com/package/@modelcontextprotocol/inspector",
         "https://modelcontextprotocol.io/docs/tools/inspector",
-        "https://github.com/modelcontextprotocol/inspector/blob/main/docs/v1-to-v2-migration.md"
+        "https://github.com/modelcontextprotocol/inspector/blob/2.18.0/docs/v1-to-v2-migration.md"
       ],
       "evidencia_requerida": [
         "Versión de MCP Inspector (2.18.0) y transporte empleado",

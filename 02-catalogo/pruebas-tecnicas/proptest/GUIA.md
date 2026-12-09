@@ -10,7 +10,6 @@
 > Los fragmentos y configuraciones proceden de `proptest-rs/proptest` ([Upstream] y [Upstream-código]) o
 > corresponden a adaptaciones documentales propuestas ([Propuesto]).
 > Los bloques Rust, TOML, JSON y shell marcados `[Sintético]` son ilustrativos y nunca se ejecutaron desde el Atlas.
-> Los bloques Rust, TOML, JSON y shell marcados `[Sintético]` son ilustrativos y nunca se ejecutaron desde el Atlas.
 
 ## Introducción
 
@@ -23,6 +22,8 @@ La revisión documental de `2026-12-08` constató versión `1.12.0` en crates.io
 - Toolchain de Rust estable con Cargo y versión mínima soportada **MSRV `1.88`** (`edition = "2021"`), verificada en `proptest/Cargo.toml` y `.github/workflows/rust.yml`. [Upstream-código]
 - Entorno de pruebas aislado para ejecutar `cargo test` sin efectos secundarios sobre sistema de archivos real, red ni estado compartido entre hilos de prueba. [Propuesto]
 - Para compilación `no_std`, habilitar `default-features = false` junto con `alloc` (sin `std`, `fork` ni `timeout`). [Upstream-código]
+- **Integridad:** `cargo fetch --locked` valida el `checksum` de `proptest 1.12.0` registrado en `Cargo.lock`; para inspección manual, contrastar el SHA-256 del `.crate` con el publicado en el índice de crates.io. Un desajuste es `BLOCKED`. [Upstream-código]
+- **Autorizaciones independientes por fase:** (a) lectura del crate y diseño de estrategias; (b) compilación `--no-run`; (c) ejecución con presupuesto; (d) persistencia de regresiones. Aprobar una fase no concede las restantes. [Propuesto]
 
 ## Autenticación y acceso
 

@@ -9,13 +9,24 @@ description: Procedimiento documental específico para planificar escaneos de se
 
 - Cuando un agente o ingeniero necesite diseñar, revisar o auditar controles de detección de secretos con `gitleaks` (`v8.30.1`) sobre repositorios Git (`git`), directorios/artefactos (`dir`) o flujos de texto (`stdin`).
 - Cuando se requiera actualizar pipelines heredados de `detect`/`protect` (ocultos y obsoletos en `v8.30.1`) a la interfaz actual `gitleaks git`, `gitleaks dir` y `gitleaks stdin` con redacción segura de informes.
-- **Cuándo NO utilizarla:** prohibido usarla para escanear repositorios ajenos no autorizados, para almacenar o inspeccionar secretos reales en logs/reportes en claro sin `--redact`, o como sustituto de rotación de credenciales tras una exposición confirmada.
+- **Cuándo NO utilizarla:** prohibido usarla para escanear repositorios ajenos no autorizados, para almacenar o inspeccionar secretos reales en logs/reportes en claro sin `--redact`, o como sustituto de rotación de credenciales tras una exposición confirmada. Para confirmar si una credencial detectada sigue activa → usar verificación autorizada del proveedor; para análisis estático de código → SAST; para reescribir historial tras una fuga → `git-filter-repo` con protocolo de rotación; para reglas de lógica de negocio → tests unitarios y revisión manual.
 
 ## Entradas mínimas
 
 - Identificación escrita del repositorio o directorio autorizado (preferiblemente corpus sintético en pruebas), confirmando ausencia de envío hacia servicios externos.
 - Versión fijada (`8.30.1`) con checksum SHA-256 del binario o etiqueta Go verificada y cliente `git` disponible si se ejecuta `gitleaks git`.
 - Archivo de configuración TOML revisado (`--config`, `.gitleaks.toml` o reglas por defecto) junto con política obligatoria `--redact=100` y ubicación privada de reportes.
+- **Autorizaciones independientes por fase:** (a) lectura del repositorio o copia; (b) ejecución del escaneo; (c) custodia y publicación del informe; (d) rotación o reescritura de historial. Aprobar una fase no concede las siguientes.
+- **Toolchain:** el binario oficial no requiere Go instalado; compilar desde fuente exige la versión declarada en `go.mod` (`go 1.24.11`) y verificar el binario resultante con `gitleaks version` y su SHA-256.
+
+## Árbol de decisión
+
+- ¿Historial Git completo? → `gitleaks git` sobre una copia no *shallow*.
+- ¿Solo cambios en staging? → `gitleaks git --pre-commit --staged`.
+- ¿Directorio o artefacto sin historial? → `gitleaks dir`.
+- ¿Texto por tubería? → `gitleaks stdin`.
+- ¿Se detectó un hallazgo? → triar regla/entropía, redactar (`--redact=100`) y escalar rotación antes de cualquier limpieza de historial.
+- ¿El repositorio no está autorizado, el informe quedaría público sin redacción o se pretende validar una credencial real? → `BLOCKED`.
 
 ## Procedimiento
 
@@ -54,6 +65,6 @@ description: Procedimiento documental específico para planificar escaneos de se
 
 - [Repositorio oficial (`gitleaks/gitleaks`)](https://github.com/gitleaks/gitleaks)
 - [Publicaciones oficiales (`gitleaks/gitleaks`)](https://github.com/gitleaks/gitleaks/releases)
-- [README oficial de Gitleaks](https://github.com/gitleaks/gitleaks#readme)
+- [README oficial de Gitleaks (tag v8.30.1)](https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md)
 - [Código fuente CLI (`cmd/root.go` en `v8.30.1`)](https://github.com/gitleaks/gitleaks/blob/v8.30.1/cmd/root.go)
 - [Configuración por defecto (`config/gitleaks.toml` en `v8.30.1`)](https://github.com/gitleaks/gitleaks/blob/v8.30.1/config/gitleaks.toml)

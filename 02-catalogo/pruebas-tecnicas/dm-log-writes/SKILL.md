@@ -9,13 +9,15 @@ description: Procedimiento documental específico para planificar auditorías de
 
 - Cuando se requiera diseñar o documentar pruebas de consistencia ante fallos de energía (`crash consistency` y verificación de `fsync` / `REQ_PREFLUSH` / `REQ_FUA`) en sistemas de archivos Linux.
 - Cuando sea necesario separar explícitamente la responsabilidad del target kernel `dm-log-writes` (`GPL-2.0-only`) respecto a la utilidad userspace `replay-log` (`josefbacik/log-writes`).
-- **Cuándo NO utilizarla:** prohibido utilizarla sobre discos físicos o volúmenes productivos del anfitrión, en sistemas no Linux (macOS/Windows) ni sin aprobación previa de licencia para `josefbacik/log-writes` cuando implique distribuir `replay-log`.
+- **Cuándo NO utilizarla:** prohibido utilizarla sobre discos físicos o volúmenes productivos del anfitrión, en sistemas no Linux (macOS/Windows) ni sin aprobación previa de licencia para `josefbacik/log-writes` cuando implique distribuir `replay-log`. Para inyección de fallos en caliente → usar `dm-flakey`; para validación funcional del sistema de archivos → `fsck` y tests de integración; para vulnerabilidades de dependencias → `cargo-audit`.
 
 ## Entradas mínimas
 
 - Aprobación escrita de entorno VM Linux aislado con `CONFIG_DM_LOG_WRITES`, `dmsetup` y dos imágenes dispersas sintéticas (`dm-data.img` y `dm-log.img`) más imagen copia para reproducción.
 - Confirmación de identidad de dispositivos `/dev/loop*` mediante `lsblk` y `findmnt` asegurando aislamiento completo respecto al almacenamiento del anfitrión.
 - Lista de marcas nominales (`dmsetup message <nombre> 0 mark <etiqueta>`), puntos de comprobación (`--check` + `--fsck`) y validación legal de `replay-log`.
+- **Autorizaciones independientes por fase:** (a) captura de escrituras sobre la imagen loopback; (b) reproducción destructiva sobre la copia; (c) `fsck` correctivo (`-fy`) sobre la copia; (d) compilación o redistribución de `replay-log`. Aprobar una fase no concede las demás.
+- **Integridad verificable:** el tag del kernel (`uname -r` / `v7.4-rc6`), el commit exacto de `josefbacik/log-writes` (`7b70d8a6863c5de30933d42a7672d35d01d2dc6c`) y el SHA-256 del binario `replay-log` compilado deben registrarse antes de reproducir.
 
 ## Árbol de decisión
 
@@ -31,7 +33,7 @@ description: Procedimiento documental específico para planificar auditorías de
 2. Registrar por separado las versiones y licencias: target de kernel `dm-log-writes` (`GPL-2.0-only` en `drivers/md/dm-log-writes.c`) y herramienta userspace `replay-log` (`josefbacik/log-writes`, sin archivo `LICENSE` explícito en `master`).
 3. Diseñar la tabla Device Mapper `0 <sectores> log-writes <dev_loop> <log_loop>` asegurando que `<log_loop>` tiene espacio suficiente para cabeceras y cargas útiles completas de escritura.
 4. Secuenciar el experimento aislado: montar `/dev/mapper/<nombre>`, emitir marcas válidas (`dmsetup message <nombre> 0 mark <etiqueta>` — único mensaje admitido en `log_writes_message`), desmontar y ejecutar `dmsetup remove` antes de inspeccionar con `replay-log --log <log> --num-entries` (sin `--find`, que se evalúa antes y recorre hasta el final).
-5. Planificar la reproducción controlada sobre una imagen copia usando `replay-log --log <log> --replay <copia> --end-mark <etiqueta>` (y si aplica `--check flush --fsck <cmd>` sin omitir ninguna de ambas opciones).
+5. Planificar la reproducción controlada sobre una imagen copia usando `replay-log --log <log> --replay <copia> --start-mark mkfs --end-mark post-fsync` (y si aplica `--check flush --fsck <cmd>` sin omitir ninguna de ambas opciones). `--start-mark` omite las entradas anteriores a la marca y acota la ventana al tramo de interés; usar `e2fsck -fn` para verificación de solo lectura y reservar `e2fsck -fy` para la copia desechable cuando se autorice reparación.
 6. Garantizar destrucción de imágenes temporales de log (`losetup -d`, `rm -f`) tras extraer únicamente resúmenes y hashes SHA-256 redactados, manteniendo `BLOCKED` mientras no exista ejecución real en laboratorio.
 
 ## Salidas esperadas
@@ -42,6 +44,7 @@ description: Procedimiento documental específico para planificar auditorías de
 ## Errores y limitaciones conocidas
 
 - `replay-log` exige `--log <archivo>` y obliga a indicar `--fsck` siempre que se pase `--check`; además `--help` imprime uso en `stderr` con código de salida `1`.
+- **Códigos de salida y recuperación:** `dmsetup create/remove/message` devuelve `0` en éxito y `1` ante error de sintaxis, permisos o dispositivo. `replay-log` devuelve `0` si la reproducción y el `--fsck` configurado terminan sin error y un código distinto de `0` si el comando de comprobación falla; con `e2fsck`, `0` = sin errores, `1`/`2` = errores corregidos, `4` = errores no corregidos, `8` = error operativo. Recuperación: conservar la marca y el índice de entrada, repetir sobre una copia nueva y no reutilizar la copia ya reparada.
 - El repositorio `josefbacik/log-writes` no contiene `README` ni archivo `LICENSE` en rama principal (último cambio `2024-07-09`), lo que exige revisión legal previa antes de empaquetado o redistribución.
 - Si `<log_dev_path>` se queda sin espacio, el kernel emite `Ran out of space on the logdev`, deshabilita `logging_enabled` y la captura queda incompleta aunque la E/S continúe; detectarlo en `dmesg` y en el sufijo `logging_disabled` de `dmsetup status`.
 

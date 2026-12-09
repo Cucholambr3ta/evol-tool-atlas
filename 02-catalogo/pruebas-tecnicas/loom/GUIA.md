@@ -21,6 +21,8 @@ La revisión documental de `2026-12-08` confirmó la release `v0.7.3` bajo licen
 - Toolchain de Rust estable con Cargo y versión mínima soportada **MSRV `1.73`** (`edition = "2021"`). [Upstream-código]
 - Separación condicional de primitivas de sincronización (`Arc`, `AtomicUsize`, `Mutex`, `thread`) mediante `#[cfg(loom)]` para sustituir `std::sync` por `loom::sync` y `loom::thread` durante la verificación. [Upstream]
 - Entorno de ejecución aislado (preferentemente Linux x86_64/arm64 validado en CI) debido al uso de conmutación de pilas (`generator = "0.8.1"`). [Upstream-código]
+- **Integridad:** `cargo fetch --locked` valida el `checksum` de `loom 0.7.3` registrado en `Cargo.lock`; para inspección manual, contrastar el SHA-256 del `.crate` con el publicado en el índice de crates.io. Un desajuste es `BLOCKED`. [Upstream-código]
+- **Autorizaciones independientes por fase:** (a) lectura del crate y diseño del modelo; (b) compilación `--no-run` con `cfg(loom)`; (c) ejecución `--release` con cotas; (d) persistencia de checkpoints o trazas. Aprobar una fase no concede las restantes. [Propuesto]
 
 ## Autenticación y acceso
 

@@ -4,7 +4,7 @@
 **Versión de referencia verificada:** Kernel Linux `v7.4-rc6` (`drivers/md/dm-flakey.c`, `GPL-2.0-only`)  
 **Fecha de verificación documental:** 2026-12-07  
 **Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
-**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` fuente `drivers/md/dm-flakey.c` · `[Propuesto]` ejemplo en dispositivo loopback desechable no ejecutado.
+**Convención:** `[Upstream]` documentación oficial del kernel Linux · `[Upstream-código]` fuente `drivers/md/dm-flakey.c` · `[Propuesto]` ejemplo en dispositivo loopback desechable no ejecutado. Los bloques `[Propuesto]` son material `[Sintético]`: ilustrativos y nunca ejecutados desde el Atlas.
 
 > Aviso metodológico y advertencia crítica: EVOL Tool Atlas no carga módulos del kernel ni ejecuta `dmsetup`. `dm-flakey` opera a nivel de bloque con privilegios `CAP_SYS_ADMIN`/`root`; dirigirlo a un dispositivo real destruirá datos del sistema. La ficha mantiene estado histórico `BLOCKED` sin pruebas ejecutadas.
 
@@ -19,6 +19,8 @@ En ausencia de parámetros opcionales de característica, cualquier operación d
 - Sistema Linux con subsistema Device Mapper activo y opción de kernel `CONFIG_DM_FLAKEY` compilada como módulo o integrada en núcleo. La comprobación fiable es `dmsetup targets`: si está integrada (`=y`), `modinfo`/`modprobe` pueden no encontrarla y no son concluyentes. `[Upstream]`
 - Privilegios `root` o capacidad `CAP_SYS_ADMIN` únicamente dentro de una máquina virtual dedicada o laboratorio desechable autorizado. `[Propuesto]`
 - Archivo de imagen sintético respaldado por `losetup` o dispositivo virtual completamente vacío y ajeno al almacenamiento del anfitrión. `[Propuesto]`
+- **Autorizaciones independientes por fase:** (a) crear la imagen y el loop device; (b) cargar la tabla; (c) ejecutar la ventana de fallos; (d) retirar y borrar. Aprobar una fase no concede las siguientes.
+- **Integridad del kernel:** registrar `uname -r` y el tag documentado (kernel `v7.4-rc6`); en distribuciones empaquetadas verificar el paquete con `dpkg -V` (Debian/Ubuntu) o `rpm -V kernel` (RPM) y registrar el `sha256sum` del paquete o del `vmlinuz` antes de atribuir un comportamiento al código de `v7.4-rc6`. Un build propio exige `.config` con `CONFIG_DM_FLAKEY` y el hash del artefacto. `[Propuesto]`
 
 ## Dependencias
 
@@ -115,6 +117,8 @@ Ejemplo de simulación de corrupción silenciosa en lectura sin alterar escritur
 sudo dmsetup create flakey-corrupt --table "0 $SECTORES flakey $LOOP_DEV 0 30 10 5 corrupt_bio_byte 32 r 1 0"
 ```
 
+**Caché de páginas:** `dm-flakey` actúa en la capa de bloques, por debajo de la caché del sistema de archivos. Una lectura servida desde page cache no llega al dispositivo y no observa el fallo inyectado; para medir lecturas reales, desmontar y volver a montar, invalidar la caché (`echo 3 > /proc/sys/vm/drop_caches` en laboratorio autorizado) o usar E/S directa (`oflag=direct`/`iflag=direct` en `dd`). Sin esta precaución, un resultado «limpio» puede deberse a la caché y no a la ausencia de corrupción. `[Propuesto]`
+
 ## Entradas esperadas
 
 - Dispositivo de bloque dedicado o loop device desechable con tamaño en sectores medido mediante `blockdev --getsz`. `[Upstream]`
@@ -130,6 +134,7 @@ sudo dmsetup create flakey-corrupt --table "0 $SECTORES flakey $LOOP_DEV 0 30 10
 - **`device-mapper: reload ioctl on ... failed: Invalid argument` (`-EINVAL`):** `num_features` mal contado (debe incluir todos los tokens y subargumentos), más de 11 tokens, feature duplicado, `drop_writes`+`error_writes`, `error_writes`+`corrupt_bio_byte w`, `drop_writes`/`error_writes`+`random_write_corrupt`, `error_reads`+`corrupt_bio_byte r` o `error_reads`+`random_read_corrupt`, dirección distinta de `r`/`w`, o probabilidad fuera de `0..1000000000`. `[Upstream-código]`
 - **`target type flakey not found`:** `CONFIG_DM_FLAKEY` no está habilitado o el módulo `dm-flakey` aún no se ha cargado. `[Upstream]`
 - **`Device or resource busy` al ejecutar `dmsetup remove`:** el dispositivo sigue montado o abierto por un proceso; desmontar antes con `umount` en lugar de forzar retiradas en caliente sobre sistemas de archivos activos. `[Propuesto]`
+- **Códigos de salida:** `dmsetup` devuelve `0` en éxito y `1` ante error de sintaxis, permisos o dispositivo; los fallos inyectados no cambian el código de `dmsetup`, se observan como `EIO` en el consumidor o como corrupción silenciosa. Un `fsck` posterior devuelve `0` sin errores, `1`/`2` errores corregidos, `4` errores no corregidos y `8` error operativo. `[Upstream]` / `[Propuesto]`
 
 ## Advertencias
 

@@ -19,6 +19,7 @@ No es adecuado como único control para verificar propiedades funcionales comple
 - Crate o workspace Rust autorizado cuyo código pueda probarse mediante funciones puras o parsers sobre `&[u8]` o tipos que implementen `Arbitrary`. [Upstream]
 - Toolchain `nightly` gestionada con `rustup` (requerida por flags inestables `-Z` de instrumentación; `--build-std` de cargo-fuzz pasa `-Zbuild-std` a Cargo), fijada explícitamente por fecha cuando se busque reproducibilidad. El proyecto no declara un MSRV estable: la referencia es la toolchain `nightly` concreta registrada. [Upstream-código]
 - Sistema de archivos con espacio acotado para `target/` instrumentado, directorios de corpus y artefactos de fallo (`fuzz/artifacts/`). [Upstream]
+- **Autorizaciones independientes por fase:** (a) lectura del crate y sus `build.rs`; (b) instalación de toolchain `nightly` y `cargo-fuzz`; (c) compilación instrumentada; (d) ejecución de la campaña; (e) publicación de artefactos. Aprobar una fase no concede las siguientes.
 
 ## Dependencias
 
@@ -48,6 +49,16 @@ Alternativa compilando desde el repositorio oficial cuando se requiera auditar e
 ```bash
 cargo install --git https://github.com/rust-fuzz/cargo-fuzz --tag 0.13.2 --locked cargo-fuzz
 ```
+
+Verificación de integridad de la fuente `[Upstream-código]` / `[Propuesto]`:
+
+```bash
+curl -sSfL https://crates.io/api/v1/crates/cargo-fuzz/0.13.2/download -o cargo-fuzz-0.13.2.crate
+sha256sum cargo-fuzz-0.13.2.crate
+# contrastar con el campo `cksum` del índice: https://index.crates.io/ca/rg/cargo-fuzz
+```
+
+`cargo install --locked` verifica el checksum del índice antes de compilar; si el valor no coincide con el publicado, `BLOCKED` y no instalar.
 
 ## Verificación de la instalación
 
@@ -175,3 +186,4 @@ Flags relevantes de compilación/ejecución (`src/options.rs`, `src/options/run.
 - [Definición CLI en el tag 0.13.2 (src/main.rs)](https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs)
 - [Opciones CLI en el tag 0.13.2 (src/options.rs)](https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/options.rs)
 - [Registro del crate 0.13.2 en crates.io](https://crates.io/crates/cargo-fuzz/0.13.2)
+- [Documentación oficial de libFuzzer (LLVM)](https://llvm.org/docs/LibFuzzer.html)
