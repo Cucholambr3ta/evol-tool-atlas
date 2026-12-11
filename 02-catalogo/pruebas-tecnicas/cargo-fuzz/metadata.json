@@ -10,69 +10,162 @@
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://github.com/rust-fuzz/cargo-fuzz",
   "sitio_web": "https://rust-fuzz.github.io/book/cargo-fuzz.html",
-  "descripcion": "Subcomando de Cargo para fuzzing de código Rust con libFuzzer.",
-  "uso_evol_propuesto": "Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.",
-  "caso_uso_evol": "Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.",
+  "descripcion": "Subcomando de Cargo para crear, compilar y ejecutar objetivos de fuzzing en Rust mediante libFuzzer y sanitizers de LLVM.",
+  "descripcion_anterior": "Subcomando de Cargo para fuzzing de código Rust con libFuzzer.",
+  "problema_que_resuelve": "Detectar panics, desbordamientos de entero, accesos fuera de límites y comportamientos indefinidos observables en parsers, serializadores y rutas de entrada no confiable escritas en Rust.",
+  "funciones_principales": "Inicialización de espacios fuzz/ (init); creación de arneses con macro fuzz_target! (add); compilación con sanitizers (address, leak, memory, thread, none), -O/--release, -D/--dev, -a/--debug-assertions, --build-std y -c/--careful (build/check); ejecución acotada con libFuzzer y rutas de corpus personalizadas [CORPUS]... -- <args> (run); minimización de corpus (cmin) y casos fallidos (tmin); formateo Debug con fmt; listado (list); e informe de cobertura mediante coverage.",
+  "uso_previsto": "Fuzzing reproducible y acotado de parsers, decodificadores y fronteras de entrada no confiable en crates Rust propios o explícitamente autorizados.",
+  "uso_evol_propuesto_anterior": "Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.",
+  "caso_uso_evol_anterior": "Fuzzing de parsers y rutas de entrada no confiable en componentes Rust de EVOL.",
   "estado_fuente": "FUENTE_Y_RELEASE_VERIFICADOS",
-  "estado_mantenimiento": "ACTIVO · última release 0.13.2 (2026-06-09)",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
+  "estado_mantenimiento": "ACTIVO · última release publicada 0.13.2 (2026-06-09); commits en main hasta 2026-12-07, sin cambio de versión respecto a 0.13.2 en Cargo.toml",
+  "estado_mantenimiento_anterior": "ACTIVO · última release 0.13.2 (2026-06-09)",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_HISTORICO_EXTERNO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "0.13.2",
   "version_release_verificada": "0.13.2",
+  "version_declarada_main": "0.13.2",
   "version_actual": "0.13.2",
   "version_evidencia": "0.13.2",
-  "licencia": "MIT OR Apache-2.0",
-  "sistema_operativo": "Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente",
-  "dependencias": "Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.",
-  "requisitos": "Toolchain nightly, target soportado, corpus y límites de ejecución.",
+  "licencia": "MIT OR Apache-2.0 (declarada en Cargo.toml y crates.io; API de GitHub informa Apache-2.0 por archivo predominante)",
+  "licencia_anterior": "MIT OR Apache-2.0",
+  "sistema_operativo": "Sistemas tipo Unix compatibles con LLVM sanitizers: Linux y macOS en x86-64 y AArch64; Windows no está soportado oficialmente.",
+  "sistema_operativo_anterior": "Linux y macOS (x86-64 y AArch64); Windows no soportado oficialmente",
+  "dependencias": "Toolchain Rust nightly con Cargo, runtime LLVM con soporte de sanitizers (AddressSanitizer por defecto), y compilador C++ compatible con C++11 para libFuzzer.",
+  "dependencias_anterior": "Rust nightly, LLVM con soporte de sanitizers, compilador C++ con C++11.",
+  "requisitos": "Crate Rust objetivo autorizado, toolchain nightly fijada mediante rustup, compilador C++11, directorio de corpus aislado y límites explícitos de CPU, RAM, tiempo y disco.",
+  "requisitos_anterior": "Toolchain nightly, target soportado, corpus y límites de ejecución.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/rust-fuzz/cargo-fuzz",
     "documentacion": "https://rust-fuzz.github.io/book/cargo-fuzz.html",
-    "releases": "https://github.com/rust-fuzz/cargo-fuzz/releases"
+    "crates_io": "https://crates.io/crates/cargo-fuzz",
+    "releases": "https://github.com/rust-fuzz/cargo-fuzz/releases",
+    "codigo_cli": "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs"
   },
   "fuentes_consultadas": [
     "https://github.com/rust-fuzz/cargo-fuzz",
     "https://rust-fuzz.github.io/book/cargo-fuzz.html",
-    "https://github.com/rust-fuzz/cargo-fuzz/releases"
+    "https://crates.io/crates/cargo-fuzz",
+    "https://github.com/rust-fuzz/cargo-fuzz/releases",
+    "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs"
   ],
   "referencias_oficiales": [
     {
-      "label": "Repositorio oficial",
+      "label": "Repositorio oficial cargo-fuzz",
       "url": "https://github.com/rust-fuzz/cargo-fuzz"
     },
     {
-      "label": "Rust Fuzz Book",
+      "label": "Rust Fuzz Book — capítulo cargo-fuzz",
       "url": "https://rust-fuzz.github.io/book/cargo-fuzz.html"
     },
     {
-      "label": "Publicaciones oficiales",
+      "label": "Paquete publicado en crates.io",
+      "url": "https://crates.io/crates/cargo-fuzz"
+    },
+    {
+      "label": "Publicaciones oficiales (Releases)",
       "url": "https://github.com/rust-fuzz/cargo-fuzz/releases"
+    },
+    {
+      "label": "Definición CLI (src/main.rs)",
+      "url": "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Metadatos del repositorio rust-fuzz/cargo-fuzz (pushed_at 2026-07-20) y definición de subcomandos en src/main.rs: init, add, build (b), check (c), fmt, list (ls), run (r), cmin, tmin y coverage (cov)",
+      "fuente": "GitHub API y src/main.rs (rama main)",
+      "url": "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs",
+      "tipo": "oficial_codigo",
+      "version": "main (0.13.2)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "La guía previa (2026-11-25) citaba `cargo fuzz corpus parser`; dicho subcomando no existe en `enum Command` de `src/main.rs`. Los directorios de corpus se pasan como argumentos posicionales a `cargo fuzz run` (`src/options/run.rs`) o se minimizan mediante `cargo fuzz cmin`."
+    },
+    {
+      "dato": "Última release oficial publicada: 0.13.2 (2026-06-09T18:39:29Z), coincidente con max_version 0.13.2 y licencia MIT OR Apache-2.0 en crates.io y Cargo.toml",
+      "fuente": "GitHub Releases y crates.io API",
+      "url": "https://crates.io/crates/cargo-fuzz",
+      "tipo": "oficial_release",
+      "version": "0.13.2",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La API de GitHub reporta Apache-2.0 al detectar primero LICENSE-APACHE, pero Cargo.toml y crates.io declaran licencia dual MIT OR Apache-2.0."
+    },
+    {
+      "dato": "Lista de releases oficiales hasta 0.13.2 verificada externamente sin nuevas etiquetas publicadas posteriormente",
+      "fuente": "GitHub Releases rust-fuzz/cargo-fuzz",
+      "url": "https://github.com/rust-fuzz/cargo-fuzz/releases",
+      "tipo": "oficial_release",
+      "version": "0.13.2",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Requisitos de plataforma y toolchain: Rust nightly obligatorio por flags inestables, LLVM sanitizers y compilador C++11 en x86-64/AArch64 Unix-like (sin soporte oficial en Windows)",
+      "fuente": "README oficial de rust-fuzz/cargo-fuzz",
+      "url": "https://github.com/rust-fuzz/cargo-fuzz",
+      "tipo": "oficial_documentacion",
+      "version": "main (0.13.2)",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Códigos de salida de libFuzzer: 0 sin fallo, 77 bug, 70 timeout, 71 OOM; 1 u otro valor indica error de sanitizer, enlazador o arnés",
+      "fuente": "LLVM LibFuzzer",
+      "url": "https://llvm.org/docs/LibFuzzer.html",
+      "tipo": "oficial_documentacion",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Guía de diseño de objetivos fuzz_target! y recomendaciones de corpus en Rust Fuzz Book",
+      "fuente": "Rust Fuzz Book",
+      "url": "https://rust-fuzz.github.io/book/cargo-fuzz.html",
+      "tipo": "oficial_documentacion",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "La evidencia histórica EV-AT-SEC-003-01 (PASS 2026-11-20) acredita únicamente `cargo-fuzz --version` (0.13.2) y no cubre integridad completa ni una campaña real de fuzzing."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Ejecutar en un entorno aislado y con límites de CPU, memoria, tiempo y disco.",
-    "No usar entradas de producción sin autorización; el corpus y los crashes pueden contener datos personales o secretos.",
-    "Los fallos encontrados requieren triaje y reproducción; un crash no implica por sí mismo una vulnerabilidad explotable.",
-    "La toolchain nightly y los sanitizers cambian con frecuencia; fijar versiones y registrar la evidencia."
+    "Ejecutar en entorno aislado con límites explícitos de tiempo (-max_total_time), RAM (-rss_limit_mb), longitud de entrada (-max_len) y espacio en disco.",
+    "No alimentar corpus ni semillas con datos personales, secretos o tráfico de producción; los artefactos crash-* y corpus retenidos pueden conservar información sensible.",
+    "La compilación de un fuzz target ejecuta código del crate evaluado y de sus build.rs/proc-macros durante cargo build; no compilar repositorios no confiables sin sandbox.",
+    "Fijar y registrar la toolchain nightly y versión de cargo-fuzz exacta; la ausencia de crashes en un periodo acotado nunca demuestra ausencia de fallos."
   ],
   "limites": [
-    "Disponibilidad y versión verificadas externamente; la evidencia disponible solo confirma `cargo-fuzz 0.13.2`, no una campaña de fuzzing.",
-    "Windows no está soportado oficialmente por el proyecto."
+    "Disponibilidad y versión 0.13.2 verificadas externamente; la evidencia histórica EV-AT-SEC-003-01 acredita únicamente salida de versión (0.13.2), no una campaña funcional ni cobertura real.",
+    "Windows no está soportado oficialmente por ausencia de soporte estable de libFuzzer y sanitizers equivalente al entorno Unix-like.",
+    "El subcomando `cargo fuzz corpus` mencionado en registros documentales de 2026-11-25 no existe en la definición CLI de cargo-fuzz."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Verificar licencia MIT OR Apache-2.0, versión 0.13.2 y toolchain nightly fijada en el entorno de pruebas.",
+    "Ejecutar exclusivamente en entorno aislado con corpus sintéticos o datos autorizados y cuotas estrictas de CPU, memoria y tiempo.",
+    "Registrar versión exacta de cargo-fuzz, fecha nightly de rustc, comando ejecutado y hashes de artefactos ante cualquier campaña externa."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Instalación verificada mediante Cargo `--locked --version 0.13.2` en entorno autorizado.",
+    "Campaña de fuzzing acotada y reproducible sobre un objetivo sintético o propio autorizado con triaje documentado."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/cargo-fuzz/GUIA.md",

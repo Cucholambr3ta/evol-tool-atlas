@@ -2,7 +2,7 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "Loom",
   "id_catalogo": "AT-SEC-006",
-  "fecha_actualizacion": "2026-12-06",
+  "fecha_actualizacion": "2026-12-08",
   "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; requieren entorno aislado autorizado, primitivas bajo cfg(loom) y registro trazable.",
   "casos": [
     {
@@ -27,7 +27,7 @@
       "referencias": [
         "https://github.com/tokio-rs/loom",
         "https://docs.rs/loom",
-        "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
+        "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs"
       ],
       "evidencia_requerida": [
         "Definición del modelo y límites aplicados (LOOM_MAX_*)",
@@ -36,7 +36,17 @@
         "Versión de Loom y rustc"
       ],
       "riesgo": "MEDIO · Explosión combinatoria de tiempo/RAM si el modelo no se acota o falsa alarma en lecturas SeqCst.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con primitivas tras `cfg(loom)`",
+        "objetivo": "tests/modelo_concurrente.rs",
+        "modelo": "2 hilos, contador atómico con Acquire/Release",
+        "limites": "MAX_THREADS<=5; LOOM_MAX_PREEMPTIONS=2; LOOM_MAX_DURATION=30",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\"; RUSTFLAGS=--cfg loom",
+        "datos": "modelo sintético en memoria; sin red ni disco"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     },
     {
       "id": "CU-AT-SEC-006-02",
@@ -59,7 +69,7 @@
       "limites_y_advertencias": "Loom trata load/store SeqCst como AcqRel y no explora load buffering; cualquier cambio crítico debe complementarse con revisión formal o Miri cuando exista unsafe.",
       "referencias": [
         "https://docs.rs/loom",
-        "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+        "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml",
         "https://github.com/tokio-rs/loom/releases"
       ],
       "evidencia_requerida": [
@@ -68,7 +78,17 @@
         "Salida completa y análisis de limitaciones SeqCst"
       ],
       "riesgo": "MEDIO · Falsa confianza si las cotas de preemption o duración recortan ramas relevantes.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con modelo bajo `cfg(loom)`",
+        "objetivo": "tests/modelo_lock_free.rs",
+        "modelo": "cola lock-free con 3 hilos y ordenamientos Acquire/Release",
+        "limites": "MAX_THREADS<=5; LOOM_MAX_PREEMPTIONS=3; LOOM_MAX_DURATION=60",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\"; RUSTFLAGS=--cfg loom",
+        "datos": "estructuras sintéticas; sin FFI ni E/S real"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     },
     {
       "id": "CU-AT-SEC-006-03",
@@ -90,8 +110,8 @@
       "interpretacion": "Los checkpoints permiten reproducir directamente la iteración problemática con LOOM_LOCATION=1 sin recorrer desde el inicio miles de permutaciones.",
       "limites_y_advertencias": "Los archivos checkpoint reflejan versiones concretas de modelo y código; deben descartarse cuando cambie el grafo de sincronización.",
       "referencias": [
-        "https://github.com/tokio-rs/loom/blob/master/src/model.rs",
-        "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+        "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs",
+        "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml",
         "https://crates.io/crates/loom"
       ],
       "evidencia_requerida": [
@@ -100,7 +120,17 @@
         "Traza diagnóstica si se detectó error"
       ],
       "riesgo": "BAJO · Uso temporal de disco para checkpoints y coste de serialización durante la exploración.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con modelo bajo `cfg(loom)`",
+        "objetivo": "tests/modelo_con_checkpoint.rs",
+        "modelo": "modelo acotado con checkpoint persistido",
+        "limites": "LOOM_CHECKPOINT_INTERVAL=20000; LOOM_MAX_PREEMPTIONS=2",
+        "toolchain": "rustc 1.73+; loom = \"=0.7.3\" con feature checkpoint",
+        "datos": "checkpoint sintético en ruta temporal aislada"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     }
   ]
 }

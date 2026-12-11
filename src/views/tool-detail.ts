@@ -663,10 +663,28 @@ export function renderToolDetailView(
             'a',
             {
               className: 'btn btn-sm',
-              attrs: { href: withBase(guideHref), target: '_blank', rel: 'noopener noreferrer' },
+              attrs: {
+                href: withBase(guideHref),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                'data-action': 'view-raw-guide',
+              },
             },
             createFineLineIcon('docOpen'),
-            'Abrir GUIA.md original',
+            'Ver original (UTF-8)',
+          ),
+          el(
+            'a',
+            {
+              className: 'btn btn-sm',
+              attrs: {
+                href: withBase(guideHref),
+                download: `${tool.id}-GUIA.md`,
+                'data-action': 'download-guide',
+              },
+            },
+            createFineLineIcon('download'),
+            'Descargar GUIA.md',
           ),
         );
 
@@ -714,10 +732,28 @@ export function renderToolDetailView(
               'a',
               {
                 className: 'btn btn-sm',
-                attrs: { href: withBase(guideHref), target: '_blank', rel: 'noopener noreferrer' },
+                attrs: {
+                  href: withBase(guideHref),
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  'data-action': 'view-raw-guide',
+                },
               },
               createFineLineIcon('docOpen'),
-              'Abrir GUIA.md original',
+              'Ver original (UTF-8)',
+            ),
+            el(
+              'a',
+              {
+                className: 'btn btn-sm',
+                attrs: {
+                  href: withBase(guideHref),
+                  download: `${tool.id}-GUIA.md`,
+                  'data-action': 'download-guide',
+                },
+              },
+              createFineLineIcon('download'),
+              'Descargar GUIA.md',
             ),
           ),
         );
@@ -1039,10 +1075,15 @@ export function renderToolDetailView(
       'a',
       {
         className: 'btn btn-sm',
-        attrs: { href: withBase(skillHref), target: '_blank', rel: 'noopener noreferrer' },
+        attrs: {
+          href: withBase(skillHref),
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          'data-action': 'view-raw-skill',
+        },
       },
       createFineLineIcon('docOpen'),
-      'Abrir original',
+      'Ver original (UTF-8)',
     );
 
     skillSlot.body.append(
@@ -1280,29 +1321,141 @@ export function renderToolDetailView(
   );
   const previewVariantHost = el('div', { attrs: { 'data-ux-preview-slot': '' } });
 
+  const renderFileEntry = (item: { label: string; href: string; note: string }): HTMLElement => {
+    const fileName = item.href.split('/').pop() ?? 'archivo';
+    const downloadName = `${tool.id}-${fileName}`;
+
+    let readTrigger: HTMLElement | null = null;
+    if (item.href === guideHref) {
+      readTrigger = el(
+        'button',
+        {
+          className: 'btn btn-primary btn-sm',
+          attrs: { type: 'button', 'data-action': 'read-doc-guide' },
+          on: { click: () => openAndFocusSection('usage') },
+        },
+        'Leer documento',
+      );
+    } else if (item.href === skillHref) {
+      readTrigger = el(
+        'button',
+        {
+          className: 'btn btn-primary btn-sm',
+          attrs: { type: 'button', 'data-action': 'read-doc-skill' },
+          on: { click: () => openAndFocusSection('skill') },
+        },
+        'Leer documento',
+      );
+    } else if (item.href === casesHref) {
+      readTrigger = el(
+        'button',
+        {
+          className: 'btn btn-primary btn-sm',
+          attrs: { type: 'button', 'data-action': 'read-doc-cases' },
+          on: { click: () => openAndFocusSection('cases') },
+        },
+        'Leer documento',
+      );
+    } else if (item.href === evidenceHref || item.href === tool.metadataHref) {
+      readTrigger = el(
+        'button',
+        {
+          className: 'btn btn-primary btn-sm',
+          attrs: { type: 'button', 'data-action': 'read-doc-validation' },
+          on: { click: () => openAndFocusSection('validation') },
+        },
+        'Leer en ficha',
+      );
+    }
+
+    let readmeDisclosure: HTMLElement | null = null;
+    if (item.href === tool.readmeHref) {
+      const readmeHost = el('div', { className: 'detail-subblock' }, el('p', { className: 'section-subtitle', text: 'Pulsa para cargar e interpretar README.md de forma segura…' }));
+      let readmeLoaded = false;
+      const loadReadme = async () => {
+        if (readmeLoaded) return;
+        readmeHost.replaceChildren(el('p', { className: 'section-subtitle', text: 'Cargando README.md en UTF-8…' }));
+        try {
+          const rawReadme = await loadToolTextResource(item.href);
+          if (!container.isConnected) return;
+          const fm = parseFrontmatter(rawReadme);
+          readmeLoaded = true;
+          readmeHost.replaceChildren(
+            renderMarkdownBlocksToDom(parseMarkdownBlocks(fm.body, { toolDir }), { headingOffset: 2 }),
+          );
+        } catch (err) {
+          if (!container.isConnected) return;
+          readmeHost.replaceChildren(renderResourceFetchFailure(err, item.href, () => void loadReadme()));
+        }
+      };
+      readmeDisclosure = el(
+        'details',
+        {
+          className: 'sub-disclosure detail-inline-actions',
+          attrs: { 'data-readme-reader': '' },
+          on: {
+            toggle: (ev) => {
+              const target = ev.currentTarget as HTMLDetailsElement | null;
+              if (target?.open) void loadReadme();
+            },
+          },
+        },
+        el('summary', { text: 'Leer documento (README.md interpretado)' }),
+        readmeHost,
+      );
+    }
+
+    return el(
+      'li',
+      { attrs: { 'data-file-href': item.href } },
+      el('strong', { text: item.label }),
+      ' · ',
+      el('span', { className: 'mono section-subtitle', text: item.href }),
+      el('p', { className: 'section-subtitle', text: item.note }),
+      el(
+        'div',
+        { className: 'pill-row detail-inline-actions' },
+        readTrigger,
+        el(
+          'a',
+          {
+            className: 'btn btn-sm',
+            attrs: {
+              href: withBase(item.href),
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              'aria-label': `Ver original (UTF-8) — ${item.label}`,
+              'data-action': 'view-raw-file',
+            },
+          },
+          createFineLineIcon('docOpen'),
+          'Ver original (UTF-8)',
+        ),
+        el(
+          'a',
+          {
+            className: 'btn btn-sm',
+            attrs: {
+              href: withBase(item.href),
+              download: downloadName,
+              'aria-label': `Descargar ${fileName}`,
+              'data-action': 'download-file',
+            },
+          },
+          createFineLineIcon('download'),
+          'Descargar',
+        ),
+      ),
+      readmeDisclosure,
+    );
+  };
+
   filesSlot.body.append(
     el('p', {
       className: 'section-subtitle',
-      text: 'Acceso directo a los archivos canónicos conservados en el repositorio estático.',
+      text: 'Diferencia entre lectura documental integrada, apertura directa del archivo original en UTF-8 y descarga íntegra.',
     }),
-    el(
-      'ul',
-      { className: 'ref-list' },
-      ...fileItems.map((item) =>
-        el(
-          'li',
-          null,
-          el(
-            'a',
-            { attrs: { href: withBase(item.href), target: '_blank', rel: 'noopener noreferrer' } },
-            item.label,
-          ),
-          ' · ',
-          el('span', { className: 'mono section-subtitle', text: item.href }),
-          el('p', { className: 'section-subtitle', text: item.note }),
-        ),
-      ),
-    ),
+    el('ul', { className: 'ref-list' }, ...fileItems.map(renderFileEntry)),
     previewVariantHost,
   );
 

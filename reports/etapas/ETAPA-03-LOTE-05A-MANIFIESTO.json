@@ -33,22 +33,26 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "a36b7040d35efb2b5a697e69c48f110fcca78162e37d573257cd61dada8593d7"
+          "sha256": "a83171c0f218fbf5ad14011eb0eeb3635a933dbe00c3e5d9308462543ca32a4a",
+          "sha256_anterior": "a36b7040d35efb2b5a697e69c48f110fcca78162e37d573257cd61dada8593d7"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "95c3285323f669958212c01889508366c69d81c46707ae0a048e6201c6b05528"
+          "sha256": "ee0a387740d69cdc3a25a68afb76d6729759ee5e432fb854962016419ce67672",
+          "sha256_anterior": "95c3285323f669958212c01889508366c69d81c46707ae0a048e6201c6b05528"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "283b9aef0a9827a50b9ac2f37b531870a912ecce094501dec975ecc7395c5745"
+          "sha256": "34bb6d5c7ec7e7fef4fc629eb339434b6c33b7df85656722896ac4426f465fae",
+          "sha256_anterior": "283b9aef0a9827a50b9ac2f37b531870a912ecce094501dec975ecc7395c5745"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "3c50ffb34aa60d396ce21b710c4282b97a6ecd37ad706fa89bbef45aaee65dae"
+          "sha256": "670a35cafb53b231d0e30b702cb99f3c11bd47481f70dfe3ff8813ea77b20821",
+          "sha256_anterior": "3c50ffb34aa60d396ce21b710c4282b97a6ecd37ad706fa89bbef45aaee65dae"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -67,8 +71,9 @@
         },
         {
           "archivo": "README.md",
-          "estado": "sin_cambios",
-          "sha256": "ba9fc1d02ac8a1985c7ec2cfb2e47b1839d0098cb1fd147aed1c092d643a43c9"
+          "estado": "modificado",
+          "sha256": "e0b0e404ac18d11deb807dd49331bbfa334a28418cde0e7a08245d7e96baf92a",
+          "sha256_anterior": "ba9fc1d02ac8a1985c7ec2cfb2e47b1839d0098cb1fd147aed1c092d643a43c9"
         },
         {
           "archivo": "index.html",
@@ -78,29 +83,29 @@
       ],
       "fuentes": [
         {
-          "url": "https://github.com/rustsec/rustsec",
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml",
           "tipo": "oficial_codigo",
           "estado": "VERIFICADO_EN_CODIGO"
         },
         {
-          "url": "https://crates.io/crates/cargo-audit",
-          "tipo": "oficial_release",
-          "estado": "VERIFICADO"
-        },
-        {
-          "url": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
-          "tipo": "oficial_release",
-          "estado": "VERIFICADO"
-        },
-        {
-          "url": "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs",
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs",
           "tipo": "oficial_codigo",
           "estado": "VERIFICADO_EN_CODIGO"
         },
         {
-          "url": "https://rustsec.org/",
-          "tipo": "oficial_documentacion",
-          "estado": "VERIFICADO"
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
+        },
+        {
+          "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
+          "tipo": "oficial_codigo",
+          "estado": "VERIFICADO_EN_CODIGO"
         },
         {
           "url": "https://github.com/rustsec/advisory-db",
@@ -113,7 +118,8 @@
         "DOC-10",
         "DOC-12"
       ],
-      "justificacion_nivel": "L3 validado mediante metadata completa, guía CLI de 14 secciones, 3 casos propuestos y skill específica validada (L3_SKILL PASS). Conserva EV-AT-SEC-005-01 histórico sin fabricar L4."
+      "justificacion_nivel": "L3 validado y calibrado en D013 + D013.1 frente a código exacto cargo-audit/v0.23.0 (audit.rs, binary_scanning.rs, fix.rs, update_db.rs, auditor.rs, presenter.rs, config.rs, Cargo.toml): colocación clap, fix --file y --features=fix modificando solo Cargo.lock, unidades enteras en bytes + bug de 0 en v0.23.0, modo offline real (índice crates.io y política de antigüedad DB) y autorizaciones separadas. Conserva EV-AT-SEC-005-01 intacto.",
+      "fecha_actualizacion_quality_01": "2026-12-08"
     },
     {
       "id": "proptest",
@@ -129,22 +135,26 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "1ce01521d78264bc8415e2f1fe2e1bce50e0337b4ed78ebedb168a837ff0bb6f"
+          "sha256": "e096e874af12f51602be75553b4aab1eb57eb308ebd21d7b49c00e18f938054f",
+          "sha256_anterior": "1ce01521d78264bc8415e2f1fe2e1bce50e0337b4ed78ebedb168a837ff0bb6f"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
+          "sha256": "6714381f72560d91d59346c5b3be1724e40c0ec6310ab33b8f4aae866b155955",
+          "sha256_anterior": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "89ffa9c5edd9e52ae7a98fb7fc5ceac93e9828b91c1dbd769faf9bde3b5ccc1a"
+          "sha256": "9fcad251f854fb861eaf9142dc0c53f0d6c510fcd0384f554fca74131459c3d6",
+          "sha256_anterior": "89ffa9c5edd9e52ae7a98fb7fc5ceac93e9828b91c1dbd769faf9bde3b5ccc1a"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "3c832dd92e2872f3d917ea502a965034ba794d57f548fc1bf51c690233641f41"
+          "sha256": "780757de76e1985c0e821c3456ce29d093dae774431b69d606e5f21861e9f05e",
+          "sha256_anterior": "3c832dd92e2872f3d917ea502a965034ba794d57f548fc1bf51c690233641f41"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -158,13 +168,15 @@
         },
         {
           "archivo": "README.md",
-          "estado": "sin_cambios",
-          "sha256": "f9cc49074fc377aed3bdf4e8c9be8ba6909a1b1fc5f6cef013c2df318daa7d15"
+          "estado": "modificado",
+          "sha256": "144be69d306d1d811c27e1a9c8fc7d2b12d39cd535106b5c1bcc6cf1e200bfee",
+          "sha256_anterior": "f9cc49074fc377aed3bdf4e8c9be8ba6909a1b1fc5f6cef013c2df318daa7d15"
         },
         {
           "archivo": "index.html",
-          "estado": "sin_cambios",
-          "sha256": "010aab83362f83da4ccd5e720c9eafb60dd86ddefd39c44abffb6f5e1390b860"
+          "estado": "modificado",
+          "sha256": "ee351b025a43aa519f3efba8de7fe323d85b559e82a2c148af9bad98187340a1",
+          "sha256_anterior": "010aab83362f83da4ccd5e720c9eafb60dd86ddefd39c44abffb6f5e1390b860"
         }
       ],
       "fuentes": [
@@ -220,22 +232,26 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "03d921088f4385250148b03a7f502383bcfcd0ac3f0c39b93ea078212970e045"
+          "sha256": "7f55f1279c9879ba470d14efddf965be78a31f0735b0b477f1489afd6c14462b",
+          "sha256_anterior": "03d921088f4385250148b03a7f502383bcfcd0ac3f0c39b93ea078212970e045"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
+          "sha256": "0dd819195ce3d8e6b9c38da91598f4c812382464f76de945910b89cbfa75e301",
+          "sha256_anterior": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
+          "sha256": "1a1c4452b39d009751520366d414be44ee19c5db0979269250ee545483044360",
+          "sha256_anterior": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
         },
         {
           "archivo": "casos-uso.json",
           "estado": "modificado",
-          "sha256": "3c705dfb874502885eb1b349d5aaa22df3ee64251e2514c9ba6545ab3770d815"
+          "sha256": "1b1545f59966b1dbef2b0ba23e705421f5055034dc9a74a4f081c4c633b38795",
+          "sha256_anterior": "3c705dfb874502885eb1b349d5aaa22df3ee64251e2514c9ba6545ab3770d815"
         },
         {
           "archivo": "SHA256SUMS.txt",
@@ -249,13 +265,15 @@
         },
         {
           "archivo": "README.md",
-          "estado": "sin_cambios",
-          "sha256": "dfb2596d579efc49c6e9757e7de6fc5f96d616294d7e99e303180bed799431d8"
+          "estado": "modificado",
+          "sha256": "f9b34f999fd223d7a7b84a31c1a64b58805d11ff4f3a1103ce3d3fc52b49783a",
+          "sha256_anterior": "dfb2596d579efc49c6e9757e7de6fc5f96d616294d7e99e303180bed799431d8"
         },
         {
           "archivo": "index.html",
-          "estado": "sin_cambios",
-          "sha256": "27b55fa9c5892368fcedd4fff5a56dc00555af8bec5a2ed47dce560bbeffee71"
+          "estado": "modificado",
+          "sha256": "3fa97da2c68a8002d5ad64354eefba390bf5e19a02ad69bdc767f53bfdc97355",
+          "sha256_anterior": "27b55fa9c5892368fcedd4fff5a56dc00555af8bec5a2ed47dce560bbeffee71"
         }
       ],
       "fuentes": [

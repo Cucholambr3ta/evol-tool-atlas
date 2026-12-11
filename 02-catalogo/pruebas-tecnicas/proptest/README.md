@@ -2,8 +2,8 @@
 
 **ID de catálogo:** AT-SEC-012  
 **Categoría:** Pruebas y auditoría técnica · Property testing  
-**Verificación documental:** 2026-11-25.  
-**Versión de referencia:** 1.12.0.  
+**Verificación documental:** 2026-12-08.  
+**Versión de referencia:** 1.12.0 (`=1.12.0`, `MIT OR Apache-2.0`).  
 **Estado:** fuente y publicación oficial verificadas; instalación local NO VERIFICADA.
 
 ## Utilidad para EVOL
@@ -19,8 +19,8 @@ Probar invariantes de parsers, codecs y estructuras de datos de EVOL con entrada
 ## Datos técnicos
 
 - Licencia: MIT OR Apache-2.0
-- Sistemas: Linux, macOS y Windows con toolchain Rust (MSRV 1.88)
-- Dependencias: Rust 1.88 o superior; crate de desarrollo `proptest` 1.12.
+- Sistemas: Linux (`ubuntu-24.04`) validado en CI oficial; macOS y Windows inferidos del toolchain Rust, no garantizados. `fork`/`timeout` dependen del SO. MSRV 1.88
+- Dependencias: Rust 1.88 o superior; crate de desarrollo `proptest` `=1.12.0`.
 - Requisitos: Invariantes bien definidos y estrategias de generación adecuadas.
 - Mantenimiento: ACTIVO · mantenimiento pasivo; versión 1.12.0 (2026-10-10)
 

@@ -2,7 +2,7 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "proptest",
   "id_catalogo": "AT-SEC-012",
-  "fecha_actualizacion": "2026-12-06",
+  "fecha_actualizacion": "2026-12-08",
   "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; requieren entorno aislado autorizado, datos sintéticos y registro trazable.",
   "casos": [
     {
@@ -17,7 +17,7 @@
       ],
       "pasos": [
         "Añadir proptest = \"1.12.0\" bajo [dev-dependencies] en el Cargo.toml del entorno aislado y validar compilación con cargo test --no-run.",
-        "Definir la estrategia acotada de cadenas Unicode (por ejemplo, regex de longitud máxima limitada) junto con una llamada al parser que acepte tanto Ok como Err sin pánico.",
+        "Definir la estrategia acotada de cadenas Unicode (por ejemplo `proptest::string::string_regex(\"[a-z]{0,32}\")`) junto con una llamada al parser que acepte tanto Ok como Err sin pánico.",
         "Ejecutar PROPTEST_CASES=512 cargo test nombre_del_test -- --nocapture en el entorno aislado.",
         "Si proptest reduce un contraejemplo mínimo, registrar semilla RNG y conservar el archivo proptest-regressions/ correspondiente tras verificar ausencia de secretos."
       ],
@@ -27,7 +27,7 @@
       "referencias": [
         "https://github.com/proptest-rs/proptest",
         "https://proptest-rs.github.io/proptest/intro.html",
-        "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs"
+        "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs"
       ],
       "evidencia_requerida": [
         "Definición del test y estrategia utilizada",
@@ -36,7 +36,17 @@
         "Versión verificada de proptest y rustc"
       ],
       "riesgo": "MEDIO · Consumo elevado de CPU/RAM si se omite el límite superior en estrategias recursivas o colecciones.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con parser aislado",
+        "objetivo": "tests/prop_parser.rs (función parser pura, sin E/S)",
+        "estrategia": "string_regex(\"[a-z]{0,32}\") + bytes acotados",
+        "limites": "PROPTEST_CASES=512; tamaño máximo de entrada 32",
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "datos": "sintéticos; sin datos reales ni secretos"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     },
     {
       "id": "CU-AT-SEC-012-02",
@@ -50,13 +60,13 @@
       ],
       "pasos": [
         "Modelar la estructura de entrada mediante prop_compose! acotando profundidades de anidación y cardinalidad de vectores.",
-        "Escribir la propiedad con proptest! afirmando prop_assert_eq!(decode(&encode(&valor)), Ok(valor)).",
+        "Escribir la propiedad con proptest! afirmando prop_assert_eq!(decode(&encode(&valor)), Ok(valor)) y añadir los bounds E: PartialEq + Debug que la aserción requiere.",
         "Ejecutar PROPTEST_CASES=256 PROPTEST_MAX_SHRINK_ITERS=10000 cargo test roundtrip_codec.",
         "Analizar cualquier contraejemplo reducido para identificar diferencias entre tipos frontera, codificación de enteros o caracteres especiales."
       ],
       "resultado_esperado": "Confirmación de invariante round-trip en el espacio muestreado o contraejemplo mínimo que identifique discrepancias exactas de serialización.",
       "interpretacion": "Un fallo en round-trip señala incoherencia entre serializador y parser o normalización no documentada del formato.",
-      "limites_y_advertencias": "Una estrategia demasiado restrictiva puede dejar sin explorar variantes críticas del esquema; un exceso de .prop_filter() dispara TooManyRejects.",
+      "limites_y_advertencias": "Una estrategia demasiado restrictiva puede dejar sin explorar variantes críticas del esquema; un exceso de .prop_filter() provoca un aborto por rechazos (TestError::Abort).",
       "referencias": [
         "https://docs.rs/proptest/latest/proptest/",
         "https://proptest-rs.github.io/proptest/intro.html",
@@ -68,7 +78,17 @@
         "Contraejemplo mínimo reducido si existiera fallo"
       ],
       "riesgo": "MEDIO · Cobertura sesgada si los rangos generados no cubren casos límite del protocolo.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con codec determinista",
+        "objetivo": "tests/prop_roundtrip.rs (funciones encode/decode puras)",
+        "estrategia": "prop_compose! con profundidad y cardinalidad acotadas",
+        "limites": "PROPTEST_CASES=256 PROPTEST_MAX_SHRINK_ITERS=10000",
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "datos": "mensajes sintéticos; sin datos reales"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     },
     {
       "id": "CU-AT-SEC-012-03",
@@ -90,8 +110,8 @@
       "interpretacion": "Mantener un presupuesto fijo en CI combinado con semillas reproducibles evita pruebas inestables y permite escalar casos en pruebas nocturnas separadas.",
       "limites_y_advertencias": "No usar PROPTEST_DISABLE_FAILURE_PERSISTENCE en desarrollo local cuando se investigan nuevos fallos, porque impediría guardar la línea de regresión.",
       "referencias": [
-        "https://github.com/proptest-rs/proptest/blob/main/proptest/src/test_runner/config.rs",
-        "https://github.com/proptest-rs/proptest/blob/main/proptest/Cargo.toml",
+        "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/src/test_runner/config.rs",
+        "https://github.com/proptest-rs/proptest/blob/v1.12.0/proptest/Cargo.toml",
         "https://github.com/proptest-rs/proptest"
       ],
       "evidencia_requerida": [
@@ -100,7 +120,21 @@
         "Versión de toolchain Rust y proptest"
       ],
       "riesgo": "BAJO · Fallos no deterministas si cambia la versión del crate o el algoritmo RNG sin fijar algoritmo y semilla.",
-      "estado": "propuesto_no_ejecutado"
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado con suite proptest",
+        "objetivo": "job de CI sobre tests/prop_*.rs",
+        "variables": {
+          "PROPTEST_CASES": "256",
+          "PROPTEST_RNG_SEED": "<u64 registrado>",
+          "PROPTEST_RNG_ALGORITHM": "cc",
+          "PROPTEST_DISABLE_FAILURE_PERSISTENCE": "1"
+        },
+        "toolchain": "rustc 1.88+; proptest = \"=1.12.0\"",
+        "aislamiento": "runner Linux sin escritura en proptest-regressions/"
+      },
+      "estado": "propuesto_no_ejecutado",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)"
     }
   ]
 }

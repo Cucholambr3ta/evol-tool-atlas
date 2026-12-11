@@ -8,18 +8,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { UTF8_MIME_BY_EXT } from './content-encoding.mjs';
 
 /** Directory roots and single files the dev server may serve from the repository. */
 export const DEV_STATIC_DIRS = ['02-catalogo', '05-referencias', 'skills'];
 export const DEV_STATIC_FILES = ['catalogo.json', 'SHA256SUMS.txt', 'docs/atds/ATDS-v1.md'];
 
 export const DEV_MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.csv': 'text/csv; charset=utf-8',
-  '.svg': 'image/svg+xml',
+  ...UTF8_MIME_BY_EXT,
   '.png': 'image/png',
 };
 

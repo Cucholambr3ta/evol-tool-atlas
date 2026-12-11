@@ -13,8 +13,8 @@
   "descripcion": "Subcomando de Cargo para auditar archivos Cargo.lock y binarios Rust compilados con metadatos auditables frente a la base de avisos de seguridad RustSec.",
   "descripcion_anterior": "Auditoría de dependencias Rust contra la base de datos de avisos RustSec.",
   "problema_que_resuelve": "Detectar en proyectos y binarios Rust dependencias vulnerables, unsound, no mantenidas o retiradas (yanked) registradas en RustSec antes o después de publicar artefactos.",
-  "funciones_principales": "Auditoría de dependencias sobre Cargo.lock o entrada estándar (--file -); consulta de RustSec Advisory Database en línea o desconectada (--db, --no-fetch, --stale); filtrado por arquitectura (--target-arch), sistema operativo (--target-os), exclusiones (--ignore) y severidad estricta (--deny); exportación JSON por stdout (--json); análisis de ejecutables con cargo audit bin; actualización automática experimental de Cargo.toml con --features=fix (cargo audit fix --dry-run) y configuración persistente en audit.toml.",
-  "uso_previsto": "Auditoría reproducible de cadenas de dependencias Rust en revisiones locales y puertas de integración continua sobre proyectos autorizados.",
+  "funciones_principales": "Auditoría de Cargo.lock o STDIN (--file -); modo online u offline determinista frente a rustsec/advisory-db (--db, --no-fetch, --no-yanked / caché índice crates.io, --stale en modo fetch); filtros (--target-arch, --target-os, --ignore, --deny); salida terminal/JSON/SARIF (--format <terminal|json|sarif>, --json); escaneo de ejecutables con cargo audit [flags] bin [--max-binary-size <BYTES>] [--audit-data-size-limit <BYTES>]; actualización con cargo audit update-db; configuración audit.toml (deny_unknown_fields) y actualización de Cargo.lock mediante cargo audit fix [--file] [--dry-run] (feature fix). En main 0.24.0 (MSRV 1.95) se añade --warn-unused-ignores, ausente en v0.23.0.",
+  "uso_previsto": "Auditoría reproducible y de solo lectura de cadenas de dependencias Rust en revisiones locales y puertas CI sobre proyectos autorizados, manteniendo autorización independiente para modificar Cargo.lock vía fix.",
   "uso_evol_propuesto_anterior": "Detección de dependencias Rust con avisos de seguridad antes de integrar componentes EVOL.",
   "caso_uso_evol_anterior": "Detección de dependencias Rust con avisos de seguridad antes de integrar componentes EVOL.",
   "estado_fuente": "FUENTE_Y_RELEASE_VERIFICADOS",
@@ -23,22 +23,22 @@
   "estado_instalacion": "NO_VERIFICADA_EN_HOST",
   "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_HISTORICO_EXTERNO",
   "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-12-06",
-  "fecha_verificacion_anterior": "2026-11-25",
-  "verificacion_fecha": "2026-12-06",
-  "verificacion_fecha_anterior": "2026-11-25",
+  "fecha_verificacion": "2026-12-08",
+  "fecha_verificacion_anterior": "2026-12-06",
+  "verificacion_fecha": "2026-12-08",
+  "verificacion_fecha_anterior": "2026-12-06",
   "version_historica": "0.23.0",
   "version_release_verificada": "0.23.0",
   "version_declarada_main": "0.24.0",
   "version_actual": "0.23.0",
   "version_evidencia": "0.23.0",
-  "licencia": "Apache-2.0 OR MIT (cargo-audit/Cargo.toml y crates.io; base rustsec/advisory-db bajo CC0-1.0 en LICENSE.txt)",
+  "licencia": "Apache-2.0 OR MIT (cargo-audit/Cargo.toml en tag cargo-audit/v0.23.0; base rustsec/advisory-db bajo CC0-1.0 en LICENSE.txt)",
   "licencia_anterior": "MIT OR Apache-2.0 (RustSec)",
   "sistema_operativo": "Linux (x86_64 GNU/musl, aarch64 GNU, armv7hf), macOS (x86_64 y aarch64) y Windows (x86_64 MSVC) con artefactos binarios en release; paquetes documentados en Alpine Linux, Arch Linux, macOS Homebrew y OpenBSD; compilación Cargo con Rust 1.88+ para v0.23.0 (MSRV 1.95 declarado en main 0.24.0).",
   "sistema_operativo_anterior": "Linux, macOS y Windows con toolchain Rust",
-  "dependencias": "Toolchain Rust/Cargo (MSRV 1.88 para v0.23.0 publicado en crates.io; MSRV 1.95 en Cargo.toml de main 0.24.0); feature por defecto binary-scanning (object, rustc-demangle, syn); feature opcional fix; repositorio Git o copia local de rustsec/advisory-db.",
+  "dependencias": "Toolchain Rust/Cargo (MSRV 1.88 para v0.23.0 publicado en crates.io; MSRV 1.95 en Cargo.toml de main 0.24.0); feature por defecto binary-scanning (object, rustc-demangle, syn); feature opcional fix; repositorio Git o copia local de rustsec/advisory-db e índice crates.io salvo --no-yanked.",
   "dependencias_anterior": "Rust estable, acceso a la base RustSec o una copia local.",
-  "requisitos": "Archivo Cargo.lock válido del proyecto autorizado (o entrada estándar con --file -), copia actualizada o local de rustsec/advisory-db, entorno aislado fuera del repositorio objetivo cuando se auditen lockfiles no confiables.",
+  "requisitos": "Archivo Cargo.lock válido del proyecto autorizado (o entrada estándar con --file -), copia actualizada o local de rustsec/advisory-db verificada por antigüedad, política yanked definida para offline (--no-yanked o caché CARGO_HOME), entorno externo limpio ante lockfiles no confiables y autorizaciones independientes para ejecución vs modificación (fix).",
   "requisitos_anterior": "Cargo.lock del proyecto y política de actualización de la base de avisos.",
   "fuentes_oficiales": {
     "repositorio": "https://github.com/rustsec/rustsec",
@@ -46,6 +46,14 @@
     "base_datos": "https://github.com/rustsec/advisory-db",
     "crates_io": "https://crates.io/crates/cargo-audit",
     "releases": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
+    "cargo_toml_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml",
+    "codigo_cli_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
+    "codigo_bin_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs",
+    "codigo_fix_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs",
+    "codigo_auditor_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+    "codigo_presenter_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/presenter.rs",
+    "codigo_config_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
+    "ejemplo_config_v0_23_0": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/audit.toml.example",
     "codigo_cli": "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs"
   },
   "fuentes_consultadas": [
@@ -54,6 +62,15 @@
     "https://github.com/rustsec/advisory-db",
     "https://crates.io/crates/cargo-audit",
     "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/update_db.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/presenter.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
+    "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/audit.toml.example",
     "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs"
   ],
   "referencias_oficiales": [
@@ -78,68 +95,96 @@
       "url": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0"
     },
     {
-      "label": "Definición CLI (AuditCommand)",
+      "label": "Manifiesto Cargo.toml v0.23.0",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml"
+    },
+    {
+      "label": "CLI v0.23.0 (src/commands/audit.rs)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs"
+    },
+    {
+      "label": "Subcomando bin v0.23.0 (binary_scanning.rs)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs"
+    },
+    {
+      "label": "Subcomando fix v0.23.0 (fix.rs)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs"
+    },
+    {
+      "label": "Núcleo Auditor y límites binarios (src/auditor.rs)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs"
+    },
+    {
+      "label": "Presentador y salidas (src/presenter.rs)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/presenter.rs"
+    },
+    {
+      "label": "Configuración y ejemplo audit.toml v0.23.0",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/audit.toml.example"
+    },
+    {
+      "label": "CLI en main 0.24.0 (src/commands/mod.rs)",
       "url": "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs"
     }
   ],
   "registro_fuentes": [
     {
-      "dato": "Monorepo oficial rustsec/rustsec activo (pushed_at 2026-12-04); cargo-audit/Cargo.toml declara version 0.24.0 en main, edition 2024, rust-version 1.95, license Apache-2.0 OR MIT, default feature binary-scanning y feature opcional fix",
-      "fuente": "API de GitHub y cargo-audit/Cargo.toml",
-      "url": "https://github.com/rustsec/rustsec",
+      "dato": "Tag cargo-audit/v0.23.0 (Cargo.toml): version 0.23.0, edition 2024, rust-version 1.88, license Apache-2.0 OR MIT, default feature binary-scanning y feature opcional fix",
+      "fuente": "cargo-audit/Cargo.toml en tag cargo-audit/v0.23.0",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/Cargo.toml",
       "tipo": "oficial_codigo",
-      "version": "main (0.24.0)",
-      "fecha_consulta": "2026-12-06",
+      "version": "0.23.0",
+      "fecha_consulta": "2026-12-08",
       "estado": "VERIFICADO_EN_CODIGO",
-      "contradicciones": "La API de GitHub devuelve license=NOASSERTION para el monorepo debido a doble licencia; Cargo.toml y README declaran Apache-2.0 OR MIT. La rama main ya avanza hacia 0.24.0 con MSRV 1.95 frente a 0.23.0 publicado en crates.io."
+      "contradicciones": "En main ya avanza a 0.24.0 con rust-version 1.95; la documentación operativa fija 0.23.0 (MSRV 1.88)."
     },
     {
-      "dato": "Última versión publicada de cargo-audit: v0.23.0 (2026-11-10) con rust_version 1.88 y licencia Apache-2.0 OR MIT",
-      "fuente": "GitHub Releases y API de crates.io",
-      "url": "https://crates.io/crates/cargo-audit",
-      "tipo": "oficial_release",
-      "version": "0.23.0",
-      "fecha_consulta": "2026-12-06",
-      "estado": "VERIFICADO",
-      "contradicciones": null
-    },
-    {
-      "dato": "Release oficial v0.23.0 con matriz binaria para Linux (x86_64 gnu/musl, aarch64, armv7), macOS (x86_64, aarch64) y Windows (x86_64 msvc) en .github/workflows/release.yml",
-      "fuente": "GitHub Release cargo-audit/v0.23.0",
-      "url": "https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.23.0",
-      "tipo": "oficial_release",
-      "version": "0.23.0",
-      "fecha_consulta": "2026-12-06",
-      "estado": "VERIFICADO",
-      "contradicciones": null
-    },
-    {
-      "dato": "Flags CLI exactas de AuditCommand: --db/-d, --deny/-D, --file/-f, --ignore, --warn-unused-ignores, --no-yanked, --no-fetch/-n, --stale, --target-arch, --target-os, --url/-u, --quiet/-q, --color/-c, --json y subcomandos bin, fix y update-db; no existe flag --output",
-      "fuente": "cargo-audit/src/commands/mod.rs y cargo-audit/README.md",
-      "url": "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs",
+      "dato": "Parser clap de v0.23.0 (audit.rs, fix.rs, update_db.rs): soporta --format <terminal|json|sarif> y --json; opciones padre no son global = true y van ANTES de bin/fix/update-db. AuditCommand.file no se propaga a FixCommand (--file va detrás de fix), fix exige --features=fix y modifica Cargo.lock vía cargo update sin editar Cargo.toml.",
+      "fuente": "audit.rs, fix.rs y update_db.rs en tag cargo-audit/v0.23.0 vs mod.rs en main",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs",
       "tipo": "oficial_codigo",
-      "version": "main",
-      "fecha_consulta": "2026-12-06",
+      "version": "cargo-audit/v0.23.0 vs main",
+      "fecha_consulta": "2026-12-08",
       "estado": "VERIFICADO_EN_CODIGO",
-      "contradicciones": "La guía previa (2026-11-25) mostraba --output audit.json, opción inexistente en AuditCommand; el JSON se emite por stdout."
+      "contradicciones": "Corrige omisiones de D013: (1) cargo audit --file X fix ignoraba --file antes de fix; (2) GUIA indicaba editar Cargo.toml en lugar de Cargo.lock."
     },
     {
-      "dato": "Portal oficial de RustSec con documentación del proyecto y advertencias de alcance",
-      "fuente": "Sitio web oficial RustSec",
-      "url": "https://rustsec.org/",
-      "tipo": "oficial_documentacion",
-      "version": "vigente",
-      "fecha_consulta": "2026-12-06",
-      "estado": "VERIFICADO",
+      "dato": "Límites y códigos en bin y Auditor (binary_scanning.rs, auditor.rs, presenter.rs): --max-binary-size (u64, defecto 104857600) y --audit-data-size-limit (usize, defecto 8388608) aceptan solo enteros decimales en bytes. En v0.23.0 read_binary_with_limit evalúa buffer.len() > 0 si se pasa 0, rechazando binarios no vacíos con exit 2. Además en bin el auto-aviso denegado sale con exit 2.",
+      "fuente": "binary_scanning.rs, auditor.rs y presenter.rs en tag cargo-audit/v0.23.0",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+      "tipo": "oficial_codigo",
+      "version": "0.23.0",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": "Contradicción upstream en binary_scanning.rs (--help dice '0 for unlimited') frente a auditor.rs (rechaza binarios > 0 bytes con exit 2)."
+    },
+    {
+      "dato": "Modo offline e índice de paquetes crates.io (auditor.rs:50-138, 377-422): --stale afecta únicamente a Repository::fetch (modo fetch/update-db). Bajo --no-fetch se abre Database::open sin evaluar --stale ni 90 días y se intenta abrir caché local de crates.io; modo offline determinista requiere --no-fetch junto a --no-yanked o caché preaprovisionada y política explícita de antigüedad del espejo.",
+      "fuente": "cargo-audit/src/auditor.rs y audit.rs (v0.23.0)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
+      "tipo": "oficial_codigo",
+      "version": "0.23.0",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
       "contradicciones": null
     },
     {
-      "dato": "Base de datos oficial de avisos RustSec activa (pushed_at 2026-12-04) y dedicada bajo licencia CC0-1.0 en LICENSE.txt",
+      "dato": "Esquema estricto de audit.toml (~/.cargo/audit.toml o .cargo/audit.toml) con serde(deny_unknown_fields), claves [advisories], [database], [output], [target], [yanked], y regla de inserción automática en informational_warnings cuando se configura deny = [\"unmaintained\"|\"unsound\"].",
+      "fuente": "cargo-audit/src/config.rs y audit.toml.example (v0.23.0)",
+      "url": "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
+      "tipo": "oficial_codigo",
+      "version": "0.23.0",
+      "fecha_consulta": "2026-12-08",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Base de datos oficial de avisos rustsec/advisory-db bajo licencia CC0-1.0.",
       "fuente": "Repositorio rustsec/advisory-db",
       "url": "https://github.com/rustsec/advisory-db",
       "tipo": "oficial_repositorio",
       "version": "HEAD",
-      "fecha_consulta": "2026-12-06",
+      "fecha_consulta": "2026-12-08",
       "estado": "VERIFICADO",
       "contradicciones": null
     }
@@ -149,31 +194,31 @@
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Si falta Cargo.lock, cargo audit invoca cargo update --workspace, lo que puede ejecutar código del proyecto mediante Cargo; en proyectos no confiables ejecutar desde fuera del directorio con --file path/to/Cargo.lock.",
-    "La base de avisos debe actualizarse; una copia antigua produce falsos negativos.",
-    "Un aviso no implica explotabilidad automática: revisar la ruta de dependencia, features y uso real en el componente.",
-    "No ejecutar cargo audit fix sobre proyectos críticos sin revisar el diff, el Cargo.lock resultante y las pruebas.",
-    "La salida JSON puede revelar nombres y versiones de dependencias internas; tratarla según la política de manejo de información."
+    "Si falta Cargo.lock, cargo audit invoca cargo update --workspace (y fix ejecuta cargo update), lo que puede ejecutar código mediante Cargo/build.rs y cargar .cargo/config.toml local; ejecutar siempre en proyectos confiables y desde cwd externo limpio con --file.",
+    "La falta de global = true en AuditCommand hace que flags padre detrás de bin/fix/update-db fallen o se ignoren (--file delante de fix).",
+    "El límite --max-binary-size exige enteros decimales en bytes y en v0.23.0 pasar 0 falla con exit 2 sobre cualquier binario no vacío (bug en auditor.rs).",
+    "Bajo --no-fetch no actúa --stale ni se consulta crates.io remoto; validar antigüedad real del espejo (<=7 días estándar, >30 días bloqueante en gate) y definir --no-yanked o caché CARGO_HOME.",
+    "Separar autorización de lectura/auditoría (audit, fix --dry-run) de autorización independiente de modificación (fix sobre Cargo.lock)."
   ],
   "limites": [
     "No se instaló ni ejecutó cargo-audit en el entorno de trabajo de EVOL Tool Atlas; esta ficha y su guía son estrictamente documentales.",
-    "La evidencia histórica EV-AT-SEC-005-01 permanece conservada con sus límites de procedencia (fixtures sintéticos con base local y binario sin ruta verificable dentro de la ficha), sin acreditar nivel L4 bajo el contrato vigente.",
-    "La falta de Cargo.lock desencadena generación automática de lockfile mediante Cargo salvo que se proporcione --file explícito."
+    "La evidencia histórica EV-AT-SEC-005-01 (evidencias.json) permanece intacta y sin alteración retrospectiva: su sintaxis --format json sí existe en v0.23.0, aunque no acredita L4 bajo el contrato vigente por procedencia externa del binario y fixtures.",
+    "La opción --warn-unused-ignores corresponde a la rama de desarrollo main (0.24.0, MSRV 1.95) y no está disponible en v0.23.0."
   ],
   "limites_anterior": [
-    "La evidencia disponible valida detección positiva y negativa sobre fixtures con una base local, no sobre un proyecto EVOL real.",
+    "La evidencia disponible valida detección positiva y negativa sobre fixtures con una base local, no sobre un proyecto real.",
     "No se verificó la actualización de la base de avisos ni la integración en CI."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Revisar la licencia y las dependencias de la versión concreta (v0.23.0 · Rust 1.88+).",
+    "Ejecutar en entorno aislado y externo al repositorio objetivo cuando existan .cargo/config.toml o falta de confianza.",
+    "Registrar commit SHA, fecha/antigüedad de advisory-db, cobertura yanked y autorizaciones separadas (lectura vs modificación fix).",
+    "Obtener aprobación independiente del propietario del entorno antes de cualquier ejecución o modificación de Cargo.lock."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
+    "Instalación real mediante método autorizado en sandbox.",
     "Prueba funcional aislada y reproducible.",
-    "Verificación de política de actualización offline o espejo de advisory-db."
+    "Verificación de política de actualización offline, antigüedad <= 30 días y caché de índice crates.io."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/cargo-audit/GUIA.md",
@@ -184,6 +229,6 @@
   "nivel_atds_e3_05a": {
     "inicial": "L1",
     "objetivo_justificado": "L3",
-    "nota": "Tanda 1 (lote E3-05a): completa documentación L2 y casos + skill validada L3. No fabrica L4 y conserva intacto evidencias.json histórico."
+    "nota": "Tanda 1 (E3-05a) calibrada en D013 + D013.1 frente al código exacto de cargo-audit/v0.23.0; conserva intacto evidencias.json histórico."
   }
 }

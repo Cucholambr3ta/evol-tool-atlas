@@ -24,18 +24,18 @@
   "estado_instalacion": "NO_VERIFICADA_EN_HOST",
   "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · EVIDENCIA_HISTORICA_BLOCKED",
   "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-12-06",
+  "fecha_verificacion": "2026-12-08",
   "fecha_verificacion_anterior": "2026-11-25",
-  "verificacion_fecha": "2026-12-06",
+  "verificacion_fecha": "2026-12-08",
   "verificacion_fecha_anterior": "2026-11-25",
   "version_historica": "0.7.3",
   "version_release_verificada": "0.7.3",
   "version_actual": "0.7.3",
   "version_evidencia": null,
   "licencia": "MIT (verificada en Cargo.toml, archivo LICENSE, API GitHub y crates.io)",
-  "sistema_operativo": "Linux (único entorno acreditado en el CI oficial .github/workflows/ci.yml sobre ubuntu-latest); el cambio de contexto depende de la crate generator 0.8.1, por lo que otras arquitecturas o sistemas operativos quedan condicionados al soporte efectivo de dicha dependencia y no se garantizan en esta ficha.",
+  "sistema_operativo": "Linux (único entorno acreditado en el CI oficial .github/workflows/ci.yml sobre ubuntu-latest); macOS y Windows no están cubiertos por la matriz y no se garantizan. La relación con generator 0.8.1 es una inferencia, no una prohibición documentada.",
   "sistema_operativo_anterior": "Linux, macOS y Windows con toolchain Rust",
-  "dependencias": "Toolchain Rust estable con Cargo (MSRV 1.73, edition 2021); dependencias directas declaradas en Cargo.toml: cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1 y dependencias opcionales serde / serde_json bajo la feature checkpoint.",
+  "dependencias": "Toolchain Rust estable con Cargo (MSRV 1.73, edition 2021); dependencias directas declaradas en Cargo.toml: cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1, tracing 0.1.27, tracing-subscriber 0.3.8 y dependencias opcionales serde / serde_json bajo la feature checkpoint.",
   "dependencias_anterior": "Rust estable; crate de desarrollo `loom` 0.7.",
   "requisitos": "Abstraer las primitivas de sincronización bajo compilación condicional cfg(loom), definir modelos acotados (límite interno MAX_THREADS = 5 y MAX_ATOMIC_HISTORY = 7 en src/rt/mod.rs) y compilar con RUSTFLAGS=\"--cfg loom\".",
   "requisitos_anterior": "Modelo acotado de la estructura concurrente y tests deterministas.",
@@ -44,16 +44,16 @@
     "documentacion": "https://docs.rs/loom",
     "releases": "https://github.com/tokio-rs/loom/releases",
     "crates_io": "https://crates.io/crates/loom",
-    "cargo_toml": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
-    "model_codigo": "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
+    "cargo_toml": "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml",
+    "model_codigo": "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs"
   },
   "fuentes_consultadas": [
     "https://github.com/tokio-rs/loom",
     "https://docs.rs/loom",
     "https://github.com/tokio-rs/loom/releases",
     "https://crates.io/crates/loom",
-    "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
-    "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
+    "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml",
+    "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs"
   ],
   "referencias_oficiales": [
     {
@@ -74,11 +74,11 @@
     },
     {
       "label": "Manifiesto Cargo.toml",
-      "url": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml"
+      "url": "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml"
     },
     {
       "label": "Código fuente del modelo (src/model.rs)",
-      "url": "https://github.com/tokio-rs/loom/blob/master/src/model.rs"
+      "url": "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs"
     }
   ],
   "registro_fuentes": [
@@ -113,9 +113,9 @@
       "contradicciones": null
     },
     {
-      "dato": "Cargo.toml declara dependencies cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1; features default=[] con checkpoint (serde/serde_json) y futures; edición 2021 y rust-version 1.73",
+      "dato": "Cargo.toml declara dependencies cfg-if 1.0.0, scoped-tls 1.0.0, generator 0.8.1, tracing 0.1.27, tracing-subscriber 0.3.8; features default=[] con checkpoint (serde/serde_json) y futures; edición 2021 y rust-version 1.73",
       "fuente": "Cargo.toml de tokio-rs/loom",
-      "url": "https://github.com/tokio-rs/loom/blob/master/Cargo.toml",
+      "url": "https://github.com/tokio-rs/loom/blob/v0.7.3/Cargo.toml",
       "tipo": "oficial_codigo",
       "version": "0.7.3",
       "fecha_consulta": "2026-12-06",
@@ -125,7 +125,7 @@
     {
       "dato": "src/model.rs implementa LOOM_MAX_PREEMPTIONS, LOOM_MAX_BRANCHES, LOOM_MAX_PERMUTATIONS, LOOM_MAX_DURATION, LOOM_CHECKPOINT_FILE, LOOM_CHECKPOINT_INTERVAL, LOOM_LOCATION y LOOM_LOG; src/rt/mod.rs define MAX_THREADS = 5 y MAX_ATOMIC_HISTORY = 7",
       "fuente": "src/model.rs y src/rt/mod.rs",
-      "url": "https://github.com/tokio-rs/loom/blob/master/src/model.rs",
+      "url": "https://github.com/tokio-rs/loom/blob/v0.7.3/src/model.rs",
       "tipo": "oficial_codigo",
       "version": "0.7.3",
       "fecha_consulta": "2026-12-06",

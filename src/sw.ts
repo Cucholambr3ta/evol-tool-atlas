@@ -6,6 +6,7 @@ import {
   precacheAndRoute,
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { ensureUtf8ContentType } from '../scripts/lib/content-encoding.mjs';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<string | { url: string; revision: string | null }>;
@@ -49,6 +50,24 @@ async function matchOffline(request: Request): Promise<Response | undefined> {
   }
   return undefined;
 }
+function ensureUtf8Response(response: Response, pathname: string): Response {
+  if (response.type === 'opaque' || response.status === 204 || response.status === 304) {
+    return response;
+  }
+  const current = response.headers.get('Content-Type');
+  const normalized = ensureUtf8ContentType(current, pathname);
+  if (!normalized || normalized === current) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set('Content-Type', normalized);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 const NETWORK_TIMEOUT_MS = 4000;
 
 precacheAndRoute(self.__WB_MANIFEST);
@@ -196,7 +215,8 @@ registerRoute(
     const cache = await caches.open(CATALOG_CACHE_NAME);
     // The offline downloader stores verified copies itself; do not duplicate them.
     if (request.headers.get('X-Atlas-Offline-Download') === '1') {
-      return fetch(request, { cache: 'no-cache' });
+      const dlRes = await fetch(request, { cache: 'no-cache' });
+      return ensureUtf8Response(dlRes, url.pathname);
     }
     try {
       // The timeout only bounds the wait for the response headers. A signal that
@@ -211,19 +231,20 @@ registerRoute(
         clearTimeout(timer);
       }
       if (response.ok && response.status === 200) {
+        const normalized = ensureUtf8Response(response, url.pathname);
         try {
-          await cache.put(request, response.clone());
+          await cache.put(request, normalized.clone());
         } catch {
           // Recover gracefully if storage quota is full; still deliver live response.
         }
-        return response;
+        return normalized;
       }
       const cachedOnError = await matchOffline(request);
-      return cachedOnError ?? response;
+      return cachedOnError ? ensureUtf8Response(cachedOnError, url.pathname) : ensureUtf8Response(response, url.pathname);
     } catch {
       const cached = await matchOffline(request);
       if (cached) {
-        return cached;
+        return ensureUtf8Response(cached, url.pathname);
       }
       const base = getBasePath();
       const accept = request.headers.get('accept') ?? '';

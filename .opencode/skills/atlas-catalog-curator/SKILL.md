@@ -1,19 +1,14 @@
 ---
 name: atlas-catalog-curator
-description: Punto de entrada de OpenCode para la curaduría de EVOL Tool Atlas y los lotes de enriquecimiento documental incremental (E3-NN) bajo ATDS v1. Usar al planificar o ejecutar un lote, o al crear, completar o validar fichas (catalogo.json, 02-catalogo/, GUIA.md, casos-uso.json, SKILL.md de herramientas, evidencias.json, políticas ATDS). Remite a la skill canónica del repositorio y respeta el gate humano.
+description: Punto de entrada de descubrimiento para OpenCode hacia la skill canónica atlas-catalog-curator de EVOL Tool Atlas; conserva fuente única, precedencia ADR, workspace único, aislamiento ATLAS_OUT_DIR, checksums atómicos y separación estricta entre lectura, modificación, PR y publicación.
 ---
 
 # atlas-catalog-curator (OpenCode)
 
-Este archivo solo es un punto de entrada para que OpenCode descubra la skill. **No contiene el
-procedimiento**, para no crear una segunda fuente de verdad.
+Este archivo es exclusivamente un punto de entrada para descubrimiento de OpenCode. **No duplica ni sustituye el procedimiento canónico**.
 
-1. Lee completa la skill canónica: `skills/atlas-catalog-curator/SKILL.md` (desde la raíz del
-   repositorio).
-2. Lee la Metodología que cita: `docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md`, y el
-   estándar `docs/atds/ATDS-v1.md`.
-3. Sigue sus pasos en orden. Los pasos 1–2 (estado y `node scripts/atlas-next-batch.mjs`) son de
-   solo lectura. Para modificar fichas, publicar un PR, fusionar o abrir el lote siguiente hace
-   falta la autorización humana que exige su §1. Sin ella, entrega el plan y detente.
+1. Resuelve desde la raíz del repositorio en el **único workspace físico autorizado (`ADR-009`)** la skill canónica: `skills/atlas-catalog-curator/SKILL.md`.
+2. Aplica su precedencia normativa: autorización expresa + ADRs vigentes (`ADR-009` a `ADR-017`, con `ADR-017` formalizado en `docs/adr/ADR-017-quality-v2-refinement.md`) + `skills/atlas-catalog-curator/SKILL.md` prevalecen sobre cualquier cláusula contradictoria de `docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md` y `docs/atds/POLITICA-PUBLICACION.md`, sin modificarlas ni copiarlas al árbol público `dist/`.
+3. Separa lectura local estricta (sin mutar `.git/refs/remotes/*`), `git fetch`, modificación documental, checksums atómicos por archivo temporal, `ATLAS_OUT_DIR` aislado, actualización de PR y publicación en `4173`, manteniendo prohibición absoluta de ejecutar herramientas catalogadas.
 
-Si este archivo y la skill canónica difieren, prevalece la canónica.
+Si este punto de entrada y la skill canónica difieren, prevalece siempre la canónica.

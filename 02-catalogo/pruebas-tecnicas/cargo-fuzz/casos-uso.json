@@ -2,87 +2,140 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "cargo-fuzz",
   "id_catalogo": "AT-SEC-003",
-  "fecha_actualizacion": "2026-11-25",
-  "nota": "Casos propuestos. Ninguno se ejecutó en el Atlas; requieren autorización, entorno aislado y registro de evidencia.",
+  "fecha_actualizacion": "2026-12-08",
+  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultados esperados y observados (null/no ejecutado) y requieren entorno aislado autorizado.",
   "casos": [
     {
       "id": "CU-AT-SEC-003-01",
-      "titulo": "Fuzzing de un parser de entrada no confiable",
-      "contexto": "Un componente Rust procesa datos externos y necesita robustez ante entradas malformadas.",
-      "objetivo": "Encontrar panics y fallos de memoria con un objetivo acotado.",
+      "titulo": "Fuzzing acotado de un parser binario sobre semillas sintéticas",
+      "escenario": "Un módulo Rust propio decodifica cabeceras o tramas provenientes de entradas externas y necesita validación robusta frente a bytes arbitrarios antes de publicar una versión.",
+      "objetivo": "Compilar un objetivo fuzz_target! aislado con AddressSanitizer, ejecutar una ventana acotada sobre corpus sintético y capturar posibles panics o accesos fuera de límites reproducibles.",
       "prerequisitos": [
-        "Crate Rust",
-        "Toolchain nightly",
-        "Entorno aislado",
-        "Límite de ejecución"
+        "Crate Rust propio en entorno aislado sin secretos ni red saliente",
+        "Toolchain nightly fijada con soporte LLVM sanitizers y compilador C++11",
+        "cargo-fuzz 0.13.2 instalado desde método verificado y cuotas de CPU/RAM/tiempo definidas"
       ],
       "pasos": [
-        "Inicializar cargo-fuzz.",
-        "Crear un objetivo que consuma bytes.",
-        "Ejecutar con límite de tiempo.",
-        "Triar crashes y reproducirlos.",
-        "Registrar versión, comando y artefactos."
+        "Inicializar el proyecto fuzz con cargo fuzz init y crear un arnés acotado con cargo fuzz add parser_sintetico que consuma &[u8] sin E/S real.",
+        "Verificar compilación estática y sanitizers mediante cargo fuzz check y cargo fuzz build --sanitizer address parser_sintetico.",
+        "Ejecutar la campaña acotada mediante cargo fuzz run parser_sintetico -- -max_total_time=120 -rss_limit_mb=2048 -max_len=4096.",
+        "Si aparece un artefacto en fuzz/artifacts/parser_sintetico/, reducirlo con cargo fuzz tmin y verificar reproducción determinista registrando fecha nightly de rustc y hashes SHA-256."
       ],
-      "resultado_esperado": "Crashes reproducibles o ausencia de fallos en el periodo acotado, con limitaciones explícitas.",
+      "resultado_esperado": "Informe de iteraciones ejecutadas, cobertura alcanzada y, en caso de fallo, caso mínimo reproducible con traza de AddressSanitizer y salida distinta de cero.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "La ausencia de fallos en 120 segundos indica estabilidad inicial bajo ese corpus y tiempo, no ausencia universal de vulnerabilidades; cualquier crash exige triaje para descartar pánicos intencionados o agotamiento esperado de memoria.",
+      "limites_y_advertencias": [
+        "No alimentar el corpus inicial con datos reales de producción ni secretos que puedan filtrarse en artifacts/.",
+        "Compilar y correr únicamente sobre repositorios propios o en sandbox aislado debido a ejecución de build.rs."
+      ],
+      "referencias": [
+        "https://github.com/rust-fuzz/cargo-fuzz",
+        "https://rust-fuzz.github.io/book/cargo-fuzz.html",
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs"
+      ],
       "evidencia_requerida": [
-        "Objetivo",
-        "Comando",
-        "Versión",
-        "Artefactos de crash",
-        "Hashes"
+        "Versión de cargo-fuzz y output exacto de rustc +nightly --version",
+        "Comando literal ejecutado y registro de límites aplicados",
+        "Hash SHA-256 del arnés y de cualquier artefacto crash-* minimizado o resumen de cierre sin fallos"
       ],
-      "riesgo": "MEDIO · Consumo de recursos y posibles datos sensibles en el corpus.",
-      "estado": "propuesto_no_ejecutado"
+      "riesgo": "MEDIO · Alto consumo de CPU/disco o exposición de entradas sensibles en fuzz/artifacts/ si el corpus inicial contiene datos reales.",
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate Rust propio o explícitamente autorizado",
+        "objetivo": "parser_sintetico (fuzz/fuzz_targets/parser_sintetico.rs)",
+        "corpus": "semillas sintéticas en fuzz/corpus/parser_sintetico/",
+        "sanitizer": "address",
+        "limites": "-max_total_time=120 -rss_limit_mb=2048 -max_len=4096"
+      }
     },
     {
       "id": "CU-AT-SEC-003-02",
-      "titulo": "Verificación de un decodificador tras un cambio",
-      "contexto": "Un cambio en el parser puede introducir un panic en una ruta poco frecuente.",
-      "objetivo": "Comparar el comportamiento antes y después del cambio.",
+      "titulo": "Minimización de corpus y prueba de no regresión tras corrección de un parser",
+      "escenario": "Tras corregir un pánico descubierto en un decodificador, se desea mantener un corpus compacto y reproducible para verificar en CI que el fallo no reaparece ni introduce nuevas regresiones.",
+      "objetivo": "Compactar las entradas redundantes con cargo fuzz cmin y validar la ejecución controlada del corpus conservado frente a la versión parcheada del crate.",
       "prerequisitos": [
-        "Corpus de regresión",
-        "Objetivo estable",
-        "Entorno aislado"
+        "Objetivo fuzz_target! estable y parche candidato revisado en rama separada",
+        "Directorio de corpus sintético heredado junto con el caso mínimo generado por tmin",
+        "Entorno Linux o macOS aislado con cargo-fuzz 0.13.2 y rustc +nightly fijado"
       ],
       "pasos": [
-        "Conservar el corpus.",
-        "Ejecutar el objetivo con el mismo límite.",
-        "Comparar crashes y cobertura.",
-        "Documentar diferencias."
+        "Respaldar el corpus inicial y ejecutar el caso mínimo anterior mediante cargo fuzz run parser_sintetico fuzz/artifacts/parser_sintetico/caso_minimo para confirmar que el pánico quedó corregido.",
+        "Ejecutar cargo fuzz cmin parser_sintetico para eliminar entradas duplicadas sin perder cobertura LLVM alcanzada.",
+        "Correr una ronda acotada adicional sobre el corpus minimizado mediante cargo fuzz run parser_sintetico -- -runs=50000 -timeout=5.",
+        "Guardar métricas comparativas antes/después de cmin y hash del corpus resultante sin incluir código no verificado ni credenciales."
       ],
-      "resultado_esperado": "Evidencia de regresión o de ausencia de nuevos fallos en el periodo probado.",
+      "resultado_esperado": "Caso mínimo previo superado con código de salida cero y corpus compacto versionable para pruebas de regresión acotadas.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Pasar las entradas históricas acredita únicamente no regresión sobre los vectores conocidos y las mutaciones exploradas en el presupuesto de 50000 ejecuciones.",
+      "limites_y_advertencias": [
+        "Cambios entre toolchains nightly pueden modificar optimizaciones y rutas de cobertura; documentar el tag nightly exacto usado en cada corrida."
+      ],
+      "referencias": [
+        "https://github.com/rust-fuzz/cargo-fuzz",
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs",
+        "https://crates.io/crates/cargo-fuzz"
+      ],
       "evidencia_requerida": [
-        "Corpus",
-        "Salidas",
-        "Versión",
-        "Hashes"
+        "Recuento de archivos del corpus antes y después de cmin",
+        "Registro de salida de cargo fuzz run sobre el caso de regresión",
+        "Hashes SHA-256 de los registros de salida y fecha nightly"
       ],
-      "riesgo": "MEDIO · El corpus puede contener datos internos.",
-      "estado": "propuesto_no_ejecutado"
+      "riesgo": "BAJO · Corpus sintético acotado en entorno aislado.",
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate parcheado en rama separada",
+        "objetivo": "parser_sintetico",
+        "corpus": "corpus sintético heredado + caso mínimo de tmin",
+        "artefacto_previo": "fuzz/artifacts/parser_sintetico/caso_minimo",
+        "limites": "-runs=50000 -timeout=5"
+      }
     },
     {
       "id": "CU-AT-SEC-003-03",
-      "titulo": "Preparación de un objetivo para integración futura",
-      "contexto": "El equipo quiere dejar un objetivo reproducible sin ejecutarlo todavía en producción.",
-      "objetivo": "Documentar el objetivo y sus límites antes de una campaña.",
+      "titulo": "Auditoría de cobertura del arnés y planificación separada de sanitizer Thread",
+      "escenario": "Un equipo necesita verificar si su arnés de fuzzing ejercita realmente las ramas críticas del parser y evaluar punteros no inicializados o condiciones de carrera en código concurrente auxiliar.",
+      "objetivo": "Medir la cobertura alcanzada sobre el corpus existente mediante cargo fuzz coverage y planificar ejecuciones complementarias con otro sanitizer sin desbordar recursos del host.",
       "prerequisitos": [
-        "Crate candidato",
-        "Revisión de seguridad"
+        "Objetivo con corpus sintético previo en fuzz/corpus/",
+        "Herramientas LLVM de cobertura compatibles con la toolchain nightly instalada",
+        "Plataforma Unix-like compatible (Linux o macOS) y autorización del propietario del repositorio"
       ],
       "pasos": [
-        "Crear el objetivo en una rama.",
-        "Revisar que no acceda a red ni disco real.",
-        "Documentar comando y límites.",
-        "Marcar la ejecución como pendiente."
+        "Verificar mediante cargo fuzz list que el objetivo existe en fuzz/Cargo.toml.",
+        "Ejecutar cargo fuzz coverage parser_sintetico recordando que coverage desactiva --build-std (-Zbuild-std) por defecto salvo configuración explícita.",
+        "Para ramas con concurrencia en código puro Rust, planificar una compilación separada mediante cargo fuzz build --sanitizer thread parser_sintetico antes de lanzar corridas acotadas.",
+        "Consolidar el informe de cobertura identificando ramas no ejercitadas para ampliar semillas sintéticas sin inventar resultados no medidos."
       ],
-      "resultado_esperado": "Objetivo versionado y plan de ejecución.",
+      "resultado_esperado": "Datos de cobertura LLVM del corpus actual y lista priorizada de ramas no alcanzadas para diseñar nuevas semillas sintéticas.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Evol Tool Atlas (caso propuesto)",
+      "interpretacion": "Una cobertura baja en una rama del parser suele señalar falta de estructura adecuada en el corpus inicial o bloqueos tempranos por suma de verificación; no implica imposibilidad de alcance ante un atacante.",
+      "limites_y_advertencias": [
+        "ThreadSanitizer y MemorySanitizer presentan compatibilidades más restrictivas con librerías del sistema que AddressSanitizer; no asumir interoperabilidad universal sin probar en el target exacto."
+      ],
+      "referencias": [
+        "https://rust-fuzz.github.io/book/cargo-fuzz.html",
+        "https://github.com/rust-fuzz/cargo-fuzz/blob/0.13.2/src/main.rs",
+        "https://github.com/rust-fuzz/cargo-fuzz/releases"
+      ],
       "evidencia_requerida": [
-        "Código del objetivo",
-        "Plan",
-        "Revisión"
+        "Salida o resumen de cobertura de cargo fuzz coverage",
+        "Comando y sanitizer exactos empleados",
+        "SHA-256 de los registros generados y limitaciones observadas"
       ],
-      "riesgo": "BAJO · No se ejecuta en esta fase.",
-      "estado": "propuesto_no_ejecutado"
+      "riesgo": "MEDIO · Consumo elevado de espacio temporal en target/ durante instrumentaciones múltiples por sanitizer.",
+      "estado": "propuesto_no_ejecutado",
+      "entradas": {
+        "crate_autorizado": "crate con concurrencia en código puro Rust",
+        "objetivo": "parser_sintetico",
+        "corpus": "fuzz/corpus/parser_sintetico/",
+        "herramientas": "LLVM coverage compatible con la nightly registrada",
+        "sanitizers_planificados": [
+          "thread"
+        ]
+      }
     }
   ]
 }

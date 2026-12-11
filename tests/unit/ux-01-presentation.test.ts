@@ -166,14 +166,24 @@ describe('UX-01 · Estados documentales veraces y organización en 10 bloques', 
     const cargoAudit = loadDetailFromShard('pruebas-tecnicas', 'cargo-audit');
     const cargoFuzz = loadDetailFromShard('pruebas-tecnicas', 'cargo-fuzz');
     const dmFlakey = loadDetailFromShard('pruebas-tecnicas', 'dm-flakey');
+    const semgrep = loadDetailFromShard('auditoria-codigo', 'semgrep');
     const threatDragon = loadDetailFromShard('modelado-amenazas', 'threat-dragon');
     const bluediving = loadDetailFromShard('bluetooth', 'bluediving');
 
     expect(skillStatusSummary(cargoAudit.atds.resources.find((r) => r.kind === 'skill')).state).toBe('accredited');
-    expect(skillStatusSummary(cargoFuzz.atds.resources.find((r) => r.kind === 'skill')).state).toBe('not-evaluated');
-    const dmSkill = dmFlakey.atds.resources.find((r) => r.kind === 'skill');
-    expect(skillStatusSummary(dmSkill).state).toBe('failed');
-    expect(resourceStateLabel(Boolean(dmSkill?.present), Boolean(dmSkill?.valid), dmSkill?.check ?? '')).toMatch(
+    expect(skillStatusSummary(cargoFuzz.atds.resources.find((r) => r.kind === 'skill')).state).toBe('accredited');
+    expect(skillStatusSummary(dmFlakey.atds.resources.find((r) => r.kind === 'skill')).state).toBe('accredited');
+    expect(skillStatusSummary(semgrep.atds.resources.find((r) => r.kind === 'skill')).state).toBe('not-evaluated');
+    const failedSkill = {
+      kind: 'skill' as const,
+      file: 'SKILL.md',
+      href: '02-catalogo/fixture/SKILL.md',
+      present: true,
+      valid: false,
+      check: 'FAIL',
+    };
+    expect(skillStatusSummary(failedSkill).state).toBe('failed');
+    expect(resourceStateLabel(failedSkill.present, failedSkill.valid, failedSkill.check)).toMatch(
       /controles no superados/,
     );
     expect(skillStatusSummary(threatDragon.atds.resources.find((r) => r.kind === 'skill')).state).toBe('absent-optional');
@@ -186,7 +196,8 @@ describe('UX-01 · Estados documentales veraces y organización en 10 bloques', 
 
     const cases = normalizeUseCasesDocument(JSON.parse(readCatalogFile('02-catalogo/pruebas-tecnicas/dm-flakey/casos-uso.json')));
     expect(cases.casos).toHaveLength(3);
-    expect(cases.casos[0]?.escenario).toContain('EVOL OS');
+    expect(cases.casos.every((c) => c.estado === 'propuesto_no_ejecutado')).toBe(true);
+    expect(cases.casos[0]?.escenario).toContain('máquina virtual');
   });
 });
 

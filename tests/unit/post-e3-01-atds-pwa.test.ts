@@ -43,7 +43,7 @@ describe('ATDS-UI-01: niveles oficiales en el índice y los fragmentos', () => {
       expect(d?.atds.candidateLevel, t.id).toBe(r.candidateLevel);
       counts[r.validatedLevel] = (counts[r.validatedLevel] ?? 0) + 1;
     }
-    expect(counts).toEqual({ NONE: 2113, L1: 7, L3: 17 });
+    expect(counts).toEqual({ NONE: 2113, L1: 1, L3: 23 });
   }, 120_000);
 
   it('el índice ligero lleva el mismo nivel validado que el fragmento', () => {
@@ -122,7 +122,8 @@ describe('ATDS-UI-02/04: presencia, validez y acreditación', () => {
 describe('ATDS-UI-03: estado individual de los casos', () => {
   it('los casos conservan el estado registrado y la ausencia no se infiere', () => {
     const cases = [...details.values()].flatMap((d) => d.useCases);
-    expect(cases.length).toBe(64);
+    // 68 = 66 heredados + 2 casos de gitleaks añadidos en D014 (CU-AT-SEC-009-04/05: stdin y configuración/ignore).
+    expect(cases.length).toBe(68);
     expect(cases.every((c) => c.estado === 'propuesto_no_ejecutado')).toBe(true);
     expect(useCaseStateLabel(null)).toMatch(/no verificado/);
     expect(useCaseStateLabel('propuesto_no_ejecutado')).toBe('Propuesto · no ejecutado');
@@ -143,8 +144,11 @@ describe('ATDS-UI-05: fechas de contraste explícitas', () => {
   });
 
   it('no se asigna 22-11-2026 a fichas con otra fecha registrada', () => {
-    const t = index.tools.find((x) => x.evidenceStatus === 'FUENTE_Y_RELEASE_VERIFICADOS_2026-11-25');
+    const t = index.tools.find((x) => x.id === 'cargo-mutants');
+    expect(t?.evidenceStatus).toBe('FUENTE_Y_RELEASE_VERIFICADOS_2026-11-25');
     expect(t?.sourceCheckedOn).toBe('2026-11-25');
+    const updated = index.tools.find((x) => x.id === 'cargo-fuzz');
+    expect(updated?.sourceCheckedOn).toBe('2026-12-07');
   });
 });
 

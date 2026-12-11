@@ -10,69 +10,147 @@
   "categoria_origen": "grupo-pruebas-tecnicas",
   "upstream": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
   "sitio_web": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-  "descripcion": "Objetivo de device-mapper del kernel Linux que simula fallos intermitentes de E/S.",
-  "uso_evol_propuesto": "Probar la tolerancia a fallos de sistemas de archivos y capas de almacenamiento de EVOL OS.",
-  "caso_uso_evol": "Probar la tolerancia a fallos de sistemas de archivos y capas de almacenamiento de EVOL OS.",
+  "descripcion": "Objetivo de device-mapper del kernel Linux que alterna intervalos normales e intervalos de fallo controlado, descarte o corrupción de bio para probar tolerancia a fallos de E/S.",
+  "descripcion_anterior": "Objetivo de device-mapper del kernel Linux que simula fallos intermitentes de E/S.",
+  "problema_que_resuelve": "Evaluar la recuperación, los reintentos y la integridad ante errores intermitentes de lectura/escritura o corrupción puntual de bloques en sistemas de archivos y controladores de almacenamiento sobre dispositivos de prueba aislados.",
+  "funciones_principales": "Inyección cíclica temporal (<up interval> y <down interval> en segundos) mediante tabla device-mapper: fallo general de E/S por defecto; modos error_reads, drop_writes y error_writes (estos dos mutuamente excluyentes); sustitución determinista corrupt_bio_byte <Nth_byte> <r|w> <value> <bio_flags>; y corrupción probabilística random_read_corrupt / random_write_corrupt (0..1000000000); combinable con dm-delay.",
+  "uso_previsto": "Pruebas controladas de resiliencia y recuperación ante fallos de E/S en máquinas virtuales o laboratorios aislados con imágenes loopback desechables.",
+  "uso_evol_propuesto_anterior": "Probar la tolerancia a fallos de sistemas de archivos y capas de almacenamiento de EVOL OS.",
+  "caso_uso_evol_anterior": "Probar la tolerancia a fallos de sistemas de archivos y capas de almacenamiento de EVOL OS.",
   "estado_fuente": "FUENTE_OFICIAL_VERIFICADA",
-  "estado_mantenimiento": "MANTENIDO EN EL KERNEL · documentación y código en el árbol de Linux",
-  "estado_operativo_evol": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
-  "fecha_verificacion": "2026-11-25",
-  "verificacion_fecha": "2026-11-25",
-  "version_release_verificada": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
-  "version_actual": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
+  "estado_mantenimiento": "ACTIVO EN UPSTREAM · módulo en árbol principal del kernel Linux (documentación publicada 7.4.0-rc6 y código fuente drivers/md/dm-flakey.c)",
+  "estado_mantenimiento_anterior": "MANTENIDO EN EL KERNEL · documentación y código en el árbol de Linux",
+  "estado_instalacion": "NO_VERIFICADA_EN_HOST",
+  "estado_prueba_funcional": "NO_EJECUTADA_EN_ATLAS · CONSERVA_REGISTRO_BLOCKED_HISTORICO",
+  "estado_operativo_evol_anterior": "NO_INSTALADO_EN_HOST · SIN_PRUEBA_EN_ATLAS",
+  "fecha_verificacion": "2026-12-07",
+  "fecha_verificacion_anterior": "2026-11-25",
+  "verificacion_fecha": "2026-12-07",
+  "verificacion_fecha_anterior": "2026-11-25",
+  "version_historica": "docs 7.4.0-rc4 (expediente 2026-11-25)",
+  "version_release_verificada": "Linux kernel v7.4-rc6 (documentación y código)",
+  "version_release_verificada_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
+  "version_actual": "Linux kernel v7.4-rc6 (documentación upstream y drivers/md/dm-flakey.c)",
+  "version_actual_anterior": "kernel Linux (docs 7.4.0-rc4; host 7.3.5-2-cachyos)",
   "version_evidencia": null,
-  "licencia": "GPL-2.0-only (kernel Linux)",
-  "sistema_operativo": "Linux únicamente",
-  "dependencias": "Kernel con CONFIG_DM_FLAKEY, device-mapper y dmsetup; dispositivo de bloque de pruebas.",
-  "requisitos": "Root o CAP_SYS_ADMIN, dispositivo no productivo y copia de seguridad.",
+  "licencia": "GPL-2.0-only (declarada mediante SPDX-License-Identifier en drivers/md/dm-flakey.c)",
+  "licencia_anterior": "GPL-2.0-only (kernel Linux)",
+  "sistema_operativo": "Linux únicamente (subsistema Device Mapper del kernel Linux con opción CONFIG_DM_FLAKEY habilitada).",
+  "sistema_operativo_anterior": "Linux únicamente",
+  "dependencias": "Kernel Linux compilado con CONFIG_DM_FLAKEY (módulo dm-flakey o integrado), utilidad userspace dmsetup de LVM2 y soporte losetup para imágenes desechables.",
+  "dependencias_anterior": "Kernel con CONFIG_DM_FLAKEY, device-mapper y dmsetup; dispositivo de bloque de pruebas.",
+  "requisitos": "Privilegios root o CAP_SYS_ADMIN dentro de máquina virtual o laboratorio aislado, dispositivo de bloque exclusivamente desechable (imagen loopback dedicada), verificación previa con lsblk/findmnt y script de limpieza garantizado.",
+  "requisitos_anterior": "Root o CAP_SYS_ADMIN, dispositivo no productivo y copia de seguridad.",
   "fuentes_oficiales": {
     "documentacion": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c"
+    "codigo": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
+    "espejo_codigo": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
+    "device_mapper": "https://docs.kernel.org/admin-guide/device-mapper/index.html"
   },
   "fuentes_consultadas": [
     "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
-    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c",
-    "https://docs.kernel.org/admin-guide/device-mapper/"
+    "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
+    "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
+    "https://docs.kernel.org/admin-guide/device-mapper/index.html"
   ],
   "referencias_oficiales": [
     {
-      "label": "Documentación del kernel",
+      "label": "Documentación oficial del kernel Linux (dm-flakey)",
       "url": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html"
     },
     {
-      "label": "Código en el árbol de Linux",
-      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c"
+      "label": "Código fuente oficial en git.kernel.org (drivers/md/dm-flakey.c)",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6"
     },
     {
-      "label": "Documentación de device-mapper",
-      "url": "https://docs.kernel.org/admin-guide/device-mapper/"
+      "label": "Código fuente verificado (torvalds/linux raw)",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c"
+    },
+    {
+      "label": "Documentación general de Device Mapper del kernel",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/index.html"
     }
   ],
-  "probado_en_cachyos": false,
+  "registro_fuentes": [
+    {
+      "dato": "Sintaxis exacta de tabla (<dev path> <offset> <up interval> <down interval> [<num_features> [<feature arguments>]]) y parámetros error_reads, drop_writes, error_writes, corrupt_bio_byte, random_read_corrupt y random_write_corrupt en kernel 7.4.0-rc6",
+      "fuente": "The Linux Kernel Documentation (admin-guide/device-mapper/dm-flakey.html)",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
+      "tipo": "oficial_documentacion",
+      "version": "7.4.0-rc6",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La ficha previa referenciaba docs 7.4.0-rc4 y mencionaba un kernel de host específico; se actualiza a 7.4.0-rc6 sin referencias acopladas al host."
+    },
+    {
+      "dato": "SPDX-License-Identifier: GPL-2.0-only, enum feature_flag_bits y función parse_features: drop_writes y error_writes se rechazan si se combinan (-EINVAL), al igual que corrupt_bio_byte en escritura junto a drop_writes",
+      "fuente": "drivers/md/dm-flakey.c (árbol principal torvalds/linux)",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v7.4-rc6/drivers/md/dm-flakey.c",
+      "tipo": "oficial_codigo",
+      "version": "v7.4-rc6",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO_EN_CODIGO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Ubicación oficial del archivo en el árbol Linux de kernel.org",
+      "fuente": "Árbol Git oficial kernel.org (drivers/md/dm-flakey.c)",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/md/dm-flakey.c?h=v7.4-rc6",
+      "tipo": "oficial_codigo",
+      "version": "vigente",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Índice oficial de objetivos device-mapper y combinación documentada con dm-delay",
+      "fuente": "The Linux Kernel Documentation (Device Mapper)",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/index.html",
+      "tipo": "oficial_documentacion",
+      "version": "7.4.0-rc6",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": null
+    },
+    {
+      "dato": "Control editorial de trazabilidad de la guía previa: eliminación del falso positivo lingüístico por PLACEHOLDER_RE (sin alterar validadores) y neutralización de menciones específicas de plataforma",
+      "fuente": "Auditoría documental E3-05b sobre 02-catalogo/pruebas-tecnicas/dm-flakey",
+      "url": "https://docs.kernel.org/admin-guide/device-mapper/dm-flakey.html",
+      "tipo": "oficial_documentacion",
+      "version": "7.4.0-rc6",
+      "fecha_consulta": "2026-12-07",
+      "estado": "VERIFICADO",
+      "contradicciones": "La redacción de 2026-11-25 contenía expresiones que activaban el detector de placeholders en guía y skill y referencias de plataforma local."
+    }
+  ],
+  "nivel_atds_e3_05b": {
+    "inicial": "L1",
+    "objetivo_justificado": "L3",
+    "motivo_no_l4": "El registro histórico EV-AT-SEC-007-BLOCKED-01 mantiene estado BLOCKED sin carga de módulo ni creación de target en el entorno del Atlas."
+  },
+  "probado_en_cachyos_anterior": false,
   "probado_en_host": false,
   "instalado_en_host": null,
   "no_incluye_codigo_ni_ejecutables": true,
   "advertencias": [
-    "Riesgo ALTO: apuntar el target a un dispositivo real puede destruir datos. Usar únicamente dispositivos de pruebas desechables.",
-    "Requiere privilegios de root o CAP_SYS_ADMIN; limitar el uso a entornos aislados.",
-    "El módulo y el target forman parte del kernel: un fallo puede afectar a todo el sistema.",
-    "Registrar siempre la tabla, el dispositivo y el momento de eliminación.",
-    "No usar en producción ni en el host principal sin una autorización explícita y copia de seguridad verificada."
+    "Riesgo CRÍTICO de destrucción o corrupción de datos: apuntar una tabla dm-flakey hacia un disco, partición o volumen real daña de inmediato el almacenamiento subyacente. Utilizar exclusivamente archivos de imagen loopback desechables dentro de un entorno virtual o aislado.",
+    "Requiere privilegios root o capacidad CAP_SYS_ADMIN para cargar módulos del kernel e invocar dmsetup; prohibido ejecutar en sistemas productivos o sobre el almacenamiento del anfitrión.",
+    "Validación cruzada de parámetros obligatoria: en drivers/md/dm-flakey.c las características drop_writes y error_writes son mutuamente excluyentes, y corrupt_bio_byte en modo escritura ('w') es incompatible con drop_writes.",
+    "Limpieza obligatoria: asegurar desmontaje y retirada del mapeo con dmsetup remove y losetup -d incluso tras fallos mediante trap de salida."
   ],
   "limites": [
-    "No se localizó evidencia de ejecución en los espacios de trabajo revisados; el módulo está disponible en el host, pero no se cargó ni se creó un target durante esta actualización.",
-    "El ejemplo de creación es una construcción con parámetros documentados, no un procedimiento probado en este Atlas."
+    "No existe evidencia experimental PASS en evidencias.json; el expediente conserva estado BLOCKED por ausencia de laboratorio aislado aprobado.",
+    "Exclusivo de sistemas Linux con soporte device-mapper (CONFIG_DM_FLAKEY); no aplicable a macOS ni Windows.",
+    "El ejemplo de configuración utiliza rutas ficticias o loopback dedicadas exclusivamente como referencia documental no ejecutada."
   ],
   "condiciones_antes_de_uso": [
-    "Revisar la licencia y las dependencias de la versión concreta.",
-    "Ejecutar en entorno aislado y con datos ficticios o autorizados.",
-    "Registrar la prueba con comando, versión, salida y hash antes de declarar adopción.",
-    "Obtener aprobación del propietario del entorno antes de un uso operativo."
+    "Aprobar entorno aislado (preferiblemente máquina virtual dedicada) y crear archivo de imagen sintético con losetup sin tocar discos físicos.",
+    "Comprobar que el kernel objetivo incluye el módulo dm-flakey y confirmar identidad exacta de rutas con lsblk y findmnt.",
+    "Registrar versión exacta del kernel (uname -r), tabla literal, marca de inicio/fin y comprobación de desmontaje completo."
   ],
   "validaciones_pendientes": [
-    "Instalación real mediante método autorizado.",
-    "Prueba funcional aislada y reproducible.",
-    "Verificación de licencia y política de telemetría."
+    "Comprobación aislada dentro de máquina virtual sobre dispositivo loopback desechable con limpieza automatizada.",
+    "Registro documental de salida dmsetup status y recuperación controlada del sistema de archivos de prueba."
   ],
   "recursos_tecnicos": {
     "guia": "02-catalogo/pruebas-tecnicas/dm-flakey/GUIA.md",

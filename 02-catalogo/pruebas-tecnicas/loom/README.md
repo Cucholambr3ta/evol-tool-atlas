@@ -2,8 +2,8 @@
 
 **ID de catálogo:** AT-SEC-006  
 **Categoría:** Pruebas y auditoría técnica · Concurrencia  
-**Verificación documental:** 2026-11-25.  
-**Versión de referencia:** 0.7.3.  
+**Verificación documental:** 2026-12-08.  
+**Versión de referencia:** 0.7.3 (`=0.7.3`, `MIT`).  
 **Estado:** fuente y publicación oficial verificadas; instalación local NO VERIFICADA.
 
 ## Utilidad para EVOL
@@ -19,8 +19,8 @@ Explorar interleavings en estructuras concurrentes de EVOL Memory Engine y detec
 ## Datos técnicos
 
 - Licencia: MIT
-- Sistemas: Linux, macOS y Windows con toolchain Rust
-- Dependencias: Rust estable; crate de desarrollo `loom` 0.7.
+- Sistemas: Linux (`ubuntu-latest`) validado en CI; macOS y Windows no garantizados
+- Dependencias: Rust estable (MSRV 1.73); crate de desarrollo `loom` `=0.7.3`.
 - Requisitos: Modelo acotado de la estructura concurrente y tests deterministas.
 - Mantenimiento: ACTIVO · última release 0.7.3 (2026-11-08)
 

@@ -2,103 +2,178 @@
   "schema": "evol-tool-atlas/casos-uso/1",
   "herramienta": "cargo-audit",
   "id_catalogo": "AT-SEC-005",
-  "fecha_actualizacion": "2026-12-06",
-  "nota": "Casos propuestos para documentación ATDS L3. Ninguno se ejecutó desde EVOL Tool Atlas; requieren autorización explícita, entorno aislado y trazabilidad de evidencia.",
+  "fecha_actualizacion": "2026-12-08",
+  "nota": "Casos propuestos y coherentes con cargo-audit v0.23.0 (audit.rs, binary_scanning.rs, fix.rs, auditor.rs, presenter.rs, config.rs) y GUIA.md/SKILL.md. Ninguno se ejecutó desde EVOL Tool Atlas; diferencian resultado_esperado frente a resultado_observado (null).",
   "casos": [
     {
       "id": "CU-AT-SEC-005-01",
-      "titulo": "Auditoría preventiva de un Cargo.lock aislado antes de publicar una release",
-      "escenario": "Un equipo de desarrollo necesita auditar el archivo Cargo.lock de un proyecto Rust propio en busca de vulnerabilidades conocidas y crates retirados antes de etiquetar una versión.",
-      "objetivo": "Detectar avisos RustSec aplicables a la plataforma objetivo, capturar la salida JSON por stdout y documentar mitigaciones o exenciones justificadas sin alterar el árbol de código.",
+      "titulo": "Auditoría preventiva aislada de Cargo.lock desde directorio externo antes de publicar release",
+      "escenario": "Un equipo necesita auditar el Cargo.lock de un crate propio o candidato antes de etiquetar una versión sin exponerse a .cargo/config.toml o .cargo/audit.toml locales ni generar lockfiles automáticos.",
+      "objetivo": "Verificar avisos RustSec aplicables al target Linux x86_64 leyendo el Cargo.lock desde un directorio de trabajo externo limpio y capturando salida JSON por stdout.",
       "prerequisitos": [
-        "Toolchain Rust estable (MSRV 1.88+) y cargo-audit v0.23.0 instalados en entorno aislado",
-        "Archivo Cargo.lock completo del proyecto autorizado",
-        "Copia actualizada de rustsec/advisory-db accesible"
+        "Autorización explícita del propietario del repositorio objetivo (fase de solo lectura)",
+        "Entorno aislado externo (/tmp/audit-work) con Rust 1.88+ y cargo-audit 0.23.0",
+        "Archivo Cargo.lock completo del proyecto y acceso autorizado a advisory-db"
       ],
+      "entradas": {
+        "cargo_lock": "/ruta/autorizada/Cargo.lock",
+        "target_os": "linux",
+        "target_arch": "x86_64",
+        "formato": "--json (> stdout)"
+      },
       "pasos": [
-        "Situarse en un directorio de trabajo externo y confirmar presencia del Cargo.lock autorizado sin disparar cargo update automático.",
-        "Ejecutar cargo audit --file /ruta/autorizada/Cargo.lock --target-os linux --target-arch x86_64 --json > audit-release.json.",
-        "Inspeccionar el informe JSON verificando ruta de dependencia, crate afectada y severidad frente a versiones parcheadas disponibles.",
-        "Documentar cada hallazgo con decisión de actualización, mitigación técnica o exención temporal registrada en audit.toml."
+        "Situarse en un directorio de trabajo externo vacío y confirmar versión mediante cargo audit --version (esperado: 0.23.0).",
+        "Confirmar existencia física del Cargo.lock autorizado sin invocar cargo update ni cargo generate-lockfile.",
+        "Ejecutar cargo audit --file /ruta/autorizada/Cargo.lock --target-os linux --target-arch x86_64 --json > /ruta/privada/audit-release.json.",
+        "Evaluar código de retorno (0 limpio, 1 hallazgo o fallo fetch/carga DB, 2 error de lockfile/TOML/CLI) inspeccionando stderr y JSON en stdout."
       ],
-      "resultado_esperado": "Informe audit-release.json validado con listado trazable de avisos aplicables a la arquitectura objetivo y plan de remediación sin modificar fuentes.",
-      "interpretacion": "Un código de salida distinto de cero indica coincidencia con avisos o advertencias de RustSec, pero requiere validar si la función afectada y la feature vulnerable se utilizan realmente en el binario final.",
-      "limites_y_advertencias": "No invocar cargo audit en repositorios sin Cargo.lock ni en proyectos no confiables porque Cargo puede ejecutar scripts build.rs; los avisos sin ruta alcanzable pueden requerir verificación adicional.",
+      "resultado_esperado": "Informe JSON validado en /ruta/privada/audit-release.json con trazabilidad de database.last-commit y sin modificar fuentes ni lockfile.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
+      "interpretacion": "Un código de salida 1 exige revisar stderr antes de asumir vulnerabilidad (también indica error de fetch/carga DB en v0.23.0); un aviso en dependencia transitiva requiere comprobar alcance y features activas.",
+      "limites_y_advertencias": [
+        "Prohibido ejecutar dentro de un repositorio no confiable sin Cargo.lock porque Cargo invocaría cargo update --workspace (riesgo build.rs).",
+        "Un exit 0 no descarta fallos lógicos, zero-day sin aviso ni código inseguro en scripts de compilación."
+      ],
       "referencias": [
         "https://github.com/rustsec/rustsec",
         "https://rustsec.org/",
-        "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs"
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs"
       ],
       "evidencia_requerida": [
-        "Hash SHA-256 de Cargo.lock auditado",
-        "Salida audit-release.json con su SHA-256",
-        "Versión de cargo-audit y commit/fecha de advisory-db"
+        "Salida literal de cargo audit --version (0.23.0)",
+        "Hash SHA-256 de Cargo.lock auditado y de audit-release.json",
+        "Commit SHA y fecha de corte de advisory-db"
       ],
-      "riesgo": "MEDIO · Falsos negativos si advisory-db está desactualizada o ejecución involuntaria de Cargo si falta Cargo.lock.",
+      "riesgo": "MEDIO · Falsos negativos con base desactualizada o ejecución de build.rs si falta Cargo.lock en directorio no aislado.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-005-02",
-      "titulo": "Puerta reproducible de CI para dependencias Rust con políticas explícitas",
-      "escenario": "Un flujo de integración continua sobre un repositorio propio requiere bloquear integraciones cuando aparezcan crates unsound, sin mantenimiento crítico o con vulnerabilidades nuevas.",
-      "objetivo": "Estandarizar la invocación de cargo-audit en entorno CI aislado fijando versión de herramienta, filtros de plataforma y políticas --deny con salida archivable.",
+      "titulo": "Puerta reproducible en CI para v0.23.0 con política --deny y salida SARIF",
+      "escenario": "Un pipeline de CI aislado sobre un proyecto autorizado debe fallar ante vulnerabilidades o paquetes unsound/yanked y generar un informe SARIF archivable compatible con v0.23.0.",
+      "objetivo": "Estandarizar la invocación CI en v0.23.0 usando --format sarif y criterios explícitos --deny sin depender de opciones no publicadas de 0.24.0 (--warn-unused-ignores).",
       "prerequisitos": [
-        "Runner de CI aislado con Rust 1.88+ y versión fijada de cargo-audit",
-        "Archivo Cargo.lock versionado en el repositorio autorizado",
-        "Política definida de criterios --deny y fichero audit.toml revisado"
+        "Runner de CI aislado con Rust 1.88+ y cargo-audit 0.23.0 fijado",
+        "Cargo.lock versionado en el repositorio autorizado",
+        "Política acordada sobre criterios --deny y posible .cargo/audit.toml revisado"
       ],
+      "entradas": {
+        "cargo_lock": "/ruta/autorizada/Cargo.lock",
+        "deny": ["unsound", "yanked"],
+        "formato": "--format sarif"
+      },
       "pasos": [
-        "Fijar explícitamente la versión v0.23.0 de cargo-audit o la acción oficial en el flujo del entorno autorizado.",
-        "Ejecutar cargo audit --file Cargo.lock --deny warnings --warn-unused-ignores=true --json > ci-audit.json.",
-        "Archivar ci-audit.json como artefacto de compilación y evaluar el código de salida según la política definida.",
-        "Revisar periódicamente las entradas de --ignore obsoletas señaladas por --warn-unused-ignores."
+        "Verificar en el job que cargo audit --version corresponde a 0.23.0 (sin invocar --warn-unused-ignores, exclusivo de main 0.24.0).",
+        "Ejecutar cargo audit --file /ruta/autorizada/Cargo.lock --deny unsound --deny yanked --format sarif > /ruta/privada/ci-audit.sarif.",
+        "Revisar stderr y código de salida (0 = aprobado, 1 = hallazgo/deny o error fetch DB, 2 = fallo de formato/configuración) antes de publicar el artefacto.",
+        "Archivar ci-audit.sarif como evidencia de CI y exigir justificación firmada antes de añadir exenciones a audit.toml."
       ],
-      "resultado_esperado": "Control automatizado y determinista en CI que falla ante avisos bloqueantes y conserva trazabilidad histórica en formato JSON.",
-      "interpretacion": "El fallo de CI obliga a revisar si procede actualizar la dependencia o documentar una excepción temporal en audit.toml aprobada por el responsable.",
-      "limites_y_advertencias": "Activar --deny warnings puede bloquear compilaciones por avisos informativos o crates unmaintained que no tengan reemplazo inmediato; evitar desactivar la puerta de forma permanente.",
+      "resultado_esperado": "Control automatizado en CI que genera informe SARIF válido y bloquea la integración cuando existen vulnerabilidades o categorías unsound/yanked.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
+      "interpretacion": "Usar --deny warnings expande a todas las categorías (incluyendo unmaintained y auto-advertencias sobre cargo-audit en presenter.rs); ajustar categorías explícitamente evita bloqueos espurios.",
+      "limites_y_advertencias": [
+        "Recordar que --warn-unused-ignores dará error exit 2 en v0.23.0 al ser exclusivo de main 0.24.0.",
+        "Un fallo por caída temporal de red hacia advisory-db también devuelve exit 1 en v0.23.0."
+      ],
       "referencias": [
-        "https://github.com/rustsec/rustsec",
         "https://crates.io/crates/cargo-audit",
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
         "https://github.com/rustsec/advisory-db"
       ],
       "evidencia_requerida": [
-        "Definición del comando y parámetros de CI",
-        "Artefacto ci-audit.json con su hash",
-        "Registro de exenciones audit.toml si existen"
+        "Comando exacto de CI y versión fijada 0.23.0",
+        "Artefacto ci-audit.sarif y su hash SHA-256",
+        "Registro de excepciones audit.toml vigentes si aplica"
       ],
-      "riesgo": "MEDIO · Una política --deny demasiado estricta sin mantenimiento de audit.toml puede detener entregas legítimas.",
+      "riesgo": "MEDIO · Confusión entre error de fetch (exit 1) y hallazgo real, o política --deny warnings sin revisión de excepciones.",
       "estado": "propuesto_no_ejecutado"
     },
     {
       "id": "CU-AT-SEC-005-03",
-      "titulo": "Auditoría desconectada de Cargo.lock o binarios mediante espejo local de advisory-db",
-      "escenario": "Un entorno de laboratorio aislado sin salida a Internet necesita auditar un lockfile autorizado o un ejecutable compilado con cargo auditable usando un espejo previamente verificado.",
-      "objetivo": "Ejecutar cargo-audit sin acceso de red mediante --db y --no-fetch dejando constancia explícita de la antigüedad exacta del espejo de avisos empleado.",
+      "titulo": "Auditoría verdaderamente offline de Cargo.lock y binario con límite exacto en bytes",
+      "escenario": "Un laboratorio air-gapped sin Internet ni caché crates.io en CARGO_HOME necesita auditar un binario de 150 MiB compilado con cargo-auditable y un Cargo.lock usando un espejo local de rustsec/advisory-db.",
+      "objetivo": "Ejecutar cargo audit en modo offline real colocando flags padre antes de bin, aplicando --no-yanked, comprobando antigüedad del espejo fuera de cargo-audit y fijando --max-binary-size en bytes enteros.",
       "prerequisitos": [
-        "Copia local clonada del repositorio rustsec/advisory-db con hash de commit registrado",
-        "Archivo Cargo.lock autorizado o binario compilado con cargo auditable",
-        "Entorno de laboratorio aislado y sin credenciales"
+        "Espejo local de rustsec/advisory-db con commit SHA y antigüedad verificada <= 30 días (<= 7 días para gate estándar)",
+        "Cargo.lock autorizado y binario ELF/Mach-O/PE compilado (~150 MiB)",
+        "Laboratorio aislado sin credenciales"
       ],
+      "entradas": {
+        "advisory_db": "./advisory-db",
+        "flags_padre": "--db ./advisory-db --no-fetch --no-yanked --json",
+        "flags_bin": "--max-binary-size 157286400",
+        "objetivo": "./binario-autorizado"
+      },
       "pasos": [
-        "Registrar la fecha y el identificador de commit de la copia local de rustsec/advisory-db antes de iniciar la sesión.",
-        "Invocar desde un directorio externo cargo audit --db ./advisory-db --no-fetch --stale --file /ruta/autorizada/Cargo.lock --json > offline-audit.json.",
-        "Para artefactos ya compilados sin lockfile disponible, ejecutar cargo audit --db ./advisory-db --no-fetch --stale bin ./binario-autorizado --json > offline-bin-audit.json.",
-        "Anotar en el informe final la ventana temporal de cobertura de la base local y las dependencias C no inspeccionadas en modo binario."
+        "Comprobar antigüedad real del espejo con git -C ./advisory-db log -1 --format='%H %cI' (bajo --no-fetch no actúa --stale ni el control de 90 días; rechazar espejos > 30 días en gate crítico).",
+        "Auditar el lockfile desde STDIN omitiendo el índice remoto de crates.io: cargo audit --db ./advisory-db --no-fetch --no-yanked --file - --json < /ruta/autorizada/Cargo.lock > /ruta/privada/offline-lock.json.",
+        "Auditar el binario colocando flags padre ANTES de bin y el límite en bytes enteros SIN usar 0: cargo audit --db ./advisory-db --no-fetch --no-yanked --json bin --max-binary-size 157286400 ./binario-autorizado > /ruta/privada/offline-bin.json.",
+        "Documentar si el binario contenía metadatos cargo-auditable, la ventana de antigüedad de ./advisory-db, la omisión declarada de yanked (o caché CARGO_HOME usada) y las dependencias C no cubiertas."
       ],
-      "resultado_esperado": "Informe JSON reproducible sin acceso de red, acompañado de la fecha de corte de advisory-db y de las limitaciones del análisis.",
-      "interpretacion": "Un resultado limpio en modo offline certifica ausencia de coincidencias únicamente hasta el commit registrado de advisory-db, no frente a avisos posteriores.",
-      "limites_y_advertencias": "Sin metadatos cargo-auditable, cargo audit bin pierde visibilidad sobre parte de las dependencias Rust y sobre librerías C enlazadas; el uso de --stale exige documentar la antigüedad de la base.",
+      "resultado_esperado": "Dos informes JSON reproducibles generados sin red, sin errores clap de unidad/orden ni falsos bloqueos por --max-binary-size 0, con SLA de frescura verificado.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
+      "interpretacion": "Un exit 0 offline solo cubre avisos hasta la fecha/commit del espejo local y omite yanked si se pasó --no-yanked; pasar --max-binary-size 0 falla con exit 2 en v0.23.0 por bug en auditor.rs.",
+      "limites_y_advertencias": [
+        "--max-binary-size rechaza sufijos (150M) y falla con 0 en v0.23.0 (auditor.rs compara buffer.len() > 0).",
+        "cargo audit bin no inspecciona librerías C enlazadas (como OpenSSL) y devuelve exit 2 si --deny warnings dispara por auto-aviso de cargo-audit."
+      ],
       "referencias": [
-        "https://github.com/rustsec/advisory-db",
-        "https://github.com/rustsec/rustsec/blob/main/cargo-audit/src/commands/mod.rs",
-        "https://rustsec.org/"
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/binary_scanning.rs",
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/auditor.rs",
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit.rs",
+        "https://github.com/rustsec/advisory-db"
       ],
       "evidencia_requerida": [
-        "Commit SHA y fecha de advisory-db local",
-        "Salida offline-audit.json y su hash SHA-256",
-        "Declaración explícita de ventana temporal y cobertura"
+        "Commit SHA y antigüedad medida de ./advisory-db",
+        "Archivos offline-lock.json y offline-bin.json con su SHA-256",
+        "Declaración de cobertura cargo-auditable y política yanked aplicada"
       ],
-      "riesgo": "MEDIO · Ventana de falsos negativos proporcional al desfase temporal de la copia offline.",
+      "riesgo": "MEDIO · Falsos negativos por espejo antiguo, ausencia de detección yanked sin caché o fallo técnico por sintaxis/límite en bytes.",
+      "estado": "propuesto_no_ejecutado"
+    },
+    {
+      "id": "CU-AT-SEC-005-04",
+      "titulo": "Configuración declarativa audit.toml y simulación separada de cargo audit fix --dry-run",
+      "escenario": "Un proyecto propio confiable y autorizado necesita definir políticas estrictas en .cargo/audit.toml y evaluar en modo simulación qué dependencias pueden actualizarse sin editar Cargo.toml ni aplicar cambios todavía.",
+      "objetivo": "Validar un esquema audit.toml compatible con #[serde(deny_unknown_fields)] y planificar cargo audit fix --file ... --dry-run manteniendo separada la autorización de modificación de Cargo.lock.",
+      "prerequisitos": [
+        "Binario cargo-audit 0.23.0 compilado con --features=fix",
+        "Autorización de solo lectura confirmada (la modificación real sin --dry-run exige permiso independiente posterior)",
+        "Repositorio propio confiable dado que fix ejecuta cargo update en la carpeta del lockfile"
+      ],
+      "entradas": {
+        "config_path": ".cargo/audit.toml",
+        "cargo_lock": "/ruta/autorizada/Cargo.lock",
+        "dry_run": true
+      },
+      "pasos": [
+        "Redactar .cargo/audit.toml utilizando únicamente secciones y claves válidas de AuditConfig ([advisories], [database], [output], [target], [yanked]) evitando errores exit 2 por deny_unknown_fields.",
+        "Confirmar versión compilada con soporte fix sin autorizar aún escritura en el árbol objetivo.",
+        "Ejecutar desde entorno aislado colocando --file DETRÁS de fix: cargo audit --db ./advisory-db --no-fetch --no-yanked fix --file /ruta/autorizada/Cargo.lock --dry-run.",
+        "Interpretar código de salida (0 limpio o todas parcheables en dry-run, 1 existen avisos sin parche compatible en dry-run, 2 fallo de lockfile o cargo update) y solicitar autorización independiente antes de repetir sin --dry-run para actualizar Cargo.lock."
+      ],
+      "resultado_esperado": "Configuración audit.toml validada sin claves desconocidas y plan trazable de actualización en Cargo.lock (sin tocar Cargo.toml) pendiente de permiso expreso de modificación.",
+      "resultado_observado": null,
+      "estado_observacion": "No ejecutado en Atlas (caso propuesto)",
+      "interpretacion": "Colocar --file antes de fix se ignora silenciosamente en v0.23.0 (AuditCommand no pasa file a FixCommand); fix solo puede actualizar Cargo.lock dentro de los rangos semver admitidos por Cargo.toml.",
+      "limites_y_advertencias": [
+        "#[serde(deny_unknown_fields)] rechaza cualquier clave errónea con exit 2.",
+        "fix ejecuta cargo update en el directorio padre de Cargo.lock cargando Cargo.toml/.cargo/config.toml locales: prohibido en proyectos no confiables."
+      ],
+      "referencias": [
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/config.rs",
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/audit.toml.example",
+        "https://github.com/rustsec/rustsec/blob/cargo-audit/v0.23.0/cargo-audit/src/commands/audit/fix.rs"
+      ],
+      "evidencia_requerida": [
+        "Copia revisada de .cargo/audit.toml con SHA-256",
+        "Salida íntegra de fix --dry-run y código de salida",
+        "Autorización independiente y diff de Cargo.lock más tests si posteriormente se aplica fix"
+      ],
+      "riesgo": "MEDIO · Resolución involuntaria sobre Cargo.lock incorrecto si --file antecede a fix, o ejecución de hooks Cargo en repos no auditados.",
       "estado": "propuesto_no_ejecutado"
     }
   ]

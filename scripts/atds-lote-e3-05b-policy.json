@@ -1,0 +1,12 @@
+{
+  "schema": "evol-tool-atlas/atds-strict-policy/1",
+  "descripcion": "Control de no regresión del lote E3-05b (Tanda 2, piloto de producción documental bajo EVOL Knowledge Standard v1.0 sobre seis herramientas de la categoría pruebas-tecnicas: cargo-fuzz, mcp-inspector, dm-flakey, dm-log-writes, gitleaks y miri). Cada nivel es el validado por el validador ATDS v1 tras el enriquecimiento documental y revisión de skills; STRICT falla si alguna ficha del lote baja de L3. No sustituye ni modifica scripts/atds-strict-policy.json, E3-01, E3-02, E3-03 ni E3-05a.",
+  "targets": {
+    "cargo-fuzz": "L3",
+    "mcp-inspector": "L3",
+    "dm-flakey": "L3",
+    "dm-log-writes": "L3",
+    "gitleaks": "L3",
+    "miri": "L3"
+  }
+}
