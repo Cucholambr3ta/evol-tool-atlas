@@ -1,23 +1,23 @@
-# EVOL ADR GOVERNANCE — D018-G0-B (candidato)
+# EVOL ADR GOVERNANCE — D018-G0-B
 
-> Fuente única de gobernanza normativa propuesta (C04). Candidato externo NO integrado. No modifica Curator, ADR-017, ATDS ni metodología.
+> Fuente única de gobernanza normativa propuesta (C04). Formalizada el 2026-12-11 (RAT-16); integración efectiva en `main` PENDIENTE. No modifica Curator, ADR-017, ATDS ni metodología.
 
 ## 1. Índice normativo
 
 | ADR | Título | Estado | Naturaleza | Alias histórico |
 | --- | --- | --- | --- | --- |
-| ADR-009 | Workspace físico único y aislamiento de tareas | Candidato normativo (no integrado) | INVARIANTE_PERMANENTE | D004-ADR-009 |
-| ADR-010 | Aislamiento de desarrollo, compilaciones y publicación | Candidato normativo (no integrado) | DECISION_ARQUITECTONICA | D006-ADR-010 |
-| ADR-011 | Revisión visual humana | Candidato normativo (no integrado) | INVARIANTE_PERMANENTE | D006-ADR-011 |
-| ADR-012 | Secuencia de infraestructura, UX y producción documental | Candidato; decisión transitoria cumplida y agotada | DECISION_TRANSITORIA | D006-ADR-012 |
-| ADR-013 | Product Quality First | Candidato normativo (no integrado) | INVARIANTE_PERMANENTE | D006-ADR-013 (no acreditado) |
-| ADR-014 | Arquitectura extensible de conocimiento | Candidato normativo (no integrado) | DECISION_ARQUITECTONICA | D006-ADR-014 (no acreditado) |
-| ADR-015 | Roadmap de evolución del conocimiento | Candidato; roadmap seleccionado, no vinculante | ROADMAP | D008-ADR-015 |
-| ADR-016 | Investigación y validación automatizada | Candidato; procedimiento (capacidades no acreditadas) | PROCEDIMIENTO | D010-ADR-016 |
+| ADR-009 | Workspace físico único y aislamiento de tareas | Aceptado — regularización retrospectiva (formalizado 2026-12-11) | INVARIANTE_PERMANENTE | D004-ADR-009 |
+| ADR-010 | Aislamiento de desarrollo, compilaciones y publicación | Aceptado — regularización retrospectiva (formalizado 2026-12-11) | DECISION_ARQUITECTONICA | D006-ADR-010 |
+| ADR-011 | Revisión visual humana | Aceptado — regularización retrospectiva (formalizado 2026-12-11) | INVARIANTE_PERMANENTE | D006-ADR-011 |
+| ADR-012 | Secuencia de infraestructura, UX y producción documental | Aceptado; decisión transitoria cumplida y agotada | DECISION_TRANSITORIA | D006-ADR-012 |
+| ADR-013 | Product Quality First | Aceptado — regularización retrospectiva (formalizado 2026-12-11) | INVARIANTE_PERMANENTE | D006-ADR-013 (no acreditado) |
+| ADR-014 | Arquitectura extensible de conocimiento | Aceptado — regularización retrospectiva (formalizado 2026-12-11) | DECISION_ARQUITECTONICA | D006-ADR-014 (no acreditado) |
+| ADR-015 | Roadmap de evolución del conocimiento | Aceptado; roadmap seleccionado, no vinculante | ROADMAP | D008-ADR-015 |
+| ADR-016 | Investigación y validación automatizada | Aceptado; procedimiento (capacidades no acreditadas) | PROCEDIMIENTO | D010-ADR-016 |
 | ADR-017 | Patrón de refinamiento Quality V2.1 | Aceptado y materializado — INTACTO (SHA-256 protegido) | DECISION_ARQUITECTONICA | D014 |
 | ADR-018 | Knowledge Layer v1 | PROPUESTA no formalizada — no iniciada | PROPUESTA_NO_AUTORIZADA | D017.1 DEC-01 |
 
-Fechas de formalización e integración: PENDIENTE para todos los candidatos. ADR-018 no se formaliza ni se inicia.
+Formalización: 2026-12-11 (RAT-16). Integración efectiva en `main`: PENDIENTE hasta el merge autorizado. ADR-018 no se formaliza ni se inicia.
 
 ## 2. Autorizaciones independientes (definición transversal)
 
@@ -59,7 +59,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 
 ## 5. Reservas vigentes
 
-- DM-01 permanece ABIERTA; RAT-15 diferida; RAT-16 pendiente de autorización posterior sobre este candidato (identificado por la huella del manifiesto G0-B).
+- DM-01 permanece ABIERTA; RAT-15 diferida; RAT-16 autorizada el 2026-12-11 sobre el candidato identificado por la huella `82720b8fbba24f397804f0c82ca3bf26d72498724093ab5f11c5933ec06a06b0`.
 - Los 16 criterios históricos de revisión visual permanecen sin acreditar; las cuatro correcciones históricas originales de ADR-009 permanecen NO_RECUPERADAS.
 
 ## 6. Cambios futuros del Curator (NO aplicados)
@@ -74,7 +74,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 | C-06 | METODOLOGIA / POLITICA-PUBLICACION | NO modificar sin autorización independiente. |
 | C-07 | ADR-017 | NO modificar; las atribuciones imprecisas a ADR-010/013 quedan en RAT-15 (diferida). |
 
-## 7. Integración futura (NO ejecutada; sujeta a RAT-16)
+## 7. Procedimiento de integración (RAT-16 autorizada; pasos locales ejecutados; push, PR y merge requieren autorización propia)
 
 1. Autorización posterior vinculada a la huella SHA-256 definitiva del manifiesto G0-B.
 2. Verificar el paquete con `--verify` y la huella esperada; comprobar ADR-009 local y ADR-017 por sus SHA-256 protegidos.

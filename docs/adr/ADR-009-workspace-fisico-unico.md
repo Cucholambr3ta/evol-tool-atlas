@@ -1,6 +1,6 @@
 # ADR-009 — Workspace físico único y aislamiento de tareas
 
-> **CANDIDATO NORMATIVO EXTERNO (D018-G0-B) — NO INTEGRADO.** Documento preparado fuera del repositorio. No es norma vigente hasta su integración efectiva autorizada (RAT-16, pendiente). No acredita retroactivamente fechas ni actos de aprobación no recuperados.
+> **ADR aceptado — regularización retrospectiva (D018-G0-B, formalizado el 2026-12-11 por autorización RAT-16).** Integración efectiva en `main`: PENDIENTE (hasta el merge autorizado). No acredita retroactivamente fechas ni actos de aprobación no recuperados.
 
 ## Identificación
 - **ID canónico:** ADR-009
@@ -10,7 +10,7 @@
 - **Colisión de numeración:** en D001, ADR-009 designaba «Resolver gobernanza antes de otro lote» (y ADR-010 «Respaldo MJS, MD y HTML»); ese espacio (legacy-D001) no tiene vigencia normativa (C01, RAT-01).
 
 ## Estado
-- **Estado propuesto al integrarse:** Aceptado — regularización retrospectiva (RAT-02). Hoy: CANDIDATO NO INTEGRADO; el estado «Formalizado» del archivo local queda superado por este candidato (C01).
+- **Estado:** Aceptado — regularización retrospectiva (RAT-02); formalizado el 2026-12-11. El estado «Formalizado» del archivo local queda superado (C01). Integración efectiva en `main` PENDIENTE.
 - **Naturaleza:** INVARIANTE_PERMANENTE
 - **Vigencia:** VIGENTE
 
@@ -18,9 +18,9 @@
 | --- | --- |
 | Decisión recuperada (G0-A) | RECUPERADA_Y_ACREDITADA |
 | Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 diferida; RAT-16 pendiente) |
-| Documento normativo candidato | Este documento (D018-G0-B v1.0.0, materializado 2026-12-11) |
-| Formalización | PENDIENTE (depende de RAT-16) |
-| Integración efectiva | PENDIENTE (fecha no atribuida) |
+| Documento normativo | Este documento (D018-G0-B v1.0.0, materializado 2026-12-11) |
+| Formalización | 2026-12-11 (RAT-16 autorizada por el propietario) |
+| Integración efectiva | PENDIENTE (hasta el merge a `main`; fecha no atribuida) |
 | Publicación | NO_APLICA |
 
 ## Procedencia
@@ -34,8 +34,8 @@
 | Aprobación histórica | NO_ACREDITADA (detalle en «Fecha histórica acreditada») |
 | Materialización documental | 2026-12-11 (borrador G0-A y candidato G0-B) |
 | Ratificación actual (acto humano) | 2026-12-11 |
-| Formalización | PENDIENTE |
-| Integración | PENDIENTE |
+| Formalización | 2026-12-11 |
+| Integración | PENDIENTE (merge a `main`) |
 
 Las fechas anteriores no se atribuyen retroactivamente: la fecha de formalización e integración será la de los actos reales, aún inexistentes.
 
