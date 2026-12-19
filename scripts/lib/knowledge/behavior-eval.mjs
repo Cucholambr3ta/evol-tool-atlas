@@ -10,6 +10,8 @@
 export const CASES_SCHEMA_ID = 'evol-tool-atlas/eval-cases/1';
 export const KINDS = ['ACTIVATE', 'NO_ACTIVATE', 'AMBIGUOUS'];
 export const PROVIDER_SPEC_FIELDS = ['provider_id', 'kind', 'model', 'endpoint', 'timeout_ms', 'max_tokens', 'max_cases'];
+/** Único endpoint remoto autorizado para evaluar (ver eval-provider.mjs). */
+export const AUTHORIZED_REMOTE_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
 export const SANDBOX_REQUIRED = Object.freeze({
   network: 'NONE', filesystem: 'READ_ONLY_EXCEPT_TMP', visible_inputs: ['case_intent', 'skill_catalog_headers'],
   forbidden_inputs: ['repository', 'credentials', 'environment', 'other_files'], untrusted_content: true,
@@ -49,7 +51,10 @@ export function validateProviderSpec(spec) {
   if (spec.kind === 'local') {
     let u; try { u = new URL(spec.endpoint); } catch { u = null; }
     if (!u || !['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname) || u.username || u.password) errors.push('endpoint local: solo loopback sin credenciales');
-  } else if (spec.kind === 'remote') errors.push('proveedor remoto: no permitido en este contrato (requiere una autorización de red aparte)');
+  } else if (spec.kind === 'remote') {
+    // Único remoto autorizado (propietario, 2026-12-19): NVIDIA, POST /v1/chat/completions. Cualquier otro destino se rechaza.
+    if (spec.endpoint !== AUTHORIZED_REMOTE_ENDPOINT) errors.push(`proveedor remoto: solo ${AUTHORIZED_REMOTE_ENDPOINT} (autorización de red del propietario)`);
+  }
   for (const [k, max] of [['timeout_ms', 120000], ['max_tokens', 4096], ['max_cases', 36]]) if (!Number.isInteger(spec[k]) || spec[k] < 1 || spec[k] > max) errors.push(`${k}: entero en [1, ${max}]`);
   return { ok: errors.length === 0, errors };
 }
