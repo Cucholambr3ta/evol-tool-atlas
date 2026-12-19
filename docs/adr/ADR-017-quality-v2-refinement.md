@@ -37,13 +37,13 @@ Las puntuaciones GQS/SQS/CQS registradas durante la auditoría son **propuestas 
 - **Positivas:** fichas homogéneas y auditables, versiones reproducibles, menor riesgo de afirmaciones obsoletas, contratos de salida claros y trazabilidad de integridad por ficha.
 - **Coste:** cada refinamiento exige verificación contra upstream, regeneración de checksums y controles unitarios específicos.
 - **Riesgo residual:** las fuentes upstream evolucionan; un pin puede quedar desactualizado. Se gestiona con una nueva revisión fechada, nunca editando el pin en silencio.
-- **No efecto:** el patrón no autoriza ejecución, publicación estable ni fusión de PR; esas acciones siguen requiriendo autorización independiente (`ADR-010`, `ADR-013`).
+- **No efecto:** el patrón no autoriza ejecución, publicación estable ni fusión de PR; esas acciones siguen requiriendo autorización independiente (`ADR-009` y `docs/adr/EVOL_ADR_GOVERNANCE.md`; `ADR-010` para la publicación estable).
 
 ## Alternativas consideradas
 
 - **Mantener la rúbrica previa sin árbol de decisión ni contratos de salida:** descartada por dejar ambigüedad entre documentado, verificado y ejecutado.
 - **Fijar solo la versión mayor:** descartada por permitir resoluciones flotantes incompatibles con reproducibilidad.
-- **Certificar 100/100 de forma automática:** rechazada por contradecir `ADR-013` (no autoverificación) y la separación entre recurso presente, válido y acreditado.
+- **Certificar 100/100 de forma automática:** rechazada por contradecir `ADR-013` (sin certificación automática) y la separación entre recurso presente, válido y acreditado.
 
 ## Referencias
 
@@ -51,3 +51,7 @@ Las puntuaciones GQS/SQS/CQS registradas durante la auditoría son **propuestas 
 - `docs/atds/ATDS-v1.md` — niveles y criterios de validación.
 - `docs/atds/METODOLOGIA-ENRIQUECIMIENTO-INCREMENTAL.md` y `docs/atds/POLITICA-PUBLICACION.md` — fuentes subordinadas cuando no contradicen ADRs ni la skill canónica.
 - `tests/unit/quality-02-reference.test.ts` y `tests/unit/quality-02-integrity.test.ts` — contratos ejecutables del patrón para las siete fichas de D014.
+
+## Enmiendas
+
+- 2026-12-19 (RAT-15, decisión expresa del propietario): se corrigen dos atribuciones imprecisas (CF-06 de la regularización D018). La separación de autorizaciones se atribuye ahora a `ADR-009` y a la fuente de gobernanza (`ADR-010` solo para publicación estable), y `ADR-013` se cita por «sin certificación automática». No cambia la decisión, el patrón ni sus contratos.
