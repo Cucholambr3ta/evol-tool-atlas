@@ -1,0 +1,13 @@
+export const L1_SCHEMA_ID: string;
+export const L1_SUFFIX: string;
+export const L1_MAX_BYTES: number;
+export const IDENTITY_STATUS: readonly string[];
+export const EXCLUSION_STATUS: readonly string[];
+export const RELEASE_CHANNELS: readonly string[];
+export const DEPENDENCY_SCOPES: readonly string[];
+export const IDENTITY_FIELDS: readonly string[];
+export const VERSION_FIELDS: readonly string[];
+export type L1Context = { slug?: string; category?: string; toolId?: string };
+export type L1Result = { ok: boolean; errors: string[] };
+export function validateL1(data: unknown, ctx?: L1Context): L1Result;
+export function validateL1Text(text: string, ctx?: L1Context): L1Result;
