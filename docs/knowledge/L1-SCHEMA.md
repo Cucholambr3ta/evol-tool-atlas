@@ -39,3 +39,11 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - No se genera si hay un L1 inválido. No modifica fichas ni `catalogo.json`.
 - No se integra en `build` ni en la PWA; el destino lo elige quien lo invoca. API, MCP y vistas quedan fuera (T09, aplazados).
 - Gate G1: dos ejecuciones producen un índice byte-idéntico y `catalogo.json` no cambia de hash.
+
+## Instrumentación de productividad (D018-T07, Gate G2)
+
+`npm run metrics:productivity` (o `scripts/productivity-metrics.mjs [--input obs.json] [--out informe.json]`) emite las 15 métricas de D017.1 (M-01..M-15).
+
+- Lo ausente es `NO_MEDIDO` con `value: null`, nunca 0; M-10 se emite `PARCIALMENTE_MEDIBLE` (o `PARCIALMENTE_MEDIDO` con dato) porque el gate ATDS ya cuenta parte de los defectos.
+- Solo se acepta medición `DIRECT` con `source`; se rechazan estimaciones y reconstrucciones retrospectivas (el coste nunca se estima).
+- El objetivo del 25 % de tiempo activo sigue siendo `HIPOTESIS_NO_ACREDITADA`. Sin reloj, red ni ejecución de herramientas; no se integra en `build`.

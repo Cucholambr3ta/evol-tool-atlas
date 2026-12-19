@@ -1,0 +1,13 @@
+export const METRICS_SCHEMA_ID: string;
+export const NO_MEASURED: string;
+export const MEASURED: string;
+export const PARTIAL_MEASURABLE: string;
+export const PARTIAL_MEASURED: string;
+export const ALLOWED_METHODS: readonly string[];
+export type MetricDef = { id: string; name: string; unit: string; kind: 'count' | 'ratio'; partial?: string; note?: string };
+export const METRIC_CATALOG: readonly MetricDef[];
+export type Observation = { value: number; method: string; source: string };
+export type MetricRow = { id: string; name: string; unit: string; state: string; value: number | null; source: string | null; note?: string };
+export type MetricsReport = { schema_version: string; retrospective_reconstruction: boolean; hypothesis_25_percent: string; totals: Record<string, number>; metrics: MetricRow[] };
+export function validateObservations(obs: unknown): { ok: boolean; errors: string[] };
+export function emitMetrics(obs?: Record<string, Observation>): MetricsReport;

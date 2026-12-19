@@ -19,6 +19,7 @@
     "gate:atds": "node scripts/atds-gate.mjs",
     "validate:knowledge": "node scripts/validate-knowledge.mjs",
     "knowledge:index:check": "node scripts/build-knowledge-index.mjs --check",
+    "metrics:productivity": "node scripts/productivity-metrics.mjs",
     "validate:html": "node scripts/validate-html-structure.mjs",
     "audit:html": "node scripts/audit-html-structure.mjs",
     "certify:html:pilot": "node scripts/validate-html-structure.mjs --targets-file=scripts/html-pilot-targets.json",
