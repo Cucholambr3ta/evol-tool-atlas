@@ -87,8 +87,9 @@ export async function fetchIdentities({ policy, transport, tools, cache = null, 
   }
   const attempted = results.filter((r) => r.status !== 'OMITIDA');
   const ok = attempted.filter((r) => r.status === 'OK').length;
-  const retrieval_status = attempted.length === 0 ? 'NOT_EXECUTED' : ok === attempted.length && results.every((r) => r.status === 'OK') ? 'COMPLETE' : ok === 0 ? 'FAILED' : 'PARTIAL';
-  return { retrieval_status, requests, results };
+  // Las fichas OMITIDAS (upstream fuera de GitHub) quedan fuera del alcance y se cuentan aparte; no hacen parcial el lote.
+  const retrieval_status = attempted.length === 0 ? 'NOT_EXECUTED' : ok === attempted.length ? 'COMPLETE' : ok === 0 ? 'FAILED' : 'PARTIAL';
+  return { retrieval_status, requests, omitted: results.length - attempted.length, results };
 }
 
 /** Propuesta de valores para campos L1 que hoy son null; nunca confirma identidad (queda PROPOSED). */

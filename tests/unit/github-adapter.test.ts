@@ -40,7 +40,8 @@ describe('D018-T04 · recuperación (transporte simulado)', () => {
     const seen: { url: string; method: string }[] = [];
     const r = await fetchIdentities({ policy, tools, transport: async (q: { url: string; method: string }) => { seen.push(q); return { status: 200, body: body() }; } });
     expect(seen).toEqual([{ url: 'https://api.github.com/repos/gitleaks/gitleaks', method: 'GET', redirect: 'manual' }]);
-    expect(r.retrieval_status).toBe('PARTIAL');
+    expect(r.retrieval_status).toBe('COMPLETE');
+    expect(r.omitted).toBe(1);
     expect(r.results.find((x) => x.evol_id === 'dm-flakey')).toMatchObject({ status: 'OMITIDA' });
     const ok = r.results.find((x) => x.evol_id === 'gitleaks')!;
     expect(ok.record).toMatchObject({ upstream_persistent_id: 'github:42', license_spdx_id: 'MIT', version: null, version_status: 'NO_OBTENIDO' });
@@ -71,6 +72,16 @@ describe('D018-T04 · recuperación (transporte simulado)', () => {
   it('normalizeRepo exige id positivo y full_name', () => {
     expect(normalizeRepo('{"id":-1,"full_name":"a/b"}', { owner: 'a', repo: 'b' }).ok).toBe(false);
     expect(normalizeRepo('[]', { owner: 'a', repo: 'b' }).ok).toBe(false);
+  });
+});
+
+describe('D018-T04 · estado del lote', () => {
+  it('un fallo real sí hace parcial el lote; las omitidas no', async () => {
+    const two = [{ evol_id: 'a', upstream: 'https://github.com/o/a' }, { evol_id: 'b', upstream: 'https://github.com/o/b' }, tools[1]!];
+    let n = 0;
+    const r = await fetchIdentities({ policy, tools: two, transport: async () => { n += 1; return n === 1 ? { status: 200, body: body({ full_name: 'o/a' }) } : { status: 404, body: '' }; } });
+    expect(r.retrieval_status).toBe('PARTIAL');
+    expect(r.omitted).toBe(1);
   });
 });
 

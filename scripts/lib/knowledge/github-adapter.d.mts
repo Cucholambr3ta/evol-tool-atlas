@@ -17,5 +17,5 @@ export type Cache = { get(key: string, now: number): { retrieved_at: string; res
 export function narrowPolicy(base: Policy): Policy;
 export function parseGithubRepo(upstream: unknown): { owner: string; repo: string } | null;
 export function normalizeRepo(body: string, expected: { owner: string; repo: string }): { ok: true; record: RepoRecord } | { ok: false; reason: string };
-export function fetchIdentities(o: { policy: Policy; transport: Transport; tools: { evol_id: string; upstream: string | null }[]; cache?: Cache | null; now?: () => number; maxRequests?: number }): Promise<{ retrieval_status: string; requests: number; results: IdentityResult[] }>;
+export function fetchIdentities(o: { policy: Policy; transport: Transport; tools: { evol_id: string; upstream: string | null }[]; cache?: Cache | null; now?: () => number; maxRequests?: number }): Promise<{ retrieval_status: string; requests: number; omitted: number; results: IdentityResult[] }>;
 export function proposeL1Fields(r: IdentityResult): { upstream_provider: string; upstream_persistent_id: string; identity_status: string; note: string } | null;
