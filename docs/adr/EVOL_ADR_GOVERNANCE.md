@@ -15,9 +15,9 @@
 | ADR-015 | Roadmap de evolución del conocimiento | Aceptado; roadmap seleccionado, no vinculante | ROADMAP | D008-ADR-015 |
 | ADR-016 | Investigación y validación automatizada | Aceptado; procedimiento (capacidades no acreditadas) | PROCEDIMIENTO | D010-ADR-016 |
 | ADR-017 | Patrón de refinamiento Quality V2.1 | Aceptado y materializado — INTACTO (SHA-256 protegido) | DECISION_ARQUITECTONICA | D014 |
-| ADR-018 | Knowledge Layer v1 | PROPUESTA no formalizada — no iniciada | PROPUESTA_NO_AUTORIZADA | D017.1 DEC-01 |
+| ADR-018 | Knowledge Layer v1 | Aceptado (formalizado 2026-12-19) | DECISION_ARQUITECTONICA | D017.1 DEC-01 |
 
-Formalización: 2026-12-11 (RAT-16). Integración efectiva en `main`: 2026-12-19 (PR #16, merge `8a5ef45a`). ADR-018 no se formaliza ni se inicia.
+Formalización: 2026-12-11 (RAT-16). Integración efectiva en `main`: 2026-12-19 (PR #16, merge `8a5ef45a`). ADR-018 formalizado el 2026-12-19; no autoriza por sí mismo ninguna etapa del plan D018.
 
 ## 2. Autorizaciones independientes (definición transversal)
 
@@ -40,7 +40,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 | P2 | Skill atlas-catalog-curator | Puede ser más estricta que un ADR; no puede relajarlo. |
 | P3 | Metodología y Política de publicación | Subordinadas; las cláusulas incompatibles permanecen bloqueadas sin modificarse. |
 | P4 | Handoffs, contextos, informes y prompts históricos | Evidencia, no norma. |
-| P5 | Propuestas, roadmaps y planes (ADR-015, D017, D017.1, ADR-018) | Sin carácter normativo hasta aprobación expresa e individual. |
+| P5 | Propuestas, roadmaps y planes (ADR-015, D017, D017.1) | Sin carácter normativo hasta aprobación expresa e individual. |
 
 ### Reglas de aplicación
 

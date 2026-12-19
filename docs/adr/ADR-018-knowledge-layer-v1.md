@@ -1,0 +1,63 @@
+# ADR-018 · Knowledge Layer v1: identidad, evidencia e índice derivado
+
+- **Estado:** Aceptado (formalizado el 2026-12-19 por autorización expresa del propietario; origen: D017.1 DEC-01)
+- **Fecha:** 2026-12-19
+- **Decisores:** propietario del proyecto EVOL Tool Atlas
+- **Ámbito:** capa de conocimiento aditiva sobre `02-catalogo/` (identidad, versiones, índice derivado y política de red); no ejecución de herramientas catalogadas
+- **Relacionado:** `ADR-009` (workspace único), `ADR-010` (aislamiento), `ADR-014` (arquitectura extensible), `ADR-015` (roadmap), `ADR-016` (investigación y validación), `ADR-017` (Quality V2.1)
+
+## Contexto
+
+D017 fusionó 16 investigaciones en propuestas y contratos; D017.1 las validó contra la implementación real y propuso un plan D018 (T01..T12, gates G0..G9). ADR-014 fija los principios de una arquitectura extensible sin imponer un diseño; ADR-015 conserva el roadmap como no vinculante. Faltaba una decisión que fije la forma de la capa de conocimiento sin tocar las fichas canónicas.
+
+## Decisión
+
+1. **Tres capas.** L0 = expediente canónico (`metadata.json`, `casos-uso.json`, `evidencias.json`, `SHA256SUMS.txt`), **intacto**. L1 = `<slug>.knowledge.json`, hermano, **opcional y aditivo**. L2 = índice **derivado y regenerable** (`knowledge-index.json`), nunca fuente paralela.
+2. **Identidad.** El ID EVOL es inmutable. La coincidencia de nombre no acredita identidad; todo registro externo nace `PROPOSED` y `CONFIRMED` exige clave persistente del proveedor y evidencia. Lo desconocido es `null`.
+3. **Proveedores externos aportan evidencia, no autoridad.** El contenido externo es dato no confiable (ADR-016). Ningún proveedor concede permisos.
+4. **Red cerrada por defecto.** Toda consulta externa requiere autorización expresa del propietario por proveedor, host, ruta, método y finalidad. El build nunca hace red. Sin autorización, la política rechaza antes del socket.
+5. **Métricas honestas.** Lo no medido se emite `NO_MEDIDO`, nunca 0; sin estimaciones ni reconstrucción retrospectiva.
+6. **Migración selectiva: ninguna.** La capa L1 es opcional; no se modifica ninguna ficha existente para habilitarla (DEC-05).
+7. **Gobernanza.** La formalización de este ADR no autoriza por sí misma ninguna tarea: cada etapa del plan D018 requiere autorización expresa e individual conforme a `docs/adr/EVOL_ADR_GOVERNANCE.md`.
+
+## Justificación
+
+Aislar los cambios en ficheros nuevos conserva la validez de las fichas (el gate ATDS no cambia), permite adopción gradual y mantiene el índice reproducible (byte-idéntico entre ejecuciones).
+
+## Alternativas consideradas
+
+- **Modificar las fichas canónicas para incorporar la identidad:** descartada por riesgo de regresión sobre miles de fichas (ADR-014).
+- **Base de datos de grafos o vectorial externa:** rechazada o diferida (D018-T11/T12); JSON e índices locales son la primera alternativa.
+- **Adaptadores con red habilitada por defecto:** descartada; viola la política de red cerrada y la separación entre investigación y publicación.
+
+## Consecuencias
+
+- Nuevos artefactos aditivos (esquema L1, índice L2, política de red, métricas) sin impacto en `dist/` ni en la PWA.
+- Las capacidades aún no implementadas no se acreditan por este ADR.
+
+## Estado de implementación (a 2026-12-19)
+
+| Tarea | Contenido | Estado |
+| --- | --- | --- |
+| D018-T01 | Esquema L1 (K-IDENTITY, K-VERSION) y validador | Implementada (PR #22) |
+| D018-T02 | Índice derivado L2 determinista | Implementada (PR #23) |
+| D018-T07 | Instrumentación de productividad (`NO_MEDIDO`) | Implementada (PR #24) |
+| D018-T03 | Contrato de adaptador K-PROVIDER y política de red (sin transporte; `authorized: false`) | Implementada (PR #25) |
+| D018-T04..T06, T08..T10 | Adaptador real, confianza, recuperación contextual, relaciones, vistas, evaluación conductual | NO autorizadas / NO implementadas |
+| K-EVIDENCE, K-RELATION, K-CASE, K-SKILL, K-TRUST | Contratos | NO implementados |
+| API y MCP | Interfaces de solo lectura | NO autorizadas (diferidas) |
+
+## Invariantes
+
+- Las fichas canónicas L0 no se modifican para habilitar la capa de conocimiento.
+- El índice L2 es derivado y regenerable; no hay fuente paralela.
+- Sin red sin autorización expresa; solo GET/HEAD, hosts exactos, https.
+- Lo no medido es `NO_MEDIDO`, nunca 0.
+- No se declara una capacidad implementada sin evidencia ejecutable.
+
+## Referencias
+
+- `docs/knowledge/L1-SCHEMA.md` — contratos y reglas implementados.
+- `scripts/lib/knowledge/` — esquema L1, índice L2, política de red y métricas.
+- `docs/adr/EVOL_ADR_GOVERNANCE.md` — autorizaciones independientes y precedencia.
+- D017 y D017.1 (evidencia externa de procedencia, sin modificar).
