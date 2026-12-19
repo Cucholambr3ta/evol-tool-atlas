@@ -38,7 +38,7 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Derivado y regenerable: nunca es fuente paralela. Registros ordenados por `record_id`; sin reloj, red ni rutas absolutas.
 - Campos por registro: `record_id`, `canonical_resource_ref`, `canonical_category`, `name`, `resource_sha256` (de `metadata.json`), `size_bytes`, `l1` (presencia, SHA-256, `identity_status`, `upstream_provider`, `release_channel`).
 - No se genera si hay un L1 inválido. No modifica fichas ni `catalogo.json`.
-- No se integra en `build` ni en la PWA; el destino lo elige quien lo invoca. API, MCP y vistas quedan fuera (T09, aplazados).
+- No se integra en `build` ni en la PWA; el destino lo elige quien lo invoca. API y MCP quedan fuera; las vistas de la PWA (T09) se describen más abajo.
 - Gate G1: dos ejecuciones producen un índice byte-idéntico y `catalogo.json` no cambia de hash.
 
 ## Instrumentación de productividad (D018-T07, Gate G2)
@@ -51,7 +51,7 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 
 ## Contrato de adaptador y política de red (D018-T03, Gate G3)
 
-`scripts/lib/knowledge/network-policy.mjs` + `scripts/knowledge-network-policy.json`. **No hay red**: el módulo no importa http, https, net ni dns, no usa `fetch` y no existe transporte real (D018-T04 sin autorizar).
+`scripts/lib/knowledge/network-policy.mjs` + `scripts/knowledge-network-policy.json`. **Este módulo no usa red**: no importa http, https, net ni dns y no usa `fetch`. El único transporte real es `github-transport.mjs` (D018-T04, ver más abajo), acotado por la autorización del propietario.
 
 - La tabla de D017.1 queda como `authorized: false` (`PROPOSED_NOT_AUTHORIZED`): con ella toda petición se rechaza antes del socket. Conceder red exige autorización expresa del propietario (DEC-03) por proveedor, host, ruta, método y finalidad.
 - Reglas: solo https/443, solo GET y HEAD, nombres de host exactos (sin comodines, IP literales en cualquier notación ni nombres internos), sin credenciales en la URL, sin fragmento, rutas con `{parámetros}`, finalidad declarada, sin traversal ni codificaciones evasivas; las redirecciones no se siguen (`redirect: 'manual'`) y se revalidan como peticiones nuevas.
@@ -104,3 +104,10 @@ Autorizada la ejecución de agentes en principio (DEC-04, 2026-12-19) con provee
 - Proveedor: especificación `local` en loopback (sin credenciales, sin remoto); modelo y límites de tiempo y tokens los fija el usuario.
 - Aislamiento mínimo: sin red, sistema de archivos de solo lectura salvo `tmp`, límites de memoria y tiempo, y el agente solo ve la intención del caso y las cabeceras de las skills (dato no confiable).
 - Salida estricta `{"activate": [ids]}`. M-14: aciertos sobre los 24 casos con selección esperable (conteo con denominador). M-15: activaciones fuera de lo esperado o aceptable, sobre los 36 casos. Cualquier error de ejecución o salida inválida → `NO_MEDIDO`, nunca 0.
+
+## Vistas de conocimiento en la PWA (D018-T09)
+
+Rutas `#/conocimiento`, `#/skills` y `#/confianza`, un bloque «Capa de conocimiento» en la portada y un bloque «Conocimiento» en las fichas que tienen L1. Son aditivas: no cambian pantallas, cifras ni tarjetas existentes y usan solo componentes y tokens `--evol-*` ya presentes.
+
+- Datos: `src/data/knowledge-view.json`, derivado y determinista con `node scripts/build-knowledge-view-data.mjs` (`--check` falla si está desactualizado; lo cubre un test). Se regenera al cambiar L1, skills o el registro de confianza.
+- Muestra solo lo que existe: identidad `PROPUESTA`/`DESCONOCIDA`, versión probada «No medido», skills «Seguridad: no evaluada» y «Ejecución: no concedida». Sin red ni lectura fuera del paquete.
