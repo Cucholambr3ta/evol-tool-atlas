@@ -1,6 +1,6 @@
 # EVOL ADR GOVERNANCE — D018-G0-B
 
-> Fuente única de gobernanza normativa propuesta (C04). Formalizada el 2026-12-11 (RAT-16); integración efectiva en `main` PENDIENTE. No modifica Curator, ADR-017, ATDS ni metodología.
+> Fuente única de gobernanza normativa propuesta (C04). Formalizada el 2026-12-11 (RAT-16); integrada en `main` el 2026-12-19 (PR #16, merge `8a5ef45a`). No modifica Curator, ADR-017, ATDS ni metodología.
 
 ## 1. Índice normativo
 
@@ -17,7 +17,7 @@
 | ADR-017 | Patrón de refinamiento Quality V2.1 | Aceptado y materializado — INTACTO (SHA-256 protegido) | DECISION_ARQUITECTONICA | D014 |
 | ADR-018 | Knowledge Layer v1 | PROPUESTA no formalizada — no iniciada | PROPUESTA_NO_AUTORIZADA | D017.1 DEC-01 |
 
-Formalización: 2026-12-11 (RAT-16). Integración efectiva en `main`: PENDIENTE hasta el merge autorizado. ADR-018 no se formaliza ni se inicia.
+Formalización: 2026-12-11 (RAT-16). Integración efectiva en `main`: 2026-12-19 (PR #16, merge `8a5ef45a`). ADR-018 no se formaliza ni se inicia.
 
 ## 2. Autorizaciones independientes (definición transversal)
 
@@ -74,7 +74,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 | C-06 | METODOLOGIA / POLITICA-PUBLICACION | NO modificar sin autorización independiente. |
 | C-07 | ADR-017 | NO modificar; las atribuciones imprecisas a ADR-010/013 quedan en RAT-15 (diferida). |
 
-## 7. Procedimiento de integración (RAT-16 autorizada; pasos locales ejecutados; push, PR y merge requieren autorización propia)
+## 7. Procedimiento de integración (ejecutado: RAT-16 autorizada 2026-12-11; PR #16 fusionado 2026-12-19)
 
 1. Autorización posterior vinculada a la huella SHA-256 definitiva del manifiesto G0-B.
 2. Verificar el paquete con `--verify` y la huella esperada; comprobar ADR-009 local y ADR-017 por sus SHA-256 protegidos.
