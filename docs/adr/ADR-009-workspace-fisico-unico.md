@@ -172,7 +172,7 @@ Estado de las ratificaciones asociadas a este ADR:
 - RAT-05 — RATIFICADA_CON_PRECISIONES
 - RAT-17 — ACEPTADA_PARCIALMENTE_RESUELTA_PROSPECTIVAMENTE_POR_C01_C04_EN_SU_ALCANCE_DOCUMENTAL
 
-Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
+Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 formalizado el 2026-12-19.
 
 RAT-17: aceptada parcialmente; resuelta prospectivamente por las correcciones consolidadas C01..C04 en su alcance documental, sin eliminar el vacío histórico (las cuatro instrucciones originales siguen NO_RECUPERADAS). El archivo local ADR-009 NO se modifica.
 

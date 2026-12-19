@@ -122,7 +122,7 @@ Cada fila apunta a un archivo y línea verificados en la generación; el SHA-256
 ## Relaciones con otros ADR
 - ADR-011: etapa 7.
 - ADR-013 y ADR-017: calidad y refinamiento.
-- ADR-014/ADR-018 (PROPUESTA): futuras capas de evidencia podrían extender este procedimiento (D017 KE-02 [E016-19]).
+- ADR-014/ADR-018 (ADR-018 formalizado el 2026-12-19): futuras capas de evidencia podrían extender este procedimiento (D017 KE-02 [E016-19]).
 
 ## Estado de implementación
 NO IMPLEMENTADA como capacidad del repositorio: CAP-09 DOCUMENTADO_NO_IMPLEMENTADO, CAP-10 VAL-01 NO_LOCALIZADO, CAP-07 caché NO_LOCALIZADO, SkillSpector no integrado, skills-ref equivalente interno [E016-21]-[E016-25]. Sí fue APLICADA por agentes en D011 [E016-14][E016-15].
@@ -167,5 +167,5 @@ Estado de las ratificaciones asociadas a este ADR:
 - RAT-12 — RATIFICADA_CON_PRECISIONES
 - RAT-13 — RATIFICADA_CON_PRECISIONES
 
-Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
+Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 formalizado el 2026-12-19.
 
