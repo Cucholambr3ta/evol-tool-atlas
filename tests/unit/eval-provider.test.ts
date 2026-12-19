@@ -3,7 +3,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { AUTHORIZED_REMOTE_ENDPOINT, buildAgentInput, runEvaluation, validateProviderSpec, type EvalCase } from '../../scripts/lib/knowledge/behavior-eval.mjs';
 import { EVAL_ENDPOINT, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
@@ -112,6 +114,33 @@ describe('evaluación completa con un modelo simulado', () => {
   });
 });
 
+describe('reanudación tras un fallo', () => {
+  const answer = (c: EvalCase) => ({ activate: c.expected_activate.length ? c.expected_activate : c.acceptable_activate.slice(0, 1) });
+  it('el fallo conserva lo ya respondido y la reanudación solo pide los pendientes, con el mismo resultado', async () => {
+    let n = 0;
+    const flaky = async (inp: { case_intent: string }) => { n += 1; if (n === 6) throw Object.assign(new Error('x'), { code: 'ETIMEDOUT' }); return answer(doc.cases.find((c) => c.intent === inp.case_intent)!); };
+    const first = await runEvaluation({ cases: doc.cases, catalog, provider: flaky as never, sandbox });
+    expect(first).toMatchObject({ status: 'NO_MEDIDO', M14: null });
+    expect(first.reason).toContain('ETIMEDOUT');
+    expect(first.partial_cases).toHaveLength(5);
+    let calls = 0;
+    const ok = async (inp: { case_intent: string }) => { calls += 1; return answer(doc.cases.find((c) => c.intent === inp.case_intent)!); };
+    const second = await runEvaluation({ cases: doc.cases, catalog, provider: ok as never, sandbox, completed: first.partial_cases });
+    expect(calls).toBe(31);
+    expect(second.status).toBe('MEDIDO');
+    expect(second.resumed_cases).toBe(5);
+    const full = await runEvaluation({ cases: doc.cases, catalog, provider: ok as never, sandbox });
+    expect({ ...second, resumed_cases: undefined }).toEqual({ ...full, resumed_cases: undefined });
+  });
+  it('rechaza resultados previos manipulados o ajenos', async () => {
+    const p = (async () => ({ activate: [] })) as never;
+    for (const bad of [[{ case_id: 'no-existe', activated: [] }], [{ case_id: doc.cases[0]!.case_id, activated: ['skill-inventada'] }], [{ case_id: doc.cases[0]!.case_id }], 'x', [null]]) {
+      const r = await runEvaluation({ cases: doc.cases, catalog, provider: p, sandbox, completed: bad as never });
+      expect(r, JSON.stringify(bad)).toMatchObject({ status: 'NO_MEDIDO', reason: 'COMPLETADOS_INVALIDOS' });
+    }
+  });
+});
+
 describe('ejecutor y aislamiento de la red', () => {
   const run = (a: string[], env: Record<string, string> = {}) => spawnSync(process.execPath, ['scripts/knowledge-eval-run.mjs', ...a], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...env } });
   it('por defecto es una simulación sin red', () => {
@@ -123,6 +152,16 @@ describe('ejecutor y aislamiento de la red', () => {
     const r = run(['--model', 'nvidia/nemotron-3-super-120b-a12b', '--max-tokens', '2048', '--timeout-ms', '120000']);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain('Simulación (sin red)');
+  });
+  it('--resume valida el informe y solo cuenta los casos pendientes', () => {
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));
+    const mk = (o: object) => { const f = path.join(dir, `r${Math.random()}.json`); fs.writeFileSync(f, JSON.stringify({ schema_version: 'evol-tool-atlas/eval-report/1', status: 'NO_MEDIDO', provider: { model: 'm' }, cases_sha256: sha, partial_cases: [{ case_id: doc.cases[0]!.case_id, activated: [] }], ...o })); return f; };
+    const good = run(['--model', 'm', '--resume', mk({})]);
+    expect(good.status, good.stderr).toBe(0);
+    expect(good.stdout).toContain('Reanudando: 1 casos ya respondidos; se enviarían solo 35');
+    for (const bad of [{ provider: { model: 'otro' } }, { cases_sha256: 'x' }, { status: 'MEDIDO' }, { partial_cases: undefined }]) expect(run(['--model', 'm', '--resume', mk(bad)]).status).toBe(2);
+    expect(run(['--model', 'm', '--resume', path.join(dir, 'no-existe.json')]).status).toBe(2);
   });
   it('--live sin clave no envía nada y no revela nada', () => {
     const r = run(['--model', 'm', '--live']);

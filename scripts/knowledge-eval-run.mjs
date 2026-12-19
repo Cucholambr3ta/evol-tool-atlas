@@ -4,7 +4,9 @@
  * Por defecto NO hace red (simulación). `--live` envía hasta 36 peticiones POST a integrate.api.nvidia.com.
  * La clave se lee SOLO de la variable de entorno NVIDIA_API_KEY: no se acepta por argumento, no se escribe en
  * ningún fichero ni informe. Fuera del build y de `npm run check`.
- *   node scripts/knowledge-eval-run.mjs --model <id> [--live] [--timeout-ms 60000] [--max-tokens 512] [--out <informe.json>]
+ *   node scripts/knowledge-eval-run.mjs --model <id> [--live] [--timeout-ms 60000] [--max-tokens 512] [--out <informe.json>] [--resume <informe.json>]
+ * Un fallo detiene la corrida pero el informe conserva los casos ya respondidos (`partial_cases`): `--resume` los reutiliza y
+ * solo envía los pendientes (mismo modelo y mismos casos). Ese informe parcial NO es una medición.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -38,10 +40,24 @@ const catalog = buildSkillCatalog(ROOT);
 const caseCheck = validateCases(doc, catalog.map((e) => e.evol_id));
 if (!caseCheck.ok) { console.error(`Casos inválidos: ${caseCheck.errors.join('; ')}`); process.exit(2); }
 
+// Reanudación: solo desde un informe NO_MEDIDO del mismo modelo y de los mismos casos; los resultados se revalidan.
+let completed = [];
+let resumedFrom = null;
+const resumePath = opt('--resume', null);
+if (resumePath) {
+  let prev;
+  try { prev = JSON.parse(fs.readFileSync(resumePath, 'utf8')); } catch { console.error('--resume: no se pudo leer el informe.'); process.exit(2); }
+  const casesSha = crypto.createHash('sha256').update(casesText).digest('hex');
+  if (prev?.schema_version !== 'evol-tool-atlas/eval-report/1' || prev.status !== 'NO_MEDIDO' || !Array.isArray(prev.partial_cases)) { console.error('--resume: se necesita un informe NO_MEDIDO con partial_cases.'); process.exit(2); }
+  if (prev.provider?.model !== model || prev.cases_sha256 !== casesSha) { console.error('--resume: el informe es de otro modelo u otros casos; no se mezclan.'); process.exit(2); }
+  completed = prev.partial_cases; resumedFrom = path.basename(resumePath);
+}
+
 if (!live) {
   const sample = buildChatRequest({ model, input: buildAgentInput(doc.cases[0], catalog), maxTokens });
   console.log(`Simulación (sin red). Con --live se enviarían ${doc.cases.length} peticiones POST a ${AUTHORIZED_REMOTE_ENDPOINT} con el modelo «${model}».`);
   console.log(`Cada petición lleva solo la intención del caso y las cabeceras de ${catalog.length} skills (${sample.body.length} bytes la primera). Sin credenciales en el cuerpo.`);
+  if (completed.length) console.log(`Reanudando: ${completed.length} casos ya respondidos; se enviarían solo ${doc.cases.length - completed.length}.`);
   console.log(`Para ejecutar: exporta ${EVAL_KEY_ENV} en tu terminal y añade --live.`);
   process.exit(0);
 }
@@ -49,13 +65,14 @@ if (!process.env[EVAL_KEY_ENV]) { console.error(`Falta la variable de entorno ${
 
 const { createEvalTransport } = await import('./lib/knowledge/eval-transport.mjs');
 const provider = createNvidiaProvider({ model, maxTokens, timeoutMs, transport: createEvalTransport(), getKey: () => process.env[EVAL_KEY_ENV] });
-const result = await runEvaluation({ cases: doc.cases, catalog, provider, sandbox });
+const result = await runEvaluation({ cases: doc.cases, catalog, provider, sandbox, completed });
 const report = {
   schema_version: 'evol-tool-atlas/eval-report/1',
   generated_at: new Date().toISOString(),
   provider: { provider_id: 'nvidia', kind: 'remote', endpoint: AUTHORIZED_REMOTE_ENDPOINT, model, timeout_ms: timeoutMs, max_tokens: maxTokens },
   cases_sha256: crypto.createHash('sha256').update(casesText).digest('hex'),
   cases: doc.cases.length,
+  resumed_from: resumedFrom,
   ...result,
   limits: 'Mide cómo un modelo concreto elige skills a partir de sus cabeceras; no mide la calidad de las skills ni autoriza ejecutar herramientas. Los conteos no son un porcentaje de población.',
 };
@@ -65,5 +82,6 @@ fs.writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
 console.log(`Estado: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
 if (result.M14) console.log(`M-14 selección correcta: ${result.M14.correct} de ${result.M14.of}`);
 if (result.M15) console.log(`M-15 activaciones incorrectas: ${result.M15.incorrect_activations} en ${result.M15.cases_with_incorrect} de ${result.M15.of} casos`);
+if (result.partial_cases?.length) console.log(`Progreso guardado: ${result.partial_cases.length} de ${doc.cases.length} casos (no es una medición). Reanuda con --resume ${out}`);
 console.log(`Informe: ${out}`);
 process.exit(result.status === 'MEDIDO' ? 0 : 1);
