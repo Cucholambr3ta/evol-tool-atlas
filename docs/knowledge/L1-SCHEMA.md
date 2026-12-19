@@ -64,3 +64,13 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Solo lectura, sin red ni ejecución. Los `capability_ids` se **derivan** del texto declarado; no son capacidades declaradas. `security_status` es `NO_EVALUADO` (D018-T05) y los permisos de distribución y activación son `NO_AUTORIZADO`.
 - Activar una skill **no** concede permiso de ejecución ni de distribución (`markActivated`).
 - Gate G4: sin preselección se devuelve exactamente la búsqueda tradicional, que la recuperación no altera. No se modifica `src/lib/search.ts` ni la PWA.
+
+## Relaciones (D018-T08, Gate G7)
+
+`scripts/lib/knowledge/relations.mjs` (K-RELATION): aristas tipadas con estado de revisión sobre el índice derivado. Función pura sobre una lista de relaciones y los IDs conocidos; sin red, sin ficheros nuevos en los expedientes y sin base de datos de grafos (T11 rechazada). Las relaciones se cargan desde una ruta indicada explícitamente.
+
+- Tipos distintos: `ALIAS_OF`, `DEPENDS_ON`, `SUPERSEDES` (acíclicos), `PROVIDES_CAPABILITY`, `REFERENCES`, `MITIGATES`.
+- Estados: `PROPOSED`, `REVIEWED`, `VERIFIED`, `REJECTED`, `RETIRED`. Una relación propuesta no equivale a verificada (`VERIFIED` exige evidencia y justificación). La mitigación no equivale a cobertura desplegada (`operational_coverage_verified` solo con `MITIGATES` verificada y con evidencia).
+- Ambos extremos EVOL deben existir; los destinos externos exigen namespace `external:<nombre>`. Se rechazan duplicados, autorreferencias y sustituciones inválidas; los ciclos en tipos acíclicos son error.
+- Lo retirado o rechazado se conserva en `history`; los recorridos están acotados (profundidad ≤ 5, nodos ≤ 200).
+- `attachRelations` no modifica el índice de entrada: el índice de T02 sigue siendo byte-idéntico (Gate G1).
