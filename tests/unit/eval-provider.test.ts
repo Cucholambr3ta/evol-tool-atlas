@@ -8,7 +8,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { AUTHORIZED_REMOTE_ENDPOINT, buildAgentInput, runEvaluation, validateProviderSpec, type EvalCase } from '../../scripts/lib/knowledge/behavior-eval.mjs';
-import { EVAL_ENDPOINT, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
+import { EVAL_ENDPOINT, EVAL_ERROR_MESSAGE_MAX, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
 import { buildSkillCatalog } from '../../scripts/lib/knowledge/skill-retrieval.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -60,6 +60,23 @@ describe('proveedor con transporte falso', () => {
     expect(seen[0]!.headers.Authorization).toBe(`Bearer ${KEY}`);
     expect(seen[0]!.body).not.toContain(KEY);
     expect(seen[0]!.url).not.toContain(KEY);
+  });
+  it('HTTP 400/422 muestran un mensaje saneado y acotado; otros estados nunca', async () => {
+    const code = async (status: number, body: string): Promise<string> => { try { await mk(async () => ({ status, body }))(input); return 'SIN_ERROR'; } catch (e) { return (e as { code: string }).code; } };
+    expect(await code(400, '{"error":{"message":"max_tokens must be <= 2048"}}')).toBe('HTTP_400[max_tokens must be <= 2048]');
+    expect(await code(422, '{"detail":[{"msg":"temperature not supported"},{"msg":"x"}]}')).toBe('HTTP_422[temperature not supported; x]');
+    expect(await code(400, '{"message":"plano"}')).toBe('HTTP_400[plano]');
+    expect(await code(400, 'no json')).toBe('HTTP_400');
+    expect(await code(400, '{"error":{}}')).toBe('HTTP_400');
+    expect(await code(401, `{"error":{"message":"clave ${KEY} inválida"}}`)).toBe('HTTP_401');
+    expect(await code(429, '{"error":{"message":"slow down"}}')).toBe('HTTP_429');
+    const secret = await code(400, JSON.stringify({ error: { message: `bad ${KEY} nvapi-ABCDEF123456 Bearer abc.def ${'a'.repeat(40)} [x]\nñ` } }));
+    expect(secret).not.toContain(KEY);
+    expect(secret).not.toMatch(/nvapi-|abc\.def|a{24}/);
+    expect(secret).toBe('HTTP_400[bad [redactado] [redactado] Bearer [redactado] [redactado] x ?]');
+    const long = await code(400, JSON.stringify({ error: { message: 'palabra '.repeat(100) } }));
+    expect(long.length).toBeLessThanOrEqual('HTTP_400[]'.length + EVAL_ERROR_MESSAGE_MAX + 1);
+    expect(long.endsWith('…]')).toBe(true);
   });
   it('sin clave no se envía nada', async () => {
     let called = false;
