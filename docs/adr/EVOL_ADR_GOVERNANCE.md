@@ -59,7 +59,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 
 ## 5. Reservas vigentes
 
-- DM-01 CERRADA el 2026-12-19 por decisión del propietario; RAT-15 diferida; RAT-16 autorizada el 2026-12-11 sobre el candidato identificado por la huella `82720b8fbba24f397804f0c82ca3bf26d72498724093ab5f11c5933ec06a06b0` e integrada el 2026-12-19.
+- DM-01 CERRADA el 2026-12-19 por decisión del propietario; RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 sobre el candidato identificado por la huella `82720b8fbba24f397804f0c82ca3bf26d72498724093ab5f11c5933ec06a06b0` e integrada el 2026-12-19.
 - Los 16 criterios históricos de revisión visual permanecen sin acreditar; las cuatro correcciones históricas originales de ADR-009 permanecen NO_RECUPERADAS.
 
 ## 6. Cambios futuros del Curator (NO aplicados)
@@ -72,7 +72,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 | C-04 | .opencode/skills/atlas-catalog-curator/SKILL.md | Actualizar el puntero. |
 | C-05 | tests/unit/quality-01-curator.test.ts (L41–61) | Actualizar contratos que fijan literalmente «ADR-009 a ADR-017». |
 | C-06 | METODOLOGIA / POLITICA-PUBLICACION | NO modificar sin autorización independiente. |
-| C-07 | ADR-017 | NO modificar; las atribuciones imprecisas a ADR-010/013 quedan en RAT-15 (diferida). |
+| C-07 | ADR-017 | Enmendado el 2026-12-19 (RAT-15, decisión del propietario): solo las dos atribuciones imprecisas a ADR-010/013; sin otros cambios. |
 
 ## 7. Procedimiento de integración (ejecutado: RAT-16 autorizada 2026-12-11; PR #16 fusionado 2026-12-19)
 

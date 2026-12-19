@@ -18,7 +18,7 @@
 | Dimensión | Estado |
 | --- | --- |
 | Decisión recuperada (G0-A) | PARCIALMENTE_RECUPERADA |
-| Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 diferida; RAT-16 pendiente) |
+| Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 resuelta por enmienda de ADR-017 el 2026-12-19; RAT-16 autorizada) |
 | Documento normativo | Este documento (D018-G0-B v1.0.0, materializado 2026-12-11) |
 | Formalización | 2026-12-11 (RAT-16 autorizada por el propietario) |
 | Integración efectiva | 2026-12-19 (PR #16, merge `8a5ef45a`) |
@@ -131,7 +131,7 @@ PARCIAL: controles de ATDS y pruebas de lote implementan parte; el principio no 
 
 ## Conflictos identificados y su resolución
 - CF-02 — Procedencia de ADR-013 y ADR-014: RESUELTO (RAT-09/RAT-10): procedencia acreditada solo desde D007; atribución a D006 NO_ACREDITADA
-- CF-06 — Atribuciones imprecisas en ADR-017: DIFERIDO (RAT-15)
+- CF-06 — Atribuciones imprecisas en ADR-017: RESUELTO por enmienda de ADR-017 (RAT-15, 2026-12-19)
 
 ## Ratificación aplicada y reservas
 Ratificación conjunta del propietario (2026-12-11) con estas precisiones aplicables:
@@ -156,5 +156,5 @@ Estado de las ratificaciones asociadas a este ADR:
 - RAT-09 — RATIFICADA_CON_PRECISIONES
 - RAT-13 — RATIFICADA_CON_PRECISIONES
 
-Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 diferida; RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
+Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
 

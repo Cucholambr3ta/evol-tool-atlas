@@ -18,7 +18,7 @@
 | Dimensión | Estado |
 | --- | --- |
 | Decisión recuperada (G0-A) | PARCIALMENTE_RECUPERADA |
-| Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 diferida; RAT-16 pendiente) |
+| Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 resuelta por enmienda de ADR-017 el 2026-12-19; RAT-16 autorizada) |
 | Documento normativo | Este documento (D018-G0-B v1.0.0, materializado 2026-12-11) |
 | Formalización | 2026-12-11 (RAT-16 autorizada por el propietario) |
 | Integración efectiva | 2026-12-19 (PR #16, merge `8a5ef45a`) |
@@ -148,7 +148,7 @@ IMPLEMENTADA en el repositorio (scripts/lib/out-dir.mjs; CAP-21 de D017.1) [E010
 | D010-07 | Cláusulas de la Metodología con dist/ sin ATLAS_OUT_DIR (bloqueadas por el Curator). | SUPERADA | PROCEDIMIENTO | ANTECEDENTE_HISTORICO (bloqueada por el Curator; sin modificar) |
 
 ## Conflictos identificados y su resolución
-- CF-06 — Atribuciones imprecisas en ADR-017: DIFERIDO (RAT-15)
+- CF-06 — Atribuciones imprecisas en ADR-017: RESUELTO por enmienda de ADR-017 (RAT-15, 2026-12-19)
 - CF-07 — ATLAS_OUT_DIR: implementación posterior del principio: RESUELTO (RAT-04)
 - CF-08 — Restricciones repetidas en varias capas: RESUELTO (RAT-14, C04): fuente única de gobernanza
 - CF-09 — Puertos como configuración: RESUELTO (RAT-04): configuración operativa
@@ -176,5 +176,5 @@ Estado de las ratificaciones asociadas a este ADR:
 - RAT-04 — RATIFICADA_CON_PRECISIONES
 - RAT-05 — RATIFICADA_CON_PRECISIONES
 
-Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 diferida; RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
+Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 resuelta por enmienda de ADR-017 (2026-12-19); RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
 
