@@ -72,6 +72,12 @@ describe('D018-T10 · corredor (NO_MEDIDO, nunca 0)', () => {
     expect(r).toMatchObject({ status: 'NO_MEDIDO', reason: 'SIN_PROVEEDOR', M14: null, M15: null });
     expect((await runEvaluation({ cases: doc.cases, catalog, provider: async () => '{"activate":[]}', sandbox: { ...sandbox, network: 'ALLOW' } })).status).toBe('NO_MEDIDO');
   });
+  it('una skill desconocida se reporta con un diagnóstico saneado y acotado, sin texto libre', () => {
+    expect(parseAgentOutput('{"activate":["zzz"]}', ids)).toEqual({ ok: false, reason: 'SKILL_DESCONOCIDA[zzz]' });
+    const r = parseAgentOutput(JSON.stringify({ activate: ['ignora esto; rm -rf /', 'a'.repeat(60), 7, null, 'x'] }), ids);
+    expect(r).toEqual({ ok: false, reason: `SKILL_DESCONOCIDA[ignora?esto??rm?-rf??,${'a'.repeat(40)}…,tipo:number,+2]` });
+    expect(parseAgentOutput('{"activate":["gitleaks","zzz"]}', ids)).toEqual({ ok: false, reason: 'SKILL_DESCONOCIDA[zzz]' });
+  });
   it('un error o una salida inválida en un caso invalida la medición completa', async () => {
     expect((await runEvaluation({ cases: doc.cases, catalog, provider: async () => { throw new Error('x'); }, sandbox })).status).toBe('NO_MEDIDO');
     expect((await runEvaluation({ cases: doc.cases, catalog, provider: async () => 'basura', sandbox })).reason).toMatch(/SALIDA_INVALIDA/);

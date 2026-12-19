@@ -77,12 +77,20 @@ export function buildAgentInput(c, catalog) {
   return { case_intent: c.intent, skill_catalog_headers: catalog.map((e) => ({ evol_id: e.evol_id, name: e.skill_name, description: e.header.description })) };
 }
 
+/** Diagnóstico seguro de un id rechazado: solo [A-Za-z0-9._-], máx. 40 caracteres; nunca texto libre del modelo. */
+function describeUnknown(v) {
+  if (typeof v !== 'string') return `tipo:${v === null ? 'null' : typeof v}`;
+  const t = v.replace(/[^A-Za-z0-9._-]/g, '?');
+  return t.length > 40 ? `${t.slice(0, 40)}…` : t;
+}
+
 /** Valida la salida del agente: {"activate": ["id", ...]} y solo ids del catálogo. */
 export function parseAgentOutput(raw, known) {
   let j; try { j = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return { ok: false, reason: 'SALIDA_NO_JSON' }; }
   if (!isObj(j) || !Array.isArray(j.activate) || Object.keys(j).length !== 1) return { ok: false, reason: 'SALIDA_FORMA' };
   const set = new Set(known);
-  if (j.activate.some((s) => typeof s !== 'string' || !set.has(s))) return { ok: false, reason: 'SKILL_DESCONOCIDA' };
+  const unknown = j.activate.filter((s) => typeof s !== 'string' || !set.has(s));
+  if (unknown.length > 0) return { ok: false, reason: `SKILL_DESCONOCIDA[${unknown.slice(0, 3).map(describeUnknown).join(',')}${unknown.length > 3 ? `,+${unknown.length - 3}` : ''}]` };
   return { ok: true, activate: [...new Set(j.activate)].sort() };
 }
 
