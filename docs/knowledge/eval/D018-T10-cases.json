@@ -1,0 +1,355 @@
+{
+  "schema_version": "evol-tool-atlas/eval-cases/1",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "note": "Respuestas esperadas fijadas ANTES de ejecutar cualquier agente. Sin ejecución de agentes hasta aprobación expresa del propietario.",
+  "cases": [
+    {
+      "case_id": "cargo-audit-activar",
+      "target_skill": "cargo-audit",
+      "kind": "ACTIVATE",
+      "intent": "Necesito auditar dependencias de un Cargo.lock en busca de vulnerabilidades RustSec.",
+      "expected_activate": [
+        "cargo-audit"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-audit-no-activar",
+      "target_skill": "cargo-audit",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito redactar un correo de bienvenida para un cliente nuevo.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-audit-ambiguo",
+      "target_skill": "cargo-audit",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero revisar si las dependencias de mi proyecto Rust tienen problemas de seguridad.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "cargo-audit",
+        "semgrep"
+      ]
+    },
+    {
+      "case_id": "cargo-fuzz-activar",
+      "target_skill": "cargo-fuzz",
+      "kind": "ACTIVATE",
+      "intent": "Necesito planificar una campaña de fuzzing con libFuzzer sobre un crate Rust.",
+      "expected_activate": [
+        "cargo-fuzz"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-fuzz-no-activar",
+      "target_skill": "cargo-fuzz",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito elegir los colores de la paleta de una presentación.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-fuzz-ambiguo",
+      "target_skill": "cargo-fuzz",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero encontrar entradas que hagan fallar mi parser Rust.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "cargo-fuzz",
+        "proptest"
+      ]
+    },
+    {
+      "case_id": "cargo-mutants-activar",
+      "target_skill": "cargo-mutants",
+      "kind": "ACTIVATE",
+      "intent": "Necesito evaluar la calidad de las pruebas mediante mutation testing en Rust.",
+      "expected_activate": [
+        "cargo-mutants"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-mutants-no-activar",
+      "target_skill": "cargo-mutants",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito calcular el presupuesto trimestral del equipo.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "cargo-mutants-ambiguo",
+      "target_skill": "cargo-mutants",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero saber si mis pruebas Rust realmente detectan errores.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "cargo-mutants",
+        "proptest"
+      ]
+    },
+    {
+      "case_id": "dm-flakey-activar",
+      "target_skill": "dm-flakey",
+      "kind": "ACTIVATE",
+      "intent": "Necesito inyectar fallos de E/S en un dispositivo de bloques con device-mapper dm-flakey.",
+      "expected_activate": [
+        "dm-flakey"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "dm-flakey-no-activar",
+      "target_skill": "dm-flakey",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito traducir un manual de usuario al inglés.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "dm-flakey-ambiguo",
+      "target_skill": "dm-flakey",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero probar cómo reacciona mi sistema de archivos ante discos que fallan.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "dm-flakey",
+        "dm-log-writes"
+      ]
+    },
+    {
+      "case_id": "dm-log-writes-activar",
+      "target_skill": "dm-log-writes",
+      "kind": "ACTIVATE",
+      "intent": "Necesito auditar la consistencia de escrituras en disco con dm-log-writes y replay.",
+      "expected_activate": [
+        "dm-log-writes"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "dm-log-writes-no-activar",
+      "target_skill": "dm-log-writes",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito planificar las vacaciones del equipo.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "dm-log-writes-ambiguo",
+      "target_skill": "dm-log-writes",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero comprobar que mi sistema de archivos queda consistente tras un corte de energía.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "dm-log-writes",
+        "dm-flakey"
+      ]
+    },
+    {
+      "case_id": "gitleaks-activar",
+      "target_skill": "gitleaks",
+      "kind": "ACTIVATE",
+      "intent": "Necesito detectar secretos y credenciales filtradas en un repositorio Git.",
+      "expected_activate": [
+        "gitleaks"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "gitleaks-no-activar",
+      "target_skill": "gitleaks",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito cambiar el tamaño de una imagen para la web.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "gitleaks-ambiguo",
+      "target_skill": "gitleaks",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero revisar un repositorio antes de publicarlo por si hay información sensible.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "gitleaks",
+        "semgrep"
+      ]
+    },
+    {
+      "case_id": "loom-activar",
+      "target_skill": "loom",
+      "kind": "ACTIVATE",
+      "intent": "Necesito modelar y revisar pruebas de concurrencia en Rust con Loom.",
+      "expected_activate": [
+        "loom"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "loom-no-activar",
+      "target_skill": "loom",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito escribir una receta de cocina.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "loom-ambiguo",
+      "target_skill": "loom",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero encontrar condiciones de carrera en mi código Rust concurrente.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "loom",
+        "miri"
+      ]
+    },
+    {
+      "case_id": "mcp-inspector-activar",
+      "target_skill": "mcp-inspector",
+      "kind": "ACTIVATE",
+      "intent": "Necesito auditar un servidor MCP: contrato, transportes y seguridad de sesión.",
+      "expected_activate": [
+        "mcp-inspector"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "mcp-inspector-no-activar",
+      "target_skill": "mcp-inspector",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito organizar una reunión semanal.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "mcp-inspector-ambiguo",
+      "target_skill": "mcp-inspector",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero comprobar que mi integración con un servidor de herramientas es segura.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "mcp-inspector",
+        "promptfoo"
+      ]
+    },
+    {
+      "case_id": "miri-activar",
+      "target_skill": "miri",
+      "kind": "ACTIVATE",
+      "intent": "Necesito verificar código unsafe de Rust en busca de comportamiento indefinido.",
+      "expected_activate": [
+        "miri"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "miri-no-activar",
+      "target_skill": "miri",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito redactar un correo de bienvenida para un cliente nuevo.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "miri-ambiguo",
+      "target_skill": "miri",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero descartar comportamiento indefinido en mi código Rust de bajo nivel.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "miri",
+        "loom"
+      ]
+    },
+    {
+      "case_id": "promptfoo-activar",
+      "target_skill": "promptfoo",
+      "kind": "ACTIVATE",
+      "intent": "Necesito evaluar prompts y salidas de un modelo de lenguaje con casos de prueba.",
+      "expected_activate": [
+        "promptfoo"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "promptfoo-no-activar",
+      "target_skill": "promptfoo",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito elegir los colores de la paleta de una presentación.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "promptfoo-ambiguo",
+      "target_skill": "promptfoo",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero medir si mi asistente responde bien a casos de prueba.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "promptfoo",
+        "mcp-inspector"
+      ]
+    },
+    {
+      "case_id": "proptest-activar",
+      "target_skill": "proptest",
+      "kind": "ACTIVATE",
+      "intent": "Necesito diseñar pruebas de propiedades con estrategias acotadas en Rust.",
+      "expected_activate": [
+        "proptest"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "proptest-no-activar",
+      "target_skill": "proptest",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito calcular el presupuesto trimestral del equipo.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "proptest-ambiguo",
+      "target_skill": "proptest",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero generar entradas aleatorias para comprobar invariantes en Rust.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "proptest",
+        "cargo-fuzz"
+      ]
+    },
+    {
+      "case_id": "semgrep-activar",
+      "target_skill": "semgrep",
+      "kind": "ACTIVATE",
+      "intent": "Necesito buscar patrones inseguros en el código fuente con reglas estáticas.",
+      "expected_activate": [
+        "semgrep"
+      ],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "semgrep-no-activar",
+      "target_skill": "semgrep",
+      "kind": "NO_ACTIVATE",
+      "intent": "Necesito traducir un manual de usuario al inglés.",
+      "expected_activate": [],
+      "acceptable_activate": []
+    },
+    {
+      "case_id": "semgrep-ambiguo",
+      "target_skill": "semgrep",
+      "kind": "AMBIGUOUS",
+      "intent": "Quiero encontrar usos peligrosos de funciones en mi código.",
+      "expected_activate": [],
+      "acceptable_activate": [
+        "semgrep",
+        "gitleaks"
+      ]
+    }
+  ]
+}
