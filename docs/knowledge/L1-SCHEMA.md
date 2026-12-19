@@ -92,7 +92,7 @@ Autorizado por el propietario el 2026-12-19 únicamente para: `api.github.com`, 
 - `github-adapter.mjs` (lógica pura, transporte inyectado), `github-transport.mjs` (único módulo con red; sin credenciales, sin redirecciones, 10 s, 1 MB, rechazo de direcciones resueltas privadas), `github-cache.mjs` (caché fuera del repositorio, 24 h, ≤ 50 entradas, ≤ 1 MB, solo el registro normalizado).
 - `scripts/knowledge-github-fetch.mjs`: por defecto **simulación sin red**; `--live` ejecuta las peticiones. Fuera del build y de `npm run check`.
 - `scripts/knowledge-network-policy.json` **sigue con `authorized: false`**: la política estrecha (solo GitHub, red autorizada) se construye en memoria con `narrowPolicy` y no se escribe en disco.
-- Solo se normalizan campos conocidos; la respuesta es dato no confiable. La versión no está disponible en esa ruta: queda `NO_OBTENIDO`. Un fallo no se maquilla (`PARTIAL`/`FAILED`). Las propuestas para L1 quedan `PROPOSED`; no modifican fichas ni L1.
+- Solo se normalizan campos conocidos; la respuesta es dato no confiable. La versión no está disponible en esa ruta: queda `NO_OBTENIDO`. Un fallo no se maquilla (`PARTIAL`/`FAILED`); las fichas omitidas por upstream fuera de GitHub se cuentan aparte (`omitted`) y no hacen parcial el lote. Las propuestas para L1 quedan `PROPOSED`; no modifican fichas ni L1.
 - Ampliar el alcance (más herramientas, token, otras rutas u hosts, p. ej. releases) exige una nueva autorización.
 
 ## Evaluación conductual — contrato y casos (D018-T10, Gate G9, sin ejecución)

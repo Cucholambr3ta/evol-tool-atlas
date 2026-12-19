@@ -36,8 +36,8 @@ if (!live) {
 const { createHttpsTransport } = await import('./lib/knowledge/github-transport.mjs');
 const cache = createFileCache(defaultCacheDir(), ROOT);
 const res = await fetchIdentities({ policy, transport: createHttpsTransport({ timeoutMs: ADAPTER_CONTRACT.timeout_ms, maxBytes: ADAPTER_CONTRACT.max_bytes }), tools, cache });
-const report = { schema_version: 'evol-tool-atlas/github-identity/1', retrieval_status: res.retrieval_status, requests: res.requests, results: res.results.map((r) => ({ ...r, l1_proposal: proposeL1Fields(r) })) };
+const report = { schema_version: 'evol-tool-atlas/github-identity/1', retrieval_status: res.retrieval_status, requests: res.requests, omitted: res.omitted, results: res.results.map((r) => ({ ...r, l1_proposal: proposeL1Fields(r) })) };
 const text = `${JSON.stringify(report, null, 2)}\n`;
 if (out) fs.writeFileSync(path.resolve(out), text, { flag: 'wx', mode: 0o644 }); else process.stdout.write(text);
-console.error(`Estado: ${res.retrieval_status} · peticiones de red: ${res.requests}`);
+console.error(`Estado: ${res.retrieval_status} · peticiones de red: ${res.requests} · omitidas (fuera de GitHub): ${res.omitted}`);
 process.exit(res.retrieval_status === 'COMPLETE' ? 0 : 1);
