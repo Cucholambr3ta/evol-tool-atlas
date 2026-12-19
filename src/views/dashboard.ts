@@ -1,5 +1,6 @@
 import { el, formatNumber, withBase } from '../lib/dom';
 import { createFineLineIcon } from '../lib/icons';
+import { knowledgeData } from '../lib/knowledge-data';
 import { buildHashUrl, navigate } from '../lib/router';
 import { renderCategoryCard, renderToolCard } from '../components/cards';
 import type { CatalogIndex } from '../types/catalog';
@@ -145,6 +146,8 @@ export function renderDashboardView(
     .map((id) => toolById.get(id))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
+  container.append(renderKnowledgeLayerSection());
+
   if (featuredTools.length > 0) {
     container.append(
       el(
@@ -193,4 +196,30 @@ export function renderDashboardView(
   );
 
   return container;
+}
+
+/** Bloque aditivo «Capa de conocimiento»: no altera las cifras del catálogo ni las fichas destacadas. */
+function renderKnowledgeLayerSection(): HTMLElement {
+  const { totals } = knowledgeData;
+  const card = (label: string, value: string, sub: string, href: string) =>
+    el(
+      'a',
+      { className: 'card card-interactive', attrs: { href } },
+      el('span', { className: 'kpi-label', text: label }),
+      el('span', { className: 'kpi-sub' }, el('strong', { text: value })),
+      el('span', { className: 'kpi-sub', text: sub }),
+    );
+  return el(
+    'section',
+    { attrs: { 'aria-label': 'Capa de conocimiento' } },
+    el('div', { className: 'section-header' }, el('h2', { text: 'Capa de conocimiento' }), el('span', { className: 'pill pill-accent', text: 'nuevo' })),
+    el('p', { className: 'section-subtitle', text: 'Identidad de origen, skills para agentes y estado de confianza. Complementa las fichas; no las sustituye.' }),
+    el(
+      'div',
+      { className: 'cards-grid' },
+      card('Conocimiento', `${totals.records_with_l1} fichas`, 'Con identidad de origen (piloto). El resto no tiene capa de conocimiento.', '#/conocimiento'),
+      card('Skills para agentes', `${totals.skills} skills`, 'Con preselección explicable. Ninguna autorizada para ejecutar.', '#/skills'),
+      card('Confianza y evidencia', `${totals.trust_evaluated} de ${totals.skills} evaluadas`, 'Ningún escáner ejecutado: todas «No evaluado».', '#/confianza'),
+    ),
+  );
 }
