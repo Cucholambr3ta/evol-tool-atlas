@@ -1,0 +1,12 @@
+export const EVAL_HOST: string;
+export const EVAL_PATH: string;
+export const EVAL_ENDPOINT: string;
+export const EVAL_PURPOSE: string;
+export const EVAL_MAX_REQUESTS: number;
+export const EVAL_KEY_ENV: string;
+export type EvalTransportRequest = { url: string; method: string; purpose: string; body: string; headers: Record<string, string>; timeoutMs: number };
+export type EvalTransport = (r: EvalTransportRequest) => Promise<{ status: number; body: string }>;
+export function checkEvalRequest(req: unknown): { allowed: boolean; reason: string };
+export function buildChatRequest(o: { model: string; input: { case_intent: string; skill_catalog_headers: unknown[] }; maxTokens: number }): { url: string; method: string; purpose: string; body: string };
+export function extractJsonText(text: unknown): string;
+export function createNvidiaProvider(o: { model: string; maxTokens: number; timeoutMs: number; transport: EvalTransport; getKey: () => string | undefined }): (input: unknown) => Promise<string>;

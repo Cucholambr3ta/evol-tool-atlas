@@ -1,6 +1,7 @@
 export const CASES_SCHEMA_ID: string;
 export const KINDS: readonly string[];
 export const PROVIDER_SPEC_FIELDS: readonly string[];
+export const AUTHORIZED_REMOTE_ENDPOINT: string;
 export const SANDBOX_REQUIRED: Readonly<Record<string, unknown>>;
 export type EvalCase = { case_id: string; target_skill: string; kind: string; intent: string; expected_activate: string[]; acceptable_activate: string[] };
 export type CatalogEntry = { evol_id: string; skill_name: string | null; header: { name: string | null; description: string } };

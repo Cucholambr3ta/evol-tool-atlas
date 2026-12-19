@@ -1,0 +1,133 @@
+/**
+ * D018-T10 · Proveedor NVIDIA acotado: guardia, petición mínima, clave solo en cabecera y ejecutor sin red por defecto.
+ */
+import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { AUTHORIZED_REMOTE_ENDPOINT, buildAgentInput, runEvaluation, validateProviderSpec, type EvalCase } from '../../scripts/lib/knowledge/behavior-eval.mjs';
+import { EVAL_ENDPOINT, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
+import { buildSkillCatalog } from '../../scripts/lib/knowledge/skill-retrieval.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')) as { cases: EvalCase[] };
+const catalog = buildSkillCatalog(ROOT);
+const KEY = 'nvapi-CLAVE-DE-PRUEBA-NO-REAL';
+const sandbox = { network: 'NONE', filesystem: 'READ_ONLY_EXCEPT_TMP', visible_inputs: ['case_intent', 'skill_catalog_headers'], untrusted_content: true, max_memory_mb: 512, max_seconds_per_case: 60 };
+const reply = (content: string) => JSON.stringify({ choices: [{ message: { content } }] });
+const input = buildAgentInput(doc.cases[0]!, catalog);
+
+describe('guardia del endpoint autorizado', () => {
+  const ok = { url: EVAL_ENDPOINT, method: 'POST', purpose: 'eval-behavior' };
+  it('admite exactamente lo autorizado', () => expect(checkEvalRequest(ok).allowed).toBe(true));
+  it('rechaza cualquier desviación', () => {
+    const bad = [
+      { ...ok, method: 'GET' }, { ...ok, purpose: 'otro' }, { ...ok, url: 'http://integrate.api.nvidia.com/v1/chat/completions' },
+      { ...ok, url: 'https://api.nvidia.com/v1/chat/completions' }, { ...ok, url: `${EVAL_ENDPOINT}?x=1` }, { ...ok, url: 'https://integrate.api.nvidia.com:8443/v1/chat/completions' },
+      { ...ok, url: 'https://integrate.api.nvidia.com/v1/models' }, { ...ok, url: 'https://integrate.api.nvidia.com/v1/chat/completions#a' },
+      { ...ok, url: 'https://user:pw@integrate.api.nvidia.com/v1/chat/completions' }, { ...ok, url: 'https://integrate.api.nvidia.com.evil.test/v1/chat/completions' }, null, {},
+    ];
+    for (const b of bad) expect(checkEvalRequest(b as never).allowed, JSON.stringify(b)).toBe(false);
+  });
+  it('el contrato solo admite remoto con ese endpoint', () => {
+    const spec = { provider_id: 'nvidia', kind: 'remote', model: 'm', endpoint: AUTHORIZED_REMOTE_ENDPOINT, timeout_ms: 60000, max_tokens: 512, max_cases: 36 };
+    expect(validateProviderSpec(spec).ok).toBe(true);
+    expect(validateProviderSpec({ ...spec, endpoint: 'https://api.openai.com/v1/chat/completions' }).ok).toBe(false);
+    expect(validateProviderSpec({ ...spec, api_key: KEY }).ok).toBe(false);
+  });
+});
+
+describe('petición mínima', () => {
+  const req = buildChatRequest({ model: 'm', input, maxTokens: 256 });
+  const body = JSON.parse(req.body);
+  it('sin streaming, determinista y sin nada fuera de la intención y las cabeceras', () => {
+    expect(body).toMatchObject({ model: 'm', max_tokens: 256, temperature: 0, stream: false });
+    expect(body.messages).toHaveLength(2);
+    expect(req.body).toContain(doc.cases[0]!.intent);
+    expect(req.body).not.toMatch(/expected_activate|acceptable_activate|target_skill|case_id|\/mnt\/|process\.env|api_key|Bearer/i);
+  });
+  it('las cabeceras del catálogo van como dato no confiable', () => expect(body.messages[1].content).toContain('<datos_no_confiables>'));
+});
+
+describe('proveedor con transporte falso', () => {
+  const mk = (transport: EvalTransport, key: string | null = KEY) => createNvidiaProvider({ model: 'm', maxTokens: 256, timeoutMs: 1000, transport, getKey: () => key ?? undefined });
+  it('la clave va solo en la cabecera y la respuesta se devuelve limpia', async () => {
+    const seen: Array<Parameters<EvalTransport>[0]> = [];
+    const p = mk(async (r) => { seen.push(r); return { status: 200, body: reply('```json\n{"activate":["atlas-gitleaks"]}\n```') }; });
+    expect(await p(input)).toBe('{"activate":["atlas-gitleaks"]}');
+    expect(seen[0]!.headers.Authorization).toBe(`Bearer ${KEY}`);
+    expect(seen[0]!.body).not.toContain(KEY);
+    expect(seen[0]!.url).not.toContain(KEY);
+  });
+  it('sin clave no se envía nada', async () => {
+    let called = false;
+    await expect(mk(async () => { called = true; return { status: 200, body: '' }; }, null)(input)).rejects.toMatchObject({ code: 'NO_API_KEY' });
+    expect(called).toBe(false);
+  });
+  it('errores HTTP, JSON roto y respuestas sin contenido fallan con un código y sin el cuerpo', async () => {
+    await expect(mk(async () => ({ status: 401, body: `{"error":"clave ${KEY} inválida"}` }))(input)).rejects.toMatchObject({ code: 'HTTP_401', message: 'HTTP_401' });
+    await expect(mk(async () => ({ status: 200, body: 'no json' }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_NO_JSON' });
+    await expect(mk(async () => ({ status: 200, body: JSON.stringify({ choices: [] }) }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_SIN_CONTENIDO' });
+  });
+  it('no supera 36 peticiones', async () => {
+    const p = mk(async () => ({ status: 200, body: reply('{"activate":[]}') }));
+    for (let i = 0; i < EVAL_MAX_REQUESTS; i += 1) await p(input);
+    await expect(p(input)).rejects.toMatchObject({ code: 'REQUEST_LIMIT' });
+  });
+  it('extractJsonText solo quita vallas', () => {
+    expect(extractJsonText('{"activate":[]}')).toBe('{"activate":[]}');
+    expect(extractJsonText('Claro: {"activate":[]}')).toBe('Claro: {"activate":[]}');
+  });
+});
+
+describe('evaluación completa con un modelo simulado', () => {
+  it('los 36 casos se miden de punta a punta y el informe no contiene la clave', async () => {
+    const byIntent = new Map(doc.cases.map((c) => [c.intent, c]));
+    const transport: EvalTransport = async (r) => {
+      const intent = [...byIntent.keys()].find((i) => r.body.includes(JSON.stringify(i).slice(1, -1)))!;
+      const c = byIntent.get(intent)!;
+      return { status: 200, body: reply(JSON.stringify({ activate: c.expected_activate.length ? c.expected_activate : c.acceptable_activate.slice(0, 1) })) };
+    };
+    const p = createNvidiaProvider({ model: 'm', maxTokens: 256, timeoutMs: 1000, transport, getKey: () => KEY });
+    const res = await runEvaluation({ cases: doc.cases, catalog, provider: p, sandbox });
+    expect(res.status).toBe('MEDIDO');
+    expect(res.per_case).toHaveLength(36);
+    expect(res.M14!.correct).toBe(res.M14!.of);
+    expect(res.M15!.incorrect_activations).toBe(0);
+    expect(JSON.stringify(res)).not.toContain(KEY);
+  });
+  it('un fallo del proveedor da NO_MEDIDO, nunca un 0', async () => {
+    const p = createNvidiaProvider({ model: 'm', maxTokens: 256, timeoutMs: 1000, transport: async () => ({ status: 429, body: '' }), getKey: () => KEY });
+    const res = await runEvaluation({ cases: doc.cases, catalog, provider: p, sandbox });
+    expect(res).toMatchObject({ status: 'NO_MEDIDO', M14: null, M15: null });
+    expect(res.reason).toContain('HTTP_429');
+  });
+});
+
+describe('ejecutor y aislamiento de la red', () => {
+  const run = (a: string[], env: Record<string, string> = {}) => spawnSync(process.execPath, ['scripts/knowledge-eval-run.mjs', ...a], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...env } });
+  it('por defecto es una simulación sin red', () => {
+    const r = run(['--model', 'm']);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toMatch(/Simulación \(sin red\).*36 peticiones/s);
+  });
+  it('--live sin clave no envía nada y no revela nada', () => {
+    const r = run(['--model', 'm', '--live']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('NVIDIA_API_KEY');
+  });
+  it('rechaza una clave por argumento y un modelo vacío', () => {
+    expect(run(['--model', 'm', '--api-key', KEY]).status).toBe(2);
+    expect(run([]).status).toBe(2);
+  });
+  it('solo eval-transport importa red y la clave solo se lee en el ejecutor', () => {
+    const dir = path.join(ROOT, 'scripts/lib/knowledge');
+    const withNet = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs') && /node:https|node:dns|node:net|fetch\s*\(/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+    expect(withNet.sort()).toEqual(['eval-transport.mjs', 'github-transport.mjs']);
+    const evalFiles = ['eval-provider.mjs', 'eval-transport.mjs', 'behavior-eval.mjs'];
+    for (const f of evalFiles) expect(fs.readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(/process\.env/);
+    const holders = ['scripts', 'src'].flatMap((d) => (fs.readdirSync(path.join(ROOT, d), { recursive: true }) as string[]).map((f) => path.join(d, f)))
+      .filter((f) => /\.(mjs|ts)$/.test(f) && fs.readFileSync(path.join(ROOT, f), 'utf8').includes('process.env[EVAL_KEY_ENV]'));
+    expect(holders).toEqual(['scripts/knowledge-eval-run.mjs']);
+  });
+});

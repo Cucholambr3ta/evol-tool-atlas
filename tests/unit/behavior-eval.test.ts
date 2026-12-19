@@ -32,7 +32,7 @@ describe('D018-T10 · proveedor y aislamiento', () => {
   it('acepta un modelo local en loopback y rechaza remotos, credenciales y límites excesivos', () => {
     expect(validateProviderSpec(ok).ok).toBe(true);
     expect(validateProviderSpec({ ...ok, endpoint: 'http://192.168.1.5:1' }).ok).toBe(false);
-    expect(validateProviderSpec({ ...ok, kind: 'remote' }).ok).toBe(false);
+    expect(validateProviderSpec({ ...ok, kind: 'remote' }).ok).toBe(false); // remoto: solo el endpoint autorizado (ver eval-provider.test.ts)
     expect(validateProviderSpec({ ...ok, api_key: 'x' }).ok).toBe(false);
     expect(validateProviderSpec({ ...ok, max_tokens: 99999 }).ok).toBe(false);
     expect(validateProviderSpec({ ...ok, model: '' }).ok).toBe(false);
