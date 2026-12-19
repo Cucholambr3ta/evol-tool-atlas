@@ -122,6 +122,9 @@ export function loadSkillBody(root, entry) {
   const abs = path.resolve(root, entry.ref);
   const rel = path.relative(path.resolve(root), abs);
   if (rel.startsWith('..') || path.isAbsolute(rel) || fs.lstatSync(abs).isSymbolicLink()) throw new Error('Ruta fuera de la raíz o enlace simbólico');
+  // También se rechazan enlaces simbólicos intermedios: la ruta real debe seguir dentro de la raíz real.
+  const real = path.relative(fs.realpathSync(root), fs.realpathSync(abs));
+  if (real.startsWith('..') || path.isAbsolute(real)) throw new Error('Ruta fuera de la raíz o enlace simbólico');
   return fs.readFileSync(abs, 'utf8');
 }
 

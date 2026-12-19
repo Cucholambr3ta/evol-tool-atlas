@@ -100,6 +100,8 @@ export async function runEvaluation({ cases, catalog, provider, sandbox }) {
   const sb = validateSandbox(sandbox);
   if (!sb.ok) return nm(`SANDBOX_INVALIDO: ${sb.errors.join('; ')}`);
   if (typeof provider !== 'function') return nm('SIN_PROVEEDOR');
+  if (!Array.isArray(cases) || cases.length === 0) return nm('SIN_CASOS');
+  if (!Array.isArray(catalog)) return nm('SIN_CATALOGO');
   const known = catalog.map((e) => e.evol_id); const per = [];
   for (const c of cases) {
     let raw;
