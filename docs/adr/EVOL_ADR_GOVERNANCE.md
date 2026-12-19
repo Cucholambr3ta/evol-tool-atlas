@@ -59,7 +59,7 @@ La autorización de un nivel no implica la de otro. Una autorización expresa es
 
 ## 5. Reservas vigentes
 
-- DM-01 permanece ABIERTA; RAT-15 diferida; RAT-16 autorizada el 2026-12-11 sobre el candidato identificado por la huella `82720b8fbba24f397804f0c82ca3bf26d72498724093ab5f11c5933ec06a06b0`.
+- DM-01 CERRADA el 2026-12-19 por decisión del propietario; RAT-15 diferida; RAT-16 autorizada el 2026-12-11 sobre el candidato identificado por la huella `82720b8fbba24f397804f0c82ca3bf26d72498724093ab5f11c5933ec06a06b0` e integrada el 2026-12-19.
 - Los 16 criterios históricos de revisión visual permanecen sin acreditar; las cuatro correcciones históricas originales de ADR-009 permanecen NO_RECUPERADAS.
 
 ## 6. Cambios futuros del Curator (NO aplicados)
