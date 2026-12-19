@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "cargo-audit",
+    "canonical_slug": "cargo-audit",
+    "canonical_category": "pruebas-tecnicas",
+    "resource_type": "CLI / subcomando de Cargo",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": "github:81192894",
+    "upstream_url": "https://github.com/rustsec/rustsec",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "0.23.0",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "0.23.0",
+    "tested_version": null,
+    "license_declared": "Apache-2.0 OR MIT (cargo-audit/Cargo.toml en tag cargo-audit/v0.23.0; base rustsec/advisory-db bajo CC0-1.0 en LICENSE.txt)",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

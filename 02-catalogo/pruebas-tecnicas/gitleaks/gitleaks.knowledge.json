@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "gitleaks",
+    "canonical_slug": "gitleaks",
+    "canonical_category": "pruebas-tecnicas",
+    "resource_type": "CLI",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": "github:119190187",
+    "upstream_url": "https://github.com/gitleaks/gitleaks",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "8.30.1",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "8.30.1",
+    "tested_version": null,
+    "license_declared": "MIT (verificada en API de GitHub y repositorio gitleaks/gitleaks)",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

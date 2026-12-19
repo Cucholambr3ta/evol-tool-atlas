@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "semgrep",
+    "canonical_slug": "semgrep",
+    "canonical_category": "testing-y-auditoria",
+    "resource_type": "CLI / analizador estático (SAST)",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": "github:227803815",
+    "upstream_url": "https://github.com/semgrep/semgrep",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "1.186.0",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "1.186.0",
+    "tested_version": null,
+    "license_declared": "LGPL-2.1",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}
