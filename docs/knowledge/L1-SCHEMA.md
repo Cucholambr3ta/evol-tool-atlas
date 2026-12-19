@@ -121,3 +121,18 @@ Autorizada por el propietario el 2026-12-19 **solo** para: `integrate.api.nvidia
 - La clave se lee **solo** de la variable de entorno `NVIDIA_API_KEY`: no se acepta por argumento ni se escribe en ficheros o informes. Un error HTTP nunca propaga el cuerpo de la respuesta.
 - Por defecto es una simulación sin red; `--live` envía las peticiones. El modelo y los límites los fija quien ejecuta. Cualquier fallo o salida inválida da `NO_MEDIDO` global, nunca 0.
 - El informe mide cómo un modelo concreto elige skills a partir de sus cabeceras: no mide la calidad de las skills ni autoriza ejecutar herramientas.
+
+#### Primera medición (2026-12-19)
+
+Ejecutada por el propietario con `--live`, en tres tramos con `--resume` (el modelo agotó el tiempo o devolvió una skill inexistente en `mcp-inspector-ambiguo` en tramos previos; esa petición se repitió y salió válida). El informe es local (`~/.cache/evol-tool-atlas/knowledge-eval/eval-1797719572125.json`, sha256 `561dfd305e6dcf03f67aaf465af5617b8026a7614f509cdddcd3f5713bac2c65`) y no está en el repositorio.
+
+| Dato | Valor |
+|---|---|
+| Modelo | `nvidia/nemotron-3.5-lightning-30b-a3b` (temperatura 0, `max_tokens` 4096, tiempo 120 s) |
+| Casos | 36 (`cases_sha256` `9566dfe73198c2a883be3ec3486adc3106ea554aeadca74f12210d8f6b2abaaf`) |
+| M-14 selección correcta | 20 de 24 casos con selección esperable (ACTIVATE 11/12, AMBIGUOUS 9/12) |
+| M-15 activaciones incorrectas | 2, en 2 de 36 casos; NO_ACTIVATE sin activaciones incorrectas (12/12) |
+
+Casos fallidos: `dm-log-writes-ambiguo` y `promptfoo-ambiguo` (no activó nada); `semgrep-activar` (añadió `gitleaks`); `semgrep-ambiguo` (añadió `miri`).
+
+Alcance: son conteos sobre estos 36 casos con un solo modelo; no son una tasa de población, no miden la calidad ni la seguridad de las skills y no conceden permiso de ejecución. Las peticiones entre tramos superan en total las 36 (el tope de 36 se aplica por ejecución). Nada se marca como aprobado.
