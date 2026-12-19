@@ -1,0 +1,21 @@
+export const TRUST_FIELDS: readonly string[];
+export const SEVERITIES: readonly string[];
+export const REVIEW_STATES: readonly string[];
+export const ACCREDITATION_ITEMS: readonly string[];
+export const VERDICTS: readonly string[];
+export type Finding = { id: string; severity: string };
+export type TrustRecord = {
+  artifact_revision: string | null; artifact_sha256: string | null; provider: string | null; scanner_version: string | null;
+  scanner_configuration_sha256: string | null; ruleset_sha256: string | null; scan_date: string | null;
+  coverage: { reviewed: string[]; not_reviewed: string[] } | null; execution_successful: boolean | null; complete: boolean | null;
+  score: { value: number; source: string } | null; max_issue_severity: string | null; active_findings: Finding[]; suppressed_findings: Finding[];
+  exceptions: { finding_id: string; evidence_ids: string[]; reviewed_by: string; scope: string }[]; report_sha256: string | null;
+  egress_verified: boolean | null; manual_review_status: string; license_review_status: string; risk_acceptance_ref: string | null;
+};
+export type TrustEvaluation = { verdict: string; publishable_as_complete: boolean; max_issue_severity?: string | null; caveat?: string };
+export function emptyTrustRecord(artifactSha256?: string | null, artifactRevision?: string | null): TrustRecord;
+export function validateTrustRecord(r: unknown): { ok: boolean; errors: string[] };
+export function evaluateTrust(r: TrustRecord): TrustEvaluation;
+export function missingAccreditation(r: TrustRecord): string[];
+export function acceptanceApplies(record: TrustRecord, acceptance: { ref: string; artifact_sha256: string }): boolean;
+export function buildDefaultTrustRegistry(catalog: { evol_id: string; skill_revision: string }[]): { evol_id: string; record: TrustRecord }[];

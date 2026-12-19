@@ -74,3 +74,13 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Ambos extremos EVOL deben existir; los destinos externos exigen namespace `external:<nombre>`. Se rechazan duplicados, autorreferencias y sustituciones inválidas; los ciclos en tipos acíclicos son error.
 - Lo retirado o rechazado se conserva en `history`; los recorridos están acotados (profundidad ≤ 5, nodos ≤ 200).
 - `attachRelations` no modifica el índice de entrada: el índice de T02 sigue siendo byte-idéntico (Gate G1).
+
+## Registro de confianza (D018-T05, Gate G5)
+
+`scripts/lib/knowledge/trust-registry.mjs` (K-TRUST): contrato y evaluación de registros de escaneo. **No ejecuta escáneres, no usa red y no integra SkillSpector** (DEC-04 sin conceder); define cómo registrar un resultado cuando exista.
+
+- Sin puntuación única compensatoria: `score` es informativo (`SCANNER_REPORTED`) y nunca decide; manda la severidad máxima individual, que debe coincidir con los hallazgos activos.
+- Exit 0 no implica SAFE: el veredicto nunca es «SAFE»; sin hallazgos es `SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA`, con la advertencia correspondiente.
+- Un escaneo parcial o fallido no se publica como completo; `complete` exige ejecución correcta, cobertura sin elementos no revisados y versión, configuración, reglas e informe con SHA-256.
+- Las supresiones exigen excepción con evidencia, revisor y alcance, y no se ocultan. La aceptación de riesgo solo aplica al artefacto exacto aceptado.
+- Estado por defecto de las 12 skills: `NO_EVALUADO`, con los 8 elementos de acreditación de SkillSpector pendientes.
