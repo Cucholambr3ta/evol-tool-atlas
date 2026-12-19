@@ -149,5 +149,5 @@ Estado de las ratificaciones asociadas a este ADR:
 - RAT-02 — RATIFICADA_CON_PRECISIONES
 - RAT-11 — RATIFICADA_CON_PRECISIONES
 
-Reservas vigentes: DM-01 permanece ABIERTA; RAT-15 diferida; RAT-16 pendiente de autorización posterior sobre este candidato identificado por la huella del manifiesto G0-B (comunicada fuera del manifiesto).
+Reservas vigentes: DM-01 CERRADA el 2026-12-19 por decisión del propietario (ADR-009..ADR-016 ya existen como documentos integrados en `main`); RAT-15 diferida; RAT-16 autorizada el 2026-12-11 y ejecutada (integrado el 2026-12-19, PR #16 y #17). ADR-018 no formalizado.
 
