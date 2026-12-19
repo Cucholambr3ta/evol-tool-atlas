@@ -20,7 +20,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-if (args.some((a) => /key|token|secret/i.test(a))) { console.error('La clave no se acepta por argumento: usa la variable de entorno NVIDIA_API_KEY.'); process.exit(2); }
+// Solo se rechazan opciones de credenciales (no `--max-tokens`): el valor de una opción nunca se interpreta como clave.
+if (args.some((a) => /^--?(api[-_]?key|nvidia[-_]?api[-_]?key|key|token|access[-_]?token|secret|password|authorization)(=|$)/i.test(a))) { console.error('La clave no se acepta por argumento: usa la variable de entorno NVIDIA_API_KEY.'); process.exit(2); }
 
 const model = opt('--model', '');
 const timeoutMs = Number(opt('--timeout-ms', '60000'));

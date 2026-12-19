@@ -111,13 +111,22 @@ describe('ejecutor y aislamiento de la red', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/Simulación \(sin red\).*36 peticiones/s);
   });
+  it('acepta --max-tokens y --timeout-ms (no son credenciales)', () => {
+    const r = run(['--model', 'nvidia/nemotron-3-super-120b-a12b', '--max-tokens', '2048', '--timeout-ms', '120000']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('Simulación (sin red)');
+  });
   it('--live sin clave no envía nada y no revela nada', () => {
     const r = run(['--model', 'm', '--live']);
     expect(r.status).toBe(2);
     expect(r.stderr).toContain('NVIDIA_API_KEY');
   });
   it('rechaza una clave por argumento y un modelo vacío', () => {
-    expect(run(['--model', 'm', '--api-key', KEY]).status).toBe(2);
+    for (const a of [['--api-key', KEY], [`--api-key=${KEY}`], ['--key', KEY], ['--token', KEY], ['--secret=x'], ['--nvidia-api-key', KEY]]) {
+      const r = run(['--model', 'm', ...a]);
+      expect(r.status, a.join(' ')).toBe(2);
+      expect(r.stderr).not.toContain(KEY);
+    }
     expect(run([]).status).toBe(2);
   });
   it('solo eval-transport importa red y la clave solo se lee en el ejecutor', () => {
