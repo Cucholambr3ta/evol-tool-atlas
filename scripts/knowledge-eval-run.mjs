@@ -73,12 +73,14 @@ const report = {
   cases_sha256: crypto.createHash('sha256').update(casesText).digest('hex'),
   cases: doc.cases.length,
   resumed_from: resumedFrom,
+  requests: provider.stats(),
   ...result,
   limits: 'Mide cómo un modelo concreto elige skills a partir de sus cabeceras; no mide la calidad de las skills ni autoriza ejecutar herramientas. Los conteos no son un porcentaje de población.',
 };
 const out = opt('--out', path.join(os.homedir(), '.cache', 'evol-tool-atlas', 'knowledge-eval', `eval-${Date.now()}.json`));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+console.log(`Peticiones: ${provider.stats().sent} enviadas, ${provider.stats().connection_retries} reintentos de conexión.`);
 console.log(`Estado: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
 if (result.M14) console.log(`M-14 selección correcta: ${result.M14.correct} de ${result.M14.of}`);
 if (result.M15) console.log(`M-15 activaciones incorrectas: ${result.M15.incorrect_activations} en ${result.M15.cases_with_incorrect} de ${result.M15.of} casos`);
