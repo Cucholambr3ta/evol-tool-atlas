@@ -29,3 +29,13 @@ Raíz con exactamente `schema_version`, `identity`, `versions` (sin campos extra
 ## Gate G0
 
 El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate ATDS no cambia (no se tocan fichas, validadores ni políticas).
+
+## Índice derivado L2 (D018-T02)
+
+`scripts/build-knowledge-index.mjs --out <archivo>` genera `knowledge-index.json` (esquema `evol-tool-atlas/knowledge-index/1`) desde las fichas y sus L1; `npm run knowledge:index:check` comprueba que dos construcciones sean byte-idénticas.
+
+- Derivado y regenerable: nunca es fuente paralela. Registros ordenados por `record_id`; sin reloj, red ni rutas absolutas.
+- Campos por registro: `record_id`, `canonical_resource_ref`, `canonical_category`, `name`, `resource_sha256` (de `metadata.json`), `size_bytes`, `l1` (presencia, SHA-256, `identity_status`, `upstream_provider`, `release_channel`).
+- No se genera si hay un L1 inválido. No modifica fichas ni `catalogo.json`.
+- No se integra en `build` ni en la PWA; el destino lo elige quien lo invoca. API, MCP y vistas quedan fuera (T09, aplazados).
+- Gate G1: dos ejecuciones producen un índice byte-idéntico y `catalogo.json` no cambia de hash.
