@@ -67,7 +67,15 @@ describe('proveedor con transporte falso', () => {
   it('errores HTTP, JSON roto y respuestas sin contenido fallan con un código y sin el cuerpo', async () => {
     await expect(mk(async () => ({ status: 401, body: `{"error":"clave ${KEY} inválida"}` }))(input)).rejects.toMatchObject({ code: 'HTTP_401', message: 'HTTP_401' });
     await expect(mk(async () => ({ status: 200, body: 'no json' }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_NO_JSON' });
-    await expect(mk(async () => ({ status: 200, body: JSON.stringify({ choices: [] }) }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_SIN_CONTENIDO' });
+    await expect(mk(async () => ({ status: 200, body: JSON.stringify({ choices: [] }) }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_SIN_CONTENIDO[finish=desconocido,razonamiento_aparte=no,tokens=n/d]' });
+  });
+  it('sin contenido: el diagnóstico trae metadatos y nunca el texto del razonamiento', async () => {
+    const body = JSON.stringify({ choices: [{ finish_reason: 'length', message: { content: null, reasoning_content: 'SECRETO-DE-RAZONAMIENTO' } }], usage: { completion_tokens: 2048 } });
+    const e = await mk(async () => ({ status: 200, body }))(input).catch((x) => x);
+    expect(e.code).toBe('RESPUESTA_SIN_CONTENIDO[finish=length,razonamiento_aparte=si,tokens=2048]');
+    expect(`${e.message}${e.code}`).not.toContain('SECRETO-DE-RAZONAMIENTO');
+    const hostile = JSON.stringify({ choices: [{ finish_reason: 'x; rm -rf /', message: { content: '  ' } }] });
+    expect((await mk(async () => ({ status: 200, body: hostile }))(input).catch((x) => x)).code).toContain('finish=desconocido');
   });
   it('no supera 36 peticiones', async () => {
     const p = mk(async () => ({ status: 200, body: reply('{"activate":[]}') }));
