@@ -94,3 +94,12 @@ Autorizado por el propietario el 2026-12-19 únicamente para: `api.github.com`, 
 - `scripts/knowledge-network-policy.json` **sigue con `authorized: false`**: la política estrecha (solo GitHub, red autorizada) se construye en memoria con `narrowPolicy` y no se escribe en disco.
 - Solo se normalizan campos conocidos; la respuesta es dato no confiable. La versión no está disponible en esa ruta: queda `NO_OBTENIDO`. Un fallo no se maquilla (`PARTIAL`/`FAILED`). Las propuestas para L1 quedan `PROPOSED`; no modifican fichas ni L1.
 - Ampliar el alcance (más herramientas, token, otras rutas u hosts, p. ej. releases) exige una nueva autorización.
+
+## Evaluación conductual — contrato y casos (D018-T10, Gate G9, sin ejecución)
+
+Autorizada la ejecución de agentes en principio (DEC-04, 2026-12-19) con proveedor elegido por el usuario final (p. ej. un modelo local). Este documento y `scripts/lib/knowledge/behavior-eval.mjs` fijan **solo el contrato y los casos**; no hay proveedor ni se ejecuta ningún agente hasta la aprobación expresa de este contrato.
+
+- Corpus: `docs/knowledge/eval/D018-T10-cases.json`, 36 casos (12 skills × {activar, no activar, ambiguo}), con las respuestas esperadas fijadas antes de ejecutar.
+- Proveedor: especificación `local` en loopback (sin credenciales, sin remoto); modelo y límites de tiempo y tokens los fija el usuario.
+- Aislamiento mínimo: sin red, sistema de archivos de solo lectura salvo `tmp`, límites de memoria y tiempo, y el agente solo ve la intención del caso y las cabeceras de las skills (dato no confiable).
+- Salida estricta `{"activate": [ids]}`. M-14: aciertos sobre los 24 casos con selección esperable (conteo con denominador). M-15: activaciones fuera de lo esperado o aceptable, sobre los 36 casos. Cualquier error de ejecución o salida inválida → `NO_MEDIDO`, nunca 0.
