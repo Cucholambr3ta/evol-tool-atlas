@@ -44,7 +44,7 @@ export function validateRelationShape(r) {
   if (errors.length) return errors;
   if (typeof r.relation_id !== 'string' || !idRe.test(r.relation_id)) errors.push('relation_id: [a-z0-9._-]');
   if (typeof r.source_id !== 'string' || !idRe.test(r.source_id)) errors.push('source_id: [a-z0-9._-]');
-  if (!(r.relation_type in RELATION_TYPES)) errors.push(`relation_type: uno de ${Object.keys(RELATION_TYPES).join(', ')}`);
+  if (typeof r.relation_type !== 'string' || !Object.hasOwn(RELATION_TYPES, r.relation_type)) errors.push(`relation_type: uno de ${Object.keys(RELATION_TYPES).join(', ')}`);
   if (typeof r.target_namespace !== 'string' || !nsRe.test(r.target_namespace)) errors.push('target_namespace: «evol» o «external:<nombre>»');
   if (typeof r.target_id !== 'string' || r.target_id.trim() === '' || /\s/.test(r.target_id)) errors.push('target_id: texto sin espacios');
   for (const k of ['source_revision', 'target_domain', 'target_revision']) if (!nullableText(r[k])) errors.push(`${k}: texto o null`);

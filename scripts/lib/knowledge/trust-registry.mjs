@@ -82,11 +82,20 @@ export function validateTrustRecord(r) {
 export function evaluateTrust(r) {
   const v = validateTrustRecord(r);
   if (!v.ok) throw new Error(`Registro inválido: ${v.errors.join('; ')}`);
-  if (r.provider === null && r.execution_successful === null) return { verdict: 'NO_EVALUADO', publishable_as_complete: false };
-  if (r.execution_successful === false) return { verdict: 'ESCANEO_FALLIDO', publishable_as_complete: false };
-  if (r.complete !== true) return { verdict: 'INCOMPLETO', publishable_as_complete: false };
-  if (r.active_findings.length > 0) return { verdict: 'CON_HALLAZGOS_ACTIVOS', publishable_as_complete: true, max_issue_severity: r.max_issue_severity };
-  return { verdict: 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA', publishable_as_complete: true, caveat: 'No equivale a SAFE: solo describe lo cubierto por este escaneo.' };
+  if (r.provider === null && r.execution_successful === null) return { verdict: 'NO_EVALUADO', publishable_as_complete: false, warnings: [] };
+  if (r.execution_successful === false) return { verdict: 'ESCANEO_FALLIDO', publishable_as_complete: false, warnings: [] };
+  // Avisos que el veredicto no debe ocultar: supresiones (con su severidad máxima) y aislamiento de red sin verificar.
+  const warnings = [];
+  if (r.suppressed_findings.length > 0) {
+    const order = SEVERITIES;
+    const max = r.suppressed_findings.map((f) => f.severity).sort((a, b) => order.indexOf(b) - order.indexOf(a))[0];
+    warnings.push(`SUPRESIONES_PRESENTES:${r.suppressed_findings.length}:max=${max}`);
+  }
+  if (r.egress_verified !== true) warnings.push('AISLAMIENTO_DE_RED_NO_VERIFICADO');
+  if (r.complete !== true) return { verdict: 'INCOMPLETO', publishable_as_complete: false, warnings };
+  if (r.active_findings.length > 0) return { verdict: 'CON_HALLAZGOS_ACTIVOS', publishable_as_complete: true, max_issue_severity: r.max_issue_severity, warnings };
+  const caveat = 'No equivale a SAFE: solo describe lo cubierto por este escaneo.' + (r.suppressed_findings.length > 0 ? ' Hay hallazgos suprimidos con excepción: no se consideran ausentes.' : '');
+  return { verdict: 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA', publishable_as_complete: true, caveat, warnings };
 }
 
 /** Elementos de acreditación aún no cumplidos (los 8 de SkillSpector). */

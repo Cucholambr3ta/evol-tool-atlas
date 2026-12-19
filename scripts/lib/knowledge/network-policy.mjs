@@ -35,16 +35,60 @@ export function isUnsafeHost(host) {
   return BLOCKED_SUFFIXES.some((s) => h.endsWith(s));
 }
 
-/** Rechaza direcciones resueltas privadas, de loopback, link-local, CGNAT, multicast o reservadas. */
-export function isForbiddenAddress(ip) {
-  const s = String(ip).toLowerCase();
-  const v4 = s.match(/^(?:::ffff:)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+/** IPv4 dotted → 4 octetos, o null si no es una IPv4 válida. */
+function parseIPv4(s) {
+  const m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const o = m.slice(1).map(Number);
+  return o.every((n) => n <= 255) ? o : null;
+}
+
+function forbiddenIPv4([a, b]) {
+  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)) || a >= 224;
+}
+
+/** IPv6 → 8 grupos de 16 bits (con `::` y IPv4 incrustada), o null si no es válida. Rechaza zona (%) y corchetes. */
+function parseIPv6(s) {
+  if (!/^[0-9a-f:.]+$/.test(s) || (s.match(/::/g) ?? []).length > 1) return null;
+  let tail4 = null;
+  let str = s;
+  const lastColon = str.lastIndexOf(':');
+  if (str.slice(lastColon + 1).includes('.')) {
+    tail4 = parseIPv4(str.slice(lastColon + 1));
+    if (!tail4) return null;
+    str = `${str.slice(0, lastColon + 1)}${((tail4[0] << 8) | tail4[1]).toString(16)}:${((tail4[2] << 8) | tail4[3]).toString(16)}`;
   }
-  if (s.includes(':')) return s === '::' || s === '::1' || /^f[cd]/.test(s) || /^fe[89ab]/.test(s) || s.startsWith('ff') || s.startsWith('::ffff:');
-  return true; // no es una IP reconocible: se rechaza
+  const [head, rest] = str.split('::');
+  const h = head === '' ? [] : head.split(':');
+  const r = rest === undefined ? null : rest === '' ? [] : rest.split(':');
+  let groups;
+  if (r === null) groups = h;
+  else {
+    const fill = 8 - h.length - r.length;
+    if (fill < 1) return null;
+    groups = [...h, ...Array(fill).fill('0'), ...r];
+  }
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.map((g) => parseInt(g, 16));
+}
+
+/**
+ * Rechaza direcciones resueltas que no sean unicast global: privadas, loopback, link-local, CGNAT, multicast,
+ * reservadas, documentación, Teredo, 6to4 y NAT64, en cualquier notación IPv6. Lo no reconocible se rechaza.
+ */
+export function isForbiddenAddress(ip) {
+  const s = String(ip).trim().toLowerCase();
+  const v4 = parseIPv4(s);
+  if (v4) return forbiddenIPv4(v4);
+  const g = parseIPv6(s);
+  if (!g) return true;
+  const embedded = [g[6] >> 8, g[6] & 255, g[7] >> 8, g[7] & 255];
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return forbiddenIPv4(embedded); // ::ffff:a.b.c.d (mapeada)
+  if ((g[0] & 0xe000) !== 0x2000) return true; // fuera de 2000::/3: no es unicast global (::, ::1, fc00::/7, fe80::/10, ff00::/8, ::/96…)
+  if (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8)) return true; // Teredo y documentación
+  if (g[0] === 0x2002) return true; // 6to4
+  if (g[0] === 0x3fff && (g[1] & 0xf000) === 0) return true; // documentación 3fff::/20
+  return false;
 }
 
 /** Control, espacio o barra invertida (sin regex de control para cumplir el lint). */
@@ -104,6 +148,7 @@ export function checkRequest(policy, req) {
   if (u.username || u.password) return deny('CREDENTIALS_IN_URL');
   if (u.port && u.port !== '443') return deny('PORT_NOT_ALLOWED');
   if (u.hash) return deny('FRAGMENT_NOT_ALLOWED');
+  if (req.url.includes('?') || u.search) return deny('QUERY_NOT_ALLOWED');
   const host = u.hostname.toLowerCase();
   if (isUnsafeHost(host)) return deny('HOST_UNSAFE');
   const method = String(req.method || '').toUpperCase();

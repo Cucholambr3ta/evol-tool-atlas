@@ -12,7 +12,7 @@ export type TrustRecord = {
   exceptions: { finding_id: string; evidence_ids: string[]; reviewed_by: string; scope: string }[]; report_sha256: string | null;
   egress_verified: boolean | null; manual_review_status: string; license_review_status: string; risk_acceptance_ref: string | null;
 };
-export type TrustEvaluation = { verdict: string; publishable_as_complete: boolean; max_issue_severity?: string | null; caveat?: string };
+export type TrustEvaluation = { verdict: string; publishable_as_complete: boolean; max_issue_severity?: string | null; caveat?: string; warnings: string[] };
 export function emptyTrustRecord(artifactSha256?: string | null, artifactRevision?: string | null): TrustRecord;
 export function validateTrustRecord(r: unknown): { ok: boolean; errors: string[] };
 export function evaluateTrust(r: TrustRecord): TrustEvaluation;
