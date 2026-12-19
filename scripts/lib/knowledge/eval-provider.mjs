@@ -67,7 +67,13 @@ export function createNvidiaProvider({ model, maxTokens, timeoutMs, transport, g
     if (res.status !== 200) throw err(`HTTP_${res.status}`); // nunca se propaga el cuerpo de error
     let j; try { j = JSON.parse(res.body); } catch { throw err('RESPUESTA_NO_JSON'); }
     const content = j?.choices?.[0]?.message?.content;
-    if (typeof content !== 'string') throw err('RESPUESTA_SIN_CONTENIDO');
+    if (typeof content !== 'string' || content.trim() === '') {
+      // Diagnóstico solo con metadatos (nunca el contenido): ayuda a distinguir «sin tokens» de «razonamiento aparte».
+      const ch = j?.choices?.[0]; const safe = (v) => (typeof v === 'string' && /^[a-z_]{1,24}$/.test(v) ? v : 'desconocido');
+      const reasoning = typeof ch?.message?.reasoning_content === 'string' || typeof ch?.message?.reasoning === 'string' ? 'si' : 'no';
+      const used = Number.isInteger(j?.usage?.completion_tokens) ? j.usage.completion_tokens : 'n/d';
+      throw err(`RESPUESTA_SIN_CONTENIDO[finish=${safe(ch?.finish_reason)},razonamiento_aparte=${reasoning},tokens=${used}]`);
+    }
     return extractJsonText(content);
   };
 }

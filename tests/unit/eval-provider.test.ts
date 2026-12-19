@@ -3,7 +3,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { AUTHORIZED_REMOTE_ENDPOINT, buildAgentInput, runEvaluation, validateProviderSpec, type EvalCase } from '../../scripts/lib/knowledge/behavior-eval.mjs';
 import { EVAL_ENDPOINT, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
@@ -67,7 +69,15 @@ describe('proveedor con transporte falso', () => {
   it('errores HTTP, JSON roto y respuestas sin contenido fallan con un código y sin el cuerpo', async () => {
     await expect(mk(async () => ({ status: 401, body: `{"error":"clave ${KEY} inválida"}` }))(input)).rejects.toMatchObject({ code: 'HTTP_401', message: 'HTTP_401' });
     await expect(mk(async () => ({ status: 200, body: 'no json' }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_NO_JSON' });
-    await expect(mk(async () => ({ status: 200, body: JSON.stringify({ choices: [] }) }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_SIN_CONTENIDO' });
+    await expect(mk(async () => ({ status: 200, body: JSON.stringify({ choices: [] }) }))(input)).rejects.toMatchObject({ code: 'RESPUESTA_SIN_CONTENIDO[finish=desconocido,razonamiento_aparte=no,tokens=n/d]' });
+  });
+  it('sin contenido: el diagnóstico trae metadatos y nunca el texto del razonamiento', async () => {
+    const body = JSON.stringify({ choices: [{ finish_reason: 'length', message: { content: null, reasoning_content: 'SECRETO-DE-RAZONAMIENTO' } }], usage: { completion_tokens: 2048 } });
+    const e = await mk(async () => ({ status: 200, body }))(input).catch((x) => x);
+    expect(e.code).toBe('RESPUESTA_SIN_CONTENIDO[finish=length,razonamiento_aparte=si,tokens=2048]');
+    expect(`${e.message}${e.code}`).not.toContain('SECRETO-DE-RAZONAMIENTO');
+    const hostile = JSON.stringify({ choices: [{ finish_reason: 'x; rm -rf /', message: { content: '  ' } }] });
+    expect((await mk(async () => ({ status: 200, body: hostile }))(input).catch((x) => x)).code).toContain('finish=desconocido');
   });
   it('no supera 36 peticiones', async () => {
     const p = mk(async () => ({ status: 200, body: reply('{"activate":[]}') }));
@@ -104,6 +114,33 @@ describe('evaluación completa con un modelo simulado', () => {
   });
 });
 
+describe('reanudación tras un fallo', () => {
+  const answer = (c: EvalCase) => ({ activate: c.expected_activate.length ? c.expected_activate : c.acceptable_activate.slice(0, 1) });
+  it('el fallo conserva lo ya respondido y la reanudación solo pide los pendientes, con el mismo resultado', async () => {
+    let n = 0;
+    const flaky = async (inp: { case_intent: string }) => { n += 1; if (n === 6) throw Object.assign(new Error('x'), { code: 'ETIMEDOUT' }); return answer(doc.cases.find((c) => c.intent === inp.case_intent)!); };
+    const first = await runEvaluation({ cases: doc.cases, catalog, provider: flaky as never, sandbox });
+    expect(first).toMatchObject({ status: 'NO_MEDIDO', M14: null });
+    expect(first.reason).toContain('ETIMEDOUT');
+    expect(first.partial_cases).toHaveLength(5);
+    let calls = 0;
+    const ok = async (inp: { case_intent: string }) => { calls += 1; return answer(doc.cases.find((c) => c.intent === inp.case_intent)!); };
+    const second = await runEvaluation({ cases: doc.cases, catalog, provider: ok as never, sandbox, completed: first.partial_cases });
+    expect(calls).toBe(31);
+    expect(second.status).toBe('MEDIDO');
+    expect(second.resumed_cases).toBe(5);
+    const full = await runEvaluation({ cases: doc.cases, catalog, provider: ok as never, sandbox });
+    expect({ ...second, resumed_cases: undefined }).toEqual({ ...full, resumed_cases: undefined });
+  });
+  it('rechaza resultados previos manipulados o ajenos', async () => {
+    const p = (async () => ({ activate: [] })) as never;
+    for (const bad of [[{ case_id: 'no-existe', activated: [] }], [{ case_id: doc.cases[0]!.case_id, activated: ['skill-inventada'] }], [{ case_id: doc.cases[0]!.case_id }], 'x', [null]]) {
+      const r = await runEvaluation({ cases: doc.cases, catalog, provider: p, sandbox, completed: bad as never });
+      expect(r, JSON.stringify(bad)).toMatchObject({ status: 'NO_MEDIDO', reason: 'COMPLETADOS_INVALIDOS' });
+    }
+  });
+});
+
 describe('ejecutor y aislamiento de la red', () => {
   const run = (a: string[], env: Record<string, string> = {}) => spawnSync(process.execPath, ['scripts/knowledge-eval-run.mjs', ...a], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...env } });
   it('por defecto es una simulación sin red', () => {
@@ -111,13 +148,32 @@ describe('ejecutor y aislamiento de la red', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/Simulación \(sin red\).*36 peticiones/s);
   });
+  it('acepta --max-tokens y --timeout-ms (no son credenciales)', () => {
+    const r = run(['--model', 'nvidia/nemotron-3-super-120b-a12b', '--max-tokens', '2048', '--timeout-ms', '120000']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('Simulación (sin red)');
+  });
+  it('--resume valida el informe y solo cuenta los casos pendientes', () => {
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));
+    const mk = (o: object) => { const f = path.join(dir, `r${Math.random()}.json`); fs.writeFileSync(f, JSON.stringify({ schema_version: 'evol-tool-atlas/eval-report/1', status: 'NO_MEDIDO', provider: { model: 'm' }, cases_sha256: sha, partial_cases: [{ case_id: doc.cases[0]!.case_id, activated: [] }], ...o })); return f; };
+    const good = run(['--model', 'm', '--resume', mk({})]);
+    expect(good.status, good.stderr).toBe(0);
+    expect(good.stdout).toContain('Reanudando: 1 casos ya respondidos; se enviarían solo 35');
+    for (const bad of [{ provider: { model: 'otro' } }, { cases_sha256: 'x' }, { status: 'MEDIDO' }, { partial_cases: undefined }]) expect(run(['--model', 'm', '--resume', mk(bad)]).status).toBe(2);
+    expect(run(['--model', 'm', '--resume', path.join(dir, 'no-existe.json')]).status).toBe(2);
+  });
   it('--live sin clave no envía nada y no revela nada', () => {
     const r = run(['--model', 'm', '--live']);
     expect(r.status).toBe(2);
     expect(r.stderr).toContain('NVIDIA_API_KEY');
   });
   it('rechaza una clave por argumento y un modelo vacío', () => {
-    expect(run(['--model', 'm', '--api-key', KEY]).status).toBe(2);
+    for (const a of [['--api-key', KEY], [`--api-key=${KEY}`], ['--key', KEY], ['--token', KEY], ['--secret=x'], ['--nvidia-api-key', KEY]]) {
+      const r = run(['--model', 'm', ...a]);
+      expect(r.status, a.join(' ')).toBe(2);
+      expect(r.stderr).not.toContain(KEY);
+    }
     expect(run([]).status).toBe(2);
   });
   it('solo eval-transport importa red y la clave solo se lee en el ejecutor', () => {

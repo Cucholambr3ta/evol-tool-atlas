@@ -100,19 +100,30 @@ export function scoreCase(c, activated) {
  * Corredor. `provider(input) => Promise<string|object>` lo inyecta el usuario. No se ejecuta nada aquí:
  * sin proveedor devuelve NO_MEDIDO. Un error o una salida inválida en cualquier caso → NO_MEDIDO global.
  */
-export async function runEvaluation({ cases, catalog, provider, sandbox }) {
-  const nm = (reason) => ({ status: 'NO_MEDIDO', reason, M14: null, M15: null, per_case: [] });
+export async function runEvaluation({ cases, catalog, provider, sandbox, completed = [] }) {
+  const nm = (reason, partial = []) => ({ status: 'NO_MEDIDO', reason, M14: null, M15: null, per_case: [], partial_cases: partial });
   const sb = validateSandbox(sandbox);
   if (!sb.ok) return nm(`SANDBOX_INVALIDO: ${sb.errors.join('; ')}`);
   if (typeof provider !== 'function') return nm('SIN_PROVEEDOR');
   if (!Array.isArray(cases) || cases.length === 0) return nm('SIN_CASOS');
   if (!Array.isArray(catalog)) return nm('SIN_CATALOGO');
-  const known = catalog.map((e) => e.evol_id); const per = [];
+  const known = catalog.map((e) => e.evol_id);
+  // Reanudación: solo se aceptan resultados previos de casos existentes y con salida válida; las puntuaciones se recalculan.
+  if (!Array.isArray(completed)) return nm('COMPLETADOS_INVALIDOS');
+  const done = new Map();
+  for (const d of completed) {
+    const out = isObj(d) && cases.some((c) => c.case_id === d.case_id) ? parseAgentOutput({ activate: d.activated }, known) : { ok: false };
+    if (!out.ok) return nm('COMPLETADOS_INVALIDOS');
+    done.set(d.case_id, out.activate);
+  }
+  const per = []; const partial = [];
   for (const c of cases) {
+    if (done.has(c.case_id)) { partial.push({ case_id: c.case_id, activated: done.get(c.case_id) }); per.push(scoreCase(c, done.get(c.case_id))); continue; }
     let raw;
-    try { raw = await provider(buildAgentInput(c, catalog)); } catch (e) { return nm(`ERROR_DE_EJECUCION:${c.case_id}:${e?.code ?? 'ERROR'}`); }
+    try { raw = await provider(buildAgentInput(c, catalog)); } catch (e) { return nm(`ERROR_DE_EJECUCION:${c.case_id}:${e?.code ?? 'ERROR'}`, partial); }
     const out = parseAgentOutput(raw, known);
-    if (!out.ok) return nm(`SALIDA_INVALIDA:${c.case_id}:${out.reason}`);
+    if (!out.ok) return nm(`SALIDA_INVALIDA:${c.case_id}:${out.reason}`, partial);
+    partial.push({ case_id: c.case_id, activated: out.activate });
     per.push(scoreCase(c, out.activate));
   }
   const sel = per.filter((p) => p.correct !== null);
@@ -121,5 +132,6 @@ export async function runEvaluation({ cases, catalog, provider, sandbox }) {
     M14: { correct: sel.filter((p) => p.correct).length, of: sel.length, note: 'conteo sobre casos con selección esperable; no es un porcentaje de población' },
     M15: { incorrect_activations: per.reduce((n, p) => n + p.incorrect_activations.length, 0), cases_with_incorrect: per.filter((p) => p.incorrect_activations.length > 0).length, of: per.length },
     per_case: per,
+    resumed_cases: done.size,
   };
 }
