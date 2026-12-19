@@ -1,0 +1,14 @@
+{
+  "schema_version": "evol-tool-atlas/network-policy/1",
+  "authorized": false,
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "note": "Propuesta de D017.1 (DEC-03). Con authorized=false toda petición se rechaza antes del socket. Conceder red exige autorización expresa del propietario por proveedor, host, ruta, método y finalidad.",
+  "defaults": { "methods": ["GET", "HEAD"], "follow_redirects": false, "tls_required": true },
+  "entries": [
+    { "provider_id": "github", "host": "api.github.com", "methods": ["GET"], "routes": ["/repos/{owner}/{repo}"], "purpose": "identity", "max_requests_per_hour": 60 },
+    { "provider_id": "osv", "host": "api.osv.dev", "methods": ["GET"], "routes": ["/v1/query"], "purpose": "vulnerabilities", "max_requests_per_hour": 3600 },
+    { "provider_id": "scorecard", "host": "api.securityscorecards.dev", "methods": ["GET"], "routes": ["/projects/{platform}/{org}/{repo}"], "purpose": "project-metrics", "max_requests_per_hour": 3600 },
+    { "provider_id": "github-raw", "host": "raw.githubusercontent.com", "methods": ["GET"], "routes": ["/{owner}/{repo}/{ref}/{path}"], "purpose": "original-captures", "max_requests_per_hour": 6000 },
+    { "provider_id": "nvd", "host": "nvd.nist.gov", "methods": ["GET"], "routes": ["/rest/json/cves/2.0"], "purpose": "cve-context", "max_requests_per_hour": 1000 }
+  ]
+}

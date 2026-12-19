@@ -1,0 +1,16 @@
+export const POLICY_SCHEMA_ID: string;
+export const PROVIDER_FIELDS: readonly string[];
+export const CACHE_POLICIES: readonly string[];
+export const PRIVACY_POLICIES: readonly string[];
+export const RETRIEVAL_STATUS: readonly string[];
+export type PolicyEntry = { provider_id: string; host: string; methods: string[]; routes: string[]; purpose: string; max_requests_per_hour: number };
+export type NetworkPolicy = { schema_version: string; authorized: boolean; entries: PolicyEntry[]; [k: string]: unknown };
+export type NetRequest = { provider_id?: string; url: string; method: string; purpose: string };
+export type Decision = { allowed: boolean; reason: string; entry?: PolicyEntry };
+export function isUnsafeHost(host: string): boolean;
+export function isForbiddenAddress(ip: string): boolean;
+export function validatePolicy(policy: unknown): { ok: boolean; errors: string[] };
+export function checkRequest(policy: unknown, req: NetRequest): Decision;
+export function checkRedirect(policy: unknown, from: string, location: string, purpose: string): Decision;
+export function guardedRequest(policy: unknown, req: NetRequest, transport?: (r: { url: string; method: string; redirect: string }) => Promise<unknown>): Promise<unknown>;
+export function validateProviderContract(contract: unknown): { ok: boolean; errors: string[] };

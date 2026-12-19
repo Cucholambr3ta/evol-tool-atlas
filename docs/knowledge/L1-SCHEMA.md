@@ -47,3 +47,12 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Lo ausente es `NO_MEDIDO` con `value: null`, nunca 0; M-10 se emite `PARCIALMENTE_MEDIBLE` (o `PARCIALMENTE_MEDIDO` con dato) porque el gate ATDS ya cuenta parte de los defectos.
 - Solo se acepta medición `DIRECT` con `source`; se rechazan estimaciones y reconstrucciones retrospectivas (el coste nunca se estima).
 - El objetivo del 25 % de tiempo activo sigue siendo `HIPOTESIS_NO_ACREDITADA`. Sin reloj, red ni ejecución de herramientas; no se integra en `build`.
+
+## Contrato de adaptador y política de red (D018-T03, Gate G3)
+
+`scripts/lib/knowledge/network-policy.mjs` + `scripts/knowledge-network-policy.json`. **No hay red**: el módulo no importa http, https, net ni dns, no usa `fetch` y no existe transporte real (D018-T04 sin autorizar).
+
+- La tabla de D017.1 queda como `authorized: false` (`PROPOSED_NOT_AUTHORIZED`): con ella toda petición se rechaza antes del socket. Conceder red exige autorización expresa del propietario (DEC-03) por proveedor, host, ruta, método y finalidad.
+- Reglas: solo https/443, solo GET y HEAD, nombres de host exactos (sin comodines, IP literales en cualquier notación ni nombres internos), sin credenciales en la URL, sin fragmento, rutas con `{parámetros}`, finalidad declarada, sin traversal ni codificaciones evasivas; las redirecciones no se siguen (`redirect: 'manual'`) y se revalidan como peticiones nuevas.
+- `isForbiddenAddress` rechaza direcciones resueltas privadas, loopback, link-local, CGNAT, multicast y reservadas, para la revalidación tras la resolución DNS en futuros adaptadores.
+- `validateProviderContract` valida los 16 campos de K-PROVIDER (interfaz conceptual; no hay API implementada).
