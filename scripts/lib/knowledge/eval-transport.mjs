@@ -23,6 +23,7 @@ export function createEvalTransport({ maxBytes = 1048576 } = {}) {
   return ({ url, method, purpose, body, headers, timeoutMs }) => new Promise((resolve, reject) => {
     const g = checkEvalRequest({ url, method, purpose });
     if (!g.allowed) return reject(Object.assign(new Error(g.reason), { code: g.reason }));
+    let connected = false; // true cuando el TLS quedó establecido: a partir de ahí el servidor puede haber visto la petición
     const req = https.request({
       host: EVAL_HOST, port: 443, path: new URL(url).pathname, method: 'POST', lookup: safeLookup, timeout: timeoutMs,
       headers: { ...headers, 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'evol-tool-atlas-knowledge/1', 'Content-Length': Buffer.byteLength(body) },
@@ -32,8 +33,15 @@ export function createEvalTransport({ maxBytes = 1048576 } = {}) {
       res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') })); // 3xx no se sigue: llega como status
       res.on('error', reject);
     });
+    // Conservador: solo se considera «no conectado» mientras el TCP sigue conectando; en cualquier otro caso no se reintenta.
+    req.on('socket', (sock) => { if (sock.connecting) sock.once('secureConnect', () => { connected = true; }); else connected = true; });
     req.on('timeout', () => req.destroy(Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' })));
-    req.on('error', (e) => reject(Object.assign(new Error(e.code ?? 'NETWORK_ERROR'), { code: e.code ?? 'NETWORK_ERROR' })));
+    req.on('error', (e) => {
+      const code = e.code ?? 'NETWORK_ERROR';
+      // Solo fallos de conexión anteriores al TLS (nada se envió) son reintentables sin reenviar datos.
+      const notConnected = !connected && ['ETIMEDOUT', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'].includes(code);
+      reject(Object.assign(new Error(code), { code, notConnected }));
+    });
     req.write(body);
     req.end();
   });

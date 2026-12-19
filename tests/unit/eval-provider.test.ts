@@ -114,6 +114,45 @@ describe('evaluación completa con un modelo simulado', () => {
   });
 });
 
+describe('reintentos de conexión', () => {
+  const noConn = () => Object.assign(new Error('ETIMEDOUT'), { code: 'ETIMEDOUT', notConnected: true });
+  const mk = (transport: EvalTransport, delays: number[] = []) => createNvidiaProvider({ model: 'm', maxTokens: 256, timeoutMs: 1000, transport, getKey: () => KEY, sleep: async (ms) => { delays.push(ms); } });
+  it('reintenta si no llegó a conectar y no cuenta ese intento como enviado', async () => {
+    let n = 0; const delays: number[] = [];
+    const p = mk(async () => { n += 1; if (n <= 2) throw noConn(); return { status: 200, body: reply('{"activate":[]}') }; }, delays);
+    expect(await p(input)).toBe('{"activate":[]}');
+    expect(n).toBe(3);
+    expect(delays).toEqual([1000, 3000]);
+    expect(p.stats()).toEqual({ sent: 1, connection_retries: 2 });
+  });
+  it('tras 2 reintentos por caso se rinde con el código original', async () => {
+    let n = 0;
+    const p = mk(async () => { n += 1; throw noConn(); });
+    await expect(p(input)).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+    expect(n).toBe(3);
+    expect(p.stats()).toEqual({ sent: 0, connection_retries: 2 });
+  });
+  it('nunca reintenta lo que pudo llegar al servidor ni lo que no es un fallo de conexión', async () => {
+    for (const e of [Object.assign(new Error('TIMEOUT'), { code: 'TIMEOUT' }), Object.assign(new Error('ECONNRESET'), { code: 'ECONNRESET', notConnected: false }), Object.assign(new Error('ADDRESS_FORBIDDEN'), { code: 'ADDRESS_FORBIDDEN' })]) {
+      let n = 0;
+      await expect(mk(async () => { n += 1; throw e; })(input)).rejects.toMatchObject({ code: e.code });
+      expect(n, e.code).toBe(1);
+    }
+    let h = 0;
+    await expect(mk(async () => { h += 1; return { status: 503, body: '' }; })(input)).rejects.toMatchObject({ code: 'HTTP_503' });
+    expect(h).toBe(1);
+  });
+  it('tope de 10 reintentos por corrida', async () => {
+    let n = 0;
+    const p = mk(async () => { n += 1; throw noConn(); });
+    for (let i = 0; i < 5; i += 1) await p(input).catch(() => undefined); // 5 casos × 2 reintentos = 10
+    const before = n;
+    await expect(p(input)).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+    expect(n - before).toBe(1); // sin reintentos restantes: un solo intento
+    expect(p.stats().connection_retries).toBe(10);
+  });
+});
+
 describe('reanudación tras un fallo', () => {
   const answer = (c: EvalCase) => ({ activate: c.expected_activate.length ? c.expected_activate : c.acceptable_activate.slice(0, 1) });
   it('el fallo conserva lo ya respondido y la reanudación solo pide los pendientes, con el mismo resultado', async () => {
@@ -175,6 +214,11 @@ describe('ejecutor y aislamiento de la red', () => {
       expect(r.stderr).not.toContain(KEY);
     }
     expect(run([]).status).toBe(2);
+  });
+  it('el transporte marca notConnected solo para fallos previos al TLS', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/knowledge/eval-transport.mjs'), 'utf8');
+    expect(src).toMatch(/notConnected = !connected && \['ETIMEDOUT', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EAI_AGAIN'\]/);
+    expect(src).not.toMatch(/ECONNRESET|EPIPE/);
   });
   it('solo eval-transport importa red y la clave solo se lee en el ejecutor', () => {
     const dir = path.join(ROOT, 'scripts/lib/knowledge');
