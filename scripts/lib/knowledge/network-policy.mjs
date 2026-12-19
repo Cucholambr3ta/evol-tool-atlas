@@ -47,6 +47,15 @@ export function isForbiddenAddress(ip) {
   return true; // no es una IP reconocible: se rechaza
 }
 
+/** Control, espacio o barra invertida (sin regex de control para cumplir el lint). */
+function hasControlOrSpace(str) {
+  for (const ch of str) {
+    const c = ch.codePointAt(0);
+    if (c <= 0x20 || c === 0x7f || ch === '\\' || /\s/.test(ch)) return true;
+  }
+  return false;
+}
+
 function routeToRegex(route) {
   const parts = route.split('/').map((seg) => (/^\{[a-z_]+\}$/.test(seg) ? '[A-Za-z0-9._~-]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   return new RegExp(`^${parts.join('/')}$`);
@@ -88,7 +97,7 @@ export function checkRequest(policy, req) {
   if (!validatePolicy(policy).ok) return deny('POLICY_INVALID');
   if (policy.authorized !== true) return deny('NETWORK_NOT_AUTHORIZED');
   if (!isObj(req) || typeof req.url !== 'string') return deny('REQUEST_INVALID');
-  if (req.url.length > MAX_URL_LENGTH || /[\u0000-\u001f\u007f\s\\]/.test(req.url)) return deny('URL_CONTROL_CHARS');
+  if (req.url.length > MAX_URL_LENGTH || hasControlOrSpace(req.url)) return deny('URL_CONTROL_CHARS');
   let u;
   try { u = new URL(req.url); } catch { return deny('URL_INVALID'); }
   if (u.protocol !== 'https:') return deny('TLS_REQUIRED');
