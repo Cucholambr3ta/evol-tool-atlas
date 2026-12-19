@@ -56,3 +56,11 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Reglas: solo https/443, solo GET y HEAD, nombres de host exactos (sin comodines, IP literales en cualquier notación ni nombres internos), sin credenciales en la URL, sin fragmento, rutas con `{parámetros}`, finalidad declarada, sin traversal ni codificaciones evasivas; las redirecciones no se siguen (`redirect: 'manual'`) y se revalidan como peticiones nuevas.
 - `isForbiddenAddress` rechaza direcciones resueltas privadas, loopback, link-local, CGNAT, multicast y reservadas, para la revalidación tras la resolución DNS en futuros adaptadores.
 - `validateProviderContract` valida los 16 campos de K-PROVIDER (interfaz conceptual; no hay API implementada).
+
+## Recuperación contextual básica (D018-T06, Gate G4)
+
+`scripts/lib/knowledge/skill-retrieval.mjs`: catálogo de las skills con los 11 metadatos mínimos (K-SKILL parcial), preselección explicable por términos y tipo, carga del cuerpo solo bajo demanda y respaldo tradicional.
+
+- Solo lectura, sin red ni ejecución. Los `capability_ids` se **derivan** del texto declarado; no son capacidades declaradas. `security_status` es `NO_EVALUADO` (D018-T05) y los permisos de distribución y activación son `NO_AUTORIZADO`.
+- Activar una skill **no** concede permiso de ejecución ni de distribución (`markActivated`).
+- Gate G4: sin preselección se devuelve exactamente la búsqueda tradicional, que la recuperación no altera. No se modifica `src/lib/search.ts` ni la PWA.
