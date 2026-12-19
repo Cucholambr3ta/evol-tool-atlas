@@ -52,6 +52,13 @@ describe('QUALITY-01 P0 · atlas-catalog-curator gobernabilidad, precedencia y s
     expect(methodology).toContain('npm run check:release');
   });
 
+  it('referencia la fuente única de gobernanza de ADR para autorizaciones y precedencia', () => {
+    expect(canonical).toContain('docs/adr/EVOL_ADR_GOVERNANCE.md');
+    expect(canonical).toContain('necesaria pero no suficiente');
+    expect(opencode).toContain('docs/adr/EVOL_ADR_GOVERNANCE.md');
+    expect(fs.existsSync(path.join(ROOT, 'docs', 'adr', 'EVOL_ADR_GOVERNANCE.md'))).toBe(true);
+  });
+
   it('exige aislamiento ATLAS_OUT_DIR y preservación explícita de dist/ y puerto 4173', () => {
     expect(canonical).toContain('ATLAS_OUT_DIR=dist-preview npm run check');
     expect(canonical).toContain('ATLAS_OUT_DIR=dist-preview npm run verify:release');
