@@ -1,0 +1,21 @@
+export const PROVIDER_ID: string;
+export const HOST: string;
+export const PURPOSE: string;
+export const CACHE_TTL_MS: number;
+export const CACHE_MAX_ENTRIES: number;
+export const MAX_BYTES: number;
+export const PILOT_TOOLS: readonly string[];
+export const ADAPTER_CONTRACT: Readonly<Record<string, unknown>>;
+export type Policy = { schema_version: string; authorized: boolean; entries: Record<string, unknown>[] };
+export type RepoRecord = {
+  upstream_persistent_id: string; full_name: string; html_url: string | null; default_branch: string | null; license_spdx_id: string | null;
+  archived: boolean | null; fork: boolean | null; pushed_at: string | null; version: null; version_status: string;
+};
+export type IdentityResult = { evol_id: string; status: string; reason?: string; source?: string; retrieved_at?: string; response_sha256?: string; record: RepoRecord | null };
+export type Transport = (req: { url: string; method: string; redirect?: string }) => Promise<{ status: number; body: string }>;
+export type Cache = { get(key: string, now: number): { retrieved_at: string; response_sha256: string; record: RepoRecord } | null; set(key: string, value: unknown, now: number): void };
+export function narrowPolicy(base: Policy): Policy;
+export function parseGithubRepo(upstream: unknown): { owner: string; repo: string } | null;
+export function normalizeRepo(body: string, expected: { owner: string; repo: string }): { ok: true; record: RepoRecord } | { ok: false; reason: string };
+export function fetchIdentities(o: { policy: Policy; transport: Transport; tools: { evol_id: string; upstream: string | null }[]; cache?: Cache | null; now?: () => number; maxRequests?: number }): Promise<{ retrieval_status: string; requests: number; results: IdentityResult[] }>;
+export function proposeL1Fields(r: IdentityResult): { upstream_provider: string; upstream_persistent_id: string; identity_status: string; note: string } | null;

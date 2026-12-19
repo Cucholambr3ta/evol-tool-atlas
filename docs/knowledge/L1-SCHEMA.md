@@ -84,3 +84,13 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 - Un escaneo parcial o fallido no se publica como completo; `complete` exige ejecución correcta, cobertura sin elementos no revisados y versión, configuración, reglas e informe con SHA-256.
 - Las supresiones exigen excepción con evidencia, revisor y alcance, y no se ocultan. La aceptación de riesgo solo aplica al artefacto exacto aceptado.
 - Estado por defecto de las 12 skills: `NO_EVALUADO`, con los 8 elementos de acreditación de SkillSpector pendientes.
+
+## Adaptador de GitHub (D018-T04, Gate G6)
+
+Autorizado por el propietario el 2026-12-19 únicamente para: `api.github.com`, `GET /repos/{owner}/{repo}`, finalidad `identity`, las herramientas del piloto D019 (6 fichas; solo las 5 con upstream en `github.com`), **sin token**.
+
+- `github-adapter.mjs` (lógica pura, transporte inyectado), `github-transport.mjs` (único módulo con red; sin credenciales, sin redirecciones, 10 s, 1 MB, rechazo de direcciones resueltas privadas), `github-cache.mjs` (caché fuera del repositorio, 24 h, ≤ 50 entradas, ≤ 1 MB, solo el registro normalizado).
+- `scripts/knowledge-github-fetch.mjs`: por defecto **simulación sin red**; `--live` ejecuta las peticiones. Fuera del build y de `npm run check`.
+- `scripts/knowledge-network-policy.json` **sigue con `authorized: false`**: la política estrecha (solo GitHub, red autorizada) se construye en memoria con `narrowPolicy` y no se escribe en disco.
+- Solo se normalizan campos conocidos; la respuesta es dato no confiable. La versión no está disponible en esa ruta: queda `NO_OBTENIDO`. Un fallo no se maquilla (`PARTIAL`/`FAILED`). Las propuestas para L1 quedan `PROPOSED`; no modifican fichas ni L1.
+- Ampliar el alcance (más herramientas, token, otras rutas u hosts, p. ej. releases) exige una nueva autorización.
