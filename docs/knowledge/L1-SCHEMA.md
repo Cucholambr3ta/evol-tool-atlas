@@ -6,6 +6,7 @@ Una ficha sin L1 sigue siendo válida y publicable. L0 (`metadata.json`, `casos-
 - Esquema: `evol-tool-atlas/knowledge/1` · contratos K-IDENTITY y K-VERSION (KE-01) · implementación: `scripts/lib/knowledge/l1-schema.mjs`.
 - Validador: `npm run validate:knowledge` (solo lectura, local; salida 0 OK, 1 L1 inválido, 2 error operativo).
 - Estado: propuesta implementada bajo autorización de D018-T01; no se migra ninguna ficha (DEC-05: ninguna en D018).
+- **Piloto (2026-12-19, por orden expresa del propietario):** 6 fichas con L1 `PROPOSED` — gitleaks, cargo-audit, proptest, mcp-inspector, dm-flakey, semgrep —, con `upstream_persistent_id` obtenido de `api.github.com` (D018-T04) para las 5 con upstream en GitHub. Ninguna identidad está `CONFIRMED` (sin `origin_evidence_ids` revisadas), `tested_version` y `license_verified` siguen `null`. Para que la integridad por ficha siga cubriendo todos los archivos, el L1 se añadió como una línea a `SHA256SUMS.txt` de cada una de esas 6 fichas; el resto de L0 no cambió. El resto del catálogo (2131 fichas) sigue sin L1.
 
 ## Estructura
 

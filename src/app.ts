@@ -12,6 +12,7 @@ import { renderAboutView } from './views/about';
 import { renderCategoriesExplorerView, renderCategoryDetailView } from './views/categories';
 import { renderDashboardView } from './views/dashboard';
 import { renderFavoritesView } from './views/favorites';
+import { renderKnowledgeView, renderSkillsView, renderTrustView } from './views/knowledge';
 import { renderOfflineView } from './views/offline';
 import { renderSearchView } from './views/search';
 import { renderToolDetailView } from './views/tool-detail';
@@ -245,6 +246,9 @@ export function mountApp(rootEl: HTMLElement): void {
     { key: 'favorites', href: '#/favoritos', label: 'Favoritos', icon: 'favorite', badge: el('span', { className: 'badge-count', text: '0' }) },
     { key: 'offline', href: '#/offline', label: 'Uso sin conexión', icon: 'download' },
     { key: 'about', href: '#/acerca', label: 'Política documental', icon: 'info' },
+    { key: 'knowledge', href: '#/conocimiento', label: 'Conocimiento', icon: 'docOpen', badge: el('span', { className: 'pill pill-accent', text: 'nuevo' }) },
+    { key: 'skills', href: '#/skills', label: 'Skills para agentes', icon: 'grid', badge: el('span', { className: 'pill pill-accent', text: 'nuevo' }) },
+    { key: 'trust', href: '#/confianza', label: 'Confianza y evidencia', icon: 'evidence', badge: el('span', { className: 'pill pill-accent', text: 'nuevo' }) },
   ];
 
   const navLinkEls = new Map<string, HTMLAnchorElement>();
@@ -491,7 +495,10 @@ export function mountApp(rootEl: HTMLElement): void {
         (route.name === 'search' && key === 'search') ||
         (route.name === 'favorites' && key === 'favorites') ||
         (route.name === 'offline' && key === 'offline') ||
-        (route.name === 'about' && key === 'about');
+        (route.name === 'about' && key === 'about') ||
+        (route.name === 'knowledge' && key === 'knowledge') ||
+        (route.name === 'skills' && key === 'skills') ||
+        (route.name === 'trust' && key === 'trust');
       if (isCurrent) {
         linkEl.setAttribute('aria-current', 'page');
       } else {
@@ -633,6 +640,15 @@ export function mountApp(rootEl: HTMLElement): void {
       } else if (route.name === 'about') {
         document.title = 'Política documental · Evol Tool Atlas';
         mainContent.replaceChildren(renderAboutView(catalogIndex));
+      } else if (route.name === 'knowledge') {
+        document.title = 'Conocimiento · Evol Tool Atlas';
+        mainContent.replaceChildren(renderKnowledgeView());
+      } else if (route.name === 'skills') {
+        document.title = 'Skills para agentes · Evol Tool Atlas';
+        mainContent.replaceChildren(renderSkillsView());
+      } else if (route.name === 'trust') {
+        document.title = 'Confianza y evidencia · Evol Tool Atlas';
+        mainContent.replaceChildren(renderTrustView());
       } else if (route.name === 'invalid') {
         document.title = 'Ruta no válida · Evol Tool Atlas';
         mainContent.replaceChildren(

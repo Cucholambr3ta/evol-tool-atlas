@@ -7,6 +7,9 @@ export type Route =
   | { name: 'favorites' }
   | { name: 'offline' }
   | { name: 'about' }
+  | { name: 'knowledge' }
+  | { name: 'skills' }
+  | { name: 'trust' }
   | { name: 'not-found'; path: string }
   | { name: 'invalid'; path: string; reason: 'MALFORMED_ENCODING' | 'SEGMENT_TOO_LONG' };
 
@@ -97,6 +100,15 @@ function parseCleanedHash(cleaned: string): Route {
   }
   if (head === 'acerca') {
     return { name: 'about' };
+  }
+  if (head === 'conocimiento') {
+    return { name: 'knowledge' };
+  }
+  if (head === 'skills') {
+    return { name: 'skills' };
+  }
+  if (head === 'confianza') {
+    return { name: 'trust' };
   }
   return { name: 'not-found', path: rawPath };
 }

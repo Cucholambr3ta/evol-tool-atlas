@@ -9,6 +9,7 @@ import {
 } from '../lib/dom';
 import { loadToolJsonResource, loadToolTextResource, loadUxPreviewManifest, OfflineUnavailableError } from '../lib/data';
 import { renderBreadcrumbs } from '../components/breadcrumbs';
+import { renderToolKnowledgeSection } from './knowledge';
 import { isFavorite, toggleFavorite } from '../lib/favorites';
 import { createFineLineIcon } from '../lib/icons';
 import { buildHashUrl } from '../lib/router';
@@ -1505,9 +1506,11 @@ export function renderToolDetailView(
     }
   };
 
+  const knowledgeSection = renderToolKnowledgeSection(tool.id);
   container.append(
     header,
     warningBox,
+    ...(knowledgeSection ? [knowledgeSection] : []),
     controlsBar,
     infoSlot.details,
     compatSlot.details,
