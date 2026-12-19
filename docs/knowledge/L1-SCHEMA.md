@@ -1,0 +1,31 @@
+# Capa de conocimiento L1 — esquema v1 (D018-T01)
+
+`<slug>.knowledge.json`, fichero **hermano, opcional y aditivo** de cada expediente (`02-catalogo/<categoría>/<slug>/`).
+Una ficha sin L1 sigue siendo válida y publicable. L0 (`metadata.json`, `casos-uso.json`, `evidencias.json`, `SHA256SUMS.txt`) no se modifica.
+
+- Esquema: `evol-tool-atlas/knowledge/1` · contratos K-IDENTITY y K-VERSION (KE-01) · implementación: `scripts/lib/knowledge/l1-schema.mjs`.
+- Validador: `npm run validate:knowledge` (solo lectura, local; salida 0 OK, 1 L1 inválido, 2 error operativo).
+- Estado: propuesta implementada bajo autorización de D018-T01; no se migra ninguna ficha (DEC-05: ninguna en D018).
+
+## Estructura
+
+Raíz con exactamente `schema_version`, `identity`, `versions` (sin campos extra).
+
+| Bloque | Campos |
+| --- | --- |
+| `identity` | `evol_id`, `canonical_slug`, `canonical_category`, `resource_type`, `operational_profile`, `upstream_provider`, `upstream_persistent_id`, `upstream_url`, `aliases`, `origin_evidence_ids`, `identity_status`, `historical_exclusion_status` |
+| `versions` | `upstream_revision`, `upstream_version`, `release_channel`, `package_ecosystem`, `package_name`, `purl`, `package_version_original`, `distribution`, `distribution_suite`, `architecture`, `dependencies_by_scope`, `documented_version`, `tested_version`, `license_declared`, `license_verified`, `evidence_ids` |
+
+## Reglas
+
+1. El ID EVOL es inmutable: `evol_id` y `canonical_slug` coinciden con el directorio y con `metadata.id`; la categoría con `categoria_atlas`.
+2. Un nombre parecido no acredita identidad: `CONFIRMED` exige `upstream_persistent_id` y `origin_evidence_ids`. Todo registro externo nace `PROPOSED`.
+3. Lo desconocido es `null`; se rechazan «unknown», «n/a», «tbd» y vacíos. No se inventan PURL, versiones ni dependencias.
+4. `purl` con formato `pkg:<tipo>/<nombre>[@versión]` y exige `package_name`. `tested_version` y `license_verified` exigen `evidence_ids`.
+5. Dependencias separadas por ámbito `build`, `runtime`, `test`, `optional`.
+6. `upstream_url` solo https, sin credenciales, query ni fragmento.
+7. Se rechazan claves peligrosas (`__proto__`…), JSON inválido y archivos > 256 KiB. L1 huérfanos, mal nombrados o enlaces simbólicos son errores.
+
+## Gate G0
+
+El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate ATDS no cambia (no se tocan fichas, validadores ni políticas).
