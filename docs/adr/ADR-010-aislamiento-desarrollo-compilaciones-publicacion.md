@@ -1,6 +1,6 @@
 # ADR-010 — Aislamiento de desarrollo, compilaciones y publicación
 
-> **ADR aceptado — regularización retrospectiva (D018-G0-B, formalizado el 2026-12-11 por autorización RAT-16).** Integración efectiva en `main`: PENDIENTE (hasta el merge autorizado). No acredita retroactivamente fechas ni actos de aprobación no recuperados.
+> **ADR aceptado — regularización retrospectiva (D018-G0-B, formalizado el 2026-12-11 por autorización RAT-16).** Integrado en `main` el 2026-12-19 (PR #16, merge `8a5ef45a`). No acredita retroactivamente fechas ni actos de aprobación no recuperados.
 
 ## Identificación
 - **ID canónico:** ADR-010
@@ -10,7 +10,7 @@
 - **Colisión de numeración:** en D001, ADR-009 y ADR-010 designaban otras decisiones (espacio legacy-D001, sin vigencia normativa) (RAT-01).
 
 ## Estado
-- **Estado:** Aceptado — regularización retrospectiva (RAT-02); formalizado el 2026-12-11. Integración efectiva en `main` PENDIENTE.
+- **Estado:** Aceptado — regularización retrospectiva (RAT-02); formalizado el 2026-12-11. Integrado en `main` el 2026-12-19 (PR #16).
 - **Naturaleza:** DECISION_ARQUITECTONICA
 - **Vigencia:** VIGENTE
 - **Carácter:** Decisión vigente en los términos de este candidato, una vez integrada y publicada la versión normativa.
@@ -21,7 +21,7 @@
 | Ratificación humana | RAT-01..RAT-14 ratificadas con precisiones el 2026-12-11 (RAT-15 diferida; RAT-16 pendiente) |
 | Documento normativo | Este documento (D018-G0-B v1.0.0, materializado 2026-12-11) |
 | Formalización | 2026-12-11 (RAT-16 autorizada por el propietario) |
-| Integración efectiva | PENDIENTE (hasta el merge a `main`; fecha no atribuida) |
+| Integración efectiva | 2026-12-19 (PR #16, merge `8a5ef45a`) |
 | Publicación | NO_APLICA |
 
 ## Procedencia
@@ -39,7 +39,7 @@ NO_ACREDITADO como fecha de decisión. Primer documento conservado que la regist
 | Materialización documental | 2026-12-11 (borrador G0-A y candidato G0-B) |
 | Ratificación actual (acto humano) | 2026-12-11 |
 | Formalización | 2026-12-11 |
-| Integración | PENDIENTE (merge a `main`) |
+| Integración | 2026-12-19 |
 
 Las fechas anteriores no se atribuyen retroactivamente: la fecha de formalización e integración será la de los actos reales, aún inexistentes.
 
