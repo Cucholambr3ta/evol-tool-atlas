@@ -35,7 +35,7 @@ Aislar los cambios en ficheros nuevos conserva la validez de las fichas (el gate
 - Nuevos artefactos aditivos (esquema L1, índice L2, política de red, métricas) sin impacto en `dist/` ni en la PWA.
 - Las capacidades aún no implementadas no se acreditan por este ADR.
 
-## Estado de implementación (a 2026-12-19)
+## Estado de implementación (a 2026-12-19, actualizado tras PR #34)
 
 | Tarea | Contenido | Estado |
 | --- | --- | --- |
@@ -43,8 +43,15 @@ Aislar los cambios en ficheros nuevos conserva la validez de las fichas (el gate
 | D018-T02 | Índice derivado L2 determinista | Implementada (PR #23) |
 | D018-T07 | Instrumentación de productividad (`NO_MEDIDO`) | Implementada (PR #24) |
 | D018-T03 | Contrato de adaptador K-PROVIDER y política de red (sin transporte; `authorized: false`) | Implementada (PR #25) |
-| D018-T04..T06, T08..T10 | Adaptador real, confianza, recuperación contextual, relaciones, vistas, evaluación conductual | NO autorizadas / NO implementadas |
-| K-EVIDENCE, K-RELATION, K-CASE, K-SKILL, K-TRUST | Contratos | NO implementados |
+| D018-T06 | Recuperación contextual básica de skills (solo lectura) | Implementada (PR #27) |
+| D018-T08 | Relaciones entre fichas (`PROPUESTA` por defecto; ninguna cargada) | Implementada (PR #28) |
+| D018-T05 | Registro de confianza (contrato; **sin escáneres**, 12/12 `NO_EVALUADO`) | Implementada sin ejecución de escáneres (PR #29) |
+| D018-T04 | Adaptador de identidad GitHub (solo `api.github.com`, `GET /repos/{owner}/{repo}`, sin token; autorizado por el propietario) | Implementada (PR #30, #32); una ejecución real del piloto |
+| D018-T10 | Evaluación conductual: contrato y 36 casos | Contrato y casos implementados (PR #31); **ejecución de agentes NO realizada** |
+| D018-T09 | Vistas de conocimiento en la PWA (Conocimiento, Skills, Confianza; aditivas) | Implementada (PR #34); datos derivados en build |
+| L1 piloto | 6 fichas con L1 `PROPOSED` (gitleaks, cargo-audit, proptest, mcp-inspector, dm-flakey, semgrep) | En main (PR #33, entró con #34) |
+| K-SKILL (parcial), K-TRUST, K-RELATION, K-CASE | Contratos | Implementados (ver `L1-SCHEMA.md`) |
+| K-EVIDENCE | Contrato | NO implementado |
 | API y MCP | Interfaces de solo lectura | NO autorizadas (diferidas) |
 
 ## Invariantes
