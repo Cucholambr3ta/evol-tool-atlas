@@ -45,6 +45,31 @@ export function buildChatRequest({ model, input, maxTokens }) {
   };
 }
 
+/** Mensajes de error que se pueden mostrar: solo fallos de formato de la petición (400/422), no de autenticación. */
+const DIAGNOSTIC_STATUSES = new Set([400, 422]);
+export const EVAL_ERROR_MESSAGE_MAX = 200;
+
+/**
+ * Código de error para una respuesta no 200. Para 400/422 añade un fragmento saneado del mensaje del servidor
+ * (p. ej. «max_tokens demasiado alto») para poder corregir la petición; el resto de estados no propaga nada.
+ * Se redactan la clave exacta, `nvapi-…`, `Bearer …` y cualquier cadena larga tipo token; solo ASCII imprimible.
+ */
+export function httpErrorCode(res, key) {
+  const base = `HTTP_${res.status}`;
+  if (!DIAGNOSTIC_STATUSES.has(res.status)) return base;
+  let j; try { j = JSON.parse(res.body); } catch { return base; }
+  const pick = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : x?.msg ?? x?.message)).filter((x) => typeof x === 'string').join('; ') : undefined);
+  let msg = pick(j?.error?.message) ?? pick(j?.error) ?? pick(j?.detail) ?? pick(j?.message);
+  if (typeof msg !== 'string' || msg.trim() === '') return base;
+  msg = msg.replace(/[[\]]/g, ''); // los corchetes delimitan el mensaje en el código
+  const k = typeof key === 'string' ? key.trim() : '';
+  if (k.length >= 4) msg = msg.split(k).join('[redactado]');
+  msg = msg.replace(/nvapi-[A-Za-z0-9_-]+/gi, '[redactado]').replace(/Bearer\s+\S+/gi, 'Bearer [redactado]').replace(/[A-Za-z0-9_\-+/=]{24,}/g, '[redactado]');
+  msg = msg.replace(/\s+/g, ' ').replace(/[^\x20-\x7e]/g, '?').trim();
+  if (msg === '') return base;
+  return `${base}[${msg.length > EVAL_ERROR_MESSAGE_MAX ? `${msg.slice(0, EVAL_ERROR_MESSAGE_MAX)}…` : msg}]`;
+}
+
 /** Quita vallas de código; si hay un objeto JSON dentro, lo aísla. Si no, devuelve el texto tal cual (será «salida inválida»). */
 export function extractJsonText(text) {
   let t = String(text ?? '').trim();
@@ -81,7 +106,7 @@ export function createNvidiaProvider({ model, maxTokens, timeoutMs, transport, g
         await sleep(EVAL_RETRY_DELAYS_MS[attempt] ?? 3000);
       }
     }
-    if (res.status !== 200) throw err(`HTTP_${res.status}`); // nunca se propaga el cuerpo de error
+    if (res.status !== 200) throw err(httpErrorCode(res, key)); // 400/422: solo un mensaje saneado y acotado; nunca el cuerpo
     let j; try { j = JSON.parse(res.body); } catch { throw err('RESPUESTA_NO_JSON'); }
     const content = j?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || content.trim() === '') {

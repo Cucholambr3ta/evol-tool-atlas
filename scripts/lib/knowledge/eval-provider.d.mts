@@ -11,5 +11,7 @@ export type EvalTransportRequest = { url: string; method: string; purpose: strin
 export type EvalTransport = (r: EvalTransportRequest) => Promise<{ status: number; body: string }>;
 export function checkEvalRequest(req: unknown): { allowed: boolean; reason: string };
 export function buildChatRequest(o: { model: string; input: { case_intent: string; skill_catalog_headers: unknown[] }; maxTokens: number }): { url: string; method: string; purpose: string; body: string };
+export const EVAL_ERROR_MESSAGE_MAX: number;
+export function httpErrorCode(res: { status: number; body: string }, key?: string): string;
 export function extractJsonText(text: unknown): string;
 export function createNvidiaProvider(o: { model: string; maxTokens: number; timeoutMs: number; transport: EvalTransport; getKey: () => string | undefined; sleep?: (ms: number) => Promise<void> }): ((input: unknown) => Promise<string>) & { stats: () => { sent: number; connection_retries: number } };

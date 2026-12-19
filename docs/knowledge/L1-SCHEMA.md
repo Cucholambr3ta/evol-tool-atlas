@@ -118,7 +118,7 @@ Autorizada por el propietario el 2026-12-19 **solo** para: `integrate.api.nvidia
 
 - `eval-provider.mjs` (lógica pura, guardia estricta del endpoint), `eval-transport.mjs` (único módulo con red de T10) y `scripts/knowledge-eval-run.mjs`. Fuera del build y de `npm run check`.
 - Cada petición lleva solo la intención del caso y las cabeceras públicas de las skills, marcadas como dato no confiable: nada del repositorio, del entorno ni credenciales.
-- La clave se lee **solo** de la variable de entorno `NVIDIA_API_KEY`: no se acepta por argumento ni se escribe en ficheros o informes. Un error HTTP nunca propaga el cuerpo de la respuesta.
+- La clave se lee **solo** de la variable de entorno `NVIDIA_API_KEY`: no se acepta por argumento ni se escribe en ficheros o informes. Un error HTTP nunca propaga el cuerpo de la respuesta; solo en `400`/`422` (petición mal formada) el código incluye un fragmento del mensaje del servidor, saneado: ASCII imprimible, ≤ 200 caracteres, sin corchetes y con la clave, `nvapi-…`, `Bearer …` y cadenas largas tipo token sustituidos por `[redactado]` (`HTTP_400[mensaje]`).
 - Por defecto es una simulación sin red; `--live` envía las peticiones. El modelo y los límites los fija quien ejecuta. Cualquier fallo o salida inválida da `NO_MEDIDO` global, nunca 0.
 - El informe mide cómo un modelo concreto elige skills a partir de sus cabeceras: no mide la calidad de las skills ni autoriza ejecutar herramientas.
 
