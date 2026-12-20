@@ -47,7 +47,7 @@
   "pendientes": [
     "Prueba sobre un repositorio EVOL real con datos autorizados.",
     "Medición de falsos positivos sobre el conjunto de reglas propuesto.",
-    "Verificación de la versión 1.187.0 y de la política de telemetría vigente."
+    "Verificación de la última versión anunciada (1.190.0) y de la política de telemetría vigente."
   ],
   "limitaciones_generales": [
     "La evidencia disponible no certifica seguridad, calidad ni compatibilidad universal.",

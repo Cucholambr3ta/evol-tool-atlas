@@ -520,7 +520,7 @@
 - **Ficha:** `02-catalogo/testing-y-auditoria/semgrep` · AT-SEC-001 · CLI / analizador estático (SAST)
 - **Qué es:** Análisis estático basado en patrones y reglas para revisar código y detectar errores o patrones inseguros.
 - **Upstream:** https://github.com/semgrep/semgrep · versión documentada: 1.186.0
-- **Contenido escaneado:** `artifact_sha256` ce55ba172fd1522e… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 1a870a6809460876… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
