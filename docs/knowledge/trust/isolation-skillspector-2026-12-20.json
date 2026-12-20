@@ -176,7 +176,7 @@
       "evol_id": "dm-log-writes",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "cf9cc9504f4fb9d770413536e1940975085fe35a3ea00b7365a877d9c83a89b1",
+      "report_sha256": "5e92bfa87ebc907b33fb001868568b1402d03f21321f5058b4d68c08d899843e",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {
@@ -252,7 +252,7 @@
       "evol_id": "miri",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "59ff55fafd0e056852e27a63568017228216d7cd3c5a3708ec1f54016712c1df",
+      "report_sha256": "9f339b0c25a41c52b561131a25ac1b120007a641e75037d480df592ca6b7efde",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {

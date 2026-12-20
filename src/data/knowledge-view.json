@@ -1,11 +1,11 @@
 {
   "schema_version": "evol-tool-atlas/knowledge-view/1",
   "totals": {
-    "records_with_l1": 10,
+    "records_with_l1": 12,
     "skills": 12,
     "trust_evaluated": 12,
-    "trust_with_active_findings": 0,
-    "trust_suppressed_findings": 47,
+    "trust_with_active_findings": 2,
+    "trust_suppressed_findings": 21,
     "trust_stale": 0,
     "trust_egress_verified": 12
   },
@@ -59,6 +59,18 @@
       "license_verified": null
     },
     {
+      "id": "dm-log-writes",
+      "name": "dm-log-writes",
+      "provider": null,
+      "persistent_id": null,
+      "upstream_url": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+      "identity_status": "PROPUESTA",
+      "documented_version": "Linux kernel v7.4-rc6 (target dm-log-writes) + josefbacik/log-writes commit 7b70d8a6 (replay-log userspace)",
+      "tested_version": null,
+      "license_declared": "Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).",
+      "license_verified": null
+    },
+    {
       "id": "gitleaks",
       "name": "Gitleaks",
       "provider": "github",
@@ -92,6 +104,18 @@
       "documented_version": "2.18.0",
       "tested_version": null,
       "license_declared": "Apache-2.0 (transición declarada en LICENSE desde MIT; API de GitHub reporta NOASSERTION por documento mixto de transición)",
+      "license_verified": null
+    },
+    {
+      "id": "miri",
+      "name": "Miri",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/rust-lang/miri",
+      "identity_status": "PROPUESTA",
+      "documented_version": "nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly)",
+      "tested_version": null,
+      "license_declared": "MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)",
       "license_verified": null
     },
     {
@@ -644,28 +668,26 @@
     },
     {
       "evol_id": "dm-log-writes",
-      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "verdict": "CON_HALLAZGOS_ACTIVOS",
       "stale": false,
       "scan": {
         "provider": "NVIDIA SkillSpector",
         "version": "2.14.0",
         "date": "2026-12-20",
-        "artifact_sha256": "ec731cb4691de1b0725d5335bd4ebb65e03320768afe2369d14265e0eacc181a",
-        "files_reviewed": 8,
+        "artifact_sha256": "abdc7c8e78d289f683bc86e17a982b1b7b3340c60f7bdb3243ad0794740201f4",
+        "files_reviewed": 9,
         "files_not_reviewed": 0,
         "complete": true,
         "score_informative": 33,
-        "active_findings": 0,
-        "active_max_severity": null,
-        "suppressed_findings": 19,
-        "suppressed_max_severity": "HIGH",
-        "exceptions": 19,
+        "active_findings": 19,
+        "active_max_severity": "HIGH",
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
         "egress_verified": true,
-        "warnings": [
-          "SUPRESIONES_PRESENTES:19:max=HIGH"
-        ],
+        "warnings": [],
         "missing_accreditation": []
       }
     },
@@ -748,28 +770,26 @@
     },
     {
       "evol_id": "miri",
-      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "verdict": "CON_HALLAZGOS_ACTIVOS",
       "stale": false,
       "scan": {
         "provider": "NVIDIA SkillSpector",
         "version": "2.14.0",
         "date": "2026-12-20",
-        "artifact_sha256": "34b6a2914bd71f1d7c920e3a0a2d1b41b513ac28c690cb65854f05aaf10881e2",
-        "files_reviewed": 8,
+        "artifact_sha256": "c39ec254defa7ffd32a090a846a4151624af523550608bfb044f69118c0b9fb5",
+        "files_reviewed": 9,
         "files_not_reviewed": 0,
         "complete": true,
         "score_informative": 14,
-        "active_findings": 0,
-        "active_max_severity": null,
-        "suppressed_findings": 7,
-        "suppressed_max_severity": "MEDIUM",
-        "exceptions": 7,
+        "active_findings": 7,
+        "active_max_severity": "MEDIUM",
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
         "egress_verified": true,
-        "warnings": [
-          "SUPRESIONES_PRESENTES:7:max=MEDIUM"
-        ],
+        "warnings": [],
         "missing_accreditation": []
       }
     },

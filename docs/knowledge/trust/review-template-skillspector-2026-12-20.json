@@ -74,7 +74,7 @@
     },
     {
       "evol_id": "dm-log-writes",
-      "artifact_sha256": "ec731cb4691de1b0725d5335bd4ebb65e03320768afe2369d14265e0eacc181a",
+      "artifact_sha256": "abdc7c8e78d289f683bc86e17a982b1b7b3340c60f7bdb3243ad0794740201f4",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
@@ -138,7 +138,7 @@
     },
     {
       "evol_id": "miri",
-      "artifact_sha256": "34b6a2914bd71f1d7c920e3a0a2d1b41b513ac28c690cb65854f05aaf10881e2",
+      "artifact_sha256": "c39ec254defa7ffd32a090a846a4151624af523550608bfb044f69118c0b9fb5",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
