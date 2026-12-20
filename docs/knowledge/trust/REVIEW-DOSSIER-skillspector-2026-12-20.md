@@ -165,7 +165,7 @@
   | Línea | Tipo | Comando |
   |---|---|---|
   | GUIA.md:44 | privilegiado | `sudo modprobe dm-flakey` |
-  | GUIA.md:52 | privilegiado | `sudo dmsetup targets / grep flakey # debe mostrar "flakey v1.5.0"` |
+  | GUIA.md:52 | privilegiado | `sudo dmsetup targets \| grep flakey # debe mostrar "flakey v1.5.0"` |
   | GUIA.md:54 | privilegiado, disco | `sudo losetup -a # identidad de los loop asociados` |
   | GUIA.md:73 | privilegiado, disco | `LOOP_DEV=$(sudo losetup --find --show /tmp/flakey-backing.img)` |
   | GUIA.md:74 | privilegiado | `SECTORES=$(sudo blockdev --getsz "$LOOP_DEV")` |
@@ -221,7 +221,7 @@
   |---|---|---|
   | GUIA.md:44 | privilegiado | `sudo modprobe dm-log-writes` |
   | GUIA.md:51 | red/instalación | `git clone https://github.com/josefbacik/log-writes.git` |
-  | GUIA.md:64 | privilegiado | `sudo dmsetup targets / grep log-writes` |
+  | GUIA.md:64 | privilegiado | `sudo dmsetup targets \| grep log-writes` |
   | GUIA.md:98 | privilegiado, disco | `DATA_LOOP=$(sudo losetup --find --show /tmp/dm-data.img)` |
   | GUIA.md:99 | privilegiado, disco | `LOG_LOOP=$(sudo losetup --find --show /tmp/dm-log.img)` |
   | GUIA.md:100 | privilegiado | `SECTORES=$(sudo blockdev --getsz "$DATA_LOOP")` |
@@ -452,7 +452,7 @@
   | GUIA.md:31 | red/instalación | `npx promptfoo@0.126.0 --version` |
   | GUIA.md:38 | red/instalación | `npm install -g promptfoo@0.126.0` |
   | GUIA.md:47 | red/instalación | `npm install -g promptfoo@0.126.0` |
-  | GUIA.md:60 | red/instalación | `npx promptfoo@0.126.0 --help / head` |
+  | GUIA.md:60 | red/instalación | `npx promptfoo@0.126.0 --help \| head` |
 
 - **Hallazgos del escáner:** 0 activos; 0 suprimidos con excepción firmada.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
