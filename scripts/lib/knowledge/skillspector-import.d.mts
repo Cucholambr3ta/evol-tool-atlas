@@ -7,3 +7,5 @@ export function directoryDigest(files: { path: string; sha256: string }[]): stri
 export type SignedException = { evol_id: string; artifact_sha256: string; finding_id: string; evidence_ids: string[]; reviewed_by: string | null; decision: string | null; scope: string; classification_proposed?: string; reviewed_on?: string };
 export function applySignedExceptions(record: TrustRecord, entries: SignedException[]): TrustRecord;
 export function stableFindingId(issue: unknown): string | null;
+export type SignedReview = { evol_id: string; artifact_sha256: string; manual_review?: { status: string; reviewed_by: string | null; reviewed_on: string | null; notes: string | null }; license_review?: { status: string; reviewed_by: string | null; reviewed_on: string | null; notes: string | null } };
+export function applySignedReviews(record: TrustRecord, review: SignedReview): { record: TrustRecord; stale: string[] };

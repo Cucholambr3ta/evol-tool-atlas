@@ -270,3 +270,14 @@ Es lo único que sigue abierto en las 12 skills, y solo puede hacerlo una person
 
 **No marca nada como revisado.** `docs/knowledge/trust/review-template-skillspector-2026-12-20.json` es una plantilla sin firmar (`PLANTILLA_SIN_FIRMAR`): por skill, `manual_review` y `license_review` en `NO_REVISADO`, con `reviewed_by`, `reviewed_on` y `notes` en `null`, ligadas al `artifact_sha256` exacto. Los estados admitidos son `NO_REVISADO`, `EN_REVISION` y `REVISADO`. Los registros no se tocan hasta que el propietario firme y se aplique la plantilla en un paso aparte; una revisión vale solo para el contenido exacto y se invalida si la skill cambia. Aunque las dos revisiones estén hechas, la skill sigue siendo documentación: Atlas no ejecuta nada ni concede permiso de ejecución o distribución.
 
+##### Cómo se aplican las revisiones firmadas
+
+Ya está implementado el paso final, y es **inofensivo mientras nadie firme**: hoy no existe `reviews-skillspector-2026-12-20.json`, así que ningún registro cambia (un test lo comprueba, y que aplicar la plantilla sin firmar tal cual no altera nada).
+
+1. El propietario copia `review-template-skillspector-2026-12-20.json` a `reviews-skillspector-2026-12-20.json`, pone `status: "FIRMADO_POR_PROPIETARIO"` y rellena, por skill y tipo, `status` (`EN_REVISION` o `REVISADO`), `reviewed_by`, `reviewed_on` (AAAA-MM-DD) y `notes`.
+2. `node scripts/knowledge-skillspector-import.mjs` (o `--reviews <fichero>`) llama a `applySignedReviews`: solo cambia `manual_review_status` y `license_review_status` del registro; el resto, incluido el veredicto del escaneo, queda igual. El nombre de quien revisa y las notas **permanecen en el fichero firmado**, porque el contrato del registro no admite más campos.
+3. Reglas: `NO_REVISADO` no cambia nada; `EN_REVISION` y `REVISADO` exigen `reviewed_by` y `reviewed_on`; `REVISADO` exige además `notes` (qué se comprobó); un estado desconocido, una fecha mal formada o una entrada sin firma se **rechazan con error**.
+4. **Una revisión vale solo para el contenido exacto**: si el `artifact_sha256` firmado no es el del registro (la skill cambió y se volvió a escanear), la revisión **no se aplica**, el estado queda como estaba y el importador avisa («revisiones de contenido que ya cambió, NO aplicadas»). Hay que revisar el contenido nuevo y firmar de nuevo.
+
+La PWA ya muestra «Revisión humana hecha» y «Revisión de licencia hecha» en Confianza (hoy 0 de 12), que cambiarán solas cuando se firme y se regenere `knowledge-view.json`. Revisadas o no, las skills siguen siendo documentación: Atlas no ejecuta nada ni concede permiso de ejecución o distribución.
+

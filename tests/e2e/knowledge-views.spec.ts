@@ -51,6 +51,7 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     await expect(page.locator('.evol-table tbody')).not.toContainText(/SAFE|seguro/i);
     await expect(page.locator('article.card', { hasText: 'Con escaneo registrado' })).toContainText('12 de 12');
     await expect(page.locator('article.card', { hasText: 'Revisión humana hecha' })).toContainText('0 de 12');
+    await expect(page.locator('article.card', { hasText: 'Revisión de licencia hecha' })).toContainText('0 de 12');
     await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('Sin hallazgos en la cobertura declarada');
     await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('12 (máx. alta)');
   });

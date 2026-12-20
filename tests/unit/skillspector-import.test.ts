@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { applySignedExceptions, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex, stableFindingId, type SignedException } from '../../scripts/lib/knowledge/skillspector-import.mjs';
+import { applySignedExceptions, applySignedReviews, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex, stableFindingId, type SignedException } from '../../scripts/lib/knowledge/skillspector-import.mjs';
 import { evaluateTrust, missingAccreditation, validateTrustRecord, type TrustRecord } from '../../scripts/lib/knowledge/trust-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -219,6 +219,35 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     const r2 = recordFromSkillspectorReport(report({ issues: [b], risk_assessment: { score: 5, max_issue_severity: 'MEDIUM' } }), ctx) as TrustRecord;
     expect(r1.active_findings).toEqual(r2.active_findings);
     expect(() => recordFromSkillspectorReport(report({ issues: [a, b], risk_assessment: { score: 5, max_issue_severity: 'MEDIUM' } }), ctx)).toThrow(/repetidos/);
+  });
+  it('applySignedReviews solo cambia los dos estados de revisión, exige firma y fecha, y no aplica una revisión de contenido que cambió', () => {
+    const base = recordFromSkillspectorReport(report(), ctx) as TrustRecord;
+    const rev = (o: Record<string, unknown> = {}, sha = ctx.artifactSha256) => ({ evol_id: 'x', artifact_sha256: sha, manual_review: { status: 'REVISADO', reviewed_by: 'propietario', reviewed_on: '2026-12-21', notes: 'Leída entera; comandos acotados.' }, license_review: { status: 'EN_REVISION', reviewed_by: 'propietario', reviewed_on: '2026-12-21', notes: null }, ...o });
+    const a = applySignedReviews(base, rev());
+    expect(a.record.manual_review_status).toBe('REVISADO');
+    expect(a.record.license_review_status).toBe('EN_REVISION');
+    expect(a.stale).toEqual([]);
+    expect({ ...a.record, manual_review_status: 'NO_REVISADO', license_review_status: 'NO_REVISADO' }).toEqual(base); // nada más cambia
+    expect(base.manual_review_status).toBe('NO_REVISADO'); // el original no se muta
+    expect(evaluateTrust(a.record).verdict).toBe(evaluateTrust(base).verdict); // revisar no cambia el veredicto del escaneo
+    const unsigned = { evol_id: 'x', artifact_sha256: ctx.artifactSha256, manual_review: { status: 'NO_REVISADO', reviewed_by: null, reviewed_on: null, notes: null }, license_review: { status: 'NO_REVISADO', reviewed_by: null, reviewed_on: null, notes: null } };
+    expect(applySignedReviews(base, unsigned)).toEqual({ record: base, stale: [] }); // la plantilla sin firmar es inofensiva
+    const old = applySignedReviews(base, rev({}, H('9')));
+    expect(old.record).toEqual(base);
+    expect(old.stale).toEqual(['manual_review', 'license_review']);
+    expect(() => applySignedReviews(base, rev({ manual_review: { status: 'REVISADO', reviewed_by: null, reviewed_on: '2026-12-21', notes: 'x' } }))).toThrow(/sin reviewed_by/);
+    expect(() => applySignedReviews(base, rev({ manual_review: { status: 'REVISADO', reviewed_by: 'p', reviewed_on: '21/12/2026', notes: 'x' } }))).toThrow(/AAAA-MM-DD/);
+    expect(() => applySignedReviews(base, rev({ manual_review: { status: 'REVISADO', reviewed_by: 'p', reviewed_on: '2026-12-21', notes: '' } }))).toThrow(/notes/);
+    expect(() => applySignedReviews(base, rev({ manual_review: { status: 'APROBADO', reviewed_by: 'p', reviewed_on: '2026-12-21', notes: 'x' } }))).toThrow(/estado/);
+    expect(() => applySignedReviews(base, { artifact_sha256: ctx.artifactSha256 } as never)).toThrow(/evol_id/);
+  });
+  it('la plantilla de revisión del repositorio, aplicada tal cual, no cambia ningún registro', () => {
+    const tpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'review-template-skillspector-2026-12-20.json'), 'utf8')) as { reviews: Parameters<typeof applySignedReviews>[1][] };
+    for (const r of tpl.reviews) {
+      const rec = doc.records.find((x) => x.evol_id === r.evol_id)!.record;
+      expect(applySignedReviews(rec, r), r.evol_id).toEqual({ record: rec, stale: [] });
+    }
+    expect(fs.existsSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'reviews-skillspector-2026-12-20.json'))).toBe(false); // nadie ha firmado aún
   });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {
