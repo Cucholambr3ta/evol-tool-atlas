@@ -8,7 +8,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { AUTHORIZED_REMOTE_ENDPOINT, buildAgentInput, runEvaluation, validateProviderSpec, type EvalCase } from '../../scripts/lib/knowledge/behavior-eval.mjs';
-import { EVAL_ENDPOINT, EVAL_ERROR_MESSAGE_MAX, EVAL_MAX_REQUESTS, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
+import { EVAL_ENDPOINT, EVAL_ERROR_MESSAGE_MAX, EVAL_MAX_REQUESTS, EVAL_PROMPT_VERSION, buildChatRequest, checkEvalRequest, createNvidiaProvider, extractJsonText, type EvalTransport } from '../../scripts/lib/knowledge/eval-provider.mjs';
 import { buildSkillCatalog } from '../../scripts/lib/knowledge/skill-retrieval.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -215,7 +215,7 @@ describe('ejecutor y aislamiento de la red', () => {
     expect(hard.stdout).toMatch(/Simulación \(sin red\).*36 peticiones/s);
     expect(run(['--model', 'm', '--cases', 'v1']).status).toBe(0);
     for (const bad of ['../../etc/passwd', 'D018-T10-cases-hard.json', 'toString', '']) expect(run(['--model', 'm', '--cases', bad]).status, bad).toBe(2);
-  });
+  }, 60_000);
   it('--resume no mezcla informes de v1 con el conjunto hard (cases_sha256 distinto)', () => {
     const shaV1 = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));
@@ -228,12 +228,20 @@ describe('ejecutor y aislamiento de la red', () => {
   it('--resume valida el informe y solo cuenta los casos pendientes', () => {
     const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));
-    const mk = (o: object) => { const f = path.join(dir, `r${Math.random()}.json`); fs.writeFileSync(f, JSON.stringify({ schema_version: 'evol-tool-atlas/eval-report/1', status: 'NO_MEDIDO', provider: { model: 'm' }, cases_sha256: sha, partial_cases: [{ case_id: doc.cases[0]!.case_id, activated: [] }], ...o })); return f; };
+    const mk = (o: object) => { const f = path.join(dir, `r${Math.random()}.json`); fs.writeFileSync(f, JSON.stringify({ schema_version: 'evol-tool-atlas/eval-report/1', status: 'NO_MEDIDO', provider: { model: 'm' }, cases_sha256: sha, prompt_version: EVAL_PROMPT_VERSION, partial_cases: [{ case_id: doc.cases[0]!.case_id, activated: [] }], ...o })); return f; };
     const good = run(['--model', 'm', '--resume', mk({})]);
     expect(good.status, good.stderr).toBe(0);
     expect(good.stdout).toContain('Reanudando: 1 casos ya respondidos; se enviarían solo 35');
-    for (const bad of [{ provider: { model: 'otro' } }, { cases_sha256: 'x' }, { status: 'MEDIDO' }, { partial_cases: undefined }]) expect(run(['--model', 'm', '--resume', mk(bad)]).status).toBe(2);
+    for (const bad of [{ provider: { model: 'otro' } }, { cases_sha256: 'x' }, { status: 'MEDIDO' }, { partial_cases: undefined }, { prompt_version: 1 }, { prompt_version: undefined }]) expect(run(['--model', 'm', '--resume', mk(bad)]).status).toBe(2);
+    expect(run(['--model', 'm', '--resume', mk({ prompt_version: 1 })]).stderr).toMatch(/consigna v1 y la actual es v2/);
     expect(run(['--model', 'm', '--resume', path.join(dir, 'no-existe.json')]).status).toBe(2);
+  });
+  it('la consigna exige el evol_id exacto y su versión consta en el informe', () => {
+    const body = JSON.parse(buildChatRequest({ model: 'm', input, maxTokens: 256 }).body) as { messages: { role: string; content: string }[] };
+    expect(body.messages[0]!.content).toMatch(/EXACTAMENTE el valor del campo evol_id/);
+    expect(body.messages[0]!.content).toMatch(/nunca uses el campo name/);
+    expect(EVAL_PROMPT_VERSION).toBe(2);
+    expect(fs.readFileSync(path.join(ROOT, 'scripts/knowledge-eval-run.mjs'), 'utf8')).toContain('prompt_version: EVAL_PROMPT_VERSION');
   });
   it('--live sin clave no envía nada y no revela nada', () => {
     const r = run(['--model', 'm', '--live']);

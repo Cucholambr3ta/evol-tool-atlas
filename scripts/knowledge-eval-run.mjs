@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { AUTHORIZED_REMOTE_ENDPOINT, runEvaluation, validateCases, validateProviderSpec } from './lib/knowledge/behavior-eval.mjs';
 import { buildSkillCatalog } from './lib/knowledge/skill-retrieval.mjs';
-import { EVAL_KEY_ENV, EVAL_MAX_REQUESTS, buildChatRequest, createNvidiaProvider } from './lib/knowledge/eval-provider.mjs';
+import { EVAL_PROMPT_VERSION, EVAL_KEY_ENV, EVAL_MAX_REQUESTS, buildChatRequest, createNvidiaProvider } from './lib/knowledge/eval-provider.mjs';
 import { buildAgentInput } from './lib/knowledge/behavior-eval.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,6 +54,7 @@ if (resumePath) {
   const casesSha = crypto.createHash('sha256').update(casesText).digest('hex');
   if (prev?.schema_version !== 'evol-tool-atlas/eval-report/1' || prev.status !== 'NO_MEDIDO' || !Array.isArray(prev.partial_cases)) { console.error('--resume: se necesita un informe NO_MEDIDO con partial_cases.'); process.exit(2); }
   if (prev.provider?.model !== model || prev.cases_sha256 !== casesSha) { console.error('--resume: el informe es de otro modelo u otros casos; no se mezclan.'); process.exit(2); }
+  if ((prev.prompt_version ?? 1) !== EVAL_PROMPT_VERSION) { console.error(`--resume: el informe usó la consigna v${prev.prompt_version ?? 1} y la actual es v${EVAL_PROMPT_VERSION}; no se mezclan.`); process.exit(2); }
   completed = prev.partial_cases; resumedFrom = path.basename(resumePath);
 }
 
@@ -75,6 +76,7 @@ const report = {
   generated_at: new Date().toISOString(),
   provider: { provider_id: 'nvidia', kind: 'remote', endpoint: AUTHORIZED_REMOTE_ENDPOINT, model, timeout_ms: timeoutMs, max_tokens: maxTokens },
   cases_sha256: crypto.createHash('sha256').update(casesText).digest('hex'),
+  prompt_version: EVAL_PROMPT_VERSION,
   cases_set: casesSet,
   cases: doc.cases.length,
   resumed_from: resumedFrom,

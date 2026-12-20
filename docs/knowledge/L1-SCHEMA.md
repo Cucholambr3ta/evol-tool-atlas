@@ -162,3 +162,10 @@ Cómo leerlo: la diferencia es real sobre estos 36 casos, pero no ordena a los m
 
 Sus resultados **no son comparables** con los de v1 (distinto `cases_sha256`; `--resume` no mezcla ambos conjuntos). Ninguna medición con este conjunto existe todavía.
 
+#### Versiones de la consigna (`prompt_version`)
+
+- **v1** (mediciones del 2026-12-19 con `v1` de casos): la consigna pedía responder con `{"activate": ["evol_id", ...]}`.
+- **v2:** añade que cada elemento debe ser **exactamente** el `evol_id` y nunca el campo `name` (ni con prefijos). Motivo: en `--cases hard`, `nemotron-3.5-lightning` devolvió `atlas-promptfoo` (el `name`) en lugar de `promptfoo` y la medición quedó `NO_MEDIDO` por contrato.
+
+El informe registra `prompt_version` (los anteriores no lo tienen y cuentan como v1). `--resume` rechaza informes de otra versión. Las mediciones ya registradas siguen siendo válidas **con su consigna v1**; compararlas con corridas v2 mezcla dos variables (modelo y consigna) y debe decirse.
+
