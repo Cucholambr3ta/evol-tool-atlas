@@ -54,9 +54,9 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     await expect(page.locator('article.card', { hasText: 'Revisión de licencia hecha' })).toContainText('0 de 12');
     await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('Sin hallazgos en la cobertura declarada');
     await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('12 (máx. alta)');
-    // mcp-inspector cambió tras firmarse sus excepciones: vuelven a estar activas hasta que se firme de nuevo.
-    await expect(page.locator('.evol-table tbody tr', { hasText: 'mcp-inspector' })).toContainText('Con hallazgos activos');
-    await expect(page.locator('article.card', { hasText: 'Con hallazgos activos' })).toContainText('1 de 12');
+    // mcp-inspector cambió, se renovaron sus excepciones sobre el contenido actual: 9 suprimidos y ninguno activo.
+    await expect(page.locator('.evol-table tbody tr', { hasText: 'mcp-inspector' })).toContainText('Sin hallazgos en la cobertura declarada');
+    await expect(page.locator('article.card', { hasText: 'Con hallazgos activos' })).toContainText('0 de 12');
   });
 
   test('la portada conserva sus 4 cifras en orden y suma el bloque nuevo; la ficha con L1 muestra Conocimiento y las demás no', async ({ page }) => {
