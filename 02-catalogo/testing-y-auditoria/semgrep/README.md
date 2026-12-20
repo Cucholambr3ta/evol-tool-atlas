@@ -2,7 +2,8 @@
 
 **Verificación de fuentes:** 2026-11-22.  
 **Estado:** fuente oficial y releases disponibles; instalación local NO VERIFICADA.  
-**Publicación oficial consultada:** 1.186.0.
+**Publicación oficial consultada:** 1.186.0.  
+**Última versión anunciada (consultada el 2026-12-20, sin verificar):** 1.190.0.
 
 ## Utilidad para EVOL
 

@@ -3,7 +3,7 @@
 **ID de catálogo:** AT-SEC-001  
 **Categoría Atlas:** Auditoría · SAST  
 **Versión de referencia verificada:** 1.186.0 (la de la prueba funcional acotada `EV-AT-SEC-001-01`, 2026-11-18)  
-**Última versión anunciada, sin verificar:** 1.187.0 (consta en `metadata.json`, y `evidencias.json` mantiene pendiente verificarla)  
+**Última versión anunciada, sin verificar:** 1.190.0 (publicada el 2026-12-17 y consultada en PyPI y GitHub el 2026-12-20; `evidencias.json` mantiene pendiente verificarla)  
 **Fecha de verificación documental:** 2026-11-22  
 **Estado en este Atlas:** documentado, no instalado ni ejecutado por la PWA.
 
@@ -147,7 +147,7 @@ Empezar por una regla concreta, revisar resultados y ampliar el conjunto de form
 
 ## 9. Registro de verificación de esta ficha
 
-- Fuentes y versiones consultadas el 2026-11-25.
+- Fuentes y versiones consultadas el 2026-11-25; la última versión anunciada se volvió a consultar el 2026-12-20 y no se probó.
 - No se realizó instalación, compilación ni ejecución como parte de la actualización del Atlas.
 - Las pruebas ajenas al Atlas se registran en `evidencias.json` con su procedencia, hash y limitaciones.
 - Cualquier adopción requiere revisión de licencia, análisis de dependencias, prueba aislada y aprobación del propietario.
