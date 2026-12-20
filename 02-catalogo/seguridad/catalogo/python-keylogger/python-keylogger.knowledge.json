@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "python-keylogger",
+    "canonical_slug": "python-keylogger",
+    "canonical_category": "keylogger",
+    "resource_type": "Script de línea de comandos (CLI) en Python, con variantes para Windows, Linux y macOS",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/GiacomoLaw/Keylogger",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "3.0.0",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "3.0.0",
+    "tested_version": null,
+    "license_declared": "MIT (archivo LICENSE.txt; Copyright 2017 Giacomo Lawrance).",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

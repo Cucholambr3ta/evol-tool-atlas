@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "secure-delete",
+    "canonical_slug": "secure-delete",
+    "canonical_category": "anti-forense",
+    "resource_type": "Utilidades de línea de comandos (CLI) de sobrescritura de datos",
+    "operational_profile": null,
+    "upstream_provider": null,
+    "upstream_persistent_id": null,
+    "upstream_url": "https://packages.debian.org/trixie/secure-delete",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": null,
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": null,
+    "tested_version": null,
+    "license_declared": "GPL-2.0-only (upstream, según debian/copyright); empaquetado Debian GPL-2.0-or-later",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}
