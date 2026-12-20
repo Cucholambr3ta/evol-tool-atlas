@@ -731,7 +731,7 @@
       "evol_id": "mcp-inspector",
       "record": {
         "artifact_revision": "79ea2bce6559efa03285bc9bc4ec6c12d25d7949e934e5c631ee661106c10619",
-        "artifact_sha256": "2d29d3a31f43569c2566fc3c385fb0090d94965357bc34539057f3adb8935a2e",
+        "artifact_sha256": "b34abf268b8e60b471ad54ba71ef1278b3721c0b6c3e8dd68304dc176cf3fa7c",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -757,9 +757,8 @@
           "value": 30,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": null,
-        "active_findings": [],
-        "suppressed_findings": [
+        "max_issue_severity": "HIGH",
+        "active_findings": [
           {
             "id": "fp-d02c653e66a9ad0b111f984c46af6dc4",
             "severity": "HIGH"
@@ -777,15 +776,7 @@
             "severity": "HIGH"
           },
           {
-            "id": "fp-b1240c13aa925cbc2b1c443b625e9eae",
-            "severity": "HIGH"
-          },
-          {
             "id": "fp-02824a0aad15ef79b663abf694c8eacc",
-            "severity": "HIGH"
-          },
-          {
-            "id": "fp-0053a33ec16ecd568862f2195a111b0e",
             "severity": "HIGH"
           },
           {
@@ -795,101 +786,19 @@
           {
             "id": "fp-6944cb30b043e04c0adff8a10559a4d1",
             "severity": "HIGH"
+          },
+          {
+            "id": "fp-b1240c13aa925cbc2b1c443b625e9eae",
+            "severity": "HIGH"
+          },
+          {
+            "id": "fp-0053a33ec16ecd568862f2195a111b0e",
+            "severity": "HIGH"
           }
         ],
-        "exceptions": [
-          {
-            "finding_id": "fp-d02c653e66a9ad0b111f984c46af6dc4",
-            "evidence_ids": [
-              "mcp-inspector/GUIA.md:L21#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-315e479f9fa107ce7f44efa14f0ebb51",
-            "evidence_ids": [
-              "mcp-inspector/GUIA.md:L146#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-bd9e89ca7b73fac3e9d3388522735a87",
-            "evidence_ids": [
-              "mcp-inspector/casos-uso.json:L71#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-aba6bc9f560bc162f5d0882874621b7d",
-            "evidence_ids": [
-              "mcp-inspector/casos-uso.json:L79#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-b1240c13aa925cbc2b1c443b625e9eae",
-            "evidence_ids": [
-              "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-02824a0aad15ef79b663abf694c8eacc",
-            "evidence_ids": [
-              "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-0053a33ec16ecd568862f2195a111b0e",
-            "evidence_ids": [
-              "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-9561434350cb4a4e2c75fcf8c7f88321",
-            "evidence_ids": [
-              "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          },
-          {
-            "finding_id": "fp-6944cb30b043e04c0adff8a10559a4d1",
-            "evidence_ids": [
-              "mcp-inspector/metadata.json:L177#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
-            ],
-            "reviewed_by": "propietario del repositorio",
-            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
-            "reviewed_on": "2026-12-20",
-            "classification": "FALSO_POSITIVO_PROPUESTO"
-          }
-        ],
-        "report_sha256": "0962316f2b751ae0c1d8bf346ee2b3d1b4ceaebe88d68765005c7de6da96028d",
+        "suppressed_findings": [],
+        "exceptions": [],
+        "report_sha256": "5ee2fbf52e0b199fede43ea37a70e9777f443f15bb895c4156b3aa11dc6f9f10",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",

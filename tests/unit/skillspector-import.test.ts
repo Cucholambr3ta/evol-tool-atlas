@@ -157,10 +157,13 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     expect(drafts.drafts.map((d) => `${d.evol_id}:${d.finding_id}`).sort()).toEqual(active);
     expect(drafts.drafts).toHaveLength(47);
     const sha = new Map(doc.records.map((x) => [x.evol_id, x.record.artifact_sha256]));
+    const signedAll = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-skillspector-2026-12-20.json'), 'utf8')) as { exceptions: { evol_id: string; artifact_sha256: string }[] };
+    const signedSha = new Map(signedAll.exceptions.map((e) => [e.evol_id, e.artifact_sha256]));
     for (const d of drafts.drafts) {
       expect(d.reviewed_by, d.finding_id).toBeNull();
       expect(d.decision, d.finding_id).toBeNull();
-      expect(d.artifact_sha256).toBe(sha.get(d.evol_id));
+      // Es historial: vale el sha que se firmó. Si la skill cambió después, el registro actual tiene otro y las excepciones no se aplican.
+      expect(d.artifact_sha256).toBe(signedSha.get(d.evol_id) ?? sha.get(d.evol_id));
       expect(d.evidence_ids.length).toBeGreaterThan(0);
       expect(d.evidence_ids[0]).toMatch(/^[a-z-]+\/[^:]+:L\d+#sha256:[0-9a-f]{64}$/);
       expect(d.scope.trim()).not.toBe('');

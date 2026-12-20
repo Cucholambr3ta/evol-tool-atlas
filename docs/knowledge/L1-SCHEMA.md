@@ -281,3 +281,11 @@ Ya está implementado el paso final, y es **inofensivo mientras nadie firme**: h
 
 La PWA ya muestra «Revisión humana hecha» y «Revisión de licencia hecha» en Confianza (hoy 0 de 12), que cambiarán solas cuando se firme y se regenere `knowledge-view.json`. Revisadas o no, las skills siguen siendo documentación: Atlas no ejecuta nada ni concede permiso de ejecución o distribución.
 
+##### Si una skill cambia después de firmar sus excepciones
+
+Una excepción firmada vale solo para el `artifact_sha256` exacto. Si la skill cambia (cualquier fichero, aunque sea de texto), el importador **no la aplica** y avisa («excepciones firmadas sobre contenido que ya cambió, NO aplicadas»): los hallazgos vuelven a ser activos y el veredicto pasa a «con hallazgos activos» hasta que el propietario firme de nuevo. Las firmas antiguas se conservan como historial en `exceptions-skillspector-2026-12-20.json`.
+
+`node scripts/knowledge-exception-renewal-draft.mjs` prepara, para esos hallazgos, un borrador **sin firmar** (`exceptions-renewal-draft-skillspector-2026-12-20.json`) ligado al contenido actual y con la decisión anterior como referencia. Para renovar: rellena `reviewed_by`, `reviewed_on` y `decision` (`ACEPTAR` o `RECHAZAR`) de cada entrada, quita el bloque `previous` y añade las entradas al fichero de excepciones firmadas; después `node scripts/knowledge-skillspector-import.mjs`. Un hallazgo nuevo, que nunca tuvo excepción, no sale en el borrador: necesita su propia revisión. Editar una ficha sin mover las líneas con hallazgos conserva sus identificadores (`fp-…`), y la renovación es mecánica.
+
+Estado actual: `mcp-inspector` está en este caso, con sus 9 hallazgos activos tras anunciar sus versiones 2.20.0 y 1.0.9.
+

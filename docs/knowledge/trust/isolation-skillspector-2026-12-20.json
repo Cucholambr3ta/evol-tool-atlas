@@ -233,7 +233,7 @@
       "evol_id": "mcp-inspector",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "0962316f2b751ae0c1d8bf346ee2b3d1b4ceaebe88d68765005c7de6da96028d",
+      "report_sha256": "5ee2fbf52e0b199fede43ea37a70e9777f443f15bb895c4156b3aa11dc6f9f10",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {

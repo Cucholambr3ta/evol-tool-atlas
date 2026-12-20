@@ -6,6 +6,7 @@
  * propietario con `skillspector scan <skill> --no-llm --format json`), los ficheros de cada skill y el paquete instalado.
  *   node scripts/knowledge-skillspector-import.mjs [--reports <dir>] [--package <dir>] [--out <fichero>] [--exceptions <fichero>]
  * Si existe el fichero de excepciones FIRMADAS (por defecto `exceptions-skillspector-2026-12-20.json`), se aplican tras importar.
+ * Una excepción firmada sobre otro contenido (la skill cambió) no se aplica y se avisa: sus hallazgos quedan activos hasta firmar de nuevo.
  * Si existe el de revisiones FIRMADAS (`--reviews`, por defecto `reviews-skillspector-2026-12-20.json`, con status FIRMADO_POR_PROPIETARIO),
  * se aplican las revisiones humana y de licencia; una revisión de contenido que ya cambió no se aplica y se avisa.
  *   node scripts/knowledge-skillspector-import.mjs --check-artifacts [--file <fichero>]
@@ -98,13 +99,21 @@ for (const [id, dir] of [...dirs.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1
   });
 }
 for (const r of records) r.record = { ...r.record, egress_verified: isolations.find((x) => x.evol_id === r.evol_id).verdict.egress_verified };
+const staleExceptions = [];
 const excFile = path.resolve(opt('--exceptions', DEFAULT_EXCEPTIONS));
 if (fs.existsSync(excFile)) {
   const signed = JSON.parse(fs.readFileSync(excFile, 'utf8'));
   if (signed.status !== 'FIRMADO_POR_PROPIETARIO' || !Array.isArray(signed.exceptions)) { console.error('Fichero de excepciones: se espera status FIRMADO_POR_PROPIETARIO y exceptions[].'); process.exit(2); }
   const known = new Set(records.map((r) => r.evol_id));
   for (const e of signed.exceptions) if (!known.has(e.evol_id)) { console.error(`Excepción para una skill desconocida: ${e.evol_id}`); process.exit(2); }
-  for (const r of records) r.record = applySignedExceptions(r.record, signed.exceptions.filter((e) => e.evol_id === r.evol_id));
+  // Una excepción vale solo para el contenido exacto: las firmadas sobre otro `artifact_sha256` (la skill cambió) NO se aplican y se
+  // avisa; los hallazgos quedan activos hasta que el propietario firme de nuevo sobre el contenido actual. Se conservan como historial.
+  for (const r of records) {
+    const mine = signed.exceptions.filter((e) => e.evol_id === r.evol_id);
+    const current = mine.filter((e) => e.artifact_sha256 === r.record.artifact_sha256);
+    if (mine.length > 0 && current.length === 0) staleExceptions.push(`${r.evol_id} (${mine.length})`);
+    r.record = applySignedExceptions(r.record, current);
+  }
 }
 const reviewsFile = path.resolve(opt('--reviews', DEFAULT_REVIEWS));
 const staleReviews = [];
@@ -153,5 +162,6 @@ if (withEvidence.length > 0) {
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, `${JSON.stringify(doc, null, 2)}\n`);
 const summary = records.map((r) => { const e = evaluateTrust(r.record); return `${r.evol_id}: ${e.verdict}${r.record.suppressed_findings.length ? ` (${r.record.suppressed_findings.length} suprimidos con excepción)` : ''}`; });
+if (staleExceptions.length) console.warn(`AVISO: excepciones firmadas sobre contenido que ya cambió, NO aplicadas (sus hallazgos quedan activos hasta firmar de nuevo): ${staleExceptions.join(', ')}`);
 if (staleReviews.length) console.warn(`AVISO: revisiones de contenido que ya cambió, NO aplicadas (siguen como estaban): ${staleReviews.join(', ')}`);
 console.log(`Registros escritos: ${records.length} en ${path.relative(ROOT, outFile)} · aislamiento de red verificado en ${records.filter((r) => r.record.egress_verified === true).length} · revisión humana REVISADO en ${records.filter((r) => r.record.manual_review_status === 'REVISADO').length} · de licencia REVISADO en ${records.filter((r) => r.record.license_review_status === 'REVISADO').length}\n${summary.join('\n')}`);

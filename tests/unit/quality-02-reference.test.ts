@@ -109,7 +109,8 @@ describe('QUALITY-02 · mcp-inspector (2.18.0)', () => {
     expect(guia).toContain('`6278`');
     expect(guia).toContain('MCP_APP_ORIGIN_PORT');
     expect(guia).toContain('`6274`');
-    expect(meta.version_actual).toBe('2.18.0');
+    expect(meta.version_actual).toBe('2.20.0'); // anunciada, sin verificar
+    expect((meta as { version_release_verificada?: string }).version_release_verificada).toBe('2.18.0'); // la verificada es la de la guía
   });
 
   it('distingue el token nuevo del fallback deprecado', () => {

@@ -122,7 +122,7 @@
     },
     {
       "evol_id": "mcp-inspector",
-      "artifact_sha256": "2d29d3a31f43569c2566fc3c385fb0090d94965357bc34539057f3adb8935a2e",
+      "artifact_sha256": "b34abf268b8e60b471ad54ba71ef1278b3721c0b6c3e8dd68304dc176cf3fa7c",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,

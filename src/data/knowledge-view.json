@@ -4,8 +4,8 @@
     "records_with_l1": 6,
     "skills": 12,
     "trust_evaluated": 12,
-    "trust_with_active_findings": 0,
-    "trust_suppressed_findings": 47,
+    "trust_with_active_findings": 1,
+    "trust_suppressed_findings": 38,
     "trust_stale": 0,
     "trust_egress_verified": 12
   },
@@ -673,28 +673,26 @@
     },
     {
       "evol_id": "mcp-inspector",
-      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "verdict": "CON_HALLAZGOS_ACTIVOS",
       "stale": false,
       "scan": {
         "provider": "NVIDIA SkillSpector",
         "version": "2.14.0",
         "date": "2026-12-20",
-        "artifact_sha256": "2d29d3a31f43569c2566fc3c385fb0090d94965357bc34539057f3adb8935a2e",
+        "artifact_sha256": "b34abf268b8e60b471ad54ba71ef1278b3721c0b6c3e8dd68304dc176cf3fa7c",
         "files_reviewed": 9,
         "files_not_reviewed": 0,
         "complete": true,
         "score_informative": 30,
-        "active_findings": 0,
-        "active_max_severity": null,
-        "suppressed_findings": 9,
-        "suppressed_max_severity": "HIGH",
-        "exceptions": 9,
+        "active_findings": 9,
+        "active_max_severity": "HIGH",
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
         "egress_verified": true,
-        "warnings": [
-          "SUPRESIONES_PRESENTES:9:max=HIGH"
-        ],
+        "warnings": [],
         "missing_accreditation": []
       }
     },

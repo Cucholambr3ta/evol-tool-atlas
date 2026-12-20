@@ -1,7 +1,7 @@
 # MCP Inspector · Guía técnica de uso seguro
 
 **ID de catálogo:** AT-SEC-004 · **Categoría Atlas:** Pruebas y auditoría técnica · MCP · **Tipo:** CLI / interfaz web / TUI  
-**Versión de referencia verificada:** `2.18.0` (npm `latest`, `2026-12-05`; línea v1 mantenida en `@v1-latest` `1.0.8`)  
+**Versión de referencia verificada:** `2.18.0` (npm `latest`, `2026-12-05`; línea v1 en `@v1-latest` `1.0.8` en esa fecha). **Última versión anunciada, sin verificar:** `2.20.0` (npm `latest`, `2026-12-18`) y `1.0.9` en la línea v1 (`2026-12-11`), consultadas el `2026-12-20`; `evidencias.json` mantiene pendiente verificarlas  
 **Fecha de verificación documental:** 2026-12-07  
 **Estado en este Atlas:** documentado hasta ATDS L3; no instalado ni ejecutado por EVOL Tool Atlas.  
 **Convención:** `[Upstream]` documentación oficial `modelcontextprotocol/inspector` · `[Upstream-código]` configuración y README de arquitectura v2 · `[Propuesto]` secuencia adaptada no ejecutada. Los bloques `[Propuesto]` son material `[Sintético]`: ilustrativos y nunca ejecutados desde el Atlas.

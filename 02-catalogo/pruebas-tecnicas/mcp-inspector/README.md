@@ -3,6 +3,7 @@
 **ID de catálogo:** `AT-SEC-004`  
 **Categoría:** Pruebas y auditoría técnica · MCP  
 **Versión de referencia verificada:** `2.18.0` (línea v2; transición `MIT` a `Apache-2.0`)  
+**Última versión anunciada, sin verificar:** `2.20.0` (npm `latest`, `2026-12-18`) y `1.0.9` en la línea v1 (`2026-12-11`), consultadas el `2026-12-20`.  
 **Verificación documental:** `2026-12-07` · **Estado:** fuente y release verificadas; sin ejecución en este host (`BLOCKED` histórico conservado).
 
 `MCP Inspector` es la herramienta oficial de inspección y prueba determinista del proyecto Model Context Protocol. En su arquitectura v2 (`2.18.0`) agrupa en un único paquete npm una interfaz web interactiva (servidor backend Hono + frontend React en puerto `6274`, junto a un sandbox de MCP Apps en `6275` y un origen dedicado `6278` cuando una App declara `_meta.ui.domain`), un modo consola interactiva (`--tui`) y un cliente automatizable por línea de comandos (`--cli`) sobre transportes `stdio`, Streamable HTTP (`http`) y `sse`.
