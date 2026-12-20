@@ -1,0 +1,204 @@
+{
+  "schema_version": "evol-tool-atlas/review-template/1",
+  "status": "PLANTILLA_SIN_FIRMAR",
+  "note": "Plantilla para el propietario. Ninguna entrada está firmada: todo es NO_REVISADO con reviewed_by null. Cada revisión vale solo para el artefacto exacto (artifact_sha256).",
+  "status_values": [
+    "NO_REVISADO",
+    "EN_REVISION",
+    "REVISADO"
+  ],
+  "reviews": [
+    {
+      "evol_id": "cargo-audit",
+      "artifact_sha256": "9771d3c01b696d05f24369be6798b3b42a0218113a41ca72825b8d5b2c74c882",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "cargo-fuzz",
+      "artifact_sha256": "38590d1eafa38ccbac9414c5cd2f06a684f3adc277317cc95df4c1021ca60848",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "cargo-mutants",
+      "artifact_sha256": "c41835563e113145f6f483dda86720c3675ba39eba462890e909d1ab9480d90c",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "dm-flakey",
+      "artifact_sha256": "7a5cd673b88ca09b6c9b03d6219d6fdddfbe85c18ff75d9e7921c398bf504460",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "dm-log-writes",
+      "artifact_sha256": "ec731cb4691de1b0725d5335bd4ebb65e03320768afe2369d14265e0eacc181a",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "gitleaks",
+      "artifact_sha256": "0cb13d063cdb70860433d94c0f3c54f15bf7a3ea58de3f5310be10e3bc5b6dde",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "loom",
+      "artifact_sha256": "4deea65443a00302fa1be0124b10aae982aee78bfbeb2deb5547129451740aa2",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "mcp-inspector",
+      "artifact_sha256": "2d29d3a31f43569c2566fc3c385fb0090d94965357bc34539057f3adb8935a2e",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "miri",
+      "artifact_sha256": "34b6a2914bd71f1d7c920e3a0a2d1b41b513ac28c690cb65854f05aaf10881e2",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "promptfoo",
+      "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "proptest",
+      "artifact_sha256": "ddce6b6dcc4c1d1913769254c910617fec204e9e84f1eb7deda511aa1f071f47",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "semgrep",
+      "artifact_sha256": "f42ab07d022329d5b426a6449eeaecea618317ba59bdb31b4dc5fb4db7e64ca6",
+      "manual_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      },
+      "license_review": {
+        "status": "NO_REVISADO",
+        "reviewed_by": null,
+        "reviewed_on": null,
+        "notes": null
+      }
+    }
+  ]
+}
