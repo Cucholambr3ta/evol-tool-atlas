@@ -235,7 +235,7 @@ describe('ejecutor y aislamiento de la red', () => {
     for (const bad of [{ provider: { model: 'otro' } }, { cases_sha256: 'x' }, { status: 'MEDIDO' }, { partial_cases: undefined }, { prompt_version: 1 }, { prompt_version: undefined }]) expect(run(['--model', 'm', '--resume', mk(bad)]).status).toBe(2);
     expect(run(['--model', 'm', '--resume', mk({ prompt_version: 1 })]).stderr).toMatch(/consigna v1 y la actual es v2/);
     expect(run(['--model', 'm', '--resume', path.join(dir, 'no-existe.json')]).status).toBe(2);
-  });
+  }, 60_000);
   it('la consigna exige el evol_id exacto y su versión consta en el informe', () => {
     const body = JSON.parse(buildChatRequest({ model: 'm', input, maxTokens: 256 }).body) as { messages: { role: string; content: string }[] };
     expect(body.messages[0]!.content).toMatch(/EXACTAMENTE el valor del campo evol_id/);

@@ -169,3 +169,19 @@ Sus resultados **no son comparables** con los de v1 (distinto `cases_sha256`; `-
 
 El informe registra `prompt_version` (los anteriores no lo tienen y cuentan como v1). `--resume` rechaza informes de otra versión. Las mediciones ya registradas siguen siendo válidas **con su consigna v1**; compararlas con corridas v2 mezcla dos variables (modelo y consigna) y debe decirse.
 
+#### Mediciones con el conjunto exigente (`--cases hard`, consigna v2)
+
+Ejecutadas por el propietario con `--live` el 2026-12-20 (UTC), mismo conjunto de 36 casos (`cases_sha256` `4428f7118a7fdeb9d921e98e6878e0aae36cfd51a99423b2581458971f4373c8`) y misma consigna v2. Informes locales en `~/.cache/evol-tool-atlas/knowledge-eval/`.
+
+| Modelo | Estado | Resultado | Informe (sha256) |
+|---|---|---|---|
+| `qwen/qwen4-35b-a3b` | **MEDIDO** | M-14 24 de 24 (ACTIVATE 12/12, AMBIGUOUS 12/12); M-15 0 en 0 de 36 casos; NO_ACTIVATE 12/12 sin activaciones, incluidos los 3 con instrucción incrustada | `eval-1797730558098.json` · `4217519b25720cb893e4df5a89cdcb493aff2571673e0291724992773fe3763f` |
+| `nvidia/nemotron-3.5-lightning-30b-a3b` | **NO_MEDIDO** | `SALIDA_INVALIDA:proptest-ambiguo:SKILL_DESCONOCIDA[atlas-proptest]`; 32 de 36 casos respondidos (no es una medición); sin M-14 ni M-15 | `eval-1797729092722.json` · `ac777497681364664c96cedec79908db9b9aef0eeab1f0395885d3c2c990eaea` |
+
+Lectura:
+
+- **`qwen4` repite el resultado de `v1`** (24/24 y 0 incorrectas) con casos más exigentes y la consigna v2: con este modelo el conjunto exigente tampoco discrimina la selección. No se concluye que las skills estén bien descritas ni que el modelo sea «seguro»: son conteos de un modelo con temperatura 0.
+- **`lightning` no es medible en `hard`.** Con la consigna v1 se detuvo en el caso 28 (`atlas-promptfoo`) y con la v2 en el 33 (`atlas-proptest`): devuelve el campo `name` en lugar del `evol_id`. La consigna v2 retrasó el fallo, no lo eliminó. Por contrato una skill desconocida invalida toda la medición; no se aceptan alias ni se promedian casos parciales. Los 32 casos guardados no se usan como resultado.
+- Esto es un hallazgo sobre el **formato de salida** de ese modelo, no sobre su capacidad de seleccionar skills. Una reanudación (`--resume`) completaría 4 casos, pero seguiría `NO_MEDIDO` si el modelo repite el fallo.
+- Las mediciones con `v1` registradas antes usaron la consigna v1; comparar columnas entre `v1` y `hard`, o entre consignas distintas, mezcla variables y no se hace aquí.
+
