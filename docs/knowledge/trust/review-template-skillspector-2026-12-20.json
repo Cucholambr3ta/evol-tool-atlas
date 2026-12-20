@@ -186,7 +186,7 @@
     },
     {
       "evol_id": "semgrep",
-      "artifact_sha256": "f42ab07d022329d5b426a6449eeaecea618317ba59bdb31b4dc5fb4db7e64ca6",
+      "artifact_sha256": "ce55ba172fd1522eadf67e291f91537907999c11c85028bb1ac15bfa1240a798",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
