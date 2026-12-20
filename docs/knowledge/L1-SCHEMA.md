@@ -216,3 +216,7 @@ Triaje de los 52 hallazgos (propuesta pendiente de revisión del propietario, si
 
 Actualización (2026-12-20, tras corregir las guías de `promptfoo` y `semgrep` y volver a escanearlas): sus 5 hallazgos reales desaparecieron (quedan 47 activos, todos de `dm-flakey`, `dm-log-writes`, `mcp-inspector` y `miri`); ambas siguen **incompletas** por `index.html` (`static_parse_limit`). El contenido de esas dos skills cambió, así que sus registros son del contenido nuevo; las otras 10 no se tocaron.
 
+#### Borradores de excepciones (sin firmar)
+
+`docs/knowledge/trust/exceptions-draft-skillspector-2026-12-20.json`: 47 borradores (grupos A–D del triaje) con `evol_id`, `artifact_sha256`, hallazgo, línea citada, clasificación propuesta, `scope`, justificación y `evidence_ids` (`<skill>/<fichero>:L<línea>#sha256:<huella del fichero>`). **No son excepciones**: `reviewed_by` y `decision` están en `null`, ningún registro los usa y los 47 hallazgos siguen activos. El contrato K-TRUST exige `reviewed_by` para que una excepción valga, y un test lo comprueba. Tres llevan un campo `attention` (los dos `sudo ./replay-log`, que ejecutan como root un binario compilado localmente, y el escenario `corrupt_bio_byte` de `dm-flakey`). Aplicarlos a los registros es un paso posterior que solo se hace con la firma del propietario, y cualquier cambio de la skill los invalida.
+
