@@ -43,7 +43,8 @@
   "pendientes": [
     "Evaluación funcional con un proveedor local o autorizado.",
     "Prueba de red teaming acotada con datos sintéticos.",
-    "Verificación de la versión 0.126.0 y de sus requisitos de Node.js."
+    "Verificación de la versión 0.126.0 y de sus requisitos de Node.js.",
+    "Verificación de la última versión anunciada (0.128.0) y de sus requisitos de Node.js."
   ],
   "limitaciones_generales": [
     "La evidencia disponible no certifica seguridad, calidad ni compatibilidad universal.",

@@ -51,7 +51,7 @@
     "Aprobación del propietario para instalación"
   ],
   "verificacion_fecha": "2026-11-22",
-  "fecha_revision": "2026-11-25",
-  "version_actual": "NO_COMPROBADA",
+  "fecha_revision": "2026-12-20",
+  "version_actual": "0.128.0",
   "version_historica": "0.120.20"
 }

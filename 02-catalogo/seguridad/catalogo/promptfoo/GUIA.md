@@ -3,6 +3,7 @@
 **ID de catálogo:** AT-SEC-002  
 **Categoría Atlas:** IA · Evaluación de LLM  
 **Versión de referencia verificada:** 0.126.0  
+**Última versión anunciada, sin verificar:** 0.128.0 (publicada en npm el 2026-12-13 y consultada el 2026-12-20; `evidencias.json` mantiene pendiente verificarla)  
 **Fecha de verificación documental:** 2026-11-25  
 **Estado en este Atlas:** documentado, no instalado ni ejecutado por la PWA.
 
@@ -146,7 +147,7 @@ Reducir el número de casos, fijar un proveedor local o ejecutar un subconjunto 
 
 ## 9. Registro de verificación de esta ficha
 
-- Fuentes y versiones consultadas el 2026-11-25.
+- Fuentes y versiones consultadas el 2026-11-25; la última versión anunciada se volvió a consultar el 2026-12-20 y no se probó.
 - No se realizó instalación, compilación ni ejecución como parte de la actualización del Atlas.
 - Las pruebas ajenas al Atlas se registran en `evidencias.json` con su procedencia, hash y limitaciones.
 - Cualquier adopción requiere revisión de licencia, análisis de dependencias, prueba aislada y aprobación del propietario.
