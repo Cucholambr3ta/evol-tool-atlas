@@ -128,3 +128,39 @@ export function applySignedExceptions(record, entries) {
   if (!v.ok) fail(`el registro resultante no cumple el contrato: ${v.errors.join('; ')}`);
   return out;
 }
+
+const REVIEW_KINDS = [['manual_review', 'manual_review_status'], ['license_review', 'license_review_status']];
+const REVIEW_STATES_APPLICABLE = ['EN_REVISION', 'REVISADO'];
+
+/**
+ * Aplica revisiones FIRMADAS (humana y de licencia) a un registro. Solo cambia `manual_review_status` y `license_review_status`.
+ *  - `NO_REVISADO` no cambia nada (la plantilla sin firmar es inofensiva).
+ *  - `EN_REVISION` y `REVISADO` exigen `reviewed_by` y `reviewed_on` (AAAA-MM-DD); `REVISADO` exige además `notes` (qué se comprobó).
+ *  - Una revisión vale solo para el contenido exacto: si el `artifact_sha256` no es el del registro (la skill cambió y se volvió a
+ *    escanear) NO se aplica y el estado queda como estaba; se devuelve en `stale` para que el importador lo avise.
+ *  - Una entrada mal formada (estado desconocido, sin firma, sin fecha) se rechaza con un error.
+ * @param {import('./trust-registry.mjs').TrustRecord} record
+ * @param {{ evol_id: string, artifact_sha256: string, manual_review?: unknown, license_review?: unknown }} review entrada de ESTA skill
+ * @returns {{ record: import('./trust-registry.mjs').TrustRecord, stale: string[] }}
+ */
+export function applySignedReviews(record, review) {
+  const fail = (m) => { throw new Error(`Revisión rechazada: ${m}`); };
+  if (!isObj(review) || typeof review.evol_id !== 'string') fail('entrada sin evol_id');
+  const out = { ...record };
+  const stale = [];
+  for (const [kind, field] of REVIEW_KINDS) {
+    const r = review[kind];
+    if (r === undefined || r === null) continue;
+    if (!isObj(r) || typeof r.status !== 'string') fail(`«${review.evol_id}.${kind}»: falta status`);
+    if (r.status === 'NO_REVISADO') continue;
+    if (!REVIEW_STATES_APPLICABLE.includes(r.status)) fail(`«${review.evol_id}.${kind}»: estado ${JSON.stringify(r.status)} (NO_REVISADO, EN_REVISION o REVISADO)`);
+    if (typeof r.reviewed_by !== 'string' || r.reviewed_by.trim() === '') fail(`«${review.evol_id}.${kind}»: sin reviewed_by`);
+    if (typeof r.reviewed_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.reviewed_on)) fail(`«${review.evol_id}.${kind}»: reviewed_on debe ser AAAA-MM-DD`);
+    if (r.status === 'REVISADO' && (typeof r.notes !== 'string' || r.notes.trim() === '')) fail(`«${review.evol_id}.${kind}»: una revisión REVISADO exige notes (qué se comprobó)`);
+    if (review.artifact_sha256 !== record.artifact_sha256) { stale.push(kind); continue; }
+    out[field] = r.status;
+  }
+  const v = validateTrustRecord(out);
+  if (!v.ok) fail(`el registro resultante no cumple el contrato: ${v.errors.join('; ')}`);
+  return { record: out, stale };
+}

@@ -116,6 +116,7 @@ export function renderTrustView(): HTMLElement {
   const kpi = (label: string, value: string) =>
     el('article', { className: 'card' }, el('span', { className: 'kpi-label', text: label }), el('span', { className: 'kpi-sub' }, el('strong', { text: value })));
   const reviewed = trust.filter((t) => t.scan?.manual_review === 'REVISADO').length;
+  const licenseReviewed = trust.filter((t) => t.scan?.license_review === 'REVISADO').length;
   const rows = trust.map((t) =>
     el(
       'tr',
@@ -147,6 +148,7 @@ export function renderTrustView(): HTMLElement {
       kpi('Suprimidos con excepción', String(totals.trust_suppressed_findings)),
       kpi('Escaneo sin salida a la red verificado', `${totals.trust_egress_verified} de ${totals.skills}`),
       kpi('Revisión humana hecha', `${reviewed} de ${totals.skills}`),
+      kpi('Revisión de licencia hecha', `${licenseReviewed} de ${totals.skills}`),
       kpi('Relaciones verificadas', '0'),
       kpi('Relaciones propuestas', '0'),
     ),
