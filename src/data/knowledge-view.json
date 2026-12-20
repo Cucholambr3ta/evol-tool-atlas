@@ -716,8 +716,8 @@
         "suppressed_findings": 0,
         "suppressed_max_severity": null,
         "exceptions": 0,
-        "manual_review": "NO_REVISADO",
-        "license_review": "NO_REVISADO",
+        "manual_review": "EN_REVISION",
+        "license_review": "EN_REVISION",
         "egress_verified": true,
         "warnings": [],
         "missing_accreditation": []
@@ -949,8 +949,8 @@
         "suppressed_findings": 0,
         "suppressed_max_severity": null,
         "exceptions": 0,
-        "manual_review": "NO_REVISADO",
-        "license_review": "NO_REVISADO",
+        "manual_review": "EN_REVISION",
+        "license_review": "EN_REVISION",
         "egress_verified": true,
         "warnings": [],
         "missing_accreditation": []

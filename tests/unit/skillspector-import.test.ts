@@ -258,8 +258,14 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     const signed = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'reviews-skillspector-2026-12-20.json'), 'utf8')) as { status: string; decision_source: string; reviews: { evol_id: string; artifact_sha256: string; manual_review: R; license_review: R }[] };
     expect(signed.status).toBe('FIRMADO_POR_PROPIETARIO');
     expect(signed.decision_source).toMatch(/«Solo en revisión»/);
-    expect(signed.reviews).toHaveLength(12);
-    expect(signed.reviews.map((r) => r.evol_id).sort()).toEqual(doc.records.map((r) => r.evol_id).sort());
+    // 12 firmas originales + 2 renovaciones (cargo-mutants y semgrep tras fijar versiones); las antiguas quedan como historial
+    expect(signed.reviews).toHaveLength(14);
+    expect([...new Set(signed.reviews.map((r) => r.evol_id))].sort()).toEqual(doc.records.map((r) => r.evol_id).sort());
+    for (const id of ['cargo-mutants', 'semgrep']) {
+      const mine = signed.reviews.filter((r) => r.evol_id === id) as (typeof signed.reviews[number] & { renewal_of?: string })[];
+      expect(mine, id).toHaveLength(2);
+      expect(mine[1]!.renewal_of, id).toBe(mine[0]!.artifact_sha256);
+    }
     let current = 0;
     for (const s of signed.reviews) {
       const rec = doc.records.find((x) => x.evol_id === s.evol_id)!.record;
@@ -276,13 +282,11 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
         expect(rec.license_review_status, s.evol_id).toBe('EN_REVISION');
         expect(applied.stale, s.evol_id).toEqual([]);
       } else {
-        // la skill cambió después de firmar: la firma NO se aplica y el registro vuelve a NO_REVISADO hasta que el propietario firme de nuevo
-        expect(rec.manual_review_status, s.evol_id).toBe('NO_REVISADO');
-        expect(rec.license_review_status, s.evol_id).toBe('NO_REVISADO');
+        // firma antigua (historial): vale para otro contenido, así que NO se aplica
         expect(applied.stale.length, s.evol_id).toBeGreaterThan(0);
       }
     }
-    expect(current).toBeGreaterThanOrEqual(10);
+    expect(current).toBe(12); // todas las skills tienen una firma vigente para su contenido actual
     // si el contenido cambia, la firma deja de valer y se avisa
     const first = signed.reviews[0]!;
     const rec0 = doc.records.find((x) => x.evol_id === first.evol_id)!.record;

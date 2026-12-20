@@ -123,8 +123,8 @@
         "exceptions": [],
         "report_sha256": "db215feda38ddace4c30e5c06dbb664066b10b6696dc50ce9a2574029d452882",
         "egress_verified": true,
-        "manual_review_status": "NO_REVISADO",
-        "license_review_status": "NO_REVISADO",
+        "manual_review_status": "EN_REVISION",
+        "license_review_status": "EN_REVISION",
         "risk_acceptance_ref": null
       }
     },
@@ -1161,8 +1161,8 @@
         "exceptions": [],
         "report_sha256": "cd39d414460624fc7087e17a351e57ae6cd8a4489d70a0c80df2a67270dec397",
         "egress_verified": true,
-        "manual_review_status": "NO_REVISADO",
-        "license_review_status": "NO_REVISADO",
+        "manual_review_status": "EN_REVISION",
+        "license_review_status": "EN_REVISION",
         "risk_acceptance_ref": null
       }
     }
