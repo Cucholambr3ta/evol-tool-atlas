@@ -109,15 +109,32 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       if (v === 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA') expect(r.active_findings, id).toEqual([]);
     }
   });
-  it('el triaje cita exactamente los hallazgos activos de los registros y no declara excepciones', () => {
+  it('el triaje conserva el historial de 52 hallazgos y los registros solo mantienen los que siguen activos, sin excepciones', () => {
     const triage = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'TRIAGE-skillspector-2026-12-20.md'), 'utf8');
     const cited = new Set(triage.match(/finding-[0-9a-f]{32}/g) ?? []);
+    expect(cited.size).toBe(52);
     const active = doc.records.flatMap((x) => x.record.active_findings.map((f) => f.id));
-    expect([...cited].sort()).toEqual([...new Set(active)].sort());
-    expect(active).toHaveLength(52);
+    for (const id of active) expect(cited.has(id), id).toBe(true);
+    expect(active).toHaveLength(47);
+    const owners = new Set(doc.records.filter((x) => x.record.active_findings.length > 0).map((x) => x.evol_id));
+    expect([...owners].sort()).toEqual(['dm-flakey', 'dm-log-writes', 'mcp-inspector', 'miri']);
     expect(triage).toMatch(/PROPUESTA del autor/);
     expect(triage).toMatch(/no\*\* crea excepciones/);
+    expect(triage).toMatch(/Resolución de los grupos E y F/);
     expect(doc.records.every((x) => x.record.exceptions.length === 0 && x.record.suppressed_findings.length === 0)).toBe(true);
+  });
+  it('las guías corregidas no usan versiones flotantes y sus SHA256SUMS siguen al día', () => {
+    const base = path.join(ROOT, '02-catalogo');
+    const pf = fs.readFileSync(path.join(base, 'seguridad/catalogo/promptfoo/GUIA.md'), 'utf8');
+    expect(pf).not.toMatch(/promptfoo@latest/);
+    expect(pf).toMatch(/promptfoo@0\.126\.0/);
+    const sg = fs.readFileSync(path.join(base, 'testing-y-auditoria/semgrep/GUIA.md'), 'utf8');
+    expect(sg).not.toMatch(/semgrep\/semgrep\s/);
+    expect(sg).toMatch(/semgrep\/semgrep:1\.187\.0 semgrep scan --config \.semgrep\.yml --metrics=off/);
+    for (const [dir, text] of [['seguridad/catalogo/promptfoo', pf], ['testing-y-auditoria/semgrep', sg]] as const) {
+      const sums = fs.readFileSync(path.join(base, dir, 'SHA256SUMS.txt'), 'utf8');
+      expect(sums).toContain(`${sha256Hex(text)}  GUIA.md`);
+    }
   });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {

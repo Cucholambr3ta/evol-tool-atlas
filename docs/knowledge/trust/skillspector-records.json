@@ -567,7 +567,7 @@
       "evol_id": "promptfoo",
       "record": {
         "artifact_revision": "56a631ff316cdc4b367398d4d3c61c27ecc263dcc303e762ba7937c4140fc78c",
-        "artifact_sha256": "a93ecd9e0ad9308fefbaf8e9554da9138348c1865225f1b004627d0630bd36c1",
+        "artifact_sha256": "9b1c70b71429b82c22e7cc2772cae0f568c0ef80df19d352cef2b64b3f42b2b8",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -591,31 +591,14 @@
         "execution_successful": true,
         "complete": false,
         "score": {
-          "value": 12,
+          "value": 0,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "MEDIUM",
-        "active_findings": [
-          {
-            "id": "finding-420cfac64a6a46c9bc7890c62bedf7d5",
-            "severity": "MEDIUM"
-          },
-          {
-            "id": "finding-80a60ec296d34fb88607672d3da1e124",
-            "severity": "MEDIUM"
-          },
-          {
-            "id": "finding-f8abbabf1d384bfdb14a9efa80d228cf",
-            "severity": "MEDIUM"
-          },
-          {
-            "id": "finding-7c30fd019690443981b9ce1798055583",
-            "severity": "MEDIUM"
-          }
-        ],
+        "max_issue_severity": null,
+        "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "0aa29e326e81c2b60e97208b0b12287d5a173af41aea17cecb8cb2045603889c",
+        "report_sha256": "973d6bf8dca6b5e8bdd9d078f01f4eda37a1151e4f6775dcbe4f7bf16141fc73",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -668,7 +651,7 @@
       "evol_id": "semgrep",
       "record": {
         "artifact_revision": "4dbac8fdf95a576b1fc06e3e4ca6100946b7738c922d16d38ef85a30d17e680d",
-        "artifact_sha256": "0d01bee80fe4d9c33363195720d3fd1d3e26f05e6c94c3ec93b312eac1b18f04",
+        "artifact_sha256": "7a135d84f3ba106f170f6ad39f9e337b367bcac87cba337876f87b5c20f0d433",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -693,19 +676,14 @@
         "execution_successful": true,
         "complete": false,
         "score": {
-          "value": 7,
+          "value": 0,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "MEDIUM",
-        "active_findings": [
-          {
-            "id": "finding-5c89d050c9334cd3bc2bdd984b90c221",
-            "severity": "MEDIUM"
-          }
-        ],
+        "max_issue_severity": null,
+        "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "02247244eb7dbb312a81a0632600ac8cc8203057bddc69ad05b070e4380717a7",
+        "report_sha256": "34c8895f35ff88832b60ad0e7064a7a339784b6a223fd023e2ac32543e8f9486",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",

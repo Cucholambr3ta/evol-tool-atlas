@@ -23,30 +23,30 @@ La vía documentada es npm/npx. Revisar la versión fijada y el proveedor de mod
 ### Linux
 
 ```bash
-npm install -g promptfoo
+npm install -g promptfoo@0.126.0
 ```
 
 ```bash
-npx promptfoo@latest --version
+npx promptfoo@0.126.0 --version
 ```
 
 
 ### macOS
 
 ```bash
-npm install -g promptfoo
+npm install -g promptfoo@0.126.0
 ```
 
-También puede usarse `npx promptfoo@latest`.
+También puede usarse `npx promptfoo@0.126.0`.
 
 
 ### Windows
 
 ```powershell
-npm install -g promptfoo
+npm install -g promptfoo@0.126.0
 ```
 
-La alternativa `npx promptfoo@latest` evita una instalación global.
+La alternativa `npx promptfoo@0.126.0` evita una instalación global. La versión está fijada (la de referencia verificada de esta guía): no usar la etiqueta `latest`.
 
 
 ### Verificación básica de la instalación
@@ -56,7 +56,7 @@ promptfoo --version
 ```
 
 ```bash
-npx promptfoo@latest --help | head
+npx promptfoo@0.126.0 --help | head
 ```
 
 ## 3. Configuración

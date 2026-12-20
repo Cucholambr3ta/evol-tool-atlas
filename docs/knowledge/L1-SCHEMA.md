@@ -206,11 +206,13 @@ Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspect
 | `loom` | incompleto | 0 | — | 0 | 2 |
 | `mcp-inspector` | con hallazgos activos | 9 | HIGH | 30 | 0 |
 | `miri` | con hallazgos activos | 7 | MEDIUM | 14 | 0 |
-| `promptfoo` | incompleto | 4 | MEDIUM | 12 | 1 |
+| `promptfoo` | incompleto | 0 | — | 0 | 1 |
 | `proptest` | incompleto | 0 | — | 0 | 1 |
-| `semgrep` | incompleto | 1 | MEDIUM | 7 | 1 |
+| `semgrep` | incompleto | 0 | — | 0 | 1 |
 
 Los hallazgos son lo que **informa el escáner** sobre documentos que describen procedimientos (por ejemplo comandos de limpieza `rm -f` o `sudo` dentro de bloques de código); no se han triado ni se consideran falsos positivos. Ninguna skill se marca como aprobada ni se le concede permiso de ejecución.
 
 Triaje de los 52 hallazgos (propuesta pendiente de revisión del propietario, sin excepciones creadas): `docs/knowledge/trust/TRIAGE-skillspector-2026-12-20.md`.
+
+Actualización (2026-12-20, tras corregir las guías de `promptfoo` y `semgrep` y volver a escanearlas): sus 5 hallazgos reales desaparecieron (quedan 47 activos, todos de `dm-flakey`, `dm-log-writes`, `mcp-inspector` y `miri`); ambas siguen **incompletas** por `index.html` (`static_parse_limit`). El contenido de esas dos skills cambió, así que sus registros son del contenido nuevo; las otras 10 no se tocaron.
 

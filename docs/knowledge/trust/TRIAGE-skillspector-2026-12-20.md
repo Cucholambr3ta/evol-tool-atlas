@@ -142,3 +142,14 @@ finding-5c89d050c9334cd3bc2bdd984b90c221  GUIA.md:34
 - No acredita las skills ni les concede permiso de ejecución; nada pasa a «aprobado».
 - No cubre las 4 skills con escaneo **incompleto** (`loom`, `promptfoo`, `proptest`, `semgrep`: un fragmento que el analizador estático no resolvió): sus hallazgos activos (solo `promptfoo` y `semgrep`) están aquí, pero la parte no revisada sigue sin revisar.
 - No verifica el aislamiento de red (`egress_verified: null`) ni sustituye la revisión humana del contenido.
+
+## Resolución de los grupos E y F (2026-12-20)
+
+Se corrigieron las guías y se volvió a escanear con la misma versión y configuración (SkillSpector 2.14.0, `--no-llm`):
+
+- **E — `promptfoo`:** `GUIA.md` fija ahora `promptfoo@0.126.0` (la versión de referencia verificada de la propia guía) en las cuatro líneas de `npx` y en las tres de `npm install -g`, y dice que no se use `latest`. Resultado: 0 hallazgos activos.
+- **F — `semgrep`:** el ejemplo de contenedor usa `semgrep/semgrep:1.187.0` (versión de referencia verificada de la guía) con `--config .semgrep.yml --metrics=off`, como ya hacía la `SKILL.md`. Resultado: 0 hallazgos activos.
+- Ambas siguen **incompletas** (`index.html`, `static_parse_limit`): «sin hallazgos» aquí significa «sin hallazgos en lo que se pudo analizar», no revisión completa.
+- Los identificadores de este documento se conservan como historial; los 5 de estos grupos ya no figuran como activos en `skillspector-records.json`. Los grupos A–D siguen pendientes de revisión del propietario.
+- Nota de coherencia detectada, no corregida aquí: la guía de `semgrep` declara 1.187.0 como versión de referencia verificada, mientras su `metadata.json` registra 1.186.0 como `version_release_verificada` y 1.187.0 como `version_actual_oficial`. No se verificó que la etiqueta `1.187.0` de la imagen exista ni se instaló nada.
+
