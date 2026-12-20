@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "auditoria-codigo",
+  "categoria_atlas": "auditoria-codigo",
   "categoria_origen": "grupo-code-audit",
   "descripcion_historica": "A static analysis security vulnerability scanner for Ruby on Rails applications.",
   "detalle_contraste": "Web oficial del analizador Brakeman.",

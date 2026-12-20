@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "voip",
+  "categoria_atlas": "voip",
   "categoria_origen": "grupo-voip",
   "descripcion_historica": "A free Open Source test tool / traffic generator for the SIP protocol.",
   "detalle_contraste": "Repositorio oficial de SIPp con releases; reemplaza página histórica SourceForge.",

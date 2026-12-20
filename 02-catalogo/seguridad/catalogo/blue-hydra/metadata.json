@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "bluetooth",
+  "categoria_atlas": "bluetooth",
   "categoria_origen": "grupo-bluetooth",
   "descripcion_historica": "A Bluetooth device discovery service built on top of the bluez library.",
   "detalle_contraste": "Repositorio alternativo rastreado desde el proyecto Blue Hydra; el enlace antiguo de Pwnie Express no responde.",

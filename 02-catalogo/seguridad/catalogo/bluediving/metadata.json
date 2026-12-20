@@ -2,6 +2,7 @@
   "advertencia": "Histórica o experimental: comprobar versión, licencia, seguridad y compatibilidad antes de instalar.",
   "aprobado_para_instalacion": false,
   "categoria": "bluetooth",
+  "categoria_atlas": "bluetooth",
   "categoria_origen": "grupo-bluetooth",
   "descripcion_historica": "A Bluetooth penetration testing suite.",
   "detalle_contraste": "Web histórica del proyecto Bluediving; no inferir mantenimiento actual.",

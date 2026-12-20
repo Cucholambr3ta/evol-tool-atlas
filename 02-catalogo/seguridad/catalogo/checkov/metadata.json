@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "auditoria-codigo",
+  "categoria_atlas": "auditoria-codigo",
   "categoria_origen": "grupo-code-audit",
   "descripcion_historica": "Prevent cloud misconfigurations and find vulnerabilities during build-time in infrastructure as code, container images and open source packages.",
   "detalle_contraste": "Repositorio del analizador de IaC Checkov.",

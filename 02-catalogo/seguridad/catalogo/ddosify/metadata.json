@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades. Únicamente pruebas de carga autorizadas en red/laboratorio aislado; no se incluyen comandos de ataque ni herramientas ejecutables.",
   "aprobado_para_instalacion": false,
   "categoria": "dos",
+  "categoria_atlas": "dos",
   "categoria_origen": "grupo-dos",
   "descripcion_historica": "High-performance load testing tool, written in Golang.",
   "detalle_contraste": "Ddosify fue renombrado Anteon; se conserva ID histórico para rastrear el cambio.",
