@@ -119,7 +119,7 @@
       "evol_id": "cargo-fuzz",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "e3e231dfc0f294fdb4cb9651d3c4e9a5d56cd7fb5fe7a1f42398692268d93066",
+      "report_sha256": "5e70f4383f7fe64c709e758307c8aa42f588bc22f67f83960e0fa6c1e01471ce",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {
@@ -138,7 +138,7 @@
       "evol_id": "cargo-mutants",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "4927d27711ef5f4ecc1a8f542b6b4ca99c160e2bebc54f917b4c4d3c2cfc22c8",
+      "report_sha256": "ce9c413f5854bc3abb8b7dd7f59237621f1880ccffa531216c447768d69b08d5",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {
@@ -214,7 +214,7 @@
       "evol_id": "loom",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "b0bca0382d05ed7ad74bc5c5359d6703a39ab4421a1993fa22658db622b2646e",
+      "report_sha256": "8f05fab749894a84b3e9a0c4690353f5e4b4d18c6765a9ca2b26f511af9d9105",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {
@@ -271,7 +271,7 @@
       "evol_id": "promptfoo",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "1cce2b5a6e35a17f3a96de6edcd5cf8cf8ee8d7fbee736159a4b1113eb9e63f5",
+      "report_sha256": "ca8b20db4a4517c1ac3eadb91b50aa154bac2fc6211f3fc7ed02781e788efba4",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {

@@ -49,7 +49,7 @@
       "evol_id": "cargo-fuzz",
       "record": {
         "artifact_revision": "20dc3399d66fbc43bb45caef3cfb47b844ba3a5423e21b87ad1153aa3ef8fcd6",
-        "artifact_sha256": "38590d1eafa38ccbac9414c5cd2f06a684f3adc277317cc95df4c1021ca60848",
+        "artifact_sha256": "896ba13cfaacec93954ce02d5a78671e58ff40d61970f17ea49699b76a520e85",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -61,6 +61,7 @@
             "README.md",
             "SHA256SUMS.txt",
             "SKILL.md",
+            "cargo-fuzz.knowledge.json",
             "casos-uso.json",
             "evidencias.json",
             "evidencias/cargo-fuzz-version.json",
@@ -79,7 +80,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "e3e231dfc0f294fdb4cb9651d3c4e9a5d56cd7fb5fe7a1f42398692268d93066",
+        "report_sha256": "5e70f4383f7fe64c709e758307c8aa42f588bc22f67f83960e0fa6c1e01471ce",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -90,7 +91,7 @@
       "evol_id": "cargo-mutants",
       "record": {
         "artifact_revision": "473d851ebd8c666cfcdf80dc09fca3a6ff7165b1f8721935375e1e7479bada12",
-        "artifact_sha256": "c41835563e113145f6f483dda86720c3675ba39eba462890e909d1ab9480d90c",
+        "artifact_sha256": "6a0fa38cb2fb48a9802f52a9e73d1951b3b6f687c53c0e841a8e438290dd76a8",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -102,6 +103,7 @@
             "README.md",
             "SHA256SUMS.txt",
             "SKILL.md",
+            "cargo-mutants.knowledge.json",
             "casos-uso.json",
             "evidencias.json",
             "index.html",
@@ -119,7 +121,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "4927d27711ef5f4ecc1a8f542b6b4ca99c160e2bebc54f917b4c4d3c2cfc22c8",
+        "report_sha256": "ce9c413f5854bc3abb8b7dd7f59237621f1880ccffa531216c447768d69b08d5",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -691,7 +693,7 @@
       "evol_id": "loom",
       "record": {
         "artifact_revision": "bcc68efe21539458c5bc4f477850fd5c6b5542073f9a95eaa12fe4e67948a37b",
-        "artifact_sha256": "4deea65443a00302fa1be0124b10aae982aee78bfbeb2deb5547129451740aa2",
+        "artifact_sha256": "c049762d36320739fbb68695b478922253da23ad2aea002b822f7ee542966bfd",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -706,6 +708,7 @@
             "casos-uso.json",
             "evidencias.json",
             "index.html",
+            "loom.knowledge.json",
             "metadata.json"
           ],
           "not_reviewed": []
@@ -720,7 +723,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "b0bca0382d05ed7ad74bc5c5359d6703a39ab4421a1993fa22658db622b2646e",
+        "report_sha256": "8f05fab749894a84b3e9a0c4690353f5e4b4d18c6765a9ca2b26f511af9d9105",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -1040,7 +1043,7 @@
       "evol_id": "promptfoo",
       "record": {
         "artifact_revision": "56a631ff316cdc4b367398d4d3c61c27ecc263dcc303e762ba7937c4140fc78c",
-        "artifact_sha256": "7414be687053bc81fa60b34a1adef610a5b406bc237629fe226e93e94c3f217d",
+        "artifact_sha256": "9eb291252b6b2456cbe270ed9a3b8b462a7a6a6cafe2effcfdfac8cbbe892aac",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -1056,7 +1059,8 @@
             "evidencias.json",
             "evidencias/promptfoo-prueba.json",
             "index.html",
-            "metadata.json"
+            "metadata.json",
+            "promptfoo.knowledge.json"
           ],
           "not_reviewed": []
         },
@@ -1070,7 +1074,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "1cce2b5a6e35a17f3a96de6edcd5cf8cf8ee8d7fbee736159a4b1113eb9e63f5",
+        "report_sha256": "ca8b20db4a4517c1ac3eadb91b50aa154bac2fc6211f3fc7ed02781e788efba4",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
