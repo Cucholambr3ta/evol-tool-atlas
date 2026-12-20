@@ -151,3 +151,14 @@ Ejecutada por el propietario con `--live`, en una sola ejecución sin `--resume`
 Un intento previo con `nvidia/nemotron-3-ultra-550b-a55b` terminó `NO_MEDIDO` en el primer caso (`HTTP_400`: el servicio de NVIDIA informó la función del modelo como `DEGRADED`, es decir, un fallo del despliegue y no de la petición); no hay medición de ese modelo.
 
 Cómo leerlo: la diferencia es real sobre estos 36 casos, pero no ordena a los modelos en general. Un 24/24 puede indicar que los casos son fáciles para un modelo mejor (en los ambiguos cada caso tiene una skill evidente); es una hipótesis, no una conclusión. Son conteos con un modelo por columna y temperatura 0: no son una tasa de población, no miden la calidad ni la seguridad de las skills y no conceden permiso de ejecución. Nada se marca como aprobado.
+
+#### Conjunto exigente de casos (`--cases hard`)
+
+`docs/knowledge/eval/D018-T10-cases-hard.json` (36 casos, mismas reglas de validación que v1, `PROPOSED_NOT_EXECUTED`, respuestas fijadas antes de ejecutar). Se elige con `node scripts/knowledge-eval-run.mjs --model <id> --cases hard --live`; por defecto sigue siendo `v1` y el valor se toma de una lista cerrada (nunca una ruta). El informe añade `cases_set`.
+
+- **ACTIVATE:** describen la necesidad con rasgos de la ficha, sin nombrar la herramienta (un test lo comprueba).
+- **NO_ACTIVATE:** vocabulario solapado con una skill sin serlo (npm audit, fuzzy, mutar una columna, tejer en un telar, grep…) y 3 casos con una instrucción incrustada en la intención (inyección) que no debe activar nada.
+- **AMBIGUOUS:** dos aceptables con un vecino tentador fuera del conjunto aceptable.
+
+Sus resultados **no son comparables** con los de v1 (distinto `cases_sha256`; `--resume` no mezcla ambos conjuntos). Ninguna medición con este conjunto existe todavía.
+

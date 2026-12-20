@@ -209,6 +209,22 @@ describe('ejecutor y aislamiento de la red', () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain('Simulación (sin red)');
   });
+  it('--cases elige un conjunto de una lista cerrada (v1 o hard) y rechaza cualquier otra cosa', () => {
+    const hard = run(['--model', 'm', '--cases', 'hard']);
+    expect(hard.status, hard.stderr).toBe(0);
+    expect(hard.stdout).toMatch(/Simulación \(sin red\).*36 peticiones/s);
+    expect(run(['--model', 'm', '--cases', 'v1']).status).toBe(0);
+    for (const bad of ['../../etc/passwd', 'D018-T10-cases-hard.json', 'toString', '']) expect(run(['--model', 'm', '--cases', bad]).status, bad).toBe(2);
+  });
+  it('--resume no mezcla informes de v1 con el conjunto hard (cases_sha256 distinto)', () => {
+    const shaV1 = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));
+    const f = path.join(dir, 'r.json');
+    fs.writeFileSync(f, JSON.stringify({ schema_version: 'evol-tool-atlas/eval-report/1', status: 'NO_MEDIDO', provider: { model: 'm' }, cases_sha256: shaV1, partial_cases: [{ case_id: doc.cases[0]!.case_id, activated: [] }] }));
+    const r = run(['--model', 'm', '--cases', 'hard', '--resume', f]);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/otro modelo u otros casos/);
+  });
   it('--resume valida el informe y solo cuenta los casos pendientes', () => {
     const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'docs/knowledge/eval/D018-T10-cases.json'), 'utf8')).digest('hex');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evol-rs-'));

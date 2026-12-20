@@ -4,7 +4,7 @@
  * Por defecto NO hace red (simulación). `--live` envía hasta 36 peticiones POST a integrate.api.nvidia.com.
  * La clave se lee SOLO de la variable de entorno NVIDIA_API_KEY: no se acepta por argumento, no se escribe en
  * ningún fichero ni informe. Fuera del build y de `npm run check`.
- *   node scripts/knowledge-eval-run.mjs --model <id> [--live] [--timeout-ms 60000] [--max-tokens 512] [--out <informe.json>] [--resume <informe.json>]
+ *   node scripts/knowledge-eval-run.mjs --model <id> [--live] [--timeout-ms 60000] [--max-tokens 512] [--cases v1|hard] [--out <informe.json>] [--resume <informe.json>]
  * Un fallo detiene la corrida pero el informe conserva los casos ya respondidos (`partial_cases`): `--resume` los reutiliza y
  * solo envía los pendientes (mismo modelo y mismos casos). Ese informe parcial NO es una medición.
  */
@@ -34,7 +34,11 @@ const sandbox = { network: 'NONE', filesystem: 'READ_ONLY_EXCEPT_TMP', visible_i
 
 const specCheck = validateProviderSpec(spec);
 if (!specCheck.ok) { console.error(`Especificación inválida: ${specCheck.errors.join('; ')}`); process.exit(2); }
-const casesText = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'eval', 'D018-T10-cases.json'), 'utf8');
+// Conjuntos de casos (lista cerrada, nunca una ruta): `v1` (por defecto) y `hard` (más exigente; no comparable con v1).
+const CASE_SETS = { v1: 'D018-T10-cases.json', hard: 'D018-T10-cases-hard.json' };
+const casesSet = opt('--cases', 'v1');
+if (!Object.hasOwn(CASE_SETS, casesSet)) { console.error(`--cases: valores admitidos ${Object.keys(CASE_SETS).join(', ')}.`); process.exit(2); }
+const casesText = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'eval', CASE_SETS[casesSet]), 'utf8');
 const doc = JSON.parse(casesText);
 const catalog = buildSkillCatalog(ROOT);
 const caseCheck = validateCases(doc, catalog.map((e) => e.evol_id));
@@ -71,6 +75,7 @@ const report = {
   generated_at: new Date().toISOString(),
   provider: { provider_id: 'nvidia', kind: 'remote', endpoint: AUTHORIZED_REMOTE_ENDPOINT, model, timeout_ms: timeoutMs, max_tokens: maxTokens },
   cases_sha256: crypto.createHash('sha256').update(casesText).digest('hex'),
+  cases_set: casesSet,
   cases: doc.cases.length,
   resumed_from: resumedFrom,
   requests: provider.stats(),
@@ -81,6 +86,7 @@ const out = opt('--out', path.join(os.homedir(), '.cache', 'evol-tool-atlas', 'k
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
 console.log(`Peticiones: ${provider.stats().sent} enviadas, ${provider.stats().connection_retries} reintentos de conexión.`);
+console.log(`Conjunto de casos: ${casesSet}.`);
 console.log(`Estado: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
 if (result.M14) console.log(`M-14 selección correcta: ${result.M14.correct} de ${result.M14.of}`);
 if (result.M15) console.log(`M-15 activaciones incorrectas: ${result.M15.incorrect_activations} en ${result.M15.cases_with_incorrect} de ${result.M15.of} casos`);

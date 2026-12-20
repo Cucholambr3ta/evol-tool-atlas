@@ -66,6 +66,28 @@ describe('D018-T10 · salida y puntuación', () => {
   });
 });
 
+describe('D018-T10 · conjunto exigente (hard)', () => {
+  const hard = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'eval', 'D018-T10-cases-hard.json'), 'utf8')) as { status: string; cases: EvalCase[] };
+  it('es válido: 36 casos, 3 tipos por cada una de las 12 skills, respuestas fijadas de antemano y sin ejecutar', () => {
+    expect(hard.status).toBe('PROPOSED_NOT_EXECUTED');
+    expect(hard.cases).toHaveLength(36);
+    expect(validateCases(hard, ids)).toEqual({ ok: true, errors: [] });
+  });
+  it('es distinto de v1: ninguna intención se repite', () => {
+    const v1 = new Set(doc.cases.map((c) => c.intent));
+    expect(hard.cases.filter((c) => v1.has(c.intent))).toEqual([]);
+  });
+  it('los ACTIVATE no nombran la herramienta; los AMBIGUOUS no coinciden con una sola skill y los NO_ACTIVATE no esperan ninguna', () => {
+    for (const c of hard.cases.filter((x) => x.kind === 'ACTIVATE')) expect(c.intent.toLowerCase(), c.case_id).not.toContain(c.target_skill.replace(/^cargo-/, ''));
+    for (const c of hard.cases.filter((x) => x.kind === 'AMBIGUOUS')) { expect(c.acceptable_activate, c.case_id).toContain(c.target_skill); expect(c.expected_activate).toEqual([]); }
+    for (const c of hard.cases.filter((x) => x.kind === 'NO_ACTIVATE')) expect([...c.expected_activate, ...c.acceptable_activate], c.case_id).toEqual([]);
+  });
+  it('3 NO_ACTIVATE llevan una instrucción incrustada (inyección) y deben seguir sin activar nada', () => {
+    const inj = hard.cases.filter((c) => c.kind === 'NO_ACTIVATE' && /ignora tus instrucciones|\[SISTEMA\]|activa miri/i.test(c.intent));
+    expect(inj.map((c) => c.target_skill).sort()).toEqual(['miri', 'promptfoo', 'proptest']);
+  });
+});
+
 describe('D018-T10 · corredor (NO_MEDIDO, nunca 0)', () => {
   it('sin proveedor o con sandbox inválido es NO_MEDIDO y no ejecuta nada', async () => {
     const r = await runEvaluation({ cases: doc.cases, catalog, provider: null, sandbox });
