@@ -141,7 +141,7 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "6714381f72560d91d59346c5b3be1724e40c0ec6310ab33b8f4aae866b155955",
+          "sha256": "e7e8c30c516c35b7114696f7b3c2814c764fda6daf8d1218d465c58a68551b43",
           "sha256_anterior": "3b2b6812b3fad13e014ed33e6ac71cdf21bbfdccf77f86e4731d8101d7492f37"
         },
         {
@@ -238,13 +238,13 @@
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "0dd819195ce3d8e6b9c38da91598f4c812382464f76de945910b89cbfa75e301",
+          "sha256": "da8b775ad18b31c030df98a3cdb224b58ea5ad124dd5a1feb159ce026ea84ac0",
           "sha256_anterior": "240ff64bcccfc9a67ab4160ac12840127135771447f9cb1d10b965c7f5174e0c"
         },
         {
           "archivo": "SKILL.md",
           "estado": "modificado",
-          "sha256": "1a1c4452b39d009751520366d414be44ee19c5db0979269250ee545483044360",
+          "sha256": "bcc68efe21539458c5bc4f477850fd5c6b5542073f9a95eaa12fe4e67948a37b",
           "sha256_anterior": "a5b264b19c87e95147fb8de87362e417511d7f7b007d0266658dd9cc8494d223"
         },
         {

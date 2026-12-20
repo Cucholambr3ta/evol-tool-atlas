@@ -188,7 +188,7 @@ function e301Sections(meta, spec) {
     section('procedencia', 'Procedencia histórica', [
       HISTORY_NOTE,
       p(t(`Registro del expediente del ${spec.legacy.date}, con su redacción original. Los datos verificados de E3-01 (arriba) lo actualizan cuando difieren.`), 'note'),
-      ...facts('Estados del expediente anterior', spec.legacy.rows),
+      ...facts('Estados en el expediente anterior', spec.legacy.rows),
       `<h3>${t('Descripción del expediente')}</h3>`,
       p(t(spec.legacy.what)),
       ...(spec.legacy.extra ?? []),
@@ -240,7 +240,7 @@ function prioritySections({ classification, catalogId, checked, version, hostNot
           section('procedencia', 'Procedencia histórica', [
             HISTORY_NOTE,
             p(t('Redacción original del expediente documental, conservada como trazabilidad. No amplía ni reduce lo comprobado.'), 'note'),
-            ...facts('Registro del expediente anterior', history.map(([k, v]) => [k, t(v)])),
+            ...facts('Registro en el expediente anterior', history.map(([k, v]) => [k, t(v)])),
           ]),
         ]
       : []),
@@ -501,7 +501,7 @@ export const FICHAS = {
     sections: () => [
       section('procedencia', 'Procedencia histórica', [
         HISTORY_NOTE,
-        ...facts('Estados del expediente anterior', [
+        ...facts('Estados en el expediente anterior', [
           ['Referencia del expediente', code('FICHA / 13')],
           ['Estado de fuente', coded('FUENTE EXTERNA COMPROBADA')],
           ['Mantenimiento', coded('EVALUACION')],
@@ -529,7 +529,7 @@ export const FICHAS = {
     sections: () => [
       section('procedencia', 'Procedencia histórica', [
         HISTORY_NOTE,
-        ...facts('Estados del expediente anterior', [
+        ...facts('Estados en el expediente anterior', [
           ['Referencia del expediente', code('FICHA / 13')],
           ['Estado de fuente', coded('FUENTE EXTERNA COMPROBADA')],
           ['Mantenimiento', coded('EVALUACION')],

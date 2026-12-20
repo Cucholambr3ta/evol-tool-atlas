@@ -26,7 +26,7 @@ La revisión documental de `2026-12-08` confirmó la release `v0.7.3` bajo licen
 
 ## Autenticación y acceso
 
-`Loom` se integra localmente como dependencia condicional `[target.'cfg(loom)'.dependencies]` en el `Cargo.toml` del crate evaluado; no utiliza tokens, cuentas externas ni servicios de red en tiempo de ejecución. [Upstream-código]
+`Loom` se integra localmente como dependencia condicional `[target."cfg(loom)".dependencies]` en el `Cargo.toml` del crate evaluado; no utiliza tokens, cuentas externas ni servicios de red en tiempo de ejecución. [Upstream-código]
 
 En entornos desconectados o de auditoría reproducible, resolver las dependencias `cfg-if`, `scoped-tls` y `generator` mediante caché vendored y compilar con `--locked --offline`. [Propuesto]
 
@@ -36,7 +36,7 @@ Declarar `Loom` bajo la sección condicional de `Cargo.toml` (sin binario global
 
 ```toml
 # [Sintético]
-[target.'cfg(loom)'.dependencies]
+[target."cfg(loom)".dependencies]
 loom = "=0.7.3"
 ```
 
@@ -44,7 +44,7 @@ Para habilitar persistencia de puntos de control en exploraciones largas (`[Upst
 
 ```toml
 # [Sintético]
-[target.'cfg(loom)'.dependencies]
+[target."cfg(loom)".dependencies]
 loom = { version = "=0.7.3", features = ["checkpoint", "futures"] }
 ```
 

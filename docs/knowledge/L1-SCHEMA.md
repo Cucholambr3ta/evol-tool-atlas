@@ -203,12 +203,12 @@ Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspect
 | `dm-flakey` | sin hallazgos activos; 12 suprimidos con excepción firmada | 0 (+12 suprimidos) | — (HIGH suprimida) | 33 | 0 |
 | `dm-log-writes` | sin hallazgos activos; 19 suprimidos con excepción firmada | 0 (+19 suprimidos) | — (HIGH suprimida) | 33 | 0 |
 | `gitleaks` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
-| `loom` | incompleto | 0 | — | 0 | 2 |
+| `loom` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
 | `mcp-inspector` | sin hallazgos activos; 9 suprimidos con excepción firmada | 0 (+9 suprimidos) | — (HIGH suprimida) | 30 | 0 |
 | `miri` | sin hallazgos activos; 7 suprimidos con excepción firmada | 0 (+7 suprimidos) | — (MEDIUM suprimida) | 14 | 0 |
-| `promptfoo` | incompleto | 0 | — | 0 | 1 |
-| `proptest` | incompleto | 0 | — | 0 | 1 |
-| `semgrep` | incompleto | 0 | — | 0 | 1 |
+| `promptfoo` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `proptest` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `semgrep` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
 
 Los hallazgos son lo que **informa el escáner** sobre documentos que describen procedimientos (por ejemplo comandos de limpieza `rm -f` o `sudo` dentro de bloques de código); no se han triado ni se consideran falsos positivos. Ninguna skill se marca como aprobada ni se le concede permiso de ejecución.
 
@@ -229,4 +229,16 @@ Por instrucción del propietario en el chat («Aplicar excepciones A–D», tras
 - Las excepciones aceptan el hallazgo, **no** acreditan la skill: `manual_review_status` y `license_review_status` siguen `NO_REVISADO`, el aislamiento de red sigue sin verificar y nada concede permiso de ejecución.
 - Incluyen los dos `sudo ./replay-log` y el escenario `corrupt_bio_byte` que los borradores marcaban con atención: quedan aceptados con su aviso en el propio registro de excepciones (`attention`).
 - Para retirar una, basta con poner `RECHAZAR` en su entrada y regenerar.
+
+#### Cierre de los escaneos incompletos (2026-12-20)
+
+Los 4 escaneos incompletos (`loom`, `promptfoo`, `proptest`, `semgrep`) lo eran por `static_parse_limit`: el analizador estático acotado de SkillSpector no pudo delimitar un fragmento. Se localizó cada causa recortando copias de trabajo (fuera del repositorio) hasta el trigger mínimo, y se **reescribió el contenido** (por indicación del propietario) en lugar de aceptar la limitación:
+
+| Skill | Fragmento que el analizador no delimitaba | Reescritura |
+|---|---|---|
+| `loom` (`SKILL.md`, `GUIA.md`) | la clave TOML con comillas simples `[target.'cfg(loom)'.dependencies]` | la misma clave TOML con comillas dobles, equivalente: `[target."cfg(loom)".dependencies]` |
+| `proptest` (`GUIA.md`) | `fork \|\| timeout > 0` entre comillas inversas (operadores de shell) | «verdadero si `fork` está activo o si `timeout > 0`» |
+| `promptfoo`, `semgrep` (`index.html`) | la palabra «del» dentro del `aria-label` de un `<dl>` (se lee como el comando `del`) | «Estados en el expediente anterior» / «Registro en el expediente anterior», en el generador `scripts/html-pilot/content.mjs`; `migrate-html-pilot --write` regeneró las 7 páginas piloto que lo usaban |
+
+Resultado: los 12 escaneos están completos (`complete` o `complete_with_caveats`, solo con referencias `reference_missing`, que no son límites de análisis). El significado de los documentos no cambia. Que el escaneo esté completo **no** significa que la skill sea segura ni está revisada: solo que el analizador pudo leer todo. Las 4 skills tienen 0 hallazgos, y los registros son del contenido nuevo.
 
