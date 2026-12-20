@@ -1,7 +1,7 @@
 {
   "schema_version": "evol-tool-atlas/knowledge-view/1",
   "totals": {
-    "records_with_l1": 19,
+    "records_with_l1": 20,
     "skills": 12,
     "trust_evaluated": 12,
     "trust_with_active_findings": 0,
@@ -10,6 +10,18 @@
     "trust_egress_verified": 12
   },
   "records": [
+    {
+      "id": "3proxy",
+      "name": "3proxy",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/3proxy/3proxy",
+      "identity_status": "PROPUESTA",
+      "documented_version": "0.9.6",
+      "tested_version": null,
+      "license_declared": null,
+      "license_verified": null
+    },
     {
       "id": "cargo-audit",
       "name": "cargo-audit",
