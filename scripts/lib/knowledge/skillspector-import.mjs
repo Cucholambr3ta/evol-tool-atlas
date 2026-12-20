@@ -85,3 +85,33 @@ export function directoryDigest(files) {
   const lines = files.map((f) => `${f.path}\0${f.sha256}`).sort();
   return sha256Hex(`${lines.join('\n')}\n`);
 }
+
+/**
+ * Aplica excepciones FIRMADAS a un registro: cada hallazgo aceptado pasa de «activo» a «suprimido» con su excepción
+ * (finding_id, evidence_ids, reviewed_by, scope). No oculta nada: el hallazgo sigue constando como suprimido y el veredicto lo avisa.
+ * Solo se aplica una entrada con `decision === 'ACEPTAR'` y `reviewed_by` rellenado; `RECHAZAR` deja el hallazgo activo; una entrada
+ * incoherente (sin firma, artefacto distinto, hallazgo inexistente o ya suprimido) se rechaza con un error.
+ * @param {import('./trust-registry.mjs').TrustRecord} record
+ * @param {{ evol_id: string, artifact_sha256: string, finding_id: string, evidence_ids: string[], reviewed_by: string|null, decision: string|null, scope: string, classification_proposed?: string, reviewed_on?: string }[]} entries entradas de ESTA skill
+ */
+export function applySignedExceptions(record, entries) {
+  const fail = (m) => { throw new Error(`Excepciones rechazadas: ${m}`); };
+  const out = { ...record, active_findings: [...record.active_findings], suppressed_findings: [...record.suppressed_findings], exceptions: [...record.exceptions] };
+  for (const e of entries) {
+    if (!isObj(e) || typeof e.finding_id !== 'string') fail('entrada sin finding_id');
+    if (e.decision === 'RECHAZAR') continue;
+    if (e.decision !== 'ACEPTAR') fail(`«${e.finding_id}»: decisión ${JSON.stringify(e.decision)} (debe ser ACEPTAR o RECHAZAR)`);
+    if (typeof e.reviewed_by !== 'string' || e.reviewed_by.trim() === '') fail(`«${e.finding_id}»: sin reviewed_by`);
+    if (e.artifact_sha256 !== record.artifact_sha256) fail(`«${e.finding_id}»: el artefacto firmado no es el del registro`);
+    if (!Array.isArray(e.evidence_ids) || e.evidence_ids.length === 0 || typeof e.scope !== 'string' || e.scope.trim() === '') fail(`«${e.finding_id}»: faltan evidencia o alcance`);
+    const idx = out.active_findings.findIndex((f) => f.id === e.finding_id);
+    if (idx < 0) fail(`«${e.finding_id}»: no es un hallazgo activo del registro`);
+    const [f] = out.active_findings.splice(idx, 1);
+    out.suppressed_findings.push(f);
+    out.exceptions.push({ finding_id: e.finding_id, evidence_ids: e.evidence_ids, reviewed_by: e.reviewed_by, scope: e.scope, reviewed_on: e.reviewed_on ?? null, classification: e.classification_proposed ?? null });
+  }
+  out.max_issue_severity = out.active_findings.length ? SEVERITIES[Math.max(...out.active_findings.map((f) => SEVERITIES.indexOf(f.severity)))] : null;
+  const v = validateTrustRecord(out);
+  if (!v.ok) fail(`el registro resultante no cumple el contrato: ${v.errors.join('; ')}`);
+  return out;
+}

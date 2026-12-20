@@ -153,3 +153,7 @@ Se corrigieron las guías y se volvió a escanear con la misma versión y config
 - Los identificadores de este documento se conservan como historial; los 5 de estos grupos ya no figuran como activos en `skillspector-records.json`. Los grupos A–D siguen pendientes de revisión del propietario.
 - Nota de coherencia detectada, no corregida aquí: la guía de `semgrep` declara 1.187.0 como versión de referencia verificada, mientras su `metadata.json` registra 1.186.0 como `version_release_verificada` y 1.187.0 como `version_actual_oficial`. No se verificó que la etiqueta `1.187.0` de la imagen exista ni se instaló nada.
 
+## Aplicación de los grupos A–D (2026-12-20)
+
+El propietario aceptó los grupos A–D en el chat. Las excepciones firmadas están en `exceptions-skillspector-2026-12-20.json` y los registros ya las aplican: los 47 hallazgos figuran como **suprimidos con excepción** (no como ausentes). Esta clasificación sigue siendo mi propuesta original; lo que la convierte en excepción es esa decisión del propietario.
+
