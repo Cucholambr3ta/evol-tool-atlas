@@ -520,7 +520,7 @@
 - **Ficha:** `02-catalogo/testing-y-auditoria/semgrep` · AT-SEC-001 · CLI / analizador estático (SAST)
 - **Qué es:** Análisis estático basado en patrones y reglas para revisar código y detectar errores o patrones inseguros.
 - **Upstream:** https://github.com/semgrep/semgrep · versión documentada: 1.186.0
-- **Contenido escaneado:** `artifact_sha256` f42ab07d022329d5… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` ce55ba172fd1522e… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -528,9 +528,9 @@
 
   | Línea | Tipo | Comando |
   |---|---|---|
-  | GUIA.md:26 | red/instalación | `python3 -m pip install --user semgrep` |
-  | GUIA.md:34 | borrado, red/instalación | `docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.187.0 semgrep scan --config .semgrep.yml --metrics=off .` |
-  | GUIA.md:52 | red/instalación | `python -m pip install semgrep` |
+  | GUIA.md:27 | red/instalación | `python3 -m pip install --user semgrep` |
+  | GUIA.md:35 | borrado, red/instalación | `docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.186.0 semgrep scan --config .semgrep.yml --metrics=off .` |
+  | GUIA.md:53 | red/instalación | `python -m pip install semgrep` |
 
 - **Hallazgos del escáner:** 0 activos; 0 suprimidos con excepción firmada.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):

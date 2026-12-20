@@ -142,7 +142,7 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     expect(pf).toMatch(/promptfoo@0\.126\.0/);
     const sg = fs.readFileSync(path.join(base, 'testing-y-auditoria/semgrep/GUIA.md'), 'utf8');
     expect(sg).not.toMatch(/semgrep\/semgrep\s/);
-    expect(sg).toMatch(/semgrep\/semgrep:1\.187\.0 semgrep scan --config \.semgrep\.yml --metrics=off/);
+    expect(sg).toMatch(/semgrep\/semgrep:1\.186\.0 semgrep scan --config \.semgrep\.yml --metrics=off/);
     for (const [dir, text] of [['seguridad/catalogo/promptfoo', pf], ['testing-y-auditoria/semgrep', sg]] as const) {
       const sums = fs.readFileSync(path.join(base, dir, 'SHA256SUMS.txt'), 'utf8');
       expect(sums).toContain(`${sha256Hex(text)}  GUIA.md`);

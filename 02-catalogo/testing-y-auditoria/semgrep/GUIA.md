@@ -2,8 +2,9 @@
 
 **ID de catálogo:** AT-SEC-001  
 **Categoría Atlas:** Auditoría · SAST  
-**Versión de referencia verificada:** 1.187.0  
-**Fecha de verificación documental:** 2026-11-25  
+**Versión de referencia verificada:** 1.186.0 (la de la prueba funcional acotada `EV-AT-SEC-001-01`, 2026-11-18)  
+**Última versión anunciada, sin verificar:** 1.187.0 (consta en `metadata.json`, y `evidencias.json` mantiene pendiente verificarla)  
+**Fecha de verificación documental:** 2026-11-22  
 **Estado en este Atlas:** documentado, no instalado ni ejecutado por la PWA.
 
 > Esta guía es documentación estática. El Atlas no descarga, instala ni ejecuta Semgrep. Los comandos
@@ -31,10 +32,10 @@ brew install semgrep
 ```
 
 ```bash
-docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.187.0 semgrep scan --config .semgrep.yml --metrics=off .
+docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.186.0 semgrep scan --config .semgrep.yml --metrics=off .
 ```
 
-La imagen lleva la etiqueta de la versión de referencia verificada de esta guía (no `latest`) y la configuración es un archivo local `.semgrep.yml`: se evita `--config auto` (ver «Advertencias»).
+La imagen lleva la etiqueta de la versión de referencia de esta guía (no `latest`); la prueba verificada fue con Python en un entorno virtual, no con esta imagen, así que antes de usarla hay que comprobar que la etiqueta existe y la configuración es un archivo local `.semgrep.yml`: se evita `--config auto` (ver «Advertencias»).
 
 
 ### macOS
