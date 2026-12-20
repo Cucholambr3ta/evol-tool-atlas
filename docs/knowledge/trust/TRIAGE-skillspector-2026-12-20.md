@@ -157,3 +157,7 @@ Se corrigieron las guías y se volvió a escanear con la misma versión y config
 
 El propietario aceptó los grupos A–D en el chat. Las excepciones firmadas están en `exceptions-skillspector-2026-12-20.json` y los registros ya las aplican: los 47 hallazgos figuran como **suprimidos con excepción** (no como ausentes). Esta clasificación sigue siendo mi propuesta original; lo que la convierte en excepción es esa decisión del propietario.
 
+## Identificadores (2026-12-20)
+
+Los `finding-…` de este documento son los que dio el escáner en su ejecución original y **cambian en cada ejecución**. Los registros y las excepciones usan ahora identificadores estables `fp-…`; la tabla `finding-id-map-2026-12-20.json` relaciona unos con otros para los 47 hallazgos.
+

@@ -26,6 +26,18 @@ export function invocationSha256(version, args) {
 }
 
 /**
+ * Identificador estable de un hallazgo. El `finding_id` del escáner es aleatorio en cada ejecución (uuid4), así que no sirve para
+ * atar excepciones: cambia con cada reescaneo del mismo contenido. Se deriva de la regla, el fichero, la línea y la huella
+ * `match_fingerprint` que da el propio escáner, que sí coinciden entre ejecuciones. Sin huella se conserva el id del escáner.
+ */
+export function stableFindingId(issue) {
+  const fp = isObj(issue) && typeof issue.match_fingerprint === 'string' && /^[0-9a-f]{64}$/.test(issue.match_fingerprint) ? issue.match_fingerprint : null;
+  if (!fp) return null;
+  const loc = isObj(issue.location) ? issue.location : {};
+  return `fp-${sha256Hex(`${issue.id}\0${loc.file ?? ''}\0${loc.start_line ?? ''}\0${fp}`).slice(0, 32)}`;
+}
+
+/**
  * @param {unknown} report JSON de SkillSpector
  * @param {{ artifactSha256: string, artifactRevision: string, reportSha256: string, scannerConfigurationSha256: string, rulesetSha256: string, scanDate: string }} ctx
  */
@@ -45,8 +57,9 @@ export function recordFromSkillspectorReport(report, ctx) {
 
   const active = report.issues.map((i) => {
     if (!isObj(i) || typeof i.finding_id !== 'string' || i.finding_id === '' || !SEVERITIES.includes(i.severity)) fail(`hallazgo inválido o con severidad desconocida (${isObj(i) ? i.severity : typeof i})`);
-    return { id: i.finding_id, severity: i.severity };
+    return { id: stableFindingId(i) ?? i.finding_id, severity: i.severity };
   });
+  if (new Set(active.map((f) => f.id)).size !== active.length) fail('identificadores de hallazgo repetidos (misma regla, fichero, línea y huella)');
   const max = active.length ? SEVERITIES[Math.max(...active.map((f) => SEVERITIES.indexOf(f.severity)))] : null;
   const reported = ra.max_issue_severity;
   if ((max === null && reported !== 'NONE') || (max !== null && reported !== max)) fail(`severidad máxima del escáner (${reported}) distinta de la de sus hallazgos (${max ?? 'ninguno'})`);

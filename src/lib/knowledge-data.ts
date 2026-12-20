@@ -53,6 +53,7 @@ export interface KnowledgeViewData {
     trust_with_active_findings: number;
     trust_suppressed_findings: number;
     trust_stale: number;
+    trust_egress_verified: number;
   };
   records: KnowledgeRecord[];
   skills: KnowledgeSkill[];

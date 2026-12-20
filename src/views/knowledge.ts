@@ -137,7 +137,7 @@ export function renderTrustView(): HTMLElement {
     pageHeader('Confianza y evidencia', 'Confianza y evidencia', 'Qué se escaneó, con qué cobertura y qué falta. Sin puntuación única.'),
     notice(
       'Un escaneo estático no es una acreditación',
-      'Resultados de un escáner estático sin modelo de lenguaje, sobre el contenido exacto de cada skill. «Sin hallazgos en la cobertura declarada» no significa «seguro». Un hallazgo suprimido con excepción no se considera ausente, y una excepción no se transfiere a contenido nuevo: si la skill cambia, el registro deja de valer. La revisión humana, la de licencia y el aislamiento de red no se han acreditado.',
+      'Resultados de un escáner estático sin modelo de lenguaje, sobre el contenido exacto de cada skill. «Sin hallazgos en la cobertura declarada» no significa «seguro». Un hallazgo suprimido con excepción no se considera ausente, y una excepción no se transfiere a contenido nuevo: si la skill cambia, el registro deja de valer. La revisión humana y la de licencia no se han acreditado. El aislamiento de red solo dice que el propio escaneo corrió sin salida a la red; no dice nada del comportamiento de la skill.',
     ),
     el(
       'section',
@@ -145,6 +145,7 @@ export function renderTrustView(): HTMLElement {
       kpi('Con escaneo registrado', `${totals.trust_evaluated} de ${totals.skills}`),
       kpi('Con hallazgos activos', `${totals.trust_with_active_findings} de ${totals.skills}`),
       kpi('Suprimidos con excepción', String(totals.trust_suppressed_findings)),
+      kpi('Escaneo sin salida a la red verificado', `${totals.trust_egress_verified} de ${totals.skills}`),
       kpi('Revisión humana hecha', `${reviewed} de ${totals.skills}`),
       kpi('Relaciones verificadas', '0'),
       kpi('Relaciones propuestas', '0'),

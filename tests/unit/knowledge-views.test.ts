@@ -29,7 +29,7 @@ describe('D018-T09 · datos derivados', () => {
     expect(r.status, r.stderr).toBe(0);
   });
   it('refleja solo lo que existe: 6 fichas con L1, 12 skills y los 12 escaneos registrados', () => {
-    expect(knowledgeData.totals).toEqual({ records_with_l1: 6, skills: 12, trust_evaluated: 12, trust_with_active_findings: 0, trust_suppressed_findings: 47, trust_stale: 0 });
+    expect(knowledgeData.totals).toEqual({ records_with_l1: 6, skills: 12, trust_evaluated: 12, trust_with_active_findings: 0, trust_suppressed_findings: 47, trust_stale: 0, trust_egress_verified: 12 });
     expect(knowledgeData.records).toHaveLength(6);
     expect(knowledgeData.trust).toHaveLength(12);
   });
@@ -43,8 +43,9 @@ describe('D018-T09 · datos derivados', () => {
       expect(t.scan?.exceptions, evol_id).toBe(record.exceptions.length);
       expect(t.scan?.artifact_sha256, evol_id).toBe(record.artifact_sha256);
       expect(t.scan?.manual_review, evol_id).toBe('NO_REVISADO');
-      expect(t.scan?.egress_verified, evol_id).toBeNull();
-      expect(t.scan?.warnings, evol_id).toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
+      expect(t.scan?.egress_verified, evol_id).toBe(true);
+      expect(t.scan?.warnings, evol_id).not.toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
+      expect(t.scan?.missing_accreditation, evol_id).toEqual([]);
       if (record.suppressed_findings.length > 0) expect(t.scan?.warnings.some((w) => w.startsWith('SUPRESIONES_PRESENTES:')), evol_id).toBe(true);
     }
     expect(JSON.stringify(knowledgeData.trust)).not.toMatch(/\bSAFE\b|seguro/i);

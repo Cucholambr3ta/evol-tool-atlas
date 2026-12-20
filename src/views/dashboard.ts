@@ -219,7 +219,7 @@ function renderKnowledgeLayerSection(): HTMLElement {
       { className: 'cards-grid' },
       card('Conocimiento', `${totals.records_with_l1} fichas`, 'Con identidad de origen (piloto). El resto no tiene capa de conocimiento.', '#/conocimiento'),
       card('Skills para agentes', `${totals.skills} skills`, 'Con preselección explicable. Ninguna autorizada para ejecutar.', '#/skills'),
-      card('Confianza y evidencia', `${totals.trust_evaluated} de ${totals.skills} con escaneo`, 'Escaneo estático registrado; revisión humana, licencia y aislamiento de red sin acreditar.', '#/confianza'),
+      card('Confianza y evidencia', `${totals.trust_evaluated} de ${totals.skills} con escaneo`, 'Escaneo estático registrado, sin salida a la red; revisión humana y licencia sin acreditar.', '#/confianza'),
     ),
   );
 }

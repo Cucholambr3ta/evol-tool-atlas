@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { applySignedExceptions, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex, type SignedException } from '../../scripts/lib/knowledge/skillspector-import.mjs';
+import { applySignedExceptions, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex, stableFindingId, type SignedException } from '../../scripts/lib/knowledge/skillspector-import.mjs';
 import { evaluateTrust, missingAccreditation, validateTrustRecord, type TrustRecord } from '../../scripts/lib/knowledge/trust-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -93,7 +93,8 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(validateTrustRecord(r), id).toEqual({ ok: true, errors: [] });
       expect(r.provider).toBe('NVIDIA SkillSpector');
       expect(r.scanner_version).toBe('2.14.0');
-      expect(r.egress_verified, id).toBeNull();
+      expect(r.egress_verified, id).toBe(true);
+      expect(missingAccreditation(r), id).toEqual([]);
       expect(r.manual_review_status).toBe('NO_REVISADO');
       expect(r.risk_acceptance_ref).toBeNull();
       expect(r.exceptions.map((e) => e.finding_id).sort(), id).toEqual(r.suppressed_findings.map((f) => f.id).sort());
@@ -104,7 +105,7 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
         expect(ev.caveat ?? '', id).toMatch(/no se consideran ausentes/);
       }
       expect(r.score?.source).toBe('SCANNER_REPORTED');
-      expect(evaluateTrust(r).warnings, id).toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
+      expect(evaluateTrust(r).warnings, id).not.toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
     }
   });
   it('los veredictos no ocultan hallazgos: con hallazgos activos nunca es «sin hallazgos»', () => {
@@ -118,8 +119,15 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     const triage = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'TRIAGE-skillspector-2026-12-20.md'), 'utf8');
     const cited = new Set(triage.match(/finding-[0-9a-f]{32}/g) ?? []);
     expect(cited.size).toBe(52);
-    const all = doc.records.flatMap((x) => [...x.record.active_findings, ...x.record.suppressed_findings].map((f) => f.id));
-    for (const id of all) expect(cited.has(id), id).toBe(true);
+    const all = doc.records.flatMap((x) => [...x.record.active_findings, ...x.record.suppressed_findings].map((f) => ({ evol_id: x.evol_id, id: f.id })));
+    const idMap = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'finding-id-map-2026-12-20.json'), 'utf8')) as { entries: { evol_id: string; previous_id: string; stable_id: string }[] };
+    expect(idMap.entries).toHaveLength(47);
+    for (const f of all) {
+      expect(f.id, f.id).toMatch(/^fp-[0-9a-f]{32}$/);
+      const m = idMap.entries.find((e) => e.evol_id === f.evol_id && e.stable_id === f.id);
+      expect(m, `${f.evol_id}:${f.id}`).toBeDefined();
+      expect(cited.has(m!.previous_id), m!.previous_id).toBe(true);
+    }
     expect(all).toHaveLength(47);
     const owners = new Set(doc.records.filter((x) => x.record.active_findings.length + x.record.suppressed_findings.length > 0).map((x) => x.evol_id));
     expect([...owners].sort()).toEqual(['dm-flakey', 'dm-log-writes', 'mcp-inspector', 'miri']);
@@ -196,6 +204,21 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     expect(() => applySignedExceptions(base, [ent('zzz')])).toThrow(/no es un hallazgo activo/);
     expect(() => applySignedExceptions(base, [ent('f2'), ent('f2')])).toThrow(/no es un hallazgo activo/);
     expect(() => applySignedExceptions(base, [ent('f2', { evidence_ids: [] })])).toThrow(/evidencia/);
+  });
+  it('el id estable no depende del id aleatorio del escáner y distingue regla, fichero y línea', () => {
+    const fp = 'a'.repeat(64);
+    const a = { id: 'PE2', finding_id: 'finding-1111', severity: 'MEDIUM', match_fingerprint: fp, location: { file: 'GUIA.md', start_line: 44 } };
+    const b = { ...a, finding_id: 'finding-2222' };
+    expect(stableFindingId(a)).toBe(stableFindingId(b));
+    expect(stableFindingId(a)).toMatch(/^fp-[0-9a-f]{32}$/);
+    expect(stableFindingId({ ...a, location: { file: 'GUIA.md', start_line: 45 } })).not.toBe(stableFindingId(a));
+    expect(stableFindingId({ ...a, id: 'TM1' })).not.toBe(stableFindingId(a));
+    expect(stableFindingId({ ...a, match_fingerprint: 'zz' })).toBeNull();
+    expect(stableFindingId({ id: 'PE2', finding_id: 'x' })).toBeNull();
+    const r1 = recordFromSkillspectorReport(report({ issues: [a], risk_assessment: { score: 5, max_issue_severity: 'MEDIUM' } }), ctx) as TrustRecord;
+    const r2 = recordFromSkillspectorReport(report({ issues: [b], risk_assessment: { score: 5, max_issue_severity: 'MEDIUM' } }), ctx) as TrustRecord;
+    expect(r1.active_findings).toEqual(r2.active_findings);
+    expect(() => recordFromSkillspectorReport(report({ issues: [a, b], risk_assessment: { score: 5, max_issue_severity: 'MEDIUM' } }), ctx)).toThrow(/repetidos/);
   });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {
