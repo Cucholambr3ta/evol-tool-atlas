@@ -3,7 +3,10 @@
   "totals": {
     "records_with_l1": 6,
     "skills": 12,
-    "trust_evaluated": 0
+    "trust_evaluated": 12,
+    "trust_with_active_findings": 0,
+    "trust_suppressed_findings": 47,
+    "trust_stale": 0
   },
   "records": [
     {
@@ -490,51 +493,355 @@
   "trust": [
     {
       "evol_id": "cargo-audit",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "9771d3c01b696d05f24369be6798b3b42a0218113a41ca72825b8d5b2c74c882",
+        "files_reviewed": 10,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "cargo-fuzz",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "38590d1eafa38ccbac9414c5cd2f06a684f3adc277317cc95df4c1021ca60848",
+        "files_reviewed": 9,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "cargo-mutants",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "c41835563e113145f6f483dda86720c3675ba39eba462890e909d1ab9480d90c",
+        "files_reviewed": 8,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "dm-flakey",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "7a5cd673b88ca09b6c9b03d6219d6fdddfbe85c18ff75d9e7921c398bf504460",
+        "files_reviewed": 9,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 33,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 12,
+        "suppressed_max_severity": "HIGH",
+        "exceptions": 12,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "SUPRESIONES_PRESENTES:12:max=HIGH",
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "dm-log-writes",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "ec731cb4691de1b0725d5335bd4ebb65e03320768afe2369d14265e0eacc181a",
+        "files_reviewed": 8,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 33,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 19,
+        "suppressed_max_severity": "HIGH",
+        "exceptions": 19,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "SUPRESIONES_PRESENTES:19:max=HIGH",
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "gitleaks",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "0cb13d063cdb70860433d94c0f3c54f15bf7a3ea58de3f5310be10e3bc5b6dde",
+        "files_reviewed": 10,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "loom",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "4deea65443a00302fa1be0124b10aae982aee78bfbeb2deb5547129451740aa2",
+        "files_reviewed": 8,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "mcp-inspector",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "2d29d3a31f43569c2566fc3c385fb0090d94965357bc34539057f3adb8935a2e",
+        "files_reviewed": 9,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 30,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 9,
+        "suppressed_max_severity": "HIGH",
+        "exceptions": 9,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "SUPRESIONES_PRESENTES:9:max=HIGH",
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "miri",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "34b6a2914bd71f1d7c920e3a0a2d1b41b513ac28c690cb65854f05aaf10881e2",
+        "files_reviewed": 8,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 14,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 7,
+        "suppressed_max_severity": "MEDIUM",
+        "exceptions": 7,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "SUPRESIONES_PRESENTES:7:max=MEDIUM",
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "promptfoo",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
+        "files_reviewed": 9,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "proptest",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "ddce6b6dcc4c1d1913769254c910617fec204e9e84f1eb7deda511aa1f071f47",
+        "files_reviewed": 9,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     },
     {
       "evol_id": "semgrep",
-      "verdict": "NO_EVALUADO"
+      "verdict": "SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA",
+      "stale": false,
+      "scan": {
+        "provider": "NVIDIA SkillSpector",
+        "version": "2.14.0",
+        "date": "2026-12-20",
+        "artifact_sha256": "f42ab07d022329d5b426a6449eeaecea618317ba59bdb31b4dc5fb4db7e64ca6",
+        "files_reviewed": 10,
+        "files_not_reviewed": 0,
+        "complete": true,
+        "score_informative": 0,
+        "active_findings": 0,
+        "active_max_severity": null,
+        "suppressed_findings": 0,
+        "suppressed_max_severity": null,
+        "exceptions": 0,
+        "manual_review": "NO_REVISADO",
+        "license_review": "NO_REVISADO",
+        "egress_verified": null,
+        "warnings": [
+          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+        ],
+        "missing_accreditation": [
+          "aislamiento_de_red"
+        ]
+      }
     }
   ]
 }

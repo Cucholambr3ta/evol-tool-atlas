@@ -49,7 +49,10 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     await page.goto(`${BASE}#/confianza`, { waitUntil: 'networkidle' });
     await expect(page.locator('.evol-table tbody tr')).toHaveCount(12);
     await expect(page.locator('.evol-table tbody')).not.toContainText(/SAFE|seguro/i);
-    await expect(page.getByText('0 de 12')).toBeVisible();
+    await expect(page.locator('article.card', { hasText: 'Con escaneo registrado' })).toContainText('12 de 12');
+    await expect(page.locator('article.card', { hasText: 'Revisión humana hecha' })).toContainText('0 de 12');
+    await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('Sin hallazgos en la cobertura declarada');
+    await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('12 (máx. alta)');
   });
 
   test('la portada conserva sus 4 cifras en orden y suma el bloque nuevo; la ficha con L1 muestra Conocimiento y las demás no', async ({ page }) => {
