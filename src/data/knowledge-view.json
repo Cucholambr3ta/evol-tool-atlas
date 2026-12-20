@@ -1,7 +1,7 @@
 {
   "schema_version": "evol-tool-atlas/knowledge-view/1",
   "totals": {
-    "records_with_l1": 20,
+    "records_with_l1": 27,
     "skills": 12,
     "trust_evaluated": 12,
     "trust_with_active_findings": 0,
@@ -83,6 +83,18 @@
       "license_verified": null
     },
     {
+      "id": "firmware-mod-kit",
+      "name": "Firmware Mod Kit",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/rampageX/firmware-mod-kit",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "Sin licencia SPDX declarada: el repositorio no incluye archivo LICENSE/COPYING y la API de GitHub devuelve licencia nula. El README incluye un EULA que exonera a los autores de responsabilidad por daños (bricking).",
+      "license_verified": null
+    },
+    {
       "id": "gitleaks",
       "name": "Gitleaks",
       "provider": "github",
@@ -131,6 +143,18 @@
       "license_verified": null
     },
     {
+      "id": "meanalyzer",
+      "name": "ME Analyzer",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/platomav/MEAnalyzer",
+      "identity_status": "PROPUESTA",
+      "documented_version": "1.273.0",
+      "tested_version": null,
+      "license_declared": "BSD-2-Clause-Patent, según la licencia del repositorio y el identificador SPDX que devuelve la API de GitHub.",
+      "license_verified": null
+    },
+    {
       "id": "miri",
       "name": "Miri",
       "provider": "github",
@@ -140,6 +164,18 @@
       "documented_version": "nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly)",
       "tested_version": null,
       "license_declared": "MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)",
+      "license_verified": null
+    },
+    {
+      "id": "missionplanner",
+      "name": "Mission Planner",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/ArduPilot/MissionPlanner",
+      "identity_status": "PROPUESTA",
+      "documented_version": "1.3.83",
+      "tested_version": null,
+      "license_declared": "GPL-3.0, según COPYING.txt del repositorio.",
       "license_verified": null
     },
     {
@@ -236,6 +272,54 @@
       "documented_version": null,
       "tested_version": null,
       "license_declared": "No declarada: el repositorio no incluye archivo de licencia (la API de GitHub devuelve licencia nula). El encabezado del README indica autoría de ElfMaster (2014); el reuso queda jurídicamente indeterminado.",
+      "license_verified": null
+    },
+    {
+      "id": "skyjack",
+      "name": "SkyJack",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/samyk/skyjack",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "Sin licencia SPDX declarada: el repositorio no incluye LICENSE/COPYING y la API de GitHub devuelve licencia nula.",
+      "license_verified": null
+    },
+    {
+      "id": "snoopy-ng",
+      "name": "Snoopy-ng",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/sensepost/snoopy-ng",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International), según LICENSE.txt y LICENSE.html; el uso comercial requiere una licencia separada de SensePost.",
+      "license_verified": null
+    },
+    {
+      "id": "threat-dragon",
+      "name": "OWASP Threat Dragon",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/OWASP/threat-dragon",
+      "identity_status": "PROPUESTA",
+      "documented_version": "2.2.0",
+      "tested_version": null,
+      "license_declared": "Apache-2.0",
+      "license_verified": null
+    },
+    {
+      "id": "uefi-firmware-parser",
+      "name": "UEFI Firmware Parser",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/theopolis/uefi-firmware-parser",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "MIT, según el archivo LICENSE del repositorio; el código de compresión Tiano y LZMA incluido conserva las licencias indicadas en cada archivo fuente.",
       "license_verified": null
     },
     {

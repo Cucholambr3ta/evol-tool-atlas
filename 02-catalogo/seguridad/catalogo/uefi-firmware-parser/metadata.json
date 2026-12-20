@@ -24,6 +24,7 @@
   ],
   "descripcion": "Analizador de firmware UEFI que detecta y extrae volúmenes, cápsulas, descriptores Intel, módulos ME, actualizaciones Dell PFS y cápsulas AMI Aptio.",
   "categoria": "Firmware",
+  "categoria_atlas": "firmware",
   "tipo": "CLI (utilidad Python)",
   "problema_que_resuelve": "Permitir la inspección y extracción de estructuras UEFI y de firmware relacionado sin depender de herramientas propietarias del fabricante, para diagnóstico, investigación y análisis forense en laboratorio.",
   "funciones_principales": "Detección automática de formato; parseo de volúmenes, cápsulas, file systems, archivos y secciones UEFI; soporte de cápsulas AMI Aptio firmadas y no firmadas, descriptores flash Intel PCH, módulos y manifiestos ME/TXE, actualizaciones Dell PFS y blobs DEPEX; salida en árbol o JSON; extracción de objetos; generación de FDF; inyección de secciones por GUID mediante un script auxiliar.",

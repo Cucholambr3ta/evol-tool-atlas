@@ -25,6 +25,7 @@
   ],
   "descripcion": "Colección de scripts y utilidades para extraer, analizar y reconstruir imágenes de firmware basadas en Linux, orientada a routers y dispositivos embebidos con sistemas de archivos SquashFS, CramFS, JFFS2 y formatos TRX/uImage.",
   "categoria": "Firmware",
+  "categoria_atlas": "firmware",
   "tipo": "CLI (scripts de shell y utilidades C)",
   "problema_que_resuelve": "Permitir la extracción y reconstrucción de imágenes de firmware embebido sin acceso al código fuente del fabricante, para análisis de seguridad, investigación de vulnerabilidades y personalización de firmware en entornos de laboratorio autorizados.",
   "funciones_principales": "Detección automática de cabecera y sistema de archivos mediante binwalk; extracción de cabecera, sistema de archivos y pie de imagen; reconstrucción de imagen modificada con build-firmware.sh; scripts auxiliares para DD-WRT (extracción/reconstrucción de GUI web) y Linksys (reconstrucción de pie HDR0); entorno de trabajo aislado en directorio fmk/ con logs, partes de imagen y rootfs extraído.",
