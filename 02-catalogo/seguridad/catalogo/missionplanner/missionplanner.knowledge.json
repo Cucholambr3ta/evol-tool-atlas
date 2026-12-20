@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "missionplanner",
+    "canonical_slug": "missionplanner",
+    "canonical_category": "drones",
+    "resource_type": "Aplicación de escritorio (GUI)",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/ArduPilot/MissionPlanner",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "1.3.83",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "1.3.83",
+    "tested_version": null,
+    "license_declared": "GPL-3.0, según COPYING.txt del repositorio.",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

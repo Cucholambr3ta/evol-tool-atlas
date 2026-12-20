@@ -40,6 +40,7 @@
   ],
   "licencia_historica": "Open source; comprobar LICENSE de la release antes de redistribuir binarios.",
   "categoria": "Modelado de amenazas",
+  "categoria_atlas": "modelado-amenazas",
   "tipo": "Aplicación de escritorio (Electron) y aplicación web autoalojable de modelado de amenazas",
   "problema_que_resuelve": "Permite documentar el diseño de un sistema como diagrama de flujo de datos con límites de confianza y registrar, por elemento, las amenazas y mitigaciones identificadas, de forma revisable y versionable.",
   "funciones_principales": "Diagramas con procesos, almacenes de datos, actores, flujos de datos y límites de confianza; registro de amenazas por elemento con STRIDE, LINDDUN, CIA, CIA-DIE, PLOT4ai o Generic; sugerencia de amenazas por tipo y por contexto; informe imprimible (PDF en escritorio); exportación de diagramas a SVG/PNG; modelos JSON validables contra esquema v1/v2; almacenamiento local o en GitHub, GitHub Enterprise, Bitbucket, GitLab o Google Drive (web).",

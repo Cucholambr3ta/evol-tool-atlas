@@ -39,7 +39,7 @@ describe('D018-T02 · índice derivado L2', () => {
     expect(a.ok && b.ok).toBe(true);
     expect(a.text).toBe(b.text);
     expect(sha(path.join(ROOT, 'catalogo.json'))).toBe(before);
-    expect(a.index).toMatchObject({ schema_version: INDEX_SCHEMA_ID, derived: true, totals: { with_l1: 20 } });
+    expect(a.index).toMatchObject({ schema_version: INDEX_SCHEMA_ID, derived: true, totals: { with_l1: 27 } });
     expect((a.index as { totals: { records: number } }).totals.records).toBeGreaterThan(2000);
   });
   it('ordena por record_id, es derivado y no contiene reloj ni rutas absolutas', () => {

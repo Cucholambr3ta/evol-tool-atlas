@@ -24,6 +24,7 @@
   ],
   "descripcion": "Analizador de firmware Intel Engine, Graphics e Independent que identifica familias, versiones, tipos y estado de salud, y permite desempaquetar estructuras CSE/GSC.",
   "categoria": "Firmware",
+  "categoria_atlas": "firmware",
   "tipo": "CLI (script Python)",
   "problema_que_resuelve": "Permitir el análisis documental de imágenes de firmware Intel ME/CSME, TXE, SPS, GSC, PMC, PCHC, PHY y OROM sin usar herramientas propietarias de Intel ni editar el firmware a mano.",
   "funciones_principales": "Detección de familia, versión, release, tipo, fecha, SKU, plataforma y tamaño; validación de firmas RSA y checksums; análisis de FPT, BPDT/IFWI, layout tables y file systems CSE/GSC; desempaquetado de firmware CSE, GSC e IUP; informes en texto, HTML y JSON.",

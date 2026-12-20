@@ -23,6 +23,7 @@
   ],
   "descripcion": "Script Perl histórico que automatiza la detección y el control de drones Parrot AR.Drone en un laboratorio autorizado, apoyándose en aircrack-ng y node-ar-drone.",
   "categoria": "Drones",
+  "categoria_atlas": "drones",
   "tipo": "CLI (script Perl)",
   "problema_que_resuelve": "Permitir el estudio documental y defensivo de las técnicas de deautenticación y toma de control de drones Parrot AR.Drone, para entender el riesgo y diseñar controles de protección en un laboratorio autorizado.",
   "funciones_principales": "Detección de redes Parrot por prefijos OUI; puesta de una interfaz en modo monitor con airmon-ng; deautenticación del propietario con aireplay-ng; conexión a la red del drone; ejecución de un control node-ar-drone; registro temporal de redes y clientes en archivos CSV.",

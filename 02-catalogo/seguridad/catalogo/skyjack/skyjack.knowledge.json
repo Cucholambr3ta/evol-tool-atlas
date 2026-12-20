@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "skyjack",
+    "canonical_slug": "skyjack",
+    "canonical_category": "drones",
+    "resource_type": "CLI (script Perl)",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/samyk/skyjack",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": null,
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": null,
+    "tested_version": null,
+    "license_declared": "Sin licencia SPDX declarada: el repositorio no incluye LICENSE/COPYING y la API de GitHub devuelve licencia nula.",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

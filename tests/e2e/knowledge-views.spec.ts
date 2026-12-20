@@ -34,9 +34,9 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     expect(bad).toEqual([]);
   });
 
-  test('la tabla de conocimiento muestra las 20 fichas con L1 y nunca «Confirmada» ni versión probada inventada', async ({ page }) => {
+  test('la tabla de conocimiento muestra las 27 fichas con L1 y nunca «Confirmada» ni versión probada inventada', async ({ page }) => {
     await page.goto(`${BASE}#/conocimiento`, { waitUntil: 'networkidle' });
-    await expect(page.locator('.evol-table tbody tr')).toHaveCount(20);
+    await expect(page.locator('.evol-table tbody tr')).toHaveCount(27);
     await expect(page.locator('.evol-table')).not.toContainText('Confirmada');
     await expect(page.locator('.evol-table tbody tr').first()).toContainText('No medido');
     await expect(page.getByRole('heading', { name: 'Propuesto no equivale a verificado' })).toBeVisible();

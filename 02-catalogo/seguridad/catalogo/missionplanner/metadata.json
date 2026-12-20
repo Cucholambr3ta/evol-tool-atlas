@@ -25,6 +25,7 @@
   ],
   "descripcion": "Estación de control terrestre para vehículos ArduPilot que permite planificar misiones, configurar parámetros, monitorizar telemetría y analizar registros de vuelo.",
   "categoria": "Drones",
+  "categoria_atlas": "drones",
   "tipo": "Aplicación de escritorio (GUI)",
   "problema_que_resuelve": "Proporcionar una interfaz gráfica para planificar misiones, configurar y monitorizar vehículos ArduPilot, y revisar registros, sin depender de una consola de comandos ni de herramientas propietarias.",
   "funciones_principales": "Planificación de misiones y waypoints; configuración de parámetros y calibraciones; monitorización de telemetría y actitud en vuelo; carga de firmware; análisis de registros de datos; simulación SITL; visor de mapas y elevación; soporte de conexiones serie, UDP y radio telemetría.",

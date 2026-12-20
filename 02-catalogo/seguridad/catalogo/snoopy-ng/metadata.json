@@ -24,6 +24,7 @@
   ],
   "descripcion": "Framework distribuido de sensores y recolección de datos para redes inalámbricas, con plugins de WiFi, Bluetooth, GSM, GPS y sincronización entre nodos.",
   "categoria": "Drones",
+  "categoria_atlas": "drones",
   "tipo": "CLI (Python 2)",
   "problema_que_resuelve": "Permitir el estudio documental y defensivo de la recolección distribuida de datos de red y de la sincronización entre nodos sensores, para entender qué información expone una red y cómo protegerla.",
   "funciones_principales": "Plugins de WiFi, Bluetooth, GSM, GPS, sysinfo, heartbeat, cookie thief y ejemplo; almacenamiento local en SQLite o mediante SQLAlchemy; sincronización cliente-servidor con autenticación por clave; extracción remota de datos; transformaciones para Maltego; scripts de arranque y servicio.",
