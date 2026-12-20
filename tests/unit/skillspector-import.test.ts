@@ -95,7 +95,7 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(r.scanner_version).toBe('2.14.0');
       expect(r.egress_verified, id).toBe(true);
       expect(missingAccreditation(r), id).toEqual([]);
-      expect(r.manual_review_status).toBe('NO_REVISADO');
+      expect(['NO_REVISADO', 'EN_REVISION']).toContain(r.manual_review_status); // nunca REVISADO sin notas firmadas
       expect(r.risk_acceptance_ref).toBeNull();
       expect(r.exceptions.map((e) => e.finding_id).sort(), id).toEqual(r.suppressed_findings.map((f) => f.id).sort());
       for (const e of r.exceptions) expect(e.reviewed_by).toBe('propietario del repositorio');
@@ -252,7 +252,29 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       const rec = doc.records.find((x) => x.evol_id === r.evol_id)!.record;
       expect(applySignedReviews(rec, r), r.evol_id).toEqual({ record: rec, stale: [] });
     }
-    expect(fs.existsSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'reviews-skillspector-2026-12-20.json'))).toBe(false); // nadie ha firmado aún
+  });
+  it('las revisiones firmadas por el propietario: 12, solo EN_REVISION, por rol, sobre el contenido actual y reflejadas tal cual en los registros', () => {
+    type R = { status: string; reviewed_by: string | null; reviewed_on: string | null; notes: string | null };
+    const signed = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'reviews-skillspector-2026-12-20.json'), 'utf8')) as { status: string; decision_source: string; reviews: { evol_id: string; artifact_sha256: string; manual_review: R; license_review: R }[] };
+    expect(signed.status).toBe('FIRMADO_POR_PROPIETARIO');
+    expect(signed.decision_source).toMatch(/«Solo en revisión»/);
+    expect(signed.reviews.map((r) => r.evol_id).sort()).toEqual(doc.records.map((r) => r.evol_id).sort());
+    for (const s of signed.reviews) {
+      const rec = doc.records.find((x) => x.evol_id === s.evol_id)!.record;
+      expect(s.artifact_sha256, s.evol_id).toBe(rec.artifact_sha256); // vale solo para este contenido exacto
+      for (const [kind, field] of [['manual_review', 'manual_review_status'], ['license_review', 'license_review_status']] as const) {
+        expect(s[kind].status, `${s.evol_id}.${kind}`).toBe('EN_REVISION'); // nada REVISADO: eso exigiría notas
+        expect(s[kind].reviewed_by, s.evol_id).toBe('propietario del repositorio'); // el rol, nunca un nombre personal
+        expect(s[kind].reviewed_on, s.evol_id).toBe('2026-12-20');
+        expect(rec[field as 'manual_review_status'], `${s.evol_id}.${field}`).toBe(s[kind].status);
+      }
+      expect(applySignedReviews(rec, s as unknown as Parameters<typeof applySignedReviews>[1]).stale, s.evol_id).toEqual([]);
+    }
+    // si el contenido cambia, la firma deja de valer y se avisa
+    const first = signed.reviews[0]!;
+    const rec0 = doc.records.find((x) => x.evol_id === first.evol_id)!.record;
+    const changed = applySignedReviews({ ...rec0, artifact_sha256: 'f'.repeat(64) }, first as unknown as Parameters<typeof applySignedReviews>[1]);
+    expect(changed.stale.length).toBeGreaterThan(0);
   });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {

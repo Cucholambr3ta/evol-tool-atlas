@@ -2,8 +2,8 @@
 /**
  * D018-T05 · Dossier de revisión humana y de licencia de las 12 skills.
  * Prepara la revisión: reúne los hechos de cada skill, su superficie de comandos, los hallazgos suprimidos y una lista de comprobación.
- * NO es una revisión ni marca nada como revisado: `manual_review_status` y `license_review_status` siguen NO_REVISADO
- * hasta que una persona firme la plantilla. Derivado y determinista (sin red ni procesos):
+ * NO es una revisión ni marca nada como revisado: `manual_review_status` y `license_review_status` solo los cambia el fichero firmado de revisiones
+ * que firma una persona. Derivado y determinista (sin red ni procesos):
  *   node scripts/knowledge-review-dossier.mjs [--check]
  */
 import * as fs from 'node:fs';
@@ -149,7 +149,7 @@ for (const id of ids) {
 
 const header = `# Dossier de revisión humana y de licencia · SkillSpector (2026-12-20)
 
-> **Esto NO es una revisión.** Reúne los hechos de cada skill y una lista de comprobación para que una persona la haga. Nada aquí marca una skill como revisada: \`manual_review_status\` y \`license_review_status\` siguen \`NO_REVISADO\` en los 12 registros hasta que el propietario firme la plantilla \`review-template-skillspector-2026-12-20.json\`.
+> **Esto NO es una revisión.** Reúne los hechos de cada skill y una lista de comprobación para que una persona la haga. Nada aquí marca una skill como revisada: \`manual_review_status\` y \`license_review_status\` solo cambian por el fichero firmado \`reviews-skillspector-2026-12-20.json\` (sin él, siguen \`NO_REVISADO\`), y \`REVISADO\` exige además las notas de qué se comprobó. Este dossier no lee ese fichero ni lo sustituye.
 
 **Qué se revisa y qué no.** La *revisión humana* es leer la skill y comprobar que lo que promete es lo que hace (sin ampliar permisos, coherente con sus guardrails). La *revisión de licencia* es comprobar que la licencia declarada es la del upstream y que la ficha no copia contenido incompatible. Ninguna de las dos concede permiso de ejecución ni distribución, y una skill revisada sigue siendo documentación: Atlas no ejecuta nada.
 

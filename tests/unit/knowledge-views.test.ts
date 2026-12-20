@@ -42,7 +42,8 @@ describe('D018-T09 · datos derivados', () => {
       expect(t.scan?.suppressed_findings, evol_id).toBe(record.suppressed_findings.length);
       expect(t.scan?.exceptions, evol_id).toBe(record.exceptions.length);
       expect(t.scan?.artifact_sha256, evol_id).toBe(record.artifact_sha256);
-      expect(t.scan?.manual_review, evol_id).toBe('NO_REVISADO');
+      expect(t.scan?.manual_review, evol_id).toBe((record as unknown as { manual_review_status: string }).manual_review_status);
+      expect(t.scan?.manual_review, evol_id).not.toBe('REVISADO'); // ninguna skill está revisada: solo en revisión
       expect(t.scan?.egress_verified, evol_id).toBe(true);
       expect(t.scan?.warnings, evol_id).not.toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
       expect(t.scan?.missing_accreditation, evol_id).toEqual([]);
