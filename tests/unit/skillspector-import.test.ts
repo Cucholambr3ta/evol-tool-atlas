@@ -136,6 +136,30 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(sums).toContain(`${sha256Hex(text)}  GUIA.md`);
     }
   });
+  it('los borradores de excepciones cubren los 47 hallazgos activos, están sin firmar y no se aplican a los registros', () => {
+    const dp = path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-draft-skillspector-2026-12-20.json');
+    const drafts = JSON.parse(fs.readFileSync(dp, 'utf8')) as { schema_version: string; status: string; drafts: { evol_id: string; artifact_sha256: string; finding_id: string; group: string; scope: string; evidence_ids: string[]; reviewed_by: string | null; decision: string | null; attention: string | null }[] };
+    expect(drafts.schema_version).toBe('evol-tool-atlas/trust-exception-drafts/1');
+    expect(drafts.status).toBe('BORRADOR_SIN_FIRMAR');
+    const active = doc.records.flatMap((x) => x.record.active_findings.map((f) => `${x.evol_id}:${f.id}`)).sort();
+    expect(drafts.drafts.map((d) => `${d.evol_id}:${d.finding_id}`).sort()).toEqual(active);
+    expect(drafts.drafts).toHaveLength(47);
+    const sha = new Map(doc.records.map((x) => [x.evol_id, x.record.artifact_sha256]));
+    for (const d of drafts.drafts) {
+      expect(d.reviewed_by, d.finding_id).toBeNull();
+      expect(d.decision, d.finding_id).toBeNull();
+      expect(d.artifact_sha256).toBe(sha.get(d.evol_id));
+      expect(d.evidence_ids.length).toBeGreaterThan(0);
+      expect(d.evidence_ids[0]).toMatch(/^[a-z-]+\/[^:]+:L\d+#sha256:[0-9a-f]{64}$/);
+      expect(d.scope.trim()).not.toBe('');
+    }
+    expect(drafts.drafts.filter((d) => d.attention !== null)).toHaveLength(3);
+    // Un borrador sin firmar nunca vale como excepción: el contrato exige reviewed_by.
+    const asException = (d: { finding_id: string; evidence_ids: string[]; reviewed_by: string | null; scope: string }) => ({ finding_id: d.finding_id, evidence_ids: d.evidence_ids, reviewed_by: d.reviewed_by, scope: d.scope });
+    const base = doc.records.find((x) => x.record.active_findings.length > 0)!.record;
+    const withDraft = { ...base, suppressed_findings: [base.active_findings[0]!], active_findings: base.active_findings.slice(1), exceptions: [asException(drafts.drafts.find((d) => d.finding_id === base.active_findings[0]!.id)!)] };
+    expect(validateTrustRecord(withDraft).ok).toBe(false);
+  });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {
       expect(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).not.toMatch(/node:(https?|net|dns|child_process)|fetch\(/);
