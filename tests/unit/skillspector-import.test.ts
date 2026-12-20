@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex } from '../../scripts/lib/knowledge/skillspector-import.mjs';
+import { applySignedExceptions, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex, type SignedException } from '../../scripts/lib/knowledge/skillspector-import.mjs';
 import { evaluateTrust, missingAccreditation, validateTrustRecord, type TrustRecord } from '../../scripts/lib/knowledge/trust-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -84,7 +84,7 @@ describe('D018-T05 · importador de SkillSpector', () => {
 
 describe('D018-T05 · registros de SkillSpector versionados', () => {
   const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'skillspector-records.json'), 'utf8')) as { schema_version: string; records: { evol_id: string; record: TrustRecord }[] };
-  it('son válidos, de las 12 skills, sin rutas locales, sin SAFE y sin nada aceptado ni revisado', () => {
+  it('son válidos, de las 12 skills, sin rutas locales ni SAFE; las supresiones llevan excepción firmada y la revisión humana de la skill sigue pendiente', () => {
     expect(doc.schema_version).toBe('evol-tool-atlas/trust-records/1');
     expect(doc.records).toHaveLength(12);
     const text = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'skillspector-records.json'), 'utf8');
@@ -96,8 +96,13 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(r.egress_verified, id).toBeNull();
       expect(r.manual_review_status).toBe('NO_REVISADO');
       expect(r.risk_acceptance_ref).toBeNull();
-      expect(r.suppressed_findings).toEqual([]);
-      expect(r.exceptions).toEqual([]);
+      expect(r.exceptions.map((e) => e.finding_id).sort(), id).toEqual(r.suppressed_findings.map((f) => f.id).sort());
+      for (const e of r.exceptions) expect(e.reviewed_by).toBe('propietario del repositorio');
+      if (r.suppressed_findings.length > 0) {
+        const ev = evaluateTrust(r);
+        expect(ev.warnings.some((w) => w.startsWith('SUPRESIONES_PRESENTES:')), id).toBe(true);
+        expect(ev.caveat ?? '', id).toMatch(/no se consideran ausentes/);
+      }
       expect(r.score?.source).toBe('SCANNER_REPORTED');
       expect(evaluateTrust(r).warnings, id).toContain('AISLAMIENTO_DE_RED_NO_VERIFICADO');
     }
@@ -109,19 +114,18 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       if (v === 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA') expect(r.active_findings, id).toEqual([]);
     }
   });
-  it('el triaje conserva el historial de 52 hallazgos y los registros solo mantienen los que siguen activos, sin excepciones', () => {
+  it('el triaje conserva el historial de 52 hallazgos y los registros mantienen los 47 que siguen (activos o suprimidos con excepción)', () => {
     const triage = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'TRIAGE-skillspector-2026-12-20.md'), 'utf8');
     const cited = new Set(triage.match(/finding-[0-9a-f]{32}/g) ?? []);
     expect(cited.size).toBe(52);
-    const active = doc.records.flatMap((x) => x.record.active_findings.map((f) => f.id));
-    for (const id of active) expect(cited.has(id), id).toBe(true);
-    expect(active).toHaveLength(47);
-    const owners = new Set(doc.records.filter((x) => x.record.active_findings.length > 0).map((x) => x.evol_id));
+    const all = doc.records.flatMap((x) => [...x.record.active_findings, ...x.record.suppressed_findings].map((f) => f.id));
+    for (const id of all) expect(cited.has(id), id).toBe(true);
+    expect(all).toHaveLength(47);
+    const owners = new Set(doc.records.filter((x) => x.record.active_findings.length + x.record.suppressed_findings.length > 0).map((x) => x.evol_id));
     expect([...owners].sort()).toEqual(['dm-flakey', 'dm-log-writes', 'mcp-inspector', 'miri']);
     expect(triage).toMatch(/PROPUESTA del autor/);
     expect(triage).toMatch(/no\*\* crea excepciones/);
     expect(triage).toMatch(/Resolución de los grupos E y F/);
-    expect(doc.records.every((x) => x.record.exceptions.length === 0 && x.record.suppressed_findings.length === 0)).toBe(true);
   });
   it('las guías corregidas no usan versiones flotantes y sus SHA256SUMS siguen al día', () => {
     const base = path.join(ROOT, '02-catalogo');
@@ -136,12 +140,12 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(sums).toContain(`${sha256Hex(text)}  GUIA.md`);
     }
   });
-  it('los borradores de excepciones cubren los 47 hallazgos activos, están sin firmar y no se aplican a los registros', () => {
+  it('los borradores (historial) cubren los 47 hallazgos y siguen sin firmar', () => {
     const dp = path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-draft-skillspector-2026-12-20.json');
     const drafts = JSON.parse(fs.readFileSync(dp, 'utf8')) as { schema_version: string; status: string; drafts: { evol_id: string; artifact_sha256: string; finding_id: string; group: string; scope: string; evidence_ids: string[]; reviewed_by: string | null; decision: string | null; attention: string | null }[] };
     expect(drafts.schema_version).toBe('evol-tool-atlas/trust-exception-drafts/1');
     expect(drafts.status).toBe('BORRADOR_SIN_FIRMAR');
-    const active = doc.records.flatMap((x) => x.record.active_findings.map((f) => `${x.evol_id}:${f.id}`)).sort();
+    const active = doc.records.flatMap((x) => [...x.record.active_findings, ...x.record.suppressed_findings].map((f) => `${x.evol_id}:${f.id}`)).sort();
     expect(drafts.drafts.map((d) => `${d.evol_id}:${d.finding_id}`).sort()).toEqual(active);
     expect(drafts.drafts).toHaveLength(47);
     const sha = new Map(doc.records.map((x) => [x.evol_id, x.record.artifact_sha256]));
@@ -154,11 +158,44 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(d.scope.trim()).not.toBe('');
     }
     expect(drafts.drafts.filter((d) => d.attention !== null)).toHaveLength(3);
-    // Un borrador sin firmar nunca vale como excepción: el contrato exige reviewed_by.
-    const asException = (d: { finding_id: string; evidence_ids: string[]; reviewed_by: string | null; scope: string }) => ({ finding_id: d.finding_id, evidence_ids: d.evidence_ids, reviewed_by: d.reviewed_by, scope: d.scope });
-    const base = doc.records.find((x) => x.record.active_findings.length > 0)!.record;
-    const withDraft = { ...base, suppressed_findings: [base.active_findings[0]!], active_findings: base.active_findings.slice(1), exceptions: [asException(drafts.drafts.find((d) => d.finding_id === base.active_findings[0]!.id)!)] };
-    expect(validateTrustRecord(withDraft).ok).toBe(false);
+    // Una excepción sin reviewed_by nunca vale: el contrato K-TRUST la rechaza.
+    const base = structuredClone(doc.records.find((x) => x.record.exceptions.length > 0)!.record);
+    base.exceptions[0]!.reviewed_by = null as unknown as string;
+    expect(validateTrustRecord(base).ok).toBe(false);
+  });
+  it('las excepciones firmadas coinciden con los borradores y solo existen para esos 47 hallazgos', () => {
+    const sp = path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-skillspector-2026-12-20.json');
+    const signed = JSON.parse(fs.readFileSync(sp, 'utf8')) as { status: string; decision_source: string; exceptions: (SignedException & { group: string; attention: string | null })[] };
+    const drafts = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-draft-skillspector-2026-12-20.json'), 'utf8')) as { drafts: SignedException[] };
+    expect(signed.status).toBe('FIRMADO_POR_PROPIETARIO');
+    expect(signed.decision_source).toMatch(/Aplicar excepciones A–D/);
+    expect(signed.exceptions).toHaveLength(47);
+    const strip = (e: SignedException & Obj) => ({ ...e, reviewed_by: null, decision: null, reviewed_on: undefined });
+    expect(signed.exceptions.map(strip)).toEqual(drafts.drafts.map((d) => ({ ...d, reviewed_on: undefined })));
+    for (const e of signed.exceptions) { expect(e.decision).toBe('ACEPTAR'); expect(e.reviewed_by).toBe('propietario del repositorio'); }
+    expect(signed.exceptions.filter((e) => e.attention !== null)).toHaveLength(3);
+    expect(JSON.stringify(signed)).not.toMatch(/@|\/home\/|\/mnt\//);
+  });
+  it('applySignedExceptions mueve el hallazgo a suprimido con su excepción, sin ocultarlo, y rechaza lo incoherente', () => {
+    const base = recordFromSkillspectorReport(report({ issues: [issue('f1', 'MEDIUM'), issue('f2', 'HIGH')], risk_assessment: { score: 30, max_issue_severity: 'HIGH' } }), ctx) as TrustRecord;
+    const ent = (id: string, o: Obj = {}) => ({ evol_id: 'x', artifact_sha256: ctx.artifactSha256, finding_id: id, evidence_ids: ['x/a:L1#sha256:' + H('1')], reviewed_by: 'propietario', decision: 'ACEPTAR', scope: 'solo ejemplo', ...o }) as SignedException;
+    const r = applySignedExceptions(base, [ent('f2')]);
+    expect(r.active_findings.map((f) => f.id)).toEqual(['f1']);
+    expect(r.suppressed_findings.map((f) => f.id)).toEqual(['f2']);
+    expect(r.max_issue_severity).toBe('MEDIUM');
+    expect(r.exceptions[0]).toMatchObject({ finding_id: 'f2', reviewed_by: 'propietario' });
+    expect(evaluateTrust(r).warnings).toContain('SUPRESIONES_PRESENTES:1:max=HIGH');
+    expect(base.active_findings).toHaveLength(2); // el original no se muta
+    const all = applySignedExceptions(base, [ent('f1'), ent('f2')]);
+    expect(all.max_issue_severity).toBeNull();
+    expect(evaluateTrust(all).caveat).toMatch(/no se consideran ausentes/);
+    expect(applySignedExceptions(base, [ent('f2', { decision: 'RECHAZAR' })]).active_findings).toHaveLength(2);
+    expect(() => applySignedExceptions(base, [ent('f2', { reviewed_by: null })])).toThrow(/sin reviewed_by/);
+    expect(() => applySignedExceptions(base, [ent('f2', { decision: null })])).toThrow(/decisión/);
+    expect(() => applySignedExceptions(base, [ent('f2', { artifact_sha256: H('9') })])).toThrow(/artefacto/);
+    expect(() => applySignedExceptions(base, [ent('zzz')])).toThrow(/no es un hallazgo activo/);
+    expect(() => applySignedExceptions(base, [ent('f2'), ent('f2')])).toThrow(/no es un hallazgo activo/);
+    expect(() => applySignedExceptions(base, [ent('f2', { evidence_ids: [] })])).toThrow(/evidencia/);
   });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {

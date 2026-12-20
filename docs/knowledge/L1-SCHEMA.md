@@ -200,12 +200,12 @@ Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspect
 | `cargo-audit` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
 | `cargo-fuzz` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
 | `cargo-mutants` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
-| `dm-flakey` | con hallazgos activos | 12 | HIGH | 33 | 0 |
-| `dm-log-writes` | con hallazgos activos | 19 | HIGH | 33 | 0 |
+| `dm-flakey` | sin hallazgos activos; 12 suprimidos con excepción firmada | 0 (+12 suprimidos) | — (HIGH suprimida) | 33 | 0 |
+| `dm-log-writes` | sin hallazgos activos; 19 suprimidos con excepción firmada | 0 (+19 suprimidos) | — (HIGH suprimida) | 33 | 0 |
 | `gitleaks` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
 | `loom` | incompleto | 0 | — | 0 | 2 |
-| `mcp-inspector` | con hallazgos activos | 9 | HIGH | 30 | 0 |
-| `miri` | con hallazgos activos | 7 | MEDIUM | 14 | 0 |
+| `mcp-inspector` | sin hallazgos activos; 9 suprimidos con excepción firmada | 0 (+9 suprimidos) | — (HIGH suprimida) | 30 | 0 |
+| `miri` | sin hallazgos activos; 7 suprimidos con excepción firmada | 0 (+7 suprimidos) | — (MEDIUM suprimida) | 14 | 0 |
 | `promptfoo` | incompleto | 0 | — | 0 | 1 |
 | `proptest` | incompleto | 0 | — | 0 | 1 |
 | `semgrep` | incompleto | 0 | — | 0 | 1 |
@@ -219,4 +219,14 @@ Actualización (2026-12-20, tras corregir las guías de `promptfoo` y `semgrep` 
 #### Borradores de excepciones (sin firmar)
 
 `docs/knowledge/trust/exceptions-draft-skillspector-2026-12-20.json`: 47 borradores (grupos A–D del triaje) con `evol_id`, `artifact_sha256`, hallazgo, línea citada, clasificación propuesta, `scope`, justificación y `evidence_ids` (`<skill>/<fichero>:L<línea>#sha256:<huella del fichero>`). **No son excepciones**: `reviewed_by` y `decision` están en `null`, ningún registro los usa y los 47 hallazgos siguen activos. El contrato K-TRUST exige `reviewed_by` para que una excepción valga, y un test lo comprueba. Tres llevan un campo `attention` (los dos `sudo ./replay-log`, que ejecutan como root un binario compilado localmente, y el escenario `corrupt_bio_byte` de `dm-flakey`). Aplicarlos a los registros es un paso posterior que solo se hace con la firma del propietario, y cualquier cambio de la skill los invalida.
+
+#### Excepciones firmadas A–D (2026-12-20)
+
+Por instrucción del propietario en el chat («Aplicar excepciones A–D», tras recibir los borradores y el aviso sobre los 3 con atención), `docs/knowledge/trust/exceptions-skillspector-2026-12-20.json` (`FIRMADO_POR_PROPIETARIO`) acepta los 47 hallazgos de `dm-flakey`, `dm-log-writes`, `mcp-inspector` y `miri`. `reviewed_by` es el rol («propietario del repositorio»), sin nombre personal. El importador las aplica con `applySignedExceptions` (`node scripts/knowledge-skillspector-import.mjs`, que las lee por defecto):
+
+- El hallazgo **no desaparece**: pasa de activo a **suprimido con excepción** (`suppressed_findings` + `exceptions`), y el veredicto sigue avisando (`SUPRESIONES_PRESENTES:N:max=SEV` y «no se consideran ausentes»). La puntuación del escáner no cambia.
+- Cada excepción vale **solo para el artefacto exacto** (`artifact_sha256`) y su alcance (`scope`); si la skill cambia, hay que volver a escanear y revisar (`--check-artifacts`).
+- Las excepciones aceptan el hallazgo, **no** acreditan la skill: `manual_review_status` y `license_review_status` siguen `NO_REVISADO`, el aislamiento de red sigue sin verificar y nada concede permiso de ejecución.
+- Incluyen los dos `sudo ./replay-log` y el escenario `corrupt_bio_byte` que los borradores marcaban con atención: quedan aceptados con su aviso en el propio registro de excepciones (`attention`).
+- Para retirar una, basta con poner `RECHAZAR` en su entrada y regenerar.
 

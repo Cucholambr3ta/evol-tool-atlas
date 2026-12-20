@@ -156,12 +156,9 @@
           "value": 33,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "HIGH",
-        "active_findings": [
-          {
-            "id": "finding-be1d13d07ca94cc4b473c775c1de458d",
-            "severity": "HIGH"
-          },
+        "max_issue_severity": null,
+        "active_findings": [],
+        "suppressed_findings": [
           {
             "id": "finding-7831e30d92d14e54abb2af87b714fd43",
             "severity": "MEDIUM"
@@ -203,12 +200,136 @@
             "severity": "MEDIUM"
           },
           {
+            "id": "finding-be1d13d07ca94cc4b473c775c1de458d",
+            "severity": "HIGH"
+          },
+          {
             "id": "finding-ed9f89547e0c4b359a814c5950d2858a",
             "severity": "MEDIUM"
           }
         ],
-        "suppressed_findings": [],
-        "exceptions": [],
+        "exceptions": [
+          {
+            "finding_id": "finding-7831e30d92d14e54abb2af87b714fd43",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L44#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-5172e64533c84e549cad4e194dd111f7",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L52#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-4da591f7cc7748fa9c6601aff4a83e38",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L54#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-f2cf805ee37944bc98094056c1fc5522",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L73#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-a139306bcf2d454386ad30cbf65b6cf2",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L74#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-f68573e538a74d82b304b218cd7defc0",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L82#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-2902d972b7e84fd0ba400ab17a654cde",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L88#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-d54cde56bdb548d199ce3c8bc80a34a0",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L89#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-979dfd304ce045b895fb9acc7ff62947",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L95#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-9cea126fce374ff794513cd2967c34f2",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L96#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-be1d13d07ca94cc4b473c775c1de458d",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L97#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Ejemplo de limpieza de ficheros sintéticos con ruta fija en /tmp, paso [Propuesto] dentro de una VM aislada con imagen loopback. No se extiende a otros comandos, rutas ni contenido.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-ed9f89547e0c4b359a814c5950d2858a",
+            "evidence_ids": [
+              "dm-flakey/GUIA.md:L117#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          }
+        ],
         "report_sha256": "eb56287817e1ea0490a62aab18a046b537301a763056740e7d54e47614a4fff8",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
@@ -245,12 +366,9 @@
           "value": 33,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "HIGH",
-        "active_findings": [
-          {
-            "id": "finding-6d7f02cc5e134283b47ccaf25b86edf1",
-            "severity": "HIGH"
-          },
+        "max_issue_severity": null,
+        "active_findings": [],
+        "suppressed_findings": [
           {
             "id": "finding-cb19829b40bb47a8bd0ba1cefc2e6114",
             "severity": "MEDIUM"
@@ -288,6 +406,10 @@
             "severity": "MEDIUM"
           },
           {
+            "id": "finding-659d1c5a45334abdbf39cf43ba03928f",
+            "severity": "MEDIUM"
+          },
+          {
             "id": "finding-7b58e66c3a18469cbddc71cecc6f1de5",
             "severity": "MEDIUM"
           },
@@ -320,12 +442,202 @@
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-659d1c5a45334abdbf39cf43ba03928f",
-            "severity": "MEDIUM"
+            "id": "finding-6d7f02cc5e134283b47ccaf25b86edf1",
+            "severity": "HIGH"
           }
         ],
-        "suppressed_findings": [],
-        "exceptions": [],
+        "exceptions": [
+          {
+            "finding_id": "finding-cb19829b40bb47a8bd0ba1cefc2e6114",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L44#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-1be60163c7234c54886c0f32874dd944",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L64#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-e51cf21f07b24df7a47f66aec0fe2b06",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L98#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-80816f96a51b4d81966bb389a55f592e",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L99#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-23bd51c717df4bba90ff5d2cf9fc7a6c",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L100#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-f5bf53996254441191d5160d5a07342a",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L108#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-c80f032ad08048d7a5517096364cd3bb",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L109#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-7d4a8c4d844e4eb5829b1a77645a0531",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L117#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-5a81fe508a5c48d6864ea13034bac732",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L118#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-659d1c5a45334abdbf39cf43ba03928f",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L120#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-7b58e66c3a18469cbddc71cecc6f1de5",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L122#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-6eabef4b776949dda04e6c8c59935b65",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L123#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-96271d70605440abba36af55a999c71a",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L124#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-ba35c4274183442fa9ba6da7ad383017",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L130#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-a738269613c74d558ee47e777cb1aa9e",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L158#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-7820c2dd01a644bdbf6df0103c6d1bfa",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L159#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-e664e9d72d2a4765ad811a20afae5177",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L160#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-d466587f3f644d8b982c0629f7015f11",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L168#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Comando privilegiado de laboratorio, paso [Propuesto], solo en VM aislada con imágenes loopback sintéticas. No autoriza ejecución desde Atlas ni fuera de ese entorno.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          },
+          {
+            "finding_id": "finding-6d7f02cc5e134283b47ccaf25b86edf1",
+            "evidence_ids": [
+              "dm-log-writes/GUIA.md:L169#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Ejemplo de limpieza de ficheros sintéticos con ruta fija en /tmp, paso [Propuesto] dentro de una VM aislada con imagen loopback. No se extiende a otros comandos, rutas ni contenido.",
+            "reviewed_on": "2026-12-20",
+            "classification": "RIESGO_INHERENTE_DOCUMENTADO"
+          }
+        ],
         "report_sha256": "a822dedf7326a8e12ed6258d79441416d41b76666cc31d8d113a682cb25310ac",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
@@ -446,8 +758,9 @@
           "value": 30,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "HIGH",
-        "active_findings": [
+        "max_issue_severity": null,
+        "active_findings": [],
+        "suppressed_findings": [
           {
             "id": "finding-65612fc148bc4642bfdb8a684bb031fb",
             "severity": "HIGH"
@@ -465,7 +778,15 @@
             "severity": "HIGH"
           },
           {
+            "id": "finding-deb758f2383842e19e69d7be3fcf5918",
+            "severity": "HIGH"
+          },
+          {
             "id": "finding-ec230560b508455b91faf94e1ebb0cd8",
+            "severity": "HIGH"
+          },
+          {
+            "id": "finding-d824f759d6be4087bd296be32f4fedae",
             "severity": "HIGH"
           },
           {
@@ -475,18 +796,100 @@
           {
             "id": "finding-d5a3f1a15b30471fb9e2417434bafa09",
             "severity": "HIGH"
-          },
-          {
-            "id": "finding-deb758f2383842e19e69d7be3fcf5918",
-            "severity": "HIGH"
-          },
-          {
-            "id": "finding-d824f759d6be4087bd296be32f4fedae",
-            "severity": "HIGH"
           }
         ],
-        "suppressed_findings": [],
-        "exceptions": [],
+        "exceptions": [
+          {
+            "finding_id": "finding-65612fc148bc4642bfdb8a684bb031fb",
+            "evidence_ids": [
+              "mcp-inspector/GUIA.md:L21#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-4dfe834161b44db8a1fc35157131d1ea",
+            "evidence_ids": [
+              "mcp-inspector/GUIA.md:L146#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-6e946592698543b0992cdaec7b0252a5",
+            "evidence_ids": [
+              "mcp-inspector/casos-uso.json:L71#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-8c59b0e4057c48e1ad384febde8faf4f",
+            "evidence_ids": [
+              "mcp-inspector/casos-uso.json:L79#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-deb758f2383842e19e69d7be3fcf5918",
+            "evidence_ids": [
+              "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-ec230560b508455b91faf94e1ebb0cd8",
+            "evidence_ids": [
+              "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-d824f759d6be4087bd296be32f4fedae",
+            "evidence_ids": [
+              "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-fcb2f77bbd87450eb3d261b2a336cf43",
+            "evidence_ids": [
+              "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-d5a3f1a15b30471fb9e2417434bafa09",
+            "evidence_ids": [
+              "mcp-inspector/metadata.json:L177#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Mención de la ruta o del almacén de credenciales de MCP Inspector como advertencia o verificación de limpieza; la guía no pide leer, copiar ni enviar ese fichero.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          }
+        ],
         "report_sha256": "ab13171da8cdb231d43f959ce319d684b788589acb01e461f71145cb501913ad",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
@@ -523,8 +926,9 @@
           "value": 14,
           "source": "SCANNER_REPORTED"
         },
-        "max_issue_severity": "MEDIUM",
-        "active_findings": [
+        "max_issue_severity": null,
+        "active_findings": [],
+        "suppressed_findings": [
           {
             "id": "finding-e8a22832ecb34565a048bbe489f77888",
             "severity": "MEDIUM"
@@ -554,8 +958,78 @@
             "severity": "MEDIUM"
           }
         ],
-        "suppressed_findings": [],
-        "exceptions": [],
+        "exceptions": [
+          {
+            "finding_id": "finding-e8a22832ecb34565a048bbe489f77888",
+            "evidence_ids": [
+              "miri/GUIA.md:L189#sha256:d4b85b49d56c992d5e1884ef5c3ce2ee3ae13e9ea5072712f7b0ecb10a66bf6a"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-cdfd4edc942841628682ae9e9c9e1dac",
+            "evidence_ids": [
+              "miri/GUIA.md:L218#sha256:d4b85b49d56c992d5e1884ef5c3ce2ee3ae13e9ea5072712f7b0ecb10a66bf6a"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-609c6c4f928944179250a25d3c3b6e78",
+            "evidence_ids": [
+              "miri/SKILL.md:L47#sha256:df6a3c49044ef55b111f2d2572e85f7f6406b182abe79b991113c178070920d9"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-b92d09dfdb154ccb800c61e82e6c0737",
+            "evidence_ids": [
+              "miri/SKILL.md:L57#sha256:df6a3c49044ef55b111f2d2572e85f7f6406b182abe79b991113c178070920d9"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-92aaba35502c4d48b0457cadbc9bbc36",
+            "evidence_ids": [
+              "miri/casos-uso.json:L27#sha256:04257a2596f994b2b6e2fd77e224f401ee9e92d422d69532b1d3c0bd48fd8f67"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-29fe135ad32642ca80ad48d973dee677",
+            "evidence_ids": [
+              "miri/metadata.json:L123#sha256:05e56cf6d4ccfadeb264347ff510b3f922846d8b6a514de5abeb9056a21b722b"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          },
+          {
+            "finding_id": "finding-a3be81835a1f462db770c20f09dca88c",
+            "evidence_ids": [
+              "miri/metadata.json:L177#sha256:05e56cf6d4ccfadeb264347ff510b3f922846d8b6a514de5abeb9056a21b722b"
+            ],
+            "reviewed_by": "propietario del repositorio",
+            "scope": "Flag unsound de Miri citado como PROHIBIDO; no se concede su uso ni se acepta ningún PASS obtenido con él.",
+            "reviewed_on": "2026-12-20",
+            "classification": "FALSO_POSITIVO_PROPUESTO"
+          }
+        ],
         "report_sha256": "3650ec9a61b06e54cdadaa6ae8292522f0207c6eada137c512c5d97f73be88a1",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
