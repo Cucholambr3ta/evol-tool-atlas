@@ -31,8 +31,10 @@ brew install semgrep
 ```
 
 ```bash
-docker run --rm -v "${PWD}:/src" semgrep/semgrep semgrep scan --config auto
+docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.187.0 semgrep scan --config .semgrep.yml --metrics=off .
 ```
+
+La imagen lleva la etiqueta de la versión de referencia verificada de esta guía (no `latest`) y la configuración es un archivo local `.semgrep.yml`: se evita `--config auto` (ver «Advertencias»).
 
 
 ### macOS
