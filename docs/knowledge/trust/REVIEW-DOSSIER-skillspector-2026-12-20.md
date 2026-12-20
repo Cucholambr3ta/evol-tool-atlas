@@ -112,7 +112,7 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/cargo-mutants` · AT-SEC-011 · CLI / subcomando de Cargo
 - **Qué es:** Herramienta de mutación que inserta fallos y comprueba si los tests los detectan.
 - **Upstream:** https://github.com/sourcefrog/cargo-mutants · versión documentada: 27.1.0
-- **Contenido escaneado:** `artifact_sha256` 6a0fa38cb2fb48a9… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` bcd56362189d7937… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -120,9 +120,9 @@
 
   | Línea | Tipo | Comando |
   |---|---|---|
-  | GUIA.md:26 | red/instalación | `cargo install --locked cargo-mutants` |
-  | GUIA.md:33 | red/instalación | `cargo install --locked cargo-mutants` |
-  | GUIA.md:40 | red/instalación | `cargo install --locked cargo-mutants` |
+  | GUIA.md:26 | red/instalación | `cargo install --locked cargo-mutants --version 27.1.0` |
+  | GUIA.md:33 | red/instalación | `cargo install --locked cargo-mutants --version 27.1.0` |
+  | GUIA.md:40 | red/instalación | `cargo install --locked cargo-mutants --version 27.1.0` |
 
 - **Hallazgos del escáner:** 0 activos; 0 suprimidos con excepción firmada.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
@@ -522,7 +522,7 @@
 - **Ficha:** `02-catalogo/testing-y-auditoria/semgrep` · AT-SEC-001 · CLI / analizador estático (SAST)
 - **Qué es:** Análisis estático basado en patrones y reglas para revisar código y detectar errores o patrones inseguros.
 - **Upstream:** https://github.com/semgrep/semgrep · versión documentada: 1.186.0
-- **Contenido escaneado:** `artifact_sha256` 1a870a6809460876… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 9e115096f2e8550d… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -530,9 +530,9 @@
 
   | Línea | Tipo | Comando |
   |---|---|---|
-  | GUIA.md:27 | red/instalación | `python3 -m pip install --user semgrep` |
+  | GUIA.md:27 | red/instalación | `python3 -m pip install --user semgrep==1.186.0` |
   | GUIA.md:35 | borrado, red/instalación | `docker run --rm -v "${PWD}:/src" semgrep/semgrep:1.186.0 semgrep scan --config .semgrep.yml --metrics=off .` |
-  | GUIA.md:53 | red/instalación | `python -m pip install semgrep` |
+  | GUIA.md:53 | red/instalación | `python -m pip install semgrep==1.186.0` |
 
 - **Hallazgos del escáner:** 0 activos; 0 suprimidos con excepción firmada.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):

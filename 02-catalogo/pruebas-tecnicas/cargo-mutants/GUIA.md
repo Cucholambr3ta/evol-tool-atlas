@@ -23,21 +23,21 @@ Se instala como subcomando de Cargo. El proyecto recomienda `--locked`. El Atlas
 ### Linux
 
 ```bash
-cargo install --locked cargo-mutants
+cargo install --locked cargo-mutants --version 27.1.0
 ```
 
 
 ### macOS
 
 ```bash
-cargo install --locked cargo-mutants
+cargo install --locked cargo-mutants --version 27.1.0
 ```
 
 
 ### Windows
 
 ```powershell
-cargo install --locked cargo-mutants
+cargo install --locked cargo-mutants --version 27.1.0
 ```
 
 

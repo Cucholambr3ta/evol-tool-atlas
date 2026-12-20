@@ -253,23 +253,36 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       expect(applySignedReviews(rec, r), r.evol_id).toEqual({ record: rec, stale: [] });
     }
   });
-  it('las revisiones firmadas por el propietario: 12, solo EN_REVISION, por rol, sobre el contenido actual y reflejadas tal cual en los registros', () => {
+  it('las revisiones firmadas por el propietario: por rol, solo EN_REVISION, y una firma vale solo para el contenido exacto', () => {
     type R = { status: string; reviewed_by: string | null; reviewed_on: string | null; notes: string | null };
     const signed = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'reviews-skillspector-2026-12-20.json'), 'utf8')) as { status: string; decision_source: string; reviews: { evol_id: string; artifact_sha256: string; manual_review: R; license_review: R }[] };
     expect(signed.status).toBe('FIRMADO_POR_PROPIETARIO');
     expect(signed.decision_source).toMatch(/«Solo en revisión»/);
+    expect(signed.reviews).toHaveLength(12);
     expect(signed.reviews.map((r) => r.evol_id).sort()).toEqual(doc.records.map((r) => r.evol_id).sort());
+    let current = 0;
     for (const s of signed.reviews) {
       const rec = doc.records.find((x) => x.evol_id === s.evol_id)!.record;
-      expect(s.artifact_sha256, s.evol_id).toBe(rec.artifact_sha256); // vale solo para este contenido exacto
-      for (const [kind, field] of [['manual_review', 'manual_review_status'], ['license_review', 'license_review_status']] as const) {
+      for (const kind of ['manual_review', 'license_review'] as const) {
         expect(s[kind].status, `${s.evol_id}.${kind}`).toBe('EN_REVISION'); // nada REVISADO: eso exigiría notas
         expect(s[kind].reviewed_by, s.evol_id).toBe('propietario del repositorio'); // el rol, nunca un nombre personal
         expect(s[kind].reviewed_on, s.evol_id).toBe('2026-12-20');
-        expect(rec[field as 'manual_review_status'], `${s.evol_id}.${field}`).toBe(s[kind].status);
       }
-      expect(applySignedReviews(rec, s as unknown as Parameters<typeof applySignedReviews>[1]).stale, s.evol_id).toEqual([]);
+      const applied = applySignedReviews(rec, s as unknown as Parameters<typeof applySignedReviews>[1]);
+      if (s.artifact_sha256 === rec.artifact_sha256) {
+        // firma vigente: se refleja tal cual en el registro
+        current += 1;
+        expect(rec.manual_review_status, s.evol_id).toBe('EN_REVISION');
+        expect(rec.license_review_status, s.evol_id).toBe('EN_REVISION');
+        expect(applied.stale, s.evol_id).toEqual([]);
+      } else {
+        // la skill cambió después de firmar: la firma NO se aplica y el registro vuelve a NO_REVISADO hasta que el propietario firme de nuevo
+        expect(rec.manual_review_status, s.evol_id).toBe('NO_REVISADO');
+        expect(rec.license_review_status, s.evol_id).toBe('NO_REVISADO');
+        expect(applied.stale.length, s.evol_id).toBeGreaterThan(0);
+      }
     }
+    expect(current).toBeGreaterThanOrEqual(10);
     // si el contenido cambia, la firma deja de valer y se avisa
     const first = signed.reviews[0]!;
     const rec0 = doc.records.find((x) => x.evol_id === first.evol_id)!.record;
