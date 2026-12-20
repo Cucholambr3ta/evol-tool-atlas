@@ -6,6 +6,7 @@
   "fecha_verificacion": "2026-11-22",
   "version_release_verificada": "1.0.4",
   "categoria": "Seguridad · Redes",
+  "categoria_atlas": "proxy",
   "ubicacion": "02-catalogo/seguridad/catalogo/3proxy",
   "descripcion": "Servidor proxy ligero y configurable. Permite probar encaminamiento, autenticación y políticas de acceso en redes aisladas.",
   "caso_uso_evol": "Laboratorios de proxies y pruebas de configuración de servicios de red con autorización explícita.",
