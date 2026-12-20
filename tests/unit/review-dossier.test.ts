@@ -28,10 +28,10 @@ describe('D018-T05 · plantilla de revisión', () => {
       }
     }
   });
-  it('los registros siguen sin revisión humana ni de licencia: preparar no equivale a revisar', () => {
+  it('ningún registro está REVISADO: el dossier prepara, la firma del propietario es lo único que cambia el estado', () => {
     for (const { evol_id: id, record: r } of records.records) {
-      expect(r.manual_review_status, id).toBe('NO_REVISADO');
-      expect(r.license_review_status, id).toBe('NO_REVISADO');
+      expect(['NO_REVISADO', 'EN_REVISION'], id).toContain(r.manual_review_status);
+      expect(['NO_REVISADO', 'EN_REVISION'], id).toContain(r.license_review_status);
     }
   });
 });
@@ -39,7 +39,8 @@ describe('D018-T05 · plantilla de revisión', () => {
 describe('D018-T05 · dossier de revisión', () => {
   it('dice claramente que no es una revisión y tiene una sección por skill con sus dos listas', () => {
     expect(dossier).toMatch(/Esto NO es una revisión/);
-    expect(dossier).toMatch(/siguen `NO_REVISADO` en los 12 registros/);
+    expect(dossier).toMatch(/solo cambian por el fichero firmado `reviews-skillspector-2026-12-20.json`/);
+    expect(dossier).toMatch(/sin él, siguen `NO_REVISADO`/);
     for (const { evol_id: id } of records.records) {
       expect(dossier, id).toContain(`\n## ${id}\n`);
     }

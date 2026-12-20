@@ -1,0 +1,200 @@
+{
+  "schema_version": "evol-tool-atlas/signed-reviews/1",
+  "status": "FIRMADO_POR_PROPIETARIO",
+  "note": "Revisiones dictadas por el propietario el 2026-12-20. Las 12 skills quedan EN_REVISION, tanto la revisión humana como la de licencia: nada está REVISADO. Cada revisión vale solo para el artefacto exacto (artifact_sha256); si la skill cambia, deja de aplicarse. reviewed_by es el rol, nunca un nombre personal.",
+  "decision_source": "Instrucción del propietario en el chat del proyecto el 2026-12-20, skill por skill, tras ver el resumen de cada una: «Solo en revisión».",
+  "reviews": [
+    {
+      "evol_id": "cargo-audit",
+      "artifact_sha256": "9771d3c01b696d05f24369be6798b3b42a0218113a41ca72825b8d5b2c74c882",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "cargo-fuzz",
+      "artifact_sha256": "896ba13cfaacec93954ce02d5a78671e58ff40d61970f17ea49699b76a520e85",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "cargo-mutants",
+      "artifact_sha256": "6a0fa38cb2fb48a9802f52a9e73d1951b3b6f687c53c0e841a8e438290dd76a8",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "dm-flakey",
+      "artifact_sha256": "7a5cd673b88ca09b6c9b03d6219d6fdddfbe85c18ff75d9e7921c398bf504460",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "dm-log-writes",
+      "artifact_sha256": "abdc7c8e78d289f683bc86e17a982b1b7b3340c60f7bdb3243ad0794740201f4",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "gitleaks",
+      "artifact_sha256": "0cb13d063cdb70860433d94c0f3c54f15bf7a3ea58de3f5310be10e3bc5b6dde",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "loom",
+      "artifact_sha256": "c049762d36320739fbb68695b478922253da23ad2aea002b822f7ee542966bfd",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "mcp-inspector",
+      "artifact_sha256": "b34abf268b8e60b471ad54ba71ef1278b3721c0b6c3e8dd68304dc176cf3fa7c",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "miri",
+      "artifact_sha256": "c39ec254defa7ffd32a090a846a4151624af523550608bfb044f69118c0b9fb5",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "promptfoo",
+      "artifact_sha256": "9eb291252b6b2456cbe270ed9a3b8b462a7a6a6cafe2effcfdfac8cbbe892aac",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "proptest",
+      "artifact_sha256": "ddce6b6dcc4c1d1913769254c910617fec204e9e84f1eb7deda511aa1f071f47",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    },
+    {
+      "evol_id": "semgrep",
+      "artifact_sha256": "1a870a68094608761f1a38365a80cbac66d9dbcf590806238030285176025950",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      }
+    }
+  ]
+}
