@@ -54,8 +54,7 @@ describe('D018-T05 · dossier de revisión', () => {
     expect(dossier).toMatch(/licencia ambigua o en transición/);
     expect(dossier).toMatch(/LGPL/);
     const total = records.records.reduce((n, r) => n + r.record.suppressed_findings.length, 0);
-    expect(total).toBe(38); // 9 de mcp-inspector están activos: su excepción firmada era de un contenido anterior
-    expect(records.records.reduce((n, r) => n + r.record.suppressed_findings.length + (r.record as unknown as { active_findings: unknown[] }).active_findings.length, 0)).toBe(47);
+    expect(total).toBe(47);
   });
   it('no filtra rutas locales ni afirma que algo sea seguro', () => {
     expect(dossier).not.toMatch(/\/home\/|\/mnt\/evol/);

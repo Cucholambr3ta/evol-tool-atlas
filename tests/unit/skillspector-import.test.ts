@@ -157,8 +157,8 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     expect(drafts.drafts.map((d) => `${d.evol_id}:${d.finding_id}`).sort()).toEqual(active);
     expect(drafts.drafts).toHaveLength(47);
     const sha = new Map(doc.records.map((x) => [x.evol_id, x.record.artifact_sha256]));
-    const signedAll = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-skillspector-2026-12-20.json'), 'utf8')) as { exceptions: { evol_id: string; artifact_sha256: string }[] };
-    const signedSha = new Map(signedAll.exceptions.map((e) => [e.evol_id, e.artifact_sha256]));
+    const signedAll = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-skillspector-2026-12-20.json'), 'utf8')) as { exceptions: { evol_id: string; artifact_sha256: string; renewal_of?: string }[] };
+    const signedSha = new Map(signedAll.exceptions.filter((e) => e.renewal_of === undefined).map((e) => [e.evol_id, e.artifact_sha256]));
     for (const d of drafts.drafts) {
       expect(d.reviewed_by, d.finding_id).toBeNull();
       expect(d.decision, d.finding_id).toBeNull();
@@ -180,6 +180,8 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
     const drafts = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-draft-skillspector-2026-12-20.json'), 'utf8')) as { drafts: SignedException[] };
     expect(signed.status).toBe('FIRMADO_POR_PROPIETARIO');
     expect(signed.decision_source).toMatch(/Aplicar excepciones A–D/);
+    // Las 47 originales (las renovaciones llevan renewal_of y se comprueban en exception-renewal.test.ts).
+    signed.exceptions = signed.exceptions.filter((e) => (e as { renewal_of?: string }).renewal_of === undefined);
     expect(signed.exceptions).toHaveLength(47);
     const strip = (e: SignedException & Obj) => ({ ...e, reviewed_by: null, decision: null, reviewed_on: undefined });
     expect(signed.exceptions.map(strip)).toEqual(drafts.drafts.map((d) => ({ ...d, reviewed_on: undefined })));
