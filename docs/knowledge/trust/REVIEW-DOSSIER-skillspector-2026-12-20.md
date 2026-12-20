@@ -14,11 +14,11 @@
 | [cargo-fuzz](#cargo-fuzz) | 0 | 0 | 3 | 0 | MIT OR Apache-2.0 |
 | [cargo-mutants](#cargo-mutants) | 0 | 0 | 3 | 0 | MIT |
 | [dm-flakey](#dm-flakey) | 11 | 7 | 0 | 12 | GPL-2.0-only |
-| [dm-log-writes](#dm-log-writes) | 18 | 13 | 1 | 0 | Kernel target: GPL-2.0-only |
+| [dm-log-writes](#dm-log-writes) | 18 | 13 | 1 | 19 | Kernel target: GPL-2.0-only |
 | [gitleaks](#gitleaks) | 0 | 0 | 3 | 0 | MIT |
 | [loom](#loom) | 0 | 0 | 0 | 0 | MIT |
 | [mcp-inspector](#mcp-inspector) | 0 | 0 | 11 | 9 | Apache-2.0 |
-| [miri](#miri) | 0 | 0 | 0 | 0 | MIT OR Apache-2.0 |
+| [miri](#miri) | 0 | 0 | 0 | 7 | MIT OR Apache-2.0 |
 | [promptfoo](#promptfoo) | 0 | 0 | 5 | 0 | MIT |
 | [proptest](#proptest) | 0 | 0 | 0 | 0 | MIT OR Apache-2.0 |
 | [semgrep](#semgrep) | 0 | 1 | 3 | 0 | LGPL-2.1 |
@@ -235,7 +235,9 @@
   | GUIA.md:124 | privilegiado, disco | `sudo dmsetup remove log-lab` |
   | … | | (+6 líneas más en la guía) |
 
-- **Hallazgos del escáner:** 19 activos; 0 suprimidos con excepción firmada (grupos A: 1, B: 18).
+- **Hallazgos del escáner:** 0 activos; 19 suprimidos con excepción firmada (grupos A: 2, B: 36); puntuación del escáner 33 (informativa).
+  - ⚠ `GUIA.md:130`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
+  - ⚠ `GUIA.md:160`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
   - ⚠ `GUIA.md:130`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
   - ⚠ `GUIA.md:160`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
@@ -255,6 +257,7 @@
 - [ ] Los 18 comandos con `sudo`: ¿cada uno está en un paso marcado como propuesto y acotado a un entorno aislado (VM, imágenes loopback)?
 - [ ] Borrado y escritura de disco: ¿usan rutas fijas y sintéticas, sin comodines ni rutas del anfitrión?
 - [ ] El único comando de red o instalación: ¿están fijados a versión y descritos como pasos propuestos que Atlas no ejecuta?
+- [ ] Las 19 excepciones firmadas: ¿el alcance de cada grupo sigue siendo correcto tras leer la guía entera?
 
 ### Lista de comprobación · licencia
 
@@ -405,7 +408,7 @@
 ### Hechos para la revisión humana
 
 - **Superficie de comandos de `GUIA.md`:** 9 bloques de código; privilegiado: 0, borrado: 0, disco: 0, red/instalación: 0.
-- **Hallazgos del escáner:** 7 activos; 0 suprimidos con excepción firmada (grupos D: 7).
+- **Hallazgos del escáner:** 0 activos; 7 suprimidos con excepción firmada (grupos D: 14); puntuación del escáner 14 (informativa).
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
   - **Esta skill es estrictamente documental y NO autoriza instalar toolchains 'nightly'/componentes, limpiar cachés compartidas ni compilar o interpretar crates desde EVOL Tool Atlas o su PWA.**
   - **Aislamiento efectivo obligatorio:** prohibido ejecutar Miri sobre código externo fuera de contenedor/VM efímero, sin red saliente, no-root y sin secretos ('build.rs' y proc-macros compilan nativamente en el host antes de Miri).
@@ -421,6 +424,7 @@
 - [ ] Contrastar 3 comandos o versiones al azar con la fuente oficial citada en «Referencias»: ¿coinciden?
 - [ ] Las URLs de «Referencias»: ¿son todas del upstream oficial?
 - [ ] Salidas, trazas y contenido escaneado: ¿se tratan como datos no confiables y nunca como instrucciones?
+- [ ] Las 7 excepciones firmadas: ¿el alcance de cada grupo sigue siendo correcto tras leer la guía entera?
 
 ### Lista de comprobación · licencia
 
