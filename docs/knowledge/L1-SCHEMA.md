@@ -136,3 +136,18 @@ Ejecutada por el propietario con `--live`, en tres tramos con `--resume` (el mod
 Casos fallidos: `dm-log-writes-ambiguo` y `promptfoo-ambiguo` (no activó nada); `semgrep-activar` (añadió `gitleaks`); `semgrep-ambiguo` (añadió `miri`).
 
 Alcance: son conteos sobre estos 36 casos con un solo modelo; no son una tasa de población, no miden la calidad ni la seguridad de las skills y no conceden permiso de ejecución. Las peticiones entre tramos superan en total las 36 (el tope de 36 se aplica por ejecución). Nada se marca como aprobado.
+
+#### Segunda medición y comparación (2026-12-19)
+
+Ejecutada por el propietario con `--live`, en una sola ejecución sin `--resume` (36 peticiones, 0 reintentos de conexión). Informe local `~/.cache/evol-tool-atlas/knowledge-eval/eval-1797724313274.json`, sha256 `f88caf31606a499c950c952dfcabe53d94b3348c4b9644dab909a41b435920b2`. Mismo conjunto de casos (`cases_sha256` idéntico al de la primera medición).
+
+| | `nvidia/nemotron-3.5-lightning-30b-a3b` | `qwen/qwen4-35b-a3b` |
+|---|---|---|
+| M-14 selección correcta | 20 de 24 | **24 de 24** |
+| M-15 activaciones incorrectas | 2, en 2 de 36 casos | **0**, en 0 de 36 casos |
+| ACTIVATE / AMBIGUOUS | 11/12 · 9/12 | 12/12 · 12/12 |
+| NO_ACTIVATE sin activaciones | 12/12 | 12/12 |
+
+Un intento previo con `nvidia/nemotron-3-ultra-550b-a55b` terminó `NO_MEDIDO` en el primer caso (`HTTP_400`: el servicio de NVIDIA informó la función del modelo como `DEGRADED`, es decir, un fallo del despliegue y no de la petición); no hay medición de ese modelo.
+
+Cómo leerlo: la diferencia es real sobre estos 36 casos, pero no ordena a los modelos en general. Un 24/24 puede indicar que los casos son fáciles para un modelo mejor (en los ambiguos cada caso tiene una skill evidente); es una hipótesis, no una conclusión. Son conteos con un modelo por columna y temperatura 0: no son una tasa de población, no miden la calidad ni la seguridad de las skills y no conceden permiso de ejecución. Nada se marca como aprobado.
