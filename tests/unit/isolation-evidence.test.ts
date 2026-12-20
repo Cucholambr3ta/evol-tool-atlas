@@ -92,7 +92,9 @@ describe('D018-T05 · evidencia registrada', () => {
       const s = summary.scans.find((x) => x.evol_id === id)!;
       expect(r.egress_verified, id).toBe(s.egress_verified);
       expect(missingAccreditation(r), id).not.toContain('aislamiento_de_red');
-      expect(evaluateTrust(r).caveat ?? '', id).toMatch(/No equivale a SAFE/);
+      const verdict = evaluateTrust(r);
+      if (verdict.verdict === 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA') expect(verdict.caveat ?? '', id).toMatch(/No equivale a SAFE/);
+      else expect(verdict.verdict, id).toBe('CON_HALLAZGOS_ACTIVOS');
     }
   });
   it('el runner existe, usa argumentos en lista (sin shell) y no instala nada; el importador no ejecuta procesos', () => {

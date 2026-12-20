@@ -29,7 +29,7 @@ describe('D018-T09 · datos derivados', () => {
     expect(r.status, r.stderr).toBe(0);
   });
   it('refleja solo lo que existe: 6 fichas con L1, 12 skills y los 12 escaneos registrados', () => {
-    expect(knowledgeData.totals).toEqual({ records_with_l1: 6, skills: 12, trust_evaluated: 12, trust_with_active_findings: 0, trust_suppressed_findings: 47, trust_stale: 0, trust_egress_verified: 12 });
+    expect(knowledgeData.totals).toEqual({ records_with_l1: 6, skills: 12, trust_evaluated: 12, trust_with_active_findings: 1, trust_suppressed_findings: 38, trust_stale: 0, trust_egress_verified: 12 });
     expect(knowledgeData.records).toHaveLength(6);
     expect(knowledgeData.trust).toHaveLength(12);
   });

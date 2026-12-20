@@ -148,19 +148,19 @@
         {
           "archivo": "metadata.json",
           "estado": "modificado",
-          "sha256": "50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381",
+          "sha256": "a763c8d63b27f9eca6b2235ff7b670412d5ef7898231be552bc20e650788824a",
           "sha256_anterior": "8f215df4120b5d880325ea032ae633bf9b259807bddcb9accca5f4cba66f9d59"
         },
         {
           "archivo": "README.md",
           "estado": "modificado",
-          "sha256": "4231afb7bf987765a9a97dc9b6b7d6dc40fe1ab9d2040a08056f329d86163162",
+          "sha256": "76e3026af14ecb920eb0cf9a7ceee053d5945d1d0f9c951727315cbe80e6d307",
           "sha256_anterior": "4a84dbb50a9673f11e79f5fdb52e33ad6122e9195f8ff3eb20d2ac2a1a45917e"
         },
         {
           "archivo": "GUIA.md",
           "estado": "modificado",
-          "sha256": "f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2",
+          "sha256": "553ba0007e6fa18dd8b9bb116ee954d44111a9ab3df1cd938092d35de698240f",
           "sha256_anterior": "a4375962c6dff0958aa30d9af49560b7e61b1b960517b09555b88506e05aab08"
         },
         {
@@ -183,7 +183,7 @@
         {
           "archivo": "evidencias.json",
           "estado": "modificado",
-          "sha256": "518ec11ab5dd19206d9e4b59627461dd699b1e1c84e108845dfc086ad6d899cb",
+          "sha256": "9e78fa6eaba26aef4b82b60db457d2f81b253b3f9fb05e60422baf0044539939",
           "sha256_anterior": "2b32e6554960da81aefc4eaed1187762ca62469f10aaf1079672ad1183a674a6"
         },
         {
