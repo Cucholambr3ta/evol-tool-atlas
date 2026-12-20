@@ -195,6 +195,42 @@
         "reviewed_on": "2026-12-20",
         "notes": null
       }
+    },
+    {
+      "evol_id": "cargo-mutants",
+      "artifact_sha256": "bcd56362189d79370b9ab07ad6fc51bcf819e0ad7e6c805d524975073770c408",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "renewal_of": "6a0fa38cb2fb48a9802f52a9e73d1951b3b6f687c53c0e841a8e438290dd76a8",
+      "decision_source": "Instrucción del propietario en el chat del proyecto el 2026-12-20: «Sí, renovar», tras fijar versiones en las guías (PR #68)."
+    },
+    {
+      "evol_id": "semgrep",
+      "artifact_sha256": "9e115096f2e8550d0fc054b66fb6b10468f929828f1950bcc2b4d1a35f5ebc3c",
+      "manual_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "license_review": {
+        "status": "EN_REVISION",
+        "reviewed_by": "propietario del repositorio",
+        "reviewed_on": "2026-12-20",
+        "notes": null
+      },
+      "renewal_of": "1a870a68094608761f1a38365a80cbac66d9dbcf590806238030285176025950",
+      "decision_source": "Instrucción del propietario en el chat del proyecto el 2026-12-20: «Sí, renovar», tras fijar versiones en las guías (PR #68)."
     }
   ]
 }

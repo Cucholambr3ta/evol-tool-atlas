@@ -123,7 +123,10 @@ if (fs.existsSync(reviewsFile)) {
   const known = new Set(records.map((r) => r.evol_id));
   for (const e of signed.reviews) if (!known.has(e.evol_id)) { console.error(`Revisión para una skill desconocida: ${e.evol_id}`); process.exit(2); }
   for (const r of records) {
-    const entry = signed.reviews.find((e) => e.evol_id === r.evol_id);
+    // Una renovación se añade al fichero y las firmas antiguas se conservan como historial:
+    // vale la que coincide con el contenido actual; si ninguna coincide, la última (se avisa como obsoleta).
+    const mine = signed.reviews.filter((e) => e.evol_id === r.evol_id);
+    const entry = mine.find((e) => e.artifact_sha256 === r.record.artifact_sha256) ?? mine[mine.length - 1];
     if (!entry) continue;
     const applied = applySignedReviews(r.record, entry);
     r.record = applied.record;
