@@ -24,7 +24,7 @@ La vía principal documentada es el paquete de Python. También existen Homebrew
 ### Linux
 
 ```bash
-python3 -m pip install --user semgrep
+python3 -m pip install --user semgrep==1.186.0
 ```
 
 ```bash
@@ -50,7 +50,7 @@ También puede usarse el paquete de Python con pip.
 ### Windows
 
 ```powershell
-python -m pip install semgrep
+python -m pip install semgrep==1.186.0
 ```
 
 El soporte nativo en Windows no se verificó en esta ficha; si aparece un problema de dependencias, usar contenedor o WSL2 y registrarlo como limitación.
