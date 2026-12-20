@@ -1040,7 +1040,7 @@
       "evol_id": "promptfoo",
       "record": {
         "artifact_revision": "56a631ff316cdc4b367398d4d3c61c27ecc263dcc303e762ba7937c4140fc78c",
-        "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
+        "artifact_sha256": "7414be687053bc81fa60b34a1adef610a5b406bc237629fe226e93e94c3f217d",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -1070,7 +1070,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "de3fb1da737485ff75e01d297a58a3aa516580ed42d81596818fb44897e65315",
+        "report_sha256": "1cce2b5a6e35a17f3a96de6edcd5cf8cf8ee8d7fbee736159a4b1113eb9e63f5",
         "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",

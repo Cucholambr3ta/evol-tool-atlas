@@ -438,7 +438,7 @@
 - **Ficha:** `02-catalogo/seguridad/catalogo/promptfoo` · AT-SEC-002 · CLI / framework de evaluación de LLM
 - **Qué es:** Evaluación de prompts, agentes y aplicaciones LLM mediante casos reproducibles.
 - **Upstream:** https://github.com/promptfoo/promptfoo · versión documentada: 0.126.0
-- **Contenido escaneado:** `artifact_sha256` 1f952a4c04f8fede… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 7414be687053bc81… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -446,11 +446,11 @@
 
   | Línea | Tipo | Comando |
   |---|---|---|
-  | GUIA.md:26 | red/instalación | `npm install -g promptfoo@0.126.0` |
-  | GUIA.md:30 | red/instalación | `npx promptfoo@0.126.0 --version` |
-  | GUIA.md:37 | red/instalación | `npm install -g promptfoo@0.126.0` |
-  | GUIA.md:46 | red/instalación | `npm install -g promptfoo@0.126.0` |
-  | GUIA.md:59 | red/instalación | `npx promptfoo@0.126.0 --help / head` |
+  | GUIA.md:27 | red/instalación | `npm install -g promptfoo@0.126.0` |
+  | GUIA.md:31 | red/instalación | `npx promptfoo@0.126.0 --version` |
+  | GUIA.md:38 | red/instalación | `npm install -g promptfoo@0.126.0` |
+  | GUIA.md:47 | red/instalación | `npm install -g promptfoo@0.126.0` |
+  | GUIA.md:60 | red/instalación | `npx promptfoo@0.126.0 --help / head` |
 
 - **Hallazgos del escáner:** 0 activos; 0 suprimidos con excepción firmada.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):

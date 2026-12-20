@@ -733,7 +733,7 @@
         "provider": "NVIDIA SkillSpector",
         "version": "2.14.0",
         "date": "2026-12-20",
-        "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
+        "artifact_sha256": "7414be687053bc81fa60b34a1adef610a5b406bc237629fe226e93e94c3f217d",
         "files_reviewed": 9,
         "files_not_reviewed": 0,
         "complete": true,

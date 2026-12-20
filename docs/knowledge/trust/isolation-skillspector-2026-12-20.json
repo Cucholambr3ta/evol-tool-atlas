@@ -271,7 +271,7 @@
       "evol_id": "promptfoo",
       "egress_verified": true,
       "reasons": [],
-      "report_sha256": "de3fb1da737485ff75e01d297a58a3aa516580ed42d81596818fb44897e65315",
+      "report_sha256": "1cce2b5a6e35a17f3a96de6edcd5cf8cf8ee8d7fbee736159a4b1113eb9e63f5",
       "scan_exit_code": 0,
       "trace": {
         "syscalls": {

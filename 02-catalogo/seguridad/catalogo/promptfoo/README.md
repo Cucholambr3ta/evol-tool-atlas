@@ -13,7 +13,7 @@ Regresiones de prompts, flujos y defensas de agentes EVOL.
 - Estado: EVALUACION
 - Fecha de consulta: 2026-11-22
 - Versión histórica del inventario registro documental: `0.120.20` (NO implica versión actual).
-- Versión actual: **no comprobada**.
+- Última versión anunciada (npm, publicada el 2026-12-13 y consultada el 2026-12-20): `0.128.0`, sin verificar ni probar.
 - Instalación en host: **no verificada**.
 - Funcionamiento en CachyOS: **no probado**.
 - Aprobación: **pendiente**.

@@ -154,7 +154,7 @@
     },
     {
       "evol_id": "promptfoo",
-      "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
+      "artifact_sha256": "7414be687053bc81fa60b34a1adef610a5b406bc237629fe226e93e94c3f217d",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
