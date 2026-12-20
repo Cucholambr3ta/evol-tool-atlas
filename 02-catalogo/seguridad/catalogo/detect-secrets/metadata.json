@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "auditoria-codigo",
+  "categoria_atlas": "auditoria-codigo",
   "categoria_origen": "grupo-code-audit",
   "descripcion_historica": "An enterprise friendly way of detecting and preventing secrets in code.",
   "detalle_contraste": "Fuente enlazada en el corpus y verificada por su expediente de enlaces el 21-11-2026; mantenimiento actual no inferido.",

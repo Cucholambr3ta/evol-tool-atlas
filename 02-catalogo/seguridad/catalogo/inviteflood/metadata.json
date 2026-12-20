@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades. Únicamente pruebas de carga autorizadas en red/laboratorio aislado; no se incluyen comandos de ataque ni herramientas ejecutables.",
   "aprobado_para_instalacion": false,
   "categoria": "dos",
+  "categoria_atlas": "dos",
   "categoria_origen": "grupo-dos",
   "descripcion_historica": "Flood a device with INVITE requests.",
   "detalle_contraste": "Fuente enlazada en el corpus y verificada por su expediente de enlaces el 21-11-2026; mantenimiento actual no inferido.",

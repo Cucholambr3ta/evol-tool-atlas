@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "bluetooth",
+  "categoria_atlas": "bluetooth",
   "categoria_origen": "grupo-bluetooth",
   "descripcion_historica": "Bluetooth Low Energy Swiss-army knife.",
   "detalle_contraste": "Repositorio identificado de BTLEJack.",

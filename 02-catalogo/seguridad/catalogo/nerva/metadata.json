@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "fingerprinting",
+  "categoria_atlas": "fingerprinting",
   "categoria_origen": "grupo-fingerprint",
   "descripcion_historica": "Fast service fingerprinting CLI for 170+ protocols (TCP/UDP/SCTP).",
   "detalle_contraste": "Repositorio con documentación y releases de Nerva.",

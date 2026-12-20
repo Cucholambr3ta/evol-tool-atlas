@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "bluetooth",
+  "categoria_atlas": "bluetooth",
   "categoria_origen": "grupo-bluetooth",
   "descripcion_historica": "A Bluetooth scanner and sniffer written to do a single task, log devices that are in discoverable mode.",
   "detalle_contraste": "El dominio original ya no resuelve; se localizó código del proyecto Bluelog en GitHub.",

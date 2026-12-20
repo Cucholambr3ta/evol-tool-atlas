@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "auditoria-codigo",
+  "categoria_atlas": "auditoria-codigo",
   "categoria_origen": "grupo-code-audit",
   "descripcion_historica": "Generic CLI tool to launch project analysis on SonarQube servers.",
   "detalle_contraste": "Documentación oficial del escáner Sonar; revisar los requisitos de servicio/licencia.",

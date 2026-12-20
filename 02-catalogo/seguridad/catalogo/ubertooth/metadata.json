@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "bluetooth",
+  "categoria_atlas": "bluetooth",
   "categoria_origen": "grupo-bluetooth",
   "descripcion_historica": "A 2.4 GHz wireless development board suitable for Bluetooth experimentation. Open source hardware and software. Tools only.",
   "detalle_contraste": "Proyecto oficial de Great Scott Gadgets para Ubertooth.",

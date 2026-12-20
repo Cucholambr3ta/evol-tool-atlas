@@ -2,6 +2,7 @@
   "advertencia": "No se verificó instalación en CachyOS, compatibilidad, mantenimiento, licencia específica ni estado de vulnerabilidades.",
   "aprobado_para_instalacion": false,
   "categoria": "voip",
+  "categoria_atlas": "voip",
   "categoria_origen": "grupo-voip",
   "descripcion_historica": "Set of tools to audit SIP based VoIP Systems.",
   "detalle_contraste": "Fuente enlazada en el corpus y verificada por su expediente de enlaces el 21-11-2026; mantenimiento actual no inferido.",
