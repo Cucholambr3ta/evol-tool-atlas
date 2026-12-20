@@ -1,6 +1,6 @@
 import { el, isSafeHttpUrl } from '../lib/dom';
 import { renderBreadcrumbs } from '../components/breadcrumbs';
-import { identityLabel, knowledgeData, shortLicense, skillForTool, getKnowledgeRecord } from '../lib/knowledge-data';
+import { coverageLabel, identityLabel, knowledgeData, severityLabel, shortLicense, skillForTool, getKnowledgeRecord, trustFor, verdictLabel } from '../lib/knowledge-data';
 
 const notMeasured = (): HTMLElement => el('span', { className: 'pill pill-muted', text: 'No medido' });
 
@@ -16,6 +16,17 @@ function pageHeader(label: string, title: string, subtitle: string): HTMLElement
 
 function notice(title: string, text: string): HTMLElement {
   return el('section', { className: 'notice-box' }, el('div', null, el('h2', { text: title }), el('p', { text })));
+}
+
+/** Etiquetas de seguridad de una skill: veredicto del escaneo y, si las hay, supresiones. Nunca «seguro». */
+function trustPills(toolId: string): HTMLElement[] {
+  const t = trustFor(toolId);
+  if (!t || t.verdict === 'NO_EVALUADO') return [el('span', { className: 'pill pill-muted', text: t?.stale ? 'Seguridad: registro obsoleto' : 'Seguridad: no evaluada' })];
+  const pills = [el('span', { className: 'pill pill-muted', text: `Escaneo: ${verdictLabel(t.verdict).toLowerCase()}` })];
+  const scan = t.scan;
+  if (scan && scan.active_findings > 0) pills.push(el('span', { className: 'pill pill-accent', text: `${scan.active_findings} hallazgos activos` }));
+  if (scan && scan.suppressed_findings > 0) pills.push(el('span', { className: 'pill pill-muted', text: `${scan.suppressed_findings} suprimidos con excepción` }));
+  return pills;
 }
 
 function identityPill(status: Parameters<typeof identityLabel>[0]): HTMLElement {
@@ -84,7 +95,7 @@ export function renderSkillsView(): HTMLElement {
       el(
         'div',
         { className: 'pill-row' },
-        el('span', { className: 'pill pill-muted', text: 'Seguridad: no evaluada' }),
+        ...trustPills(s.evol_id),
         el('span', { className: 'pill pill-muted', text: 'Ejecución: no concedida' }),
         el('a', { className: 'btn btn-sm', attrs: { href: `#/herramienta/${encodeURIComponent(s.evol_id)}` }, text: 'Ver ficha' }),
       ),
@@ -104,23 +115,37 @@ export function renderTrustView(): HTMLElement {
   const nameOf = new Map(skills.map((s) => [s.evol_id, s.name ?? s.evol_id]));
   const kpi = (label: string, value: string) =>
     el('article', { className: 'card' }, el('span', { className: 'kpi-label', text: label }), el('span', { className: 'kpi-sub' }, el('strong', { text: value })));
+  const reviewed = trust.filter((t) => t.scan?.manual_review === 'REVISADO').length;
   const rows = trust.map((t) =>
     el(
       'tr',
       null,
-      el('td', { text: nameOf.get(t.evol_id) ?? t.evol_id }),
-      el('td', null, el('span', { className: 'pill pill-muted', text: t.verdict === 'NO_EVALUADO' ? 'No evaluado' : t.verdict })),
-      el('td', { text: '—' }),
-      el('td', { text: '—' }),
+      el('td', null, el('a', { attrs: { href: `#/herramienta/${encodeURIComponent(t.evol_id)}` }, text: nameOf.get(t.evol_id) ?? t.evol_id })),
+      el(
+        'td',
+        null,
+        el('strong', { text: verdictLabel(t.verdict, t.stale) }),
+        ...(t.scan ? [el('div', { className: 'kpi-sub', text: `${t.scan.provider} ${t.scan.version} · ${t.scan.date}` })] : []),
+      ),
+      el('td', { text: coverageLabel(t.scan) }),
+      el('td', { text: t.scan ? String(t.scan.active_findings) : '—' }),
+      el('td', { text: t.scan ? (t.scan.suppressed_findings > 0 ? `${t.scan.suppressed_findings} (máx. ${severityLabel(t.scan.suppressed_max_severity).toLowerCase()})` : '0') : '—' }),
+      el('td', { text: t.scan ? severityLabel(t.scan.active_max_severity) : '—' }),
     ),
   );
   container.append(
     pageHeader('Confianza y evidencia', 'Confianza y evidencia', 'Qué se escaneó, con qué cobertura y qué falta. Sin puntuación única.'),
-    notice('Ningún escáner ejecutado', 'Un resultado sin hallazgos se leerá siempre «sin hallazgos en la cobertura declarada», nunca «seguro». Una aceptación de riesgo no se transfiere a contenido nuevo.'),
+    notice(
+      'Un escaneo estático no es una acreditación',
+      'Resultados de un escáner estático sin modelo de lenguaje, sobre el contenido exacto de cada skill. «Sin hallazgos en la cobertura declarada» no significa «seguro». Un hallazgo suprimido con excepción no se considera ausente, y una excepción no se transfiere a contenido nuevo: si la skill cambia, el registro deja de valer. La revisión humana, la de licencia y el aislamiento de red no se han acreditado.',
+    ),
     el(
       'section',
       { className: 'kpi-grid', attrs: { 'aria-label': 'Resumen de confianza' } },
-      kpi('Evaluadas', `${totals.trust_evaluated} de ${totals.skills}`),
+      kpi('Con escaneo registrado', `${totals.trust_evaluated} de ${totals.skills}`),
+      kpi('Con hallazgos activos', `${totals.trust_with_active_findings} de ${totals.skills}`),
+      kpi('Suprimidos con excepción', String(totals.trust_suppressed_findings)),
+      kpi('Revisión humana hecha', `${reviewed} de ${totals.skills}`),
       kpi('Relaciones verificadas', '0'),
       kpi('Relaciones propuestas', '0'),
     ),
@@ -134,7 +159,7 @@ export function renderTrustView(): HTMLElement {
           'table',
           { className: 'evol-table' },
           el('caption', { className: 'kpi-label', text: 'Estado de confianza por skill' }),
-          el('thead', null, el('tr', null, ...['Skill', 'Veredicto', 'Cobertura', 'Severidad máxima'].map((t) => el('th', { attrs: { scope: 'col' }, text: t })))),
+          el('thead', null, el('tr', null, ...['Skill', 'Veredicto', 'Cobertura', 'Hallazgos activos', 'Suprimidos con excepción', 'Severidad máxima activa'].map((t) => el('th', { attrs: { scope: 'col' }, text: t })))),
           el('tbody', null, ...rows),
         ),
       ),
@@ -175,7 +200,7 @@ export function renderToolKnowledgeSection(toolId: string): HTMLElement | null {
           row('Versión documentada', el('span', { className: 'mono', text: r.documented_version ?? '—' })),
           row('Versión probada', r.tested_version ? el('span', { className: 'mono', text: r.tested_version }) : notMeasured()),
           row('Licencia declarada', r.license_declared ?? '—', ' ', r.license_verified ? el('span', { className: 'pill', text: 'Verificada' }) : el('span', { className: 'pill pill-muted', text: 'Sin verificar con evidencia' })),
-          row('Skill para agentes', skill ? el('a', { attrs: { href: '#/skills' }, text: skill.name ?? skill.evol_id }) : '—', ' ', el('span', { className: 'pill pill-muted', text: 'Seguridad: no evaluada' })),
+          row('Skill para agentes', skill ? el('a', { attrs: { href: '#/skills' }, text: skill.name ?? skill.evol_id }) : '—', ' ', ...trustPills(toolId), ' ', el('a', { attrs: { href: '#/confianza' }, text: 'Ver confianza' })),
           row('Relaciones', el('span', { className: 'pill pill-muted', text: 'Ninguna cargada' })),
         ),
       ),

@@ -242,3 +242,13 @@ Los 4 escaneos incompletos (`loom`, `promptfoo`, `proptest`, `semgrep`) lo eran 
 
 Resultado: los 12 escaneos están completos (`complete` o `complete_with_caveats`, solo con referencias `reference_missing`, que no son límites de análisis). El significado de los documentos no cambia. Que el escaneo esté completo **no** significa que la skill sea segura ni está revisada: solo que el analizador pudo leer todo. Las 4 skills tienen 0 hallazgos, y los registros son del contenido nuevo.
 
+#### Dónde se ve en la PWA
+
+`scripts/build-knowledge-view-data.mjs` lee `skillspector-records.json` y escribe en `src/data/knowledge-view.json` el estado de cada skill. **Un registro solo se usa si su `artifact_sha256` coincide con el contenido actual de la skill**; si no, la skill vuelve a «No evaluado» con el aviso «Registro obsoleto» (`trust_stale`), y `knowledge-views.test.ts` comprueba que hoy no hay ninguno.
+
+- **Confianza y evidencia** (`#/confianza`): por skill, veredicto en palabras («Sin hallazgos en la cobertura declarada»), escáner, versión y fecha, cobertura (ficheros revisados sobre el total), hallazgos activos, suprimidos con excepción y severidad máxima activa; cifras globales (escaneadas, con hallazgos activos, suprimidos, revisión humana hecha). El aviso superior dice que un escaneo estático no es una acreditación.
+- **Skills para agentes** y la **ficha** (bloque «Conocimiento»): etiqueta «Escaneo: …» y, si las hay, «N suprimidos con excepción», más «Ejecución: no concedida». La ficha enlaza a la vista de confianza.
+- **Portada**: la tarjeta «Confianza y evidencia» pasa de «0 de 12 evaluadas» a «12 de 12 con escaneo», con la salvedad de que la revisión humana, la licencia y el aislamiento de red siguen sin acreditar.
+
+Ninguna etiqueta dice «seguro» o «SAFE» (lo comprueba un test sobre los datos y las etiquetas), el veredicto sin hallazgos siempre se lee como lo cubierto por el escaneo y los suprimidos nunca se muestran como ausentes.
+
