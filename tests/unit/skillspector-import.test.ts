@@ -109,6 +109,16 @@ describe('D018-T05 · registros de SkillSpector versionados', () => {
       if (v === 'SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA') expect(r.active_findings, id).toEqual([]);
     }
   });
+  it('el triaje cita exactamente los hallazgos activos de los registros y no declara excepciones', () => {
+    const triage = fs.readFileSync(path.join(ROOT, 'docs', 'knowledge', 'trust', 'TRIAGE-skillspector-2026-12-20.md'), 'utf8');
+    const cited = new Set(triage.match(/finding-[0-9a-f]{32}/g) ?? []);
+    const active = doc.records.flatMap((x) => x.record.active_findings.map((f) => f.id));
+    expect([...cited].sort()).toEqual([...new Set(active)].sort());
+    expect(active).toHaveLength(52);
+    expect(triage).toMatch(/PROPUESTA del autor/);
+    expect(triage).toMatch(/no\*\* crea excepciones/);
+    expect(doc.records.every((x) => x.record.exceptions.length === 0 && x.record.suppressed_findings.length === 0)).toBe(true);
+  });
   it('el importador no usa red ni lanza procesos', () => {
     for (const f of ['scripts/knowledge-skillspector-import.mjs', 'scripts/lib/knowledge/skillspector-import.mjs']) {
       expect(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).not.toMatch(/node:(https?|net|dns|child_process)|fetch\(/);

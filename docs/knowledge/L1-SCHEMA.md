@@ -212,3 +212,5 @@ Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspect
 
 Los hallazgos son lo que **informa el escáner** sobre documentos que describen procedimientos (por ejemplo comandos de limpieza `rm -f` o `sudo` dentro de bloques de código); no se han triado ni se consideran falsos positivos. Ninguna skill se marca como aprobada ni se le concede permiso de ejecución.
 
+Triaje de los 52 hallazgos (propuesta pendiente de revisión del propietario, sin excepciones creadas): `docs/knowledge/trust/TRIAGE-skillspector-2026-12-20.md`.
+
