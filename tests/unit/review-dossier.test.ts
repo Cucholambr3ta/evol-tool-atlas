@@ -62,6 +62,27 @@ describe('D018-T05 · dossier de revisión', () => {
     expect(dossier).not.toMatch(/\/home\/|\/mnt\/evol/);
     expect(dossier).not.toMatch(/\bSAFE\b|es seguro|está revisad[ao]/i);
   });
+  it('las tablas de comandos conservan la tubería `|` escapada y reproducen la línea real de GUIA.md', () => {
+    let rows = 0;
+    let withPipe = 0;
+    for (const section of dossier.split(/\n## /).slice(1)) {
+      const dir = /\*\*Ficha:\*\* `([^`]+)`/.exec(section)![1]!;
+      const guia = fs.readFileSync(path.join(ROOT, dir, 'GUIA.md'), 'utf8').split('\n');
+      for (const row of section.split('\n').filter((l) => /^ {2}\| GUIA\.md:\d+ \|/.test(l))) {
+        const cells = row.trim().replace(/^\|\s*|\s*\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
+        expect(cells, row).toHaveLength(3); // una `|` sin escapar partiría la fila en más columnas
+        const line = Number(/GUIA\.md:(\d+)/.exec(cells[0]!)![1]);
+        const shown = cells[2]!.replace(/^`|`$/g, '').replace(/\\\|/g, '|');
+        const real = guia[line - 1]!.replace(/`/g, "'").replace(/\s+/g, ' ').trim();
+        expect(shown.endsWith('…') ? real.startsWith(shown.slice(0, -1)) : real === shown, `${dir} GUIA.md:${line}`).toBe(true);
+        rows += 1;
+        if (shown.includes('|')) withPipe += 1;
+      }
+    }
+    expect(rows).toBeGreaterThan(50);
+    expect(withPipe).toBeGreaterThanOrEqual(3); // dm-flakey, dm-log-writes y promptfoo
+    expect(dossier).not.toMatch(/targets \/ grep|--help \/ head/); // el `|` ya no se pinta como `/`
+  });
   it('está al día con las skills, los registros y las excepciones', () => {
     const r = spawnSync(process.execPath, ['scripts/knowledge-review-dossier.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);

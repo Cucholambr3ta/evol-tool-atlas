@@ -38,7 +38,9 @@ const KINDS = [
 ];
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const plural = (n, one, many, fem = false) => (n === 1 ? `${fem ? 'La única' : 'El único'} ${one}` : `${fem ? 'Las' : 'Los'} ${n} ${many}`);
-const plain = (s) => s.replace(/`/g, "'").replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+const plain = (s) => s.replace(/`/g, "'").replace(/\s+/g, ' ').trim();
+// En una celda de tabla Markdown el `|` rompe la columna: se escapa como `\|` (se pinta `|`, también dentro de un bloque de código). Se escapa DESPUÉS de recortar, para no partir un `\|` por la mitad.
+const cell = (s) => s.replace(/\|/g, '\\|');
 
 function commandSurface(guiaPath) {
   if (!fs.existsSync(guiaPath)) return { blocks: 0, counts: {}, lines: [] };
@@ -105,7 +107,7 @@ for (const id of ids) {
   L.push(`- **Superficie de comandos de \`GUIA.md\`:** ${surface.blocks} bloques de código; ` + KINDS.map(([k]) => `${k}: ${surface.counts[k] ?? 0}`).join(', ') + '.');
   if (surface.lines.length) {
     L.push('', '  | Línea | Tipo | Comando |', '  |---|---|---|');
-    for (const x of surface.lines.slice(0, 14)) L.push(`  | GUIA.md:${x.line} | ${x.kinds.join(', ')} | \`${clip(x.text, 110)}\` |`);
+    for (const x of surface.lines.slice(0, 14)) L.push(`  | GUIA.md:${x.line} | ${x.kinds.join(', ')} | \`${cell(clip(x.text, 110))}\` |`);
     if (surface.lines.length > 14) L.push(`  | … | | (+${surface.lines.length - 14} líneas más en la guía) |`);
     L.push('');
   }
@@ -161,7 +163,7 @@ const header = `# Dossier de revisión humana y de licencia · SkillSpector (202
 |---|---|---|---|---|---|
 ${ids.map((id) => {
   const dir = dirs.get(id); const s = commandSurface(path.join(dir, 'GUIA.md')); const rec = records.get(id); const meta = json(path.join(dir, 'metadata.json'));
-  return `| [${id}](#${id}) | ${s.counts.privilegiado} | ${s.counts.borrado + s.counts.disco} | ${s.counts['red/instalación']} | ${rec.suppressed_findings.length} | ${clip(plain(String(meta.licencia ?? '—')).split(' (')[0], 60)} |`;
+  return `| [${id}](#${id}) | ${s.counts.privilegiado} | ${s.counts.borrado + s.counts.disco} | ${s.counts['red/instalación']} | ${rec.suppressed_findings.length} | ${cell(clip(plain(String(meta.licencia ?? '—')).split(' (')[0], 60))} |`;
 }).join('\n')}
 
 `;
