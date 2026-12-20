@@ -211,7 +211,7 @@ describe('QUALITY-02 · proptest (1.12.0)', () => {
   });
 
   it('aclara que PROPTEST_TIMEOUT implica fork y los valores RNG', () => {
-    expect(guia).toContain('`Config::fork()` devuelve `fork || timeout > 0`');
+    expect(guia).toContain('`Config::fork()` devuelve verdadero si `fork` está activo o si `timeout > 0`');
     expect(guia).toContain('`PROPTEST_TIMEOUT` **implica fork**');
     expect(guia).toContain('`xs` = XorShift');
     expect(guia).toContain('`cc` = ChaCha');

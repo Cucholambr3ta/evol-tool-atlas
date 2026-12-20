@@ -70,7 +70,7 @@ Variables de entorno verificadas en código (`config.rs`) para controlar una eje
 - `PROPTEST_RNG_SEED` (entero `u64`) y `PROPTEST_RNG_ALGORITHM` (`xs` = XorShift, `cc` = ChaCha, valor por defecto): fijan semilla y algoritmo para reproducción exacta. Sin ambos, la reproducción no es determinista. [Upstream-código]
 - `PROPTEST_MAX_LOCAL_REJECTS`, `PROPTEST_MAX_GLOBAL_REJECTS`, `PROPTEST_MAX_FLAT_MAP_REGENS`: acotan rechazos cuando se usan filtros `.prop_filter()`.
 - `PROPTEST_MAX_SHRINK_ITERS`, `PROPTEST_MAX_SHRINK_TIME`, `PROPTEST_MAX_DEFAULT_SIZE_RANGE`: limitan coste del proceso de reducción y tamaños máximos de colecciones.
-- `PROPTEST_FORK` y `PROPTEST_TIMEOUT`: `Config::fork()` devuelve `fork || timeout > 0`, por lo que definir `PROPTEST_TIMEOUT` **implica fork** aunque `PROPTEST_FORK=false`; `PROPTEST_FORK` sin timeout solo aísla el subproceso. [Upstream-código]
+- `PROPTEST_FORK` y `PROPTEST_TIMEOUT`: `Config::fork()` devuelve verdadero si `fork` está activo o si `timeout > 0`, por lo que definir `PROPTEST_TIMEOUT` **implica fork** aunque `PROPTEST_FORK=false`; `PROPTEST_FORK` sin timeout solo aísla el subproceso. [Upstream-código]
 - `PROPTEST_DISABLE_FAILURE_PERSISTENCE`: desactiva la escritura en `proptest-regressions/` con **cualquier** valor, incluso `0`; basta con que la variable exista. [Upstream-código]
 
 ## Primer uso

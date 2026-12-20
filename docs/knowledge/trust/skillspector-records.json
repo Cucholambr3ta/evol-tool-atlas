@@ -690,8 +690,8 @@
     {
       "evol_id": "loom",
       "record": {
-        "artifact_revision": "1a1c4452b39d009751520366d414be44ee19c5db0979269250ee545483044360",
-        "artifact_sha256": "dad196a0bcf9e1a22d1c8340d99700eeb595c3961b3b50eee9406857bf880dbf",
+        "artifact_revision": "bcc68efe21539458c5bc4f477850fd5c6b5542073f9a95eaa12fe4e67948a37b",
+        "artifact_sha256": "4deea65443a00302fa1be0124b10aae982aee78bfbeb2deb5547129451740aa2",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -699,20 +699,19 @@
         "scan_date": "2026-12-20",
         "coverage": {
           "reviewed": [
+            "GUIA.md",
             "README.md",
             "SHA256SUMS.txt",
+            "SKILL.md",
             "casos-uso.json",
             "evidencias.json",
             "index.html",
             "metadata.json"
           ],
-          "not_reviewed": [
-            "GUIA.md (static_parse_limit)",
-            "SKILL.md (static_parse_limit)"
-          ]
+          "not_reviewed": []
         },
         "execution_successful": true,
-        "complete": false,
+        "complete": true,
         "score": {
           "value": 0,
           "source": "SCANNER_REPORTED"
@@ -721,7 +720,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "247dcb8c23d82bce3d266a8d5f4bcf3c6b068e6254bacaed36d55a8bcaa785a1",
+        "report_sha256": "9e4448760b7cbd0c86504624574e242143392385d60758c3e39e80ee89c2e407",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -1041,7 +1040,7 @@
       "evol_id": "promptfoo",
       "record": {
         "artifact_revision": "56a631ff316cdc4b367398d4d3c61c27ecc263dcc303e762ba7937c4140fc78c",
-        "artifact_sha256": "9b1c70b71429b82c22e7cc2772cae0f568c0ef80df19d352cef2b64b3f42b2b8",
+        "artifact_sha256": "1f952a4c04f8fede73d283c8f033b868e286265688cb0ec19ac8325d40e24117",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -1056,14 +1055,13 @@
             "casos-uso.json",
             "evidencias.json",
             "evidencias/promptfoo-prueba.json",
+            "index.html",
             "metadata.json"
           ],
-          "not_reviewed": [
-            "index.html (static_parse_limit)"
-          ]
+          "not_reviewed": []
         },
         "execution_successful": true,
-        "complete": false,
+        "complete": true,
         "score": {
           "value": 0,
           "source": "SCANNER_REPORTED"
@@ -1072,7 +1070,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "973d6bf8dca6b5e8bdd9d078f01f4eda37a1151e4f6775dcbe4f7bf16141fc73",
+        "report_sha256": "db937bf442d525a0f31117a75ee00158ab947f4d289622d139e5452fcb57ed72",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -1083,7 +1081,7 @@
       "evol_id": "proptest",
       "record": {
         "artifact_revision": "9fcad251f854fb861eaf9142dc0c53f0d6c510fcd0384f554fca74131459c3d6",
-        "artifact_sha256": "a42ed42a100d21d15a208f402caa21d4335471c1f45db2cd751d55c32ccfab07",
+        "artifact_sha256": "ddce6b6dcc4c1d1913769254c910617fec204e9e84f1eb7deda511aa1f071f47",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -1091,6 +1089,7 @@
         "scan_date": "2026-12-20",
         "coverage": {
           "reviewed": [
+            "GUIA.md",
             "README.md",
             "SHA256SUMS.txt",
             "SKILL.md",
@@ -1100,12 +1099,10 @@
             "metadata.json",
             "proptest.knowledge.json"
           ],
-          "not_reviewed": [
-            "GUIA.md (static_parse_limit)"
-          ]
+          "not_reviewed": []
         },
         "execution_successful": true,
-        "complete": false,
+        "complete": true,
         "score": {
           "value": 0,
           "source": "SCANNER_REPORTED"
@@ -1114,7 +1111,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "491d5f43183dacaf88ec72dc8d702e07199ed7613bd63306dae35273ff22a1f3",
+        "report_sha256": "1aac6781e49ee47fa1b2dfd825308d0319e7712d768e6d9be0991a6c6261c219",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
@@ -1125,7 +1122,7 @@
       "evol_id": "semgrep",
       "record": {
         "artifact_revision": "4dbac8fdf95a576b1fc06e3e4ca6100946b7738c922d16d38ef85a30d17e680d",
-        "artifact_sha256": "7a135d84f3ba106f170f6ad39f9e337b367bcac87cba337876f87b5c20f0d433",
+        "artifact_sha256": "f42ab07d022329d5b426a6449eeaecea618317ba59bdb31b4dc5fb4db7e64ca6",
         "provider": "NVIDIA SkillSpector",
         "scanner_version": "2.14.0",
         "scanner_configuration_sha256": "41b891c7c5528c6ca0a0360ed697f01945f33bd1c12632ab474565c2cc14887f",
@@ -1140,15 +1137,14 @@
             "casos-uso.json",
             "evidencias.json",
             "evidencias/semgrep-prueba.json",
+            "index.html",
             "metadata.json",
             "semgrep.knowledge.json"
           ],
-          "not_reviewed": [
-            "index.html (static_parse_limit)"
-          ]
+          "not_reviewed": []
         },
         "execution_successful": true,
-        "complete": false,
+        "complete": true,
         "score": {
           "value": 0,
           "source": "SCANNER_REPORTED"
@@ -1157,7 +1153,7 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "34c8895f35ff88832b60ad0e7064a7a339784b6a223fd023e2ac32543e8f9486",
+        "report_sha256": "6d2945746bfe92e6a8c758da06898e55d1b7cfa60786ec095f2a95b556a9b913",
         "egress_verified": null,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
