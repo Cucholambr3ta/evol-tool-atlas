@@ -71,12 +71,12 @@ describe('D018-T01 · esquema L1', () => {
 });
 
 describe('D018-T01 · validador de repositorio (Gate G0)', () => {
-  it('acepta el 100 % de las fichas actuales: las 6 del piloto D019 con L1 válido y el resto sin L1', () => {
+  it('acepta el 100 % de las fichas actuales: las 10 con L1 válido (6 del piloto D019 y 4 del segundo lote) y el resto sin L1', () => {
     const r = scanKnowledge(ROOT);
     expect(r.fichas).toBeGreaterThan(2000);
     expect(r.invalid).toBe(0);
-    expect(r.withL1).toBe(6);
-    expect(r.withoutL1).toBe(r.fichas - 6);
+    expect(r.withL1).toBe(10);
+    expect(r.withoutL1).toBe(r.fichas - 10);
   });
   it('valida L1 hermanos y marca huérfanos o mal nombrados en un catálogo temporal', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'l1-'));

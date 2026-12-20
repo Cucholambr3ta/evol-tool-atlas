@@ -69,7 +69,7 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/cargo-fuzz` · AT-SEC-003 · CLI / subcomando de Cargo
 - **Qué es:** Subcomando de Cargo para crear, compilar y ejecutar objetivos de fuzzing en Rust mediante libFuzzer y sanitizers de LLVM.
 - **Upstream:** https://github.com/rust-fuzz/cargo-fuzz · versión documentada: 0.13.2
-- **Contenido escaneado:** `artifact_sha256` 38590d1eafa38ccb… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 896ba13cfaacec93… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -101,7 +101,7 @@
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** MIT OR Apache-2.0 (declarada en Cargo.toml y crates.io; API de GitHub informa Apache-2.0 por archivo predominante)
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` MIT OR Apache-2.0 (declarada en Cargo.toml y crates.io; API de GitHub informa Apache-2.0 por archivo predominante); `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.
@@ -112,7 +112,7 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/cargo-mutants` · AT-SEC-011 · CLI / subcomando de Cargo
 - **Qué es:** Herramienta de mutación que inserta fallos y comprueba si los tests los detectan.
 - **Upstream:** https://github.com/sourcefrog/cargo-mutants · versión documentada: 27.1.0
-- **Contenido escaneado:** `artifact_sha256` c41835563e113145… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 8 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 6a0fa38cb2fb48a9… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -146,7 +146,7 @@
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** MIT
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` MIT; `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.
@@ -314,7 +314,7 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/loom` · AT-SEC-006 · Biblioteca de pruebas de concurrencia (model checking para Rust)
 - **Qué es:** Biblioteca de model checking y verificación determinista de concurrencia para código Rust que explora permutaciones de ejecución bajo el modelo de memoria C11 con reducción dinámica de estado.
 - **Upstream:** https://github.com/tokio-rs/loom · versión documentada: 0.7.3
-- **Contenido escaneado:** `artifact_sha256` 4deea65443a00302… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 8 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` c049762d36320739… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -339,7 +339,7 @@
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** MIT (verificada en Cargo.toml, archivo LICENSE, API GitHub y crates.io)
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` MIT (verificada en Cargo.toml, archivo LICENSE, API GitHub y crates.io); `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.
@@ -438,7 +438,7 @@
 - **Ficha:** `02-catalogo/seguridad/catalogo/promptfoo` · AT-SEC-002 · CLI / framework de evaluación de LLM
 - **Qué es:** Evaluación de prompts, agentes y aplicaciones LLM mediante casos reproducibles.
 - **Upstream:** https://github.com/promptfoo/promptfoo · versión documentada: 0.126.0
-- **Contenido escaneado:** `artifact_sha256` 7414be687053bc81… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` 9eb291252b6b2456… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 10 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -474,7 +474,7 @@
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** MIT
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` MIT; `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.

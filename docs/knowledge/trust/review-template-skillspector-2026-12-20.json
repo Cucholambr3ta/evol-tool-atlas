@@ -26,7 +26,7 @@
     },
     {
       "evol_id": "cargo-fuzz",
-      "artifact_sha256": "38590d1eafa38ccbac9414c5cd2f06a684f3adc277317cc95df4c1021ca60848",
+      "artifact_sha256": "896ba13cfaacec93954ce02d5a78671e58ff40d61970f17ea49699b76a520e85",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
@@ -42,7 +42,7 @@
     },
     {
       "evol_id": "cargo-mutants",
-      "artifact_sha256": "c41835563e113145f6f483dda86720c3675ba39eba462890e909d1ab9480d90c",
+      "artifact_sha256": "6a0fa38cb2fb48a9802f52a9e73d1951b3b6f687c53c0e841a8e438290dd76a8",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
@@ -106,7 +106,7 @@
     },
     {
       "evol_id": "loom",
-      "artifact_sha256": "4deea65443a00302fa1be0124b10aae982aee78bfbeb2deb5547129451740aa2",
+      "artifact_sha256": "c049762d36320739fbb68695b478922253da23ad2aea002b822f7ee542966bfd",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
@@ -154,7 +154,7 @@
     },
     {
       "evol_id": "promptfoo",
-      "artifact_sha256": "7414be687053bc81fa60b34a1adef610a5b406bc237629fe226e93e94c3f217d",
+      "artifact_sha256": "9eb291252b6b2456cbe270ed9a3b8b462a7a6a6cafe2effcfdfac8cbbe892aac",
       "manual_review": {
         "status": "NO_REVISADO",
         "reviewed_by": null,
