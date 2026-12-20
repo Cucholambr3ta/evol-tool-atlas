@@ -6,7 +6,8 @@
     "trust_evaluated": 12,
     "trust_with_active_findings": 0,
     "trust_suppressed_findings": 47,
-    "trust_stale": 0
+    "trust_stale": 0,
+    "trust_egress_verified": 12
   },
   "records": [
     {
@@ -511,13 +512,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -540,13 +537,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -569,13 +562,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -598,14 +587,11 @@
         "exceptions": 12,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
+        "egress_verified": true,
         "warnings": [
-          "SUPRESIONES_PRESENTES:12:max=HIGH",
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+          "SUPRESIONES_PRESENTES:12:max=HIGH"
         ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "missing_accreditation": []
       }
     },
     {
@@ -628,14 +614,11 @@
         "exceptions": 19,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
+        "egress_verified": true,
         "warnings": [
-          "SUPRESIONES_PRESENTES:19:max=HIGH",
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+          "SUPRESIONES_PRESENTES:19:max=HIGH"
         ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "missing_accreditation": []
       }
     },
     {
@@ -658,13 +641,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -687,13 +666,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -716,14 +691,11 @@
         "exceptions": 9,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
+        "egress_verified": true,
         "warnings": [
-          "SUPRESIONES_PRESENTES:9:max=HIGH",
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+          "SUPRESIONES_PRESENTES:9:max=HIGH"
         ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "missing_accreditation": []
       }
     },
     {
@@ -746,14 +718,11 @@
         "exceptions": 7,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
+        "egress_verified": true,
         "warnings": [
-          "SUPRESIONES_PRESENTES:7:max=MEDIUM",
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
+          "SUPRESIONES_PRESENTES:7:max=MEDIUM"
         ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "missing_accreditation": []
       }
     },
     {
@@ -776,13 +745,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -805,13 +770,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     },
     {
@@ -834,13 +795,9 @@
         "exceptions": 0,
         "manual_review": "NO_REVISADO",
         "license_review": "NO_REVISADO",
-        "egress_verified": null,
-        "warnings": [
-          "AISLAMIENTO_DE_RED_NO_VERIFICADO"
-        ],
-        "missing_accreditation": [
-          "aislamiento_de_red"
-        ]
+        "egress_verified": true,
+        "warnings": [],
+        "missing_accreditation": []
       }
     }
   ]

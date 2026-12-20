@@ -74,7 +74,7 @@ const trust = buildDefaultTrustRegistry(catalog).map((t) => {
 
 const data = { schema_version: 'evol-tool-atlas/knowledge-view/1', totals: { records_with_l1: records.length, skills: skills.length, trust_evaluated: trust.filter((t) => t.verdict !== 'NO_EVALUADO').length,
     trust_with_active_findings: trust.filter((t) => (t.scan?.active_findings ?? 0) > 0).length, trust_suppressed_findings: trust.reduce((n, t) => n + (t.scan?.suppressed_findings ?? 0), 0),
-    trust_stale: trust.filter((t) => t.stale).length }, records, skills, trust };
+    trust_stale: trust.filter((t) => t.stale).length, trust_egress_verified: trust.filter((t) => t.scan?.egress_verified === true).length }, records, skills, trust };
 const text = `${JSON.stringify(data, null, 2)}\n`;
 if (process.argv.includes('--check')) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';

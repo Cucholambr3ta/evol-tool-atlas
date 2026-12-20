@@ -193,7 +193,7 @@ Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspect
 - `artifact_sha256` es la huella de **todo el directorio** de la skill escaneada; `ruleset_sha256`, la del código y reglas YARA del paquete instalado; `scanner_configuration_sha256`, la de la invocación (versión + argumentos). `node scripts/knowledge-skillspector-import.mjs --check-artifacts` indica qué registros ya no corresponden al contenido actual (hay que volver a escanear); no forma parte de `npm run check`.
 - No se copia la `recommendation` del escáner (puede decir «SAFE»); `score` es informativa; la severidad máxima sale de los hallazgos activos y debe coincidir con la del escáner.
 - Un fichero con un límite real de análisis (`static_parse_limit`) va a `not_reviewed` y el escaneo es `INCOMPLETO`. Una referencia a un recurso externo ausente (`reference_missing`) no cuenta como límite.
-- Pendiente y **no** acreditado: aislamiento de red (`egress_verified: null`; con `--no-llm` el escáner aún puede consultar OSV.dev por nombres de dependencias, y estas skills no declaran dependencias), revisión humana, excepciones y aceptación de riesgo.
+- Pendiente y **no** acreditado: revisión humana, licencia y aceptación de riesgo. (Tras el primer escaneo el aislamiento de red constaba como `egress_verified: null`; ver «Aislamiento de red del escaneo» más abajo. Las excepciones se firmaron después.)
 
 | Skill | Veredicto | Hallazgos activos | Severidad máx. | Puntuación (informativa) | No revisados |
 |---|---|---|---|---|---|
@@ -226,7 +226,7 @@ Por instrucción del propietario en el chat («Aplicar excepciones A–D», tras
 
 - El hallazgo **no desaparece**: pasa de activo a **suprimido con excepción** (`suppressed_findings` + `exceptions`), y el veredicto sigue avisando (`SUPRESIONES_PRESENTES:N:max=SEV` y «no se consideran ausentes»). La puntuación del escáner no cambia.
 - Cada excepción vale **solo para el artefacto exacto** (`artifact_sha256`) y su alcance (`scope`); si la skill cambia, hay que volver a escanear y revisar (`--check-artifacts`).
-- Las excepciones aceptan el hallazgo, **no** acreditan la skill: `manual_review_status` y `license_review_status` siguen `NO_REVISADO`, el aislamiento de red sigue sin verificar y nada concede permiso de ejecución.
+- Las excepciones aceptan el hallazgo, **no** acreditan la skill: `manual_review_status` y `license_review_status` siguen `NO_REVISADO`, el aislamiento de red del escaneo se verificó después (ver «Aislamiento de red del escaneo») y nada concede permiso de ejecución.
 - Incluyen los dos `sudo ./replay-log` y el escenario `corrupt_bio_byte` que los borradores marcaban con atención: quedan aceptados con su aviso en el propio registro de excepciones (`attention`).
 - Para retirar una, basta con poner `RECHAZAR` en su entrada y regenerar.
 
@@ -248,7 +248,19 @@ Resultado: los 12 escaneos están completos (`complete` o `complete_with_caveats
 
 - **Confianza y evidencia** (`#/confianza`): por skill, veredicto en palabras («Sin hallazgos en la cobertura declarada»), escáner, versión y fecha, cobertura (ficheros revisados sobre el total), hallazgos activos, suprimidos con excepción y severidad máxima activa; cifras globales (escaneadas, con hallazgos activos, suprimidos, revisión humana hecha). El aviso superior dice que un escaneo estático no es una acreditación.
 - **Skills para agentes** y la **ficha** (bloque «Conocimiento»): etiqueta «Escaneo: …» y, si las hay, «N suprimidos con excepción», más «Ejecución: no concedida». La ficha enlaza a la vista de confianza.
-- **Portada**: la tarjeta «Confianza y evidencia» pasa de «0 de 12 evaluadas» a «12 de 12 con escaneo», con la salvedad de que la revisión humana, la licencia y el aislamiento de red siguen sin acreditar.
+- **Portada**: la tarjeta «Confianza y evidencia» pasa de «0 de 12 evaluadas» a «12 de 12 con escaneo», con la salvedad de que la revisión humana y la licencia siguen sin acreditar (el aislamiento de red del escaneo consta como verificado desde entonces).
 
 Ninguna etiqueta dice «seguro» o «SAFE» (lo comprueba un test sobre los datos y las etiquetas), el veredicto sin hallazgos siempre se lee como lo cubierto por el escaneo y los suprimidos nunca se muestran como ausentes.
+
+#### Aislamiento de red del escaneo (2026-12-20)
+
+`egress_verified` pasa de `null` a `true` en los 12 registros. **Qué significa y qué no:** solo que el *proceso de escaneo* de SkillSpector corrió sin salida posible a la red y sin intentar conectarse; no dice nada sobre el comportamiento de la skill, y no sustituye la revisión humana ni la de licencia. Se hizo así:
+
+- `scripts/knowledge-skillspector-isolated-scan.mjs` (corre en la máquina del propietario, con `bubblewrap` y `strace` ya instalados; no instala nada ni usa red) lanza cada escaneo dentro de `bwrap --unshare-all --clearenv` con el sistema de ficheros mínimo: `/usr` y la instalación de SkillSpector de solo lectura, `/tmp`, `/run` y `/home` vacíos (sin los sockets del anfitrión, incluido el resolvedor DNS) y un espacio de nombres de red propio con solo `lo`.
+- **Canario** en el mismo perfil: intenta resolver un nombre, abrir TCP IPv4/IPv6 externo y al loopback del anfitrión y ver los sockets unix habituales. Debe fallar todo y las interfaces deben ser solo `lo`. Un primer intento sin `/sys` no pudo listar interfaces, el veredicto quedó en «no verificado» y se corrigió el canario (lee `/proc/net/dev`): el control es estricto.
+- **Traza** `strace -f -e trace=%network` del escaneo: cero conexiones y cero envíos con dirección en las 12 (solo un `socket`/`bind` a `::1` que hace Python al comprobar IPv6).
+- `evaluateIsolation` (`scripts/lib/knowledge/isolation-evidence.mjs`) da `true` solo con canario cerrado, perfil declarado, traza limpia, salida 0 e informe que coincide con la evidencia; `false` si el canario pudo salir; `null` en cualquier otro caso. El importador lo aplica y resume la evidencia en `docs/knowledge/trust/isolation-skillspector-2026-12-20.json` (perfil y su huella, canario, trazas y huella de cada informe).
+- **Límites:** no es una máquina virtual (se confía en el núcleo y en bubblewrap); el canario no es exhaustivo; vale solo para ese contenido, y un cambio en la skill obliga a escanear de nuevo con el mismo runner.
+
+**Los identificadores de hallazgo eran inestables.** El `finding_id` del escáner es un uuid4 distinto en cada ejecución, así que las excepciones firmadas se habrían roto con cualquier reescaneo. El importador ahora usa un id estable `fp-…` (regla, fichero, línea y la huella `match_fingerprint` del propio escáner, que sí coincide entre ejecuciones). Los 47 hallazgos de los borradores y de las excepciones firmadas se re-identificaron sin cambiar su contenido (misma skill, regla, fichero, línea y texto; mismo `artifact_sha256`); la tabla `finding-id-map-2026-12-20.json` relaciona los ids aleatorios anteriores, que cita el triaje, con los estables. Las decisiones firmadas (`ACEPTAR`, alcance, firmante) no cambian.
 

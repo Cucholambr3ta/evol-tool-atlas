@@ -1,0 +1,328 @@
+{
+  "schema_version": "evol-tool-atlas/isolation-evidence-summary/1",
+  "meaning": "Solo dice que el PROCESO DE ESCANEO corrió sin salida posible a la red (espacio de nombres de red propio con solo «lo», sin los sockets del anfitrión) y sin intentar conectarse. No dice nada sobre el comportamiento de la skill.",
+  "isolation": {
+    "tool": "bubblewrap",
+    "arguments_template": [
+      "--unshare-all",
+      "--die-with-parent",
+      "--clearenv",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--symlink",
+      "usr/bin",
+      "/bin",
+      "--symlink",
+      "usr/bin",
+      "/sbin",
+      "--ro-bind",
+      "/etc/ld.so.cache",
+      "/etc/ld.so.cache",
+      "--ro-bind",
+      "/etc/passwd",
+      "/etc/passwd",
+      "--ro-bind",
+      "/etc/group",
+      "/etc/group",
+      "--proc",
+      "/proc",
+      "--dev",
+      "/dev",
+      "--tmpfs",
+      "/tmp",
+      "--tmpfs",
+      "/run",
+      "--tmpfs",
+      "/home",
+      "--ro-bind",
+      "<tool>",
+      "<tool>",
+      "--ro-bind",
+      "<python>",
+      "<python>",
+      "--ro-bind",
+      "<skill>",
+      "<skill>",
+      "--bind",
+      "<out>",
+      "/out",
+      "--setenv",
+      "HOME",
+      "/home/scan",
+      "--setenv",
+      "PATH",
+      "<tool>/bin:/usr/bin",
+      "--setenv",
+      "LANG",
+      "C.UTF-8",
+      "--chdir",
+      "<repo>",
+      "<comando>"
+    ],
+    "profile_sha256": "926b23584ec9de5ccabd7c661824de4658ac77c01198c4a07244247153d92c61"
+  },
+  "trace": {
+    "tool": "strace",
+    "arguments": [
+      "-f",
+      "-qq",
+      "-e",
+      "trace=%network"
+    ]
+  },
+  "canary": {
+    "program_sha256": "ce2eba381251cd3e8c2275644c9631fb443f6c0473e9ae76d06f56ea73a95cb6",
+    "result": {
+      "dns": "FALLA",
+      "interfaces": [
+        "lo"
+      ],
+      "sockets_unix_anfitrion": "AUSENTES",
+      "tcp_ipv4_externo": "FALLA",
+      "tcp_ipv6_externo": "FALLA",
+      "tcp_loopback_anfitrion": "FALLA"
+    }
+  },
+  "limits": [
+    "No es una máquina virtual: depende del núcleo y de bubblewrap, que se asumen correctos.",
+    "El canario prueba DNS, TCP IPv4/IPv6 externo, TCP al loopback del anfitrión y los sockets unix habituales del anfitrión; no es una prueba exhaustiva de todos los canales.",
+    "Cubre solo el proceso de escaneo de este contenido; si la skill cambia, hay que escanear de nuevo."
+  ],
+  "scans": [
+    {
+      "evol_id": "cargo-audit",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "2b44c201e0a500cb8f993e47cac035a624bae3a9c9f62b10aac9a79629283d15",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "cargo-fuzz",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "e3e231dfc0f294fdb4cb9651d3c4e9a5d56cd7fb5fe7a1f42398692268d93066",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "cargo-mutants",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "4927d27711ef5f4ecc1a8f542b6b4ca99c160e2bebc54f917b4c4d3c2cfc22c8",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "dm-flakey",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "936fbf75ed5763b1804c5aafd9ae9175c8548a87c6d620681e6ea11199f8cb28",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "dm-log-writes",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "cf9cc9504f4fb9d770413536e1940975085fe35a3ea00b7365a877d9c83a89b1",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "gitleaks",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "055203c260c5e05f1fddd48264f2b46377638972c70ba74b2794447dd6bb6f18",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "loom",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "b0bca0382d05ed7ad74bc5c5359d6703a39ab4421a1993fa22658db622b2646e",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "mcp-inspector",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "0962316f2b751ae0c1d8bf346ee2b3d1b4ceaebe88d68765005c7de6da96028d",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "miri",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "59ff55fafd0e056852e27a63568017228216d7cd3c5a3708ec1f54016712c1df",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "promptfoo",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "de3fb1da737485ff75e01d297a58a3aa516580ed42d81596818fb44897e65315",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "proptest",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "0cc36e497f2182150d053877841ff4e49186a3221e5706a000c76b1e0e18a981",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    },
+    {
+      "evol_id": "semgrep",
+      "egress_verified": true,
+      "reasons": [],
+      "report_sha256": "dd8c144eeea60fd13003438d4adae89acc0bbda95a2de280319426e5f4ebfaca",
+      "scan_exit_code": 0,
+      "trace": {
+        "syscalls": {
+          "bind": 1,
+          "socket": 1
+        },
+        "socket_families": [
+          "AF_INET6"
+        ],
+        "connect_calls": 0,
+        "send_calls_with_address": 0,
+        "bind_non_loopback": 0
+      }
+    }
+  ]
+}

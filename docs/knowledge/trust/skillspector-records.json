@@ -1,7 +1,7 @@
 {
   "schema_version": "evol-tool-atlas/trust-records/1",
   "provider": "NVIDIA SkillSpector",
-  "note": "Resultado de un escáner de terceros sobre el contenido exacto de cada skill (artifact_sha256). NO es una garantía: nunca «SAFE»; sin revisión humana, sin excepciones, sin aislamiento de red verificado. Un cambio en la skill invalida el registro.",
+  "note": "Resultado de un escáner de terceros sobre el contenido exacto de cada skill (artifact_sha256). NO es una garantía: nunca «SAFE»; sin revisión humana ni de licencia. El aislamiento de red solo se da por verificado cuando el escaneo se hizo con isolated-scan y su evidencia lo demuestra. Un cambio en la skill invalida el registro.",
   "records": [
     {
       "evol_id": "cargo-audit",
@@ -38,8 +38,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "1281dd36dad928a18a0f1da0357fc83416e063ae7e799792a13f4ebcd6f3fb87",
-        "egress_verified": null,
+        "report_sha256": "2b44c201e0a500cb8f993e47cac035a624bae3a9c9f62b10aac9a79629283d15",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -79,8 +79,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "263c4a1bf6b122c01e19b4a4788bcba3fcf838eea8a4f8fad1ed90642ed06f44",
-        "egress_verified": null,
+        "report_sha256": "e3e231dfc0f294fdb4cb9651d3c4e9a5d56cd7fb5fe7a1f42398692268d93066",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -119,8 +119,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "4e1b0a01d5eab7e9be1958f37a2cbd7613d855a9ed0f5715363eaf9cbe07063a",
-        "egress_verified": null,
+        "report_sha256": "4927d27711ef5f4ecc1a8f542b6b4ca99c160e2bebc54f917b4c4d3c2cfc22c8",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -160,57 +160,57 @@
         "active_findings": [],
         "suppressed_findings": [
           {
-            "id": "finding-7831e30d92d14e54abb2af87b714fd43",
+            "id": "fp-f39f716e44ca4639fa1ba34e256100b8",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-5172e64533c84e549cad4e194dd111f7",
+            "id": "fp-d8674260f64638f64e83fda4348fac0f",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-4da591f7cc7748fa9c6601aff4a83e38",
+            "id": "fp-9aed51fbcde35050e01206406dcc45d7",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-f2cf805ee37944bc98094056c1fc5522",
+            "id": "fp-d0949f716a29b6b4ea6d3c3586eb609c",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-a139306bcf2d454386ad30cbf65b6cf2",
+            "id": "fp-96952dc3a697ed0575c34cd34489fbef",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-f68573e538a74d82b304b218cd7defc0",
+            "id": "fp-bc8ad4f60974c223f112748230739892",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-2902d972b7e84fd0ba400ab17a654cde",
+            "id": "fp-8ce591abb717bd097784252cc84ebd0e",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-d54cde56bdb548d199ce3c8bc80a34a0",
+            "id": "fp-dab047872388aae31fc4f899dea12be6",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-979dfd304ce045b895fb9acc7ff62947",
+            "id": "fp-788c14c2d0f43059079d5c7f5b279d2d",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-9cea126fce374ff794513cd2967c34f2",
+            "id": "fp-20723be77385d8f12029e2e39de786ab",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-be1d13d07ca94cc4b473c775c1de458d",
+            "id": "fp-7313b2c56c887f628e6548861e5c2a41",
             "severity": "HIGH"
           },
           {
-            "id": "finding-ed9f89547e0c4b359a814c5950d2858a",
+            "id": "fp-2179b4ec9ae2759aa4c6890ccfcfd588",
             "severity": "MEDIUM"
           }
         ],
         "exceptions": [
           {
-            "finding_id": "finding-7831e30d92d14e54abb2af87b714fd43",
+            "finding_id": "fp-f39f716e44ca4639fa1ba34e256100b8",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L44#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -220,7 +220,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-5172e64533c84e549cad4e194dd111f7",
+            "finding_id": "fp-d8674260f64638f64e83fda4348fac0f",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L52#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -230,7 +230,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-4da591f7cc7748fa9c6601aff4a83e38",
+            "finding_id": "fp-9aed51fbcde35050e01206406dcc45d7",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L54#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -240,7 +240,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-f2cf805ee37944bc98094056c1fc5522",
+            "finding_id": "fp-d0949f716a29b6b4ea6d3c3586eb609c",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L73#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -250,7 +250,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-a139306bcf2d454386ad30cbf65b6cf2",
+            "finding_id": "fp-96952dc3a697ed0575c34cd34489fbef",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L74#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -260,7 +260,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-f68573e538a74d82b304b218cd7defc0",
+            "finding_id": "fp-bc8ad4f60974c223f112748230739892",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L82#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -270,7 +270,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-2902d972b7e84fd0ba400ab17a654cde",
+            "finding_id": "fp-8ce591abb717bd097784252cc84ebd0e",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L88#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -280,7 +280,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-d54cde56bdb548d199ce3c8bc80a34a0",
+            "finding_id": "fp-dab047872388aae31fc4f899dea12be6",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L89#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -290,7 +290,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-979dfd304ce045b895fb9acc7ff62947",
+            "finding_id": "fp-788c14c2d0f43059079d5c7f5b279d2d",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L95#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -300,7 +300,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-9cea126fce374ff794513cd2967c34f2",
+            "finding_id": "fp-20723be77385d8f12029e2e39de786ab",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L96#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -310,7 +310,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-be1d13d07ca94cc4b473c775c1de458d",
+            "finding_id": "fp-7313b2c56c887f628e6548861e5c2a41",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L97#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -320,7 +320,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-ed9f89547e0c4b359a814c5950d2858a",
+            "finding_id": "fp-2179b4ec9ae2759aa4c6890ccfcfd588",
             "evidence_ids": [
               "dm-flakey/GUIA.md:L117#sha256:8318ba17257c4f2b79de80e1cfe7416eec0ae695c6f568b42853b0f4bb6dee49"
             ],
@@ -330,8 +330,8 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           }
         ],
-        "report_sha256": "eb56287817e1ea0490a62aab18a046b537301a763056740e7d54e47614a4fff8",
-        "egress_verified": null,
+        "report_sha256": "936fbf75ed5763b1804c5aafd9ae9175c8548a87c6d620681e6ea11199f8cb28",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -370,85 +370,85 @@
         "active_findings": [],
         "suppressed_findings": [
           {
-            "id": "finding-cb19829b40bb47a8bd0ba1cefc2e6114",
+            "id": "fp-f39f716e44ca4639fa1ba34e256100b8",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-1be60163c7234c54886c0f32874dd944",
+            "id": "fp-c6df77be60c4761e2f846f8682ff1930",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-e51cf21f07b24df7a47f66aec0fe2b06",
+            "id": "fp-b07a96e7012cba3e73545a9133a2d756",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-80816f96a51b4d81966bb389a55f592e",
+            "id": "fp-df6067511cf18717f50718e97b6b34ba",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-23bd51c717df4bba90ff5d2cf9fc7a6c",
+            "id": "fp-bef567a8ed614fdc389eea29cf0184a3",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-f5bf53996254441191d5160d5a07342a",
+            "id": "fp-331079d2fc847657ed8079e4243a2a77",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-c80f032ad08048d7a5517096364cd3bb",
+            "id": "fp-f53e4af7e4a540ed5d9147afaaeaa1cd",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-7d4a8c4d844e4eb5829b1a77645a0531",
+            "id": "fp-2179b4ec9ae2759aa4c6890ccfcfd588",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-5a81fe508a5c48d6864ea13034bac732",
+            "id": "fp-da023d2229e62e2d2aaaec79683ec1e0",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-659d1c5a45334abdbf39cf43ba03928f",
+            "id": "fp-92070280370bc0510d14e25fee45d68c",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-7b58e66c3a18469cbddc71cecc6f1de5",
+            "id": "fp-f860a0aebde53005663f918fca8bca94",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-6eabef4b776949dda04e6c8c59935b65",
+            "id": "fp-92c0cbafae38d0b5c350966276fb04f5",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-96271d70605440abba36af55a999c71a",
+            "id": "fp-5243393c9a302aaeb61fa3de46d5978d",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-ba35c4274183442fa9ba6da7ad383017",
+            "id": "fp-2bf1ae2f42a483f4b77e9c5afa47582a",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-a738269613c74d558ee47e777cb1aa9e",
+            "id": "fp-61cb40c21e677af8548a55b7c5062a5c",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-7820c2dd01a644bdbf6df0103c6d1bfa",
+            "id": "fp-bb7ce087b157c6615b88c19a5cf540ec",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-e664e9d72d2a4765ad811a20afae5177",
+            "id": "fp-3eae6a2dfd4f67e347ffc97434150e1a",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-d466587f3f644d8b982c0629f7015f11",
+            "id": "fp-0ebaab47915ca18546b917785c880d1c",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-6d7f02cc5e134283b47ccaf25b86edf1",
+            "id": "fp-97a2adb28470e03b457cdf84261e75e7",
             "severity": "HIGH"
           }
         ],
         "exceptions": [
           {
-            "finding_id": "finding-cb19829b40bb47a8bd0ba1cefc2e6114",
+            "finding_id": "fp-f39f716e44ca4639fa1ba34e256100b8",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L44#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -458,7 +458,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-1be60163c7234c54886c0f32874dd944",
+            "finding_id": "fp-c6df77be60c4761e2f846f8682ff1930",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L64#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -468,7 +468,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-e51cf21f07b24df7a47f66aec0fe2b06",
+            "finding_id": "fp-b07a96e7012cba3e73545a9133a2d756",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L98#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -478,7 +478,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-80816f96a51b4d81966bb389a55f592e",
+            "finding_id": "fp-df6067511cf18717f50718e97b6b34ba",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L99#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -488,7 +488,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-23bd51c717df4bba90ff5d2cf9fc7a6c",
+            "finding_id": "fp-bef567a8ed614fdc389eea29cf0184a3",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L100#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -498,7 +498,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-f5bf53996254441191d5160d5a07342a",
+            "finding_id": "fp-331079d2fc847657ed8079e4243a2a77",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L108#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -508,7 +508,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-c80f032ad08048d7a5517096364cd3bb",
+            "finding_id": "fp-f53e4af7e4a540ed5d9147afaaeaa1cd",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L109#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -518,7 +518,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-7d4a8c4d844e4eb5829b1a77645a0531",
+            "finding_id": "fp-2179b4ec9ae2759aa4c6890ccfcfd588",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L117#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -528,7 +528,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-5a81fe508a5c48d6864ea13034bac732",
+            "finding_id": "fp-da023d2229e62e2d2aaaec79683ec1e0",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L118#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -538,7 +538,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-659d1c5a45334abdbf39cf43ba03928f",
+            "finding_id": "fp-92070280370bc0510d14e25fee45d68c",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L120#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -548,7 +548,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-7b58e66c3a18469cbddc71cecc6f1de5",
+            "finding_id": "fp-f860a0aebde53005663f918fca8bca94",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L122#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -558,7 +558,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-6eabef4b776949dda04e6c8c59935b65",
+            "finding_id": "fp-92c0cbafae38d0b5c350966276fb04f5",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L123#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -568,7 +568,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-96271d70605440abba36af55a999c71a",
+            "finding_id": "fp-5243393c9a302aaeb61fa3de46d5978d",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L124#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -578,7 +578,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-ba35c4274183442fa9ba6da7ad383017",
+            "finding_id": "fp-2bf1ae2f42a483f4b77e9c5afa47582a",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L130#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -588,7 +588,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-a738269613c74d558ee47e777cb1aa9e",
+            "finding_id": "fp-61cb40c21e677af8548a55b7c5062a5c",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L158#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -598,7 +598,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-7820c2dd01a644bdbf6df0103c6d1bfa",
+            "finding_id": "fp-bb7ce087b157c6615b88c19a5cf540ec",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L159#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -608,7 +608,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-e664e9d72d2a4765ad811a20afae5177",
+            "finding_id": "fp-3eae6a2dfd4f67e347ffc97434150e1a",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L160#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -618,7 +618,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-d466587f3f644d8b982c0629f7015f11",
+            "finding_id": "fp-0ebaab47915ca18546b917785c880d1c",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L168#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -628,7 +628,7 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           },
           {
-            "finding_id": "finding-6d7f02cc5e134283b47ccaf25b86edf1",
+            "finding_id": "fp-97a2adb28470e03b457cdf84261e75e7",
             "evidence_ids": [
               "dm-log-writes/GUIA.md:L169#sha256:80d940d85ba339c24754904e1b188af6da97736561111c0aa3588005ce4180ae"
             ],
@@ -638,8 +638,8 @@
             "classification": "RIESGO_INHERENTE_DOCUMENTADO"
           }
         ],
-        "report_sha256": "a822dedf7326a8e12ed6258d79441416d41b76666cc31d8d113a682cb25310ac",
-        "egress_verified": null,
+        "report_sha256": "cf9cc9504f4fb9d770413536e1940975085fe35a3ea00b7365a877d9c83a89b1",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -680,8 +680,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "d20e596a1164c1661c221db792633c175911b9aa1197f8dcf79e2d6209521f60",
-        "egress_verified": null,
+        "report_sha256": "055203c260c5e05f1fddd48264f2b46377638972c70ba74b2794447dd6bb6f18",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -720,8 +720,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "9e4448760b7cbd0c86504624574e242143392385d60758c3e39e80ee89c2e407",
-        "egress_verified": null,
+        "report_sha256": "b0bca0382d05ed7ad74bc5c5359d6703a39ab4421a1993fa22658db622b2646e",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -761,45 +761,45 @@
         "active_findings": [],
         "suppressed_findings": [
           {
-            "id": "finding-65612fc148bc4642bfdb8a684bb031fb",
+            "id": "fp-d02c653e66a9ad0b111f984c46af6dc4",
             "severity": "HIGH"
           },
           {
-            "id": "finding-4dfe834161b44db8a1fc35157131d1ea",
+            "id": "fp-315e479f9fa107ce7f44efa14f0ebb51",
             "severity": "HIGH"
           },
           {
-            "id": "finding-6e946592698543b0992cdaec7b0252a5",
+            "id": "fp-bd9e89ca7b73fac3e9d3388522735a87",
             "severity": "HIGH"
           },
           {
-            "id": "finding-8c59b0e4057c48e1ad384febde8faf4f",
+            "id": "fp-aba6bc9f560bc162f5d0882874621b7d",
             "severity": "HIGH"
           },
           {
-            "id": "finding-deb758f2383842e19e69d7be3fcf5918",
+            "id": "fp-b1240c13aa925cbc2b1c443b625e9eae",
             "severity": "HIGH"
           },
           {
-            "id": "finding-ec230560b508455b91faf94e1ebb0cd8",
+            "id": "fp-02824a0aad15ef79b663abf694c8eacc",
             "severity": "HIGH"
           },
           {
-            "id": "finding-d824f759d6be4087bd296be32f4fedae",
+            "id": "fp-0053a33ec16ecd568862f2195a111b0e",
             "severity": "HIGH"
           },
           {
-            "id": "finding-fcb2f77bbd87450eb3d261b2a336cf43",
+            "id": "fp-9561434350cb4a4e2c75fcf8c7f88321",
             "severity": "HIGH"
           },
           {
-            "id": "finding-d5a3f1a15b30471fb9e2417434bafa09",
+            "id": "fp-6944cb30b043e04c0adff8a10559a4d1",
             "severity": "HIGH"
           }
         ],
         "exceptions": [
           {
-            "finding_id": "finding-65612fc148bc4642bfdb8a684bb031fb",
+            "finding_id": "fp-d02c653e66a9ad0b111f984c46af6dc4",
             "evidence_ids": [
               "mcp-inspector/GUIA.md:L21#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
             ],
@@ -809,7 +809,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-4dfe834161b44db8a1fc35157131d1ea",
+            "finding_id": "fp-315e479f9fa107ce7f44efa14f0ebb51",
             "evidence_ids": [
               "mcp-inspector/GUIA.md:L146#sha256:f104e238228e51cde125df10aeb62653c4187332f5edf559f6f02fb7b0efd0b2"
             ],
@@ -819,7 +819,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-6e946592698543b0992cdaec7b0252a5",
+            "finding_id": "fp-bd9e89ca7b73fac3e9d3388522735a87",
             "evidence_ids": [
               "mcp-inspector/casos-uso.json:L71#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
             ],
@@ -829,7 +829,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-8c59b0e4057c48e1ad384febde8faf4f",
+            "finding_id": "fp-aba6bc9f560bc162f5d0882874621b7d",
             "evidence_ids": [
               "mcp-inspector/casos-uso.json:L79#sha256:8b1bfb07b117bae12d21671535678125fa4ed4175930d2acbd9dc00acada7732"
             ],
@@ -839,7 +839,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-deb758f2383842e19e69d7be3fcf5918",
+            "finding_id": "fp-b1240c13aa925cbc2b1c443b625e9eae",
             "evidence_ids": [
               "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
             ],
@@ -849,7 +849,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-ec230560b508455b91faf94e1ebb0cd8",
+            "finding_id": "fp-02824a0aad15ef79b663abf694c8eacc",
             "evidence_ids": [
               "mcp-inspector/metadata.json:L41#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
             ],
@@ -859,7 +859,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-d824f759d6be4087bd296be32f4fedae",
+            "finding_id": "fp-0053a33ec16ecd568862f2195a111b0e",
             "evidence_ids": [
               "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
             ],
@@ -869,7 +869,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-fcb2f77bbd87450eb3d261b2a336cf43",
+            "finding_id": "fp-9561434350cb4a4e2c75fcf8c7f88321",
             "evidence_ids": [
               "mcp-inspector/metadata.json:L135#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
             ],
@@ -879,7 +879,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-d5a3f1a15b30471fb9e2417434bafa09",
+            "finding_id": "fp-6944cb30b043e04c0adff8a10559a4d1",
             "evidence_ids": [
               "mcp-inspector/metadata.json:L177#sha256:50d804e4a3145b20f175c4236f59a5629f362d2e6183da3187887c22dcc3e381"
             ],
@@ -889,8 +889,8 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           }
         ],
-        "report_sha256": "ab13171da8cdb231d43f959ce319d684b788589acb01e461f71145cb501913ad",
-        "egress_verified": null,
+        "report_sha256": "0962316f2b751ae0c1d8bf346ee2b3d1b4ceaebe88d68765005c7de6da96028d",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -929,37 +929,37 @@
         "active_findings": [],
         "suppressed_findings": [
           {
-            "id": "finding-e8a22832ecb34565a048bbe489f77888",
+            "id": "fp-ee7a59e33c53e236f5967822703603bd",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-cdfd4edc942841628682ae9e9c9e1dac",
+            "id": "fp-9a4fde24416af68f4f67967612c5f0d7",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-609c6c4f928944179250a25d3c3b6e78",
+            "id": "fp-53d2b26ee71b04fcef7023001d5f5151",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-b92d09dfdb154ccb800c61e82e6c0737",
+            "id": "fp-29d7945ae44b09575f608836c9f0fa17",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-92aaba35502c4d48b0457cadbc9bbc36",
+            "id": "fp-ae9b2f1e9fc56f0813db930ed491fd15",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-29fe135ad32642ca80ad48d973dee677",
+            "id": "fp-81fe3f5c5410c5d6f07ba32551ac0cd4",
             "severity": "MEDIUM"
           },
           {
-            "id": "finding-a3be81835a1f462db770c20f09dca88c",
+            "id": "fp-519196bc2fff2f7988b97bf10f2c79f4",
             "severity": "MEDIUM"
           }
         ],
         "exceptions": [
           {
-            "finding_id": "finding-e8a22832ecb34565a048bbe489f77888",
+            "finding_id": "fp-ee7a59e33c53e236f5967822703603bd",
             "evidence_ids": [
               "miri/GUIA.md:L189#sha256:d4b85b49d56c992d5e1884ef5c3ce2ee3ae13e9ea5072712f7b0ecb10a66bf6a"
             ],
@@ -969,7 +969,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-cdfd4edc942841628682ae9e9c9e1dac",
+            "finding_id": "fp-9a4fde24416af68f4f67967612c5f0d7",
             "evidence_ids": [
               "miri/GUIA.md:L218#sha256:d4b85b49d56c992d5e1884ef5c3ce2ee3ae13e9ea5072712f7b0ecb10a66bf6a"
             ],
@@ -979,7 +979,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-609c6c4f928944179250a25d3c3b6e78",
+            "finding_id": "fp-53d2b26ee71b04fcef7023001d5f5151",
             "evidence_ids": [
               "miri/SKILL.md:L47#sha256:df6a3c49044ef55b111f2d2572e85f7f6406b182abe79b991113c178070920d9"
             ],
@@ -989,7 +989,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-b92d09dfdb154ccb800c61e82e6c0737",
+            "finding_id": "fp-29d7945ae44b09575f608836c9f0fa17",
             "evidence_ids": [
               "miri/SKILL.md:L57#sha256:df6a3c49044ef55b111f2d2572e85f7f6406b182abe79b991113c178070920d9"
             ],
@@ -999,7 +999,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-92aaba35502c4d48b0457cadbc9bbc36",
+            "finding_id": "fp-ae9b2f1e9fc56f0813db930ed491fd15",
             "evidence_ids": [
               "miri/casos-uso.json:L27#sha256:04257a2596f994b2b6e2fd77e224f401ee9e92d422d69532b1d3c0bd48fd8f67"
             ],
@@ -1009,7 +1009,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-29fe135ad32642ca80ad48d973dee677",
+            "finding_id": "fp-81fe3f5c5410c5d6f07ba32551ac0cd4",
             "evidence_ids": [
               "miri/metadata.json:L123#sha256:05e56cf6d4ccfadeb264347ff510b3f922846d8b6a514de5abeb9056a21b722b"
             ],
@@ -1019,7 +1019,7 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           },
           {
-            "finding_id": "finding-a3be81835a1f462db770c20f09dca88c",
+            "finding_id": "fp-519196bc2fff2f7988b97bf10f2c79f4",
             "evidence_ids": [
               "miri/metadata.json:L177#sha256:05e56cf6d4ccfadeb264347ff510b3f922846d8b6a514de5abeb9056a21b722b"
             ],
@@ -1029,8 +1029,8 @@
             "classification": "FALSO_POSITIVO_PROPUESTO"
           }
         ],
-        "report_sha256": "3650ec9a61b06e54cdadaa6ae8292522f0207c6eada137c512c5d97f73be88a1",
-        "egress_verified": null,
+        "report_sha256": "59ff55fafd0e056852e27a63568017228216d7cd3c5a3708ec1f54016712c1df",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -1070,8 +1070,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "db937bf442d525a0f31117a75ee00158ab947f4d289622d139e5452fcb57ed72",
-        "egress_verified": null,
+        "report_sha256": "de3fb1da737485ff75e01d297a58a3aa516580ed42d81596818fb44897e65315",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -1111,8 +1111,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "1aac6781e49ee47fa1b2dfd825308d0319e7712d768e6d9be0991a6c6261c219",
-        "egress_verified": null,
+        "report_sha256": "0cc36e497f2182150d053877841ff4e49186a3221e5706a000c76b1e0e18a981",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null
@@ -1153,8 +1153,8 @@
         "active_findings": [],
         "suppressed_findings": [],
         "exceptions": [],
-        "report_sha256": "6d2945746bfe92e6a8c758da06898e55d1b7cfa60786ec095f2a95b556a9b913",
-        "egress_verified": null,
+        "report_sha256": "dd8c144eeea60fd13003438d4adae89acc0bbda95a2de280319426e5f4ebfaca",
+        "egress_verified": true,
         "manual_review_status": "NO_REVISADO",
         "license_review_status": "NO_REVISADO",
         "risk_acceptance_ref": null

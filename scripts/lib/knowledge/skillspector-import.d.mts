@@ -6,3 +6,4 @@ export function recordFromSkillspectorReport(report: unknown, ctx: { artifactSha
 export function directoryDigest(files: { path: string; sha256: string }[]): string;
 export type SignedException = { evol_id: string; artifact_sha256: string; finding_id: string; evidence_ids: string[]; reviewed_by: string | null; decision: string | null; scope: string; classification_proposed?: string; reviewed_on?: string };
 export function applySignedExceptions(record: TrustRecord, entries: SignedException[]): TrustRecord;
+export function stableFindingId(issue: unknown): string | null;

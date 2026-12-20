@@ -15,12 +15,14 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROVIDER_ID, applySignedExceptions, directoryDigest, invocationSha256, recordFromSkillspectorReport, sha256Hex } from './lib/knowledge/skillspector-import.mjs';
+import { CANARY_SOURCE, bwrapArgs, evaluateIsolation, PATH_MARKERS, profileSha256, sha256Text } from './lib/knowledge/isolation-evidence.mjs';
 import { evaluateTrust, validateTrustRecord } from './lib/knowledge/trust-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const DEFAULT_FILE = path.join(ROOT, 'docs', 'knowledge', 'trust', 'skillspector-records.json');
+const DEFAULT_ISOLATION = path.join(ROOT, 'docs', 'knowledge', 'trust', 'isolation-skillspector-2026-12-20.json');
 const DEFAULT_EXCEPTIONS = path.join(ROOT, 'docs', 'knowledge', 'trust', 'exceptions-skillspector-2026-12-20.json');
 export const SCAN_ARGS = ['scan', '<skill>', '--no-llm', '--format', 'json', '--output', '<informe>'];
 
@@ -63,13 +65,14 @@ if (args.includes('--check-artifacts')) {
   process.exit(0);
 }
 
-const reportsDir = path.resolve(opt('--reports', path.join(os.homedir(), '.cache', 'evol-tool-atlas', 'knowledge-scan')));
+const reportsDir = path.resolve(opt('--reports', path.join(os.homedir(), '.cache', 'evol-tool-atlas', 'knowledge-scan-isolated')));
 const pkgDir = path.resolve(opt('--package', path.join(os.homedir(), '.local', 'share', 'uv', 'tools', 'skillspector', 'lib', 'python3.13', 'site-packages', 'skillspector')));
 const outFile = path.resolve(opt('--out', DEFAULT_FILE));
 if (!fs.existsSync(pkgDir)) { console.error('No se encontró el paquete instalado de SkillSpector (--package).'); process.exit(2); }
 const rulesetSha256 = directoryDigest(walk(pkgDir).filter((f) => /\.(py|yar|yara)$/.test(f.path)).map(({ path: p, sha256 }) => ({ path: p, sha256 })));
 const dirs = skillDirs();
 const records = [];
+const isolations = [];
 for (const [id, dir] of [...dirs.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
   const rp = path.join(reportsDir, `${path.basename(dir)}.json`);
   if (!fs.existsSync(rp)) { console.error(`Falta el informe de «${id}»: ${rp}`); process.exit(2); }
@@ -78,6 +81,11 @@ for (const [id, dir] of [...dirs.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1
   const version = report?.metadata?.skillspector_version;
   const when = report?.skill?.scanned_at;
   if (typeof when !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(when)) { console.error(`«${id}»: sin fecha de escaneo.`); process.exit(2); }
+  // Aislamiento de red: solo cuenta si el escaneo se hizo con `knowledge-skillspector-isolated-scan.mjs` y la evidencia lo demuestra.
+  const isoPath = path.join(reportsDir, `${path.basename(dir)}.isolation.json`);
+  const iso = fs.existsSync(isoPath) ? JSON.parse(fs.readFileSync(isoPath, 'utf8')) : null;
+  const isolation = iso ? evaluateIsolation({ ...iso, report_sha256: sha256Hex(raw) }) : { egress_verified: null, reasons: ['SIN_EVIDENCIA_DE_AISLAMIENTO'] };
+  isolations.push({ evol_id: id, iso, verdict: isolation });
   records.push({
     evol_id: id,
     record: recordFromSkillspectorReport(report, {
@@ -86,6 +94,7 @@ for (const [id, dir] of [...dirs.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1
     }),
   });
 }
+for (const r of records) r.record = { ...r.record, egress_verified: isolations.find((x) => x.evol_id === r.evol_id).verdict.egress_verified };
 const excFile = path.resolve(opt('--exceptions', DEFAULT_EXCEPTIONS));
 if (fs.existsSync(excFile)) {
   const signed = JSON.parse(fs.readFileSync(excFile, 'utf8'));
@@ -97,10 +106,33 @@ if (fs.existsSync(excFile)) {
 for (const r of records) { const v = validateTrustRecord(r.record); if (!v.ok) { console.error(`«${r.evol_id}» inválido: ${v.errors.join('; ')}`); process.exit(2); } }
 const doc = {
   schema_version: 'evol-tool-atlas/trust-records/1', provider: PROVIDER_ID,
-  note: 'Resultado de un escáner de terceros sobre el contenido exacto de cada skill (artifact_sha256). NO es una garantía: nunca «SAFE»; sin revisión humana, sin excepciones, sin aislamiento de red verificado. Un cambio en la skill invalida el registro.',
+  note: 'Resultado de un escáner de terceros sobre el contenido exacto de cada skill (artifact_sha256). NO es una garantía: nunca «SAFE»; sin revisión humana ni de licencia. El aislamiento de red solo se da por verificado cuando el escaneo se hizo con isolated-scan y su evidencia lo demuestra. Un cambio en la skill invalida el registro.',
   records,
 };
+const isoFile = path.resolve(opt('--isolation-out', DEFAULT_ISOLATION));
+const withEvidence = isolations.filter((x) => x.iso);
+if (withEvidence.length > 0) {
+  const canaries = new Set(withEvidence.map((x) => JSON.stringify(x.iso.canary)));
+  if (canaries.size !== 1) { console.error('Los canarios de las skills no coinciden: no se puede resumir el aislamiento.'); process.exit(2); }
+  const isoDoc = {
+    schema_version: 'evol-tool-atlas/isolation-evidence-summary/1',
+    meaning: 'Solo dice que el PROCESO DE ESCANEO corrió sin salida posible a la red (espacio de nombres de red propio con solo «lo», sin los sockets del anfitrión) y sin intentar conectarse. No dice nada sobre el comportamiento de la skill.',
+    isolation: { tool: 'bubblewrap', arguments_template: bwrapArgs(PATH_MARKERS, ['<comando>']), profile_sha256: profileSha256() },
+    trace: { tool: 'strace', arguments: ['-f', '-qq', '-e', 'trace=%network'] },
+    canary: { program_sha256: sha256Text(CANARY_SOURCE), result: withEvidence[0].iso.canary },
+    limits: [
+      'No es una máquina virtual: depende del núcleo y de bubblewrap, que se asumen correctos.',
+      'El canario prueba DNS, TCP IPv4/IPv6 externo, TCP al loopback del anfitrión y los sockets unix habituales del anfitrión; no es una prueba exhaustiva de todos los canales.',
+      'Cubre solo el proceso de escaneo de este contenido; si la skill cambia, hay que escanear de nuevo.',
+    ],
+    scans: isolations.map((x) => ({
+      evol_id: x.evol_id, egress_verified: x.verdict.egress_verified, reasons: x.verdict.reasons,
+      report_sha256: x.iso?.scanned_report_sha256 ?? null, scan_exit_code: x.iso?.scan_exit_code ?? null, trace: x.iso?.trace ?? null,
+    })),
+  };
+  fs.writeFileSync(isoFile, `${JSON.stringify(isoDoc, null, 2)}\n`);
+}
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, `${JSON.stringify(doc, null, 2)}\n`);
 const summary = records.map((r) => { const e = evaluateTrust(r.record); return `${r.evol_id}: ${e.verdict}${r.record.suppressed_findings.length ? ` (${r.record.suppressed_findings.length} suprimidos con excepción)` : ''}`; });
-console.log(`Registros escritos: ${records.length} en ${path.relative(ROOT, outFile)}\n${summary.join('\n')}`);
+console.log(`Registros escritos: ${records.length} en ${path.relative(ROOT, outFile)} · aislamiento de red verificado en ${records.filter((r) => r.record.egress_verified === true).length}\n${summary.join('\n')}`);
