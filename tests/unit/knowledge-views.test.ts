@@ -28,9 +28,9 @@ describe('D018-T09 · datos derivados', () => {
     const r = spawnSync(process.execPath, ['scripts/build-knowledge-view-data.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
   });
-  it('refleja solo lo que existe: 12 fichas con L1, 12 skills y los 12 escaneos registrados', () => {
-    expect(knowledgeData.totals).toEqual({ records_with_l1: 12, skills: 12, trust_evaluated: 12, trust_with_active_findings: 0, trust_suppressed_findings: 47, trust_stale: 0, trust_egress_verified: 12 });
-    expect(knowledgeData.records).toHaveLength(12);
+  it('refleja solo lo que existe: 19 fichas con L1, 12 skills y los 12 escaneos registrados', () => {
+    expect(knowledgeData.totals).toEqual({ records_with_l1: 19, skills: 12, trust_evaluated: 12, trust_with_active_findings: 0, trust_suppressed_findings: 47, trust_stale: 0, trust_egress_verified: 12 });
+    expect(knowledgeData.records).toHaveLength(19);
     expect(knowledgeData.trust).toHaveLength(12);
   });
   it('la confianza de la vista coincide con los registros de escaneo y nunca dice SAFE ni seguro', () => {

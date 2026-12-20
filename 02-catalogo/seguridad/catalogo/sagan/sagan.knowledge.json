@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "sagan",
+    "canonical_slug": "sagan",
+    "canonical_category": "ids",
+    "resource_type": "Motor de análisis de registros (daemon de línea de comandos)",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/quadrantsec/sagan",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "2.0.2",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "2.0.2",
+    "tested_version": null,
+    "license_declared": "GPL-2.0",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

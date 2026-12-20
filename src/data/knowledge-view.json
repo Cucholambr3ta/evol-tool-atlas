@@ -1,7 +1,7 @@
 {
   "schema_version": "evol-tool-atlas/knowledge-view/1",
   "totals": {
-    "records_with_l1": 12,
+    "records_with_l1": 19,
     "skills": 12,
     "trust_evaluated": 12,
     "trust_with_active_findings": 0,
@@ -83,6 +83,18 @@
       "license_verified": null
     },
     {
+      "id": "logkeys",
+      "name": "logkeys",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/kernc/logkeys",
+      "identity_status": "PROPUESTA",
+      "documented_version": "0.2.0",
+      "tested_version": null,
+      "license_declared": "Doble licencia a elección del usuario: GPL-3.0-or-later o WTFPL-2.0-or-later (archivo COPYING).",
+      "license_verified": null
+    },
+    {
       "id": "loom",
       "name": "Loom",
       "provider": "github",
@@ -119,6 +131,18 @@
       "license_verified": null
     },
     {
+      "id": "nfcutils",
+      "name": "nfcutils",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/nfc-tools/nfcutils",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "GPL-3.0-or-later",
+      "license_verified": null
+    },
+    {
       "id": "promptfoo",
       "name": "promptfoo",
       "provider": "github",
@@ -143,6 +167,42 @@
       "license_verified": null
     },
     {
+      "id": "python-keylogger",
+      "name": "Python Keylogger (GiacomoLaw)",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/GiacomoLaw/Keylogger",
+      "identity_status": "PROPUESTA",
+      "documented_version": "3.0.0",
+      "tested_version": null,
+      "license_declared": "MIT (archivo LICENSE.txt; Copyright 2017 Giacomo Lawrance).",
+      "license_verified": null
+    },
+    {
+      "id": "sagan",
+      "name": "Sagan",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/quadrantsec/sagan",
+      "identity_status": "PROPUESTA",
+      "documented_version": "2.0.2",
+      "tested_version": null,
+      "license_declared": "GPL-2.0",
+      "license_verified": null
+    },
+    {
+      "id": "secure-delete",
+      "name": "secure-delete",
+      "provider": null,
+      "persistent_id": null,
+      "upstream_url": "https://packages.debian.org/trixie/secure-delete",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "GPL-2.0-only (upstream, según debian/copyright); empaquetado Debian GPL-2.0-or-later",
+      "license_verified": null
+    },
+    {
       "id": "semgrep",
       "name": "Semgrep",
       "provider": "github",
@@ -152,6 +212,30 @@
       "documented_version": "1.186.0",
       "tested_version": null,
       "license_declared": "LGPL-2.1",
+      "license_verified": null
+    },
+    {
+      "id": "sherlocked",
+      "name": "Sherlocked",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/elfmaster/sherlocked",
+      "identity_status": "PROPUESTA",
+      "documented_version": null,
+      "tested_version": null,
+      "license_declared": "No declarada: el repositorio no incluye archivo de licencia (la API de GitHub devuelve licencia nula). El encabezado del README indica autoría de ElfMaster (2014); el reuso queda jurídicamente indeterminado.",
+      "license_verified": null
+    },
+    {
+      "id": "vbsmin",
+      "name": "vbsmin",
+      "provider": "github",
+      "persistent_id": null,
+      "upstream_url": "https://github.com/noraj/vbsmin",
+      "identity_status": "PROPUESTA",
+      "documented_version": "1.2.0",
+      "tested_version": null,
+      "license_declared": "MIT (archivo LICENSE y gemspec; Copyright 2020 Alexandre ZANNI).",
       "license_verified": null
     }
   ],

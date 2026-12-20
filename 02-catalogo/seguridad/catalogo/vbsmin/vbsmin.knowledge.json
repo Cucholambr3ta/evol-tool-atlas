@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "vbsmin",
+    "canonical_slug": "vbsmin",
+    "canonical_category": "packer",
+    "resource_type": "Herramienta de línea de comandos (CLI) escrita en Ruby, distribuida también como gema reutilizable",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/noraj/vbsmin",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": "1.2.0",
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "1.2.0",
+    "tested_version": null,
+    "license_declared": "MIT (archivo LICENSE y gemspec; Copyright 2020 Alexandre ZANNI).",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}
