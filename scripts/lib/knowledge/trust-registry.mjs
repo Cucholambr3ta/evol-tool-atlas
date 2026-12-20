@@ -92,6 +92,8 @@ export function evaluateTrust(r) {
     warnings.push(`SUPRESIONES_PRESENTES:${r.suppressed_findings.length}:max=${max}`);
   }
   if (r.egress_verified !== true) warnings.push('AISLAMIENTO_DE_RED_NO_VERIFICADO');
+  // Un escaneo incompleto no oculta lo que sí encontró: los hallazgos activos y su severidad máxima constan siempre.
+  if (r.complete !== true && r.active_findings.length > 0) warnings.push(`HALLAZGOS_ACTIVOS_EN_ESCANEO_INCOMPLETO:${r.active_findings.length}:max=${r.max_issue_severity}`);
   if (r.complete !== true) return { verdict: 'INCOMPLETO', publishable_as_complete: false, warnings };
   if (r.active_findings.length > 0) return { verdict: 'CON_HALLAZGOS_ACTIVOS', publishable_as_complete: true, max_issue_severity: r.max_issue_severity, warnings };
   const caveat = 'No equivale a SAFE: solo describe lo cubierto por este escaneo.' + (r.suppressed_findings.length > 0 ? ' Hay hallazgos suprimidos con excepción: no se consideran ausentes.' : '');

@@ -78,13 +78,13 @@ El validador acepta el 100 % de las fichas actuales (2137, 0 con L1) y el gate A
 
 ## Registro de confianza (D018-T05, Gate G5)
 
-`scripts/lib/knowledge/trust-registry.mjs` (K-TRUST): contrato y evaluación de registros de escaneo. **No ejecuta escáneres, no usa red y no integra SkillSpector** (DEC-04 sin conceder); define cómo registrar un resultado cuando exista.
+`scripts/lib/knowledge/trust-registry.mjs` (K-TRUST): contrato y evaluación de registros de escaneo. **El contrato no ejecuta escáneres ni usa red.** Los resultados de SkillSpector se importan aparte (sección «Registros de SkillSpector»); la integración como dependencia o como paso del build sigue sin concederse (DEC-04).
 
 - Sin puntuación única compensatoria: `score` es informativo (`SCANNER_REPORTED`) y nunca decide; manda la severidad máxima individual, que debe coincidir con los hallazgos activos.
 - Exit 0 no implica SAFE: el veredicto nunca es «SAFE»; sin hallazgos es `SIN_HALLAZGOS_EN_LA_COBERTURA_DECLARADA`, con la advertencia correspondiente.
 - Un escaneo parcial o fallido no se publica como completo; `complete` exige ejecución correcta, cobertura sin elementos no revisados y versión, configuración, reglas e informe con SHA-256.
 - Las supresiones exigen excepción con evidencia, revisor y alcance, y no se ocultan. La aceptación de riesgo solo aplica al artefacto exacto aceptado.
-- Estado por defecto de las 12 skills: `NO_EVALUADO`, con los 8 elementos de acreditación de SkillSpector pendientes.
+- Estado por defecto de un artefacto sin registro: `NO_EVALUADO`, con los 8 elementos de acreditación de SkillSpector pendientes. Un escaneo incompleto añade el aviso `HALLAZGOS_ACTIVOS_EN_ESCANEO_INCOMPLETO` para no ocultar lo que sí encontró.
 
 ## Adaptador de GitHub (D018-T04, Gate G6)
 
@@ -184,4 +184,31 @@ Lectura:
 - **`lightning` no es medible en `hard`.** Con la consigna v1 se detuvo en el caso 28 (`atlas-promptfoo`) y con la v2 en el 33 (`atlas-proptest`): devuelve el campo `name` en lugar del `evol_id`. La consigna v2 retrasó el fallo, no lo eliminó. Por contrato una skill desconocida invalida toda la medición; no se aceptan alias ni se promedian casos parciales. Los 32 casos guardados no se usan como resultado.
 - Esto es un hallazgo sobre el **formato de salida** de ese modelo, no sobre su capacidad de seleccionar skills. Una reanudación (`--resume`) completaría 4 casos, pero seguiría `NO_MEDIDO` si el modelo repite el fallo.
 - Las mediciones con `v1` registradas antes usaron la consigna v1; comparar columnas entre `v1` y `hard`, o entre consignas distintas, mezcla variables y no se hace aquí.
+
+### Registros de SkillSpector (D018-T05)
+
+Autorizado por el propietario el 2026-12-20, **solo** para: instalar `skillspector` 2.14.0 a nivel de usuario (rueda de PyPI con sha256 `c3e5b68d1094562676cfaf2b12c15935cac06f7b9e9916498cec6b61419109af` verificado antes de instalar) y ejecutarlo sobre las 12 skills con `--no-llm`, con el entorno vacío (sin claves) y salida fuera del repositorio. La instalación sustituyó una `2.13.9` previa instalada desde git.
+
+- `docs/knowledge/trust/skillspector-records.json`: un registro K-TRUST por skill, generado con `node scripts/knowledge-skillspector-import.mjs` (solo lee informes locales, los ficheros de cada skill y el paquete instalado; sin red ni procesos). Determinista. Los informes completos no se versionan (llevan rutas locales).
+- `artifact_sha256` es la huella de **todo el directorio** de la skill escaneada; `ruleset_sha256`, la del código y reglas YARA del paquete instalado; `scanner_configuration_sha256`, la de la invocación (versión + argumentos). `node scripts/knowledge-skillspector-import.mjs --check-artifacts` indica qué registros ya no corresponden al contenido actual (hay que volver a escanear); no forma parte de `npm run check`.
+- No se copia la `recommendation` del escáner (puede decir «SAFE»); `score` es informativa; la severidad máxima sale de los hallazgos activos y debe coincidir con la del escáner.
+- Un fichero con un límite real de análisis (`static_parse_limit`) va a `not_reviewed` y el escaneo es `INCOMPLETO`. Una referencia a un recurso externo ausente (`reference_missing`) no cuenta como límite.
+- Pendiente y **no** acreditado: aislamiento de red (`egress_verified: null`; con `--no-llm` el escáner aún puede consultar OSV.dev por nombres de dependencias, y estas skills no declaran dependencias), revisión humana, excepciones y aceptación de riesgo.
+
+| Skill | Veredicto | Hallazgos activos | Severidad máx. | Puntuación (informativa) | No revisados |
+|---|---|---|---|---|---|
+| `cargo-audit` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `cargo-fuzz` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `cargo-mutants` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `dm-flakey` | con hallazgos activos | 12 | HIGH | 33 | 0 |
+| `dm-log-writes` | con hallazgos activos | 19 | HIGH | 33 | 0 |
+| `gitleaks` | sin hallazgos en la cobertura declarada | 0 | — | 0 | 0 |
+| `loom` | incompleto | 0 | — | 0 | 2 |
+| `mcp-inspector` | con hallazgos activos | 9 | HIGH | 30 | 0 |
+| `miri` | con hallazgos activos | 7 | MEDIUM | 14 | 0 |
+| `promptfoo` | incompleto | 4 | MEDIUM | 12 | 1 |
+| `proptest` | incompleto | 0 | — | 0 | 1 |
+| `semgrep` | incompleto | 1 | MEDIUM | 7 | 1 |
+
+Los hallazgos son lo que **informa el escáner** sobre documentos que describen procedimientos (por ejemplo comandos de limpieza `rm -f` o `sudo` dentro de bloques de código); no se han triado ni se consideran falsos positivos. Ninguna skill se marca como aprobada ni se le concede permiso de ejecución.
 
