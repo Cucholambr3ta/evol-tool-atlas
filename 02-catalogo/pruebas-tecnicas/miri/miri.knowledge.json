@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "miri",
+    "canonical_slug": "miri",
+    "canonical_category": "pruebas-tecnicas",
+    "resource_type": "Componente de toolchain / intérprete",
+    "operational_profile": null,
+    "upstream_provider": "github",
+    "upstream_persistent_id": null,
+    "upstream_url": "https://github.com/rust-lang/miri",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": null,
+    "release_channel": "nightly",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly)",
+    "tested_version": null,
+    "license_declared": "MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

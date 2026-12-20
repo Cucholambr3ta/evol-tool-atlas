@@ -1,0 +1,35 @@
+{
+  "schema_version": "evol-tool-atlas/knowledge/1",
+  "identity": {
+    "evol_id": "dm-log-writes",
+    "canonical_slug": "dm-log-writes",
+    "canonical_category": "pruebas-tecnicas",
+    "resource_type": "Objetivo de device-mapper del kernel + herramienta userspace",
+    "operational_profile": null,
+    "upstream_provider": null,
+    "upstream_persistent_id": null,
+    "upstream_url": "https://docs.kernel.org/admin-guide/device-mapper/log-writes.html",
+    "aliases": [],
+    "origin_evidence_ids": [],
+    "identity_status": "PROPOSED",
+    "historical_exclusion_status": "UNKNOWN"
+  },
+  "versions": {
+    "upstream_revision": null,
+    "upstream_version": null,
+    "release_channel": "unknown",
+    "package_ecosystem": null,
+    "package_name": null,
+    "purl": null,
+    "package_version_original": null,
+    "distribution": null,
+    "distribution_suite": null,
+    "architecture": null,
+    "dependencies_by_scope": {},
+    "documented_version": "Linux kernel v7.4-rc6 (target dm-log-writes) + josefbacik/log-writes commit 7b70d8a6 (replay-log userspace)",
+    "tested_version": null,
+    "license_declared": "Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).",
+    "license_verified": null,
+    "evidence_ids": []
+  }
+}

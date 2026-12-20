@@ -34,9 +34,9 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     expect(bad).toEqual([]);
   });
 
-  test('la tabla de conocimiento muestra las 10 fichas con L1 y nunca «Confirmada» ni versión probada inventada', async ({ page }) => {
+  test('la tabla de conocimiento muestra las 12 fichas con L1 y nunca «Confirmada» ni versión probada inventada', async ({ page }) => {
     await page.goto(`${BASE}#/conocimiento`, { waitUntil: 'networkidle' });
-    await expect(page.locator('.evol-table tbody tr')).toHaveCount(10);
+    await expect(page.locator('.evol-table tbody tr')).toHaveCount(12);
     await expect(page.locator('.evol-table')).not.toContainText('Confirmada');
     await expect(page.locator('.evol-table tbody tr').first()).toContainText('No medido');
     await expect(page.getByRole('heading', { name: 'Propuesto no equivale a verificado' })).toBeVisible();
@@ -56,7 +56,10 @@ test.describe('Vistas de conocimiento (D018-T09)', () => {
     await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-flakey' })).toContainText('12 (máx. alta)');
     // mcp-inspector cambió, se renovaron sus excepciones sobre el contenido actual: 9 suprimidos y ninguno activo.
     await expect(page.locator('.evol-table tbody tr', { hasText: 'mcp-inspector' })).toContainText('Sin hallazgos en la cobertura declarada');
-    await expect(page.locator('article.card', { hasText: 'Con hallazgos activos' })).toContainText('0 de 12');
+    // miri y dm-log-writes ganaron L1 y sus excepciones firmadas ya no valen para el contenido nuevo: activos hasta renovar.
+    await expect(page.locator('.evol-table tbody tr', { hasText: 'dm-log-writes' })).toContainText('Con hallazgos activos');
+    await expect(page.locator('.evol-table tbody tr', { hasText: 'miri' })).toContainText('Con hallazgos activos');
+    await expect(page.locator('article.card', { hasText: 'Con hallazgos activos' })).toContainText('2 de 12');
   });
 
   test('la portada conserva sus 4 cifras en orden y suma el bloque nuevo; la ficha con L1 muestra Conocimiento y las demás no', async ({ page }) => {

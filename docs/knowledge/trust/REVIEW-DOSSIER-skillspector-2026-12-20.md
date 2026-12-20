@@ -14,11 +14,11 @@
 | [cargo-fuzz](#cargo-fuzz) | 0 | 0 | 3 | 0 | MIT OR Apache-2.0 |
 | [cargo-mutants](#cargo-mutants) | 0 | 0 | 3 | 0 | MIT |
 | [dm-flakey](#dm-flakey) | 11 | 7 | 0 | 12 | GPL-2.0-only |
-| [dm-log-writes](#dm-log-writes) | 18 | 13 | 1 | 19 | Kernel target: GPL-2.0-only |
+| [dm-log-writes](#dm-log-writes) | 18 | 13 | 1 | 0 | Kernel target: GPL-2.0-only |
 | [gitleaks](#gitleaks) | 0 | 0 | 3 | 0 | MIT |
 | [loom](#loom) | 0 | 0 | 0 | 0 | MIT |
 | [mcp-inspector](#mcp-inspector) | 0 | 0 | 11 | 9 | Apache-2.0 |
-| [miri](#miri) | 0 | 0 | 0 | 7 | MIT OR Apache-2.0 |
+| [miri](#miri) | 0 | 0 | 0 | 0 | MIT OR Apache-2.0 |
 | [promptfoo](#promptfoo) | 0 | 0 | 5 | 0 | MIT |
 | [proptest](#proptest) | 0 | 0 | 0 | 0 | MIT OR Apache-2.0 |
 | [semgrep](#semgrep) | 0 | 1 | 3 | 0 | LGPL-2.1 |
@@ -211,7 +211,7 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/dm-log-writes` · AT-SEC-008 · Objetivo de device-mapper del kernel + herramienta userspace
 - **Qué es:** Objetivo de device-mapper del kernel Linux (dm-log-writes) que registra operaciones de escritura en orden de persistencia junto con la utilidad userspace independiente replay-log para simular cortes de energía y verificar integridad.
 - **Upstream:** https://docs.kernel.org/admin-guide/device-mapper/log-writes.html · versión documentada: Linux kernel docs 7.4.0-rc6
-- **Contenido escaneado:** `artifact_sha256` ec731cb4691de1b0… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 8 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` abdc7c8e78d289f6… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
@@ -235,7 +235,7 @@
   | GUIA.md:124 | privilegiado, disco | `sudo dmsetup remove log-lab` |
   | … | | (+6 líneas más en la guía) |
 
-- **Hallazgos del escáner:** 0 activos; 19 suprimidos con excepción firmada (grupos A: 1, B: 18); puntuación del escáner 33 (informativa).
+- **Hallazgos del escáner:** 19 activos; 0 suprimidos con excepción firmada (grupos A: 1, B: 18).
   - ⚠ `GUIA.md:130`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
   - ⚠ `GUIA.md:160`: Ejecuta como root un binario compilado localmente (replay-log). La skill exige fijar el commit 7b70d8a6863c5de30933d42a7672d35d01d2dc6c, registrar el SHA-256 del binario y una autorización independiente de compilación; el escáner no puede verificar nada de eso. Revisar esta línea con más cuidado que el resto del grupo B.
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
@@ -255,12 +255,11 @@
 - [ ] Los 18 comandos con `sudo`: ¿cada uno está en un paso marcado como propuesto y acotado a un entorno aislado (VM, imágenes loopback)?
 - [ ] Borrado y escritura de disco: ¿usan rutas fijas y sintéticas, sin comodines ni rutas del anfitrión?
 - [ ] El único comando de red o instalación: ¿están fijados a versión y descritos como pasos propuestos que Atlas no ejecuta?
-- [ ] Las 19 excepciones firmadas: ¿el alcance de cada grupo sigue siendo correcto tras leer la guía entera?
 
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` Kernel target: GPL-2.0-only (SPDX en drivers/md/dm-log-writes.c). Utilidad userspace josefbacik/log-writes: sin archivo LICENSE ni cabecera SPDX explícita en replay-log.c/log-writes.h (API GitHub devuelve null; revisar antes de redistribuir).; `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.
@@ -401,12 +400,12 @@
 - **Ficha:** `02-catalogo/pruebas-tecnicas/miri` · AT-SEC-010 · Componente de toolchain / intérprete
 - **Qué es:** Intérprete oficial de MIR para Rust que ejecuta binarios y suites de prueba detectando comportamiento indefinido (UB), carreras de datos, fugas y violaciones de aliasing.
 - **Upstream:** https://github.com/rust-lang/miri · versión documentada: nightly-2026-12-06 (rust-lang/rust 522d96a5707c / rustc 1.102.0-nightly; upstream README/phases coincidentes con rust-lang/miri 0b704928bf099580349dffceae7866a4b18c9bd3)
-- **Contenido escaneado:** `artifact_sha256` 34b6a2914bd71f1d… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 8 ficheros · escaneo sin salida a la red: verificado
+- **Contenido escaneado:** `artifact_sha256` c39ec254defa7ffd… · NVIDIA SkillSpector 2.14.0 · 2026-12-20 · 9 ficheros · escaneo sin salida a la red: verificado
 
 ### Hechos para la revisión humana
 
 - **Superficie de comandos de `GUIA.md`:** 9 bloques de código; privilegiado: 0, borrado: 0, disco: 0, red/instalación: 0.
-- **Hallazgos del escáner:** 0 activos; 7 suprimidos con excepción firmada (grupos D: 7); puntuación del escáner 14 (informativa).
+- **Hallazgos del escáner:** 7 activos; 0 suprimidos con excepción firmada (grupos D: 7).
 - **Guardrails que declara la skill** (lo que hay que comprobar que se cumple, no que se da por cierto):
   - **Esta skill es estrictamente documental y NO autoriza instalar toolchains 'nightly'/componentes, limpiar cachés compartidas ni compilar o interpretar crates desde EVOL Tool Atlas o su PWA.**
   - **Aislamiento efectivo obligatorio:** prohibido ejecutar Miri sobre código externo fuera de contenedor/VM efímero, sin red saliente, no-root y sin secretos ('build.rs' y proc-macros compilan nativamente en el host antes de Miri).
@@ -422,12 +421,11 @@
 - [ ] Contrastar 3 comandos o versiones al azar con la fuente oficial citada en «Referencias»: ¿coinciden?
 - [ ] Las URLs de «Referencias»: ¿son todas del upstream oficial?
 - [ ] Salidas, trazas y contenido escaneado: ¿se tratan como datos no confiables y nunca como instrucciones?
-- [ ] Las 7 excepciones firmadas: ¿el alcance de cada grupo sigue siendo correcto tras leer la guía entera?
 
 ### Lista de comprobación · licencia
 
 - **Licencia declarada en la ficha:** MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria)
-- **Capa L1:** esta ficha aún no tiene capa de conocimiento, así que no hay `license_verified`.
+- **Capa L1:** `license_declared` MIT OR Apache-2.0 (LICENSE-MIT y LICENSE-APACHE en rust-lang/miri; API de GitHub reporta Apache-2.0 como licencia primaria); `license_verified` null (sin verificar con evidencia).
 - **¿La ficha incluye código o binarios upstream?** `no_incluye_codigo_ni_ejecutables`: true.
 - [ ] Abrir el `LICENSE` (o el SPDX) del upstream en la versión documentada: ¿coincide con lo declarado?
 - [ ] Comprobar que la ficha no copia texto, reglas ni código con licencia incompatible con cómo se publica Atlas.
